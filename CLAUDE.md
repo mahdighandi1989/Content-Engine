@@ -922,6 +922,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «۷۹۹ از ۱۰۰۰» — درمان رسیده بود، ردیف باز مانده بود (19.5)
 - بدهیِ منو: «نمایش وضعیت» (19.4)
 - ریلیزِ renders پر شد و ریلزها دری برای پاک‌شدن نداشتند (19.3)
 - «کور»ِ حقِ نشر (19.2)
@@ -1265,7 +1266,6 @@ mistake shows as a repeat instead of a fresh row every night.
 - Seeing is not the same as being obliged (7.18 / 7.19)
 - A finding is closed by name, never by default (5.93)
 - A cap the next stage can add to is not a cap (5.96)
-- The analysis existed; nobody wired it to the decision (5.96)
 
 ## پیش از هر آموزشِ صدا: فهرستِ چیزهایی که یک بار شکسته‌اند (8.43)
 
