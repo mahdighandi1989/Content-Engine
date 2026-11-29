@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29 08:33",
+ "updatedAt": "2026-11-29 09:36",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -13065,7 +13065,8 @@
     "صحنهٔ 29: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 31: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "برشِ کلیپ از آغاز: صحنهٔ 6: کلیپ ساکن بود (26.2ث) ⇒ همان قاب با حرکتِ دوربین · صحنهٔ 8: کلیپ ساکن بود (27ث) ⇒ همان قاب با حرکتِ دوربین · صحنهٔ 10: کلیپ ساکن بود (46ث) ⇒ همان قاب با حرکتِ دوربین · صحنهٔ 11: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)"
-   ]
+   ],
+   "pruned": "2026-11-29"
   },
   "special:119": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-119.mp4",
@@ -13140,7 +13141,8 @@
     "smoothright": 26,
     "fade": 21
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-119-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-119-cover.jpg",
+   "pruned": "2026-11-29"
   },
   "variety:116": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-116.mp4",
@@ -17574,6 +17576,22 @@
    "segs": 5,
    "subs": 33,
    "at": "2026-11-29 08:33"
+  },
+  "ig:special:121.2": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-121-2.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-121-2-cover.jpg",
+   "sig": "45c30f17bf0d",
+   "seconds": 75.8,
+   "bytes": 16353371,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-121-2-short.mp4",
+   "shortSeconds": 71.8,
+   "align": "faster-whisper",
+   "phrases": 43,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 37,
+   "at": "2026-11-29 09:36"
   }
  },
  "musicPrev": {
@@ -18649,8 +18667,8 @@
   }
  },
  "release": {
-  "assets": 802,
-  "gb": 5.95,
-  "at": "2026-11-29 08:33"
+  "assets": 803,
+  "gb": 5.89,
+  "at": "2026-11-29 09:36"
  }
 }
