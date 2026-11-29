@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29 11:31",
+ "updatedAt": "2026-11-29 15:19",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -8965,10 +8965,10 @@
   },
   "variety:98": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-98.mp4",
-   "bytes": 42235478,
+   "bytes": 42204904,
    "parts": 1,
-   "at": "2026-11-29 11:23",
-   "replace": "r1-19.5",
+   "at": "2026-11-29 15:19",
+   "replace": "qa-19.5",
    "mode": "media",
    "media": {
     "clips": 9,
@@ -8978,7 +8978,7 @@
     "failed": 0,
     "why": [
      "صحنهٔ 6: گفتاری در کلیپ شنیده نشد",
-     "صحنهٔ 24: شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-O"
+     "صحنهٔ 24: شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-C"
     ],
     "layouts": {
      "fill": 13,
@@ -9005,15 +9005,15 @@
      "made": 1,
      "why": [
       "59s: عبارت در کلیپ پیدا نشد (گفتاری در کلیپ شنیده نشد)",
-      "401s: عبارت در کلیپ پیدا نشد (شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-O)"
+      "401s: عبارت در کلیپ پیدا نشد (شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-C)"
      ],
      "separated": 1,
      "sec": 37,
      "fallback": 1
     },
     "fit": {
-     "mb": 40.3,
-     "was": 85,
+     "mb": 40.2,
+     "was": 84.3,
      "how": "بازکدگذاری"
     }
    },
@@ -18688,6 +18688,6 @@
  "release": {
   "assets": 806,
   "gb": 5.91,
-  "at": "2026-11-29 11:31"
+  "at": "2026-11-29 15:19"
  }
 }
