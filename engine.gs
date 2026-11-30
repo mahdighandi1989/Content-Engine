@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 19.9
+ *  موتور محتوا و پادکست — نسخهٔ 20.0
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2403,7 +2403,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '19.9',
+  CODE_VERSION: '20.0',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -19565,6 +19565,17 @@ function saveHealthSnapshot_(problems, notes, chronic) {
    • «📒» (دفترِ درخواست‌ها) بیرون است: شمارِ روزِ خودش را دارد و کارِ ناظر است.
 */
 var CHRONIC_HEAD_ = 'ایرادهای مزمن';
+/* ۲۰.۰: سطرِ اندازهٔ صفِ کد («N مورد در انتظار تعویض کد است») هم بیرون است. آن سطر تا صف خالی نشود هر روز هست، پس همیشه
+   «مزمن» می‌شد و `healthChronicFind_` از آن یک ردیفِ تازهٔ NEEDS_CODE می‌ساخت — یعنی درست به همان صفی اضافه می‌کرد که اندازه‌اش را
+   می‌گفت؛ و چون آن سطر عنوانِ «کارِ کدِ امروز» را نقل می‌کند، ۳۰ نوامبر خودِ ردیفِ مزمن کارِ امروز شد و سطر خودش را نقل کرد
+   (`ENG-20261129-1007#chronic-9f692b27`). پیگیریِ این صف درِ خودش را دارد: `codeQueue.task` و `noAnswerDays`. */
+var CODEQ_HEAD_ = 'مورد در انتظار تعویض کد است';
+
+/** سطرِ اندازهٔ صفِ کد؟ (۲۰.۰) — فقط پیش از نقلِ عنوان، تا عنوانِ نقل‌شده هرگز تصمیم را عوض نکند. */
+function healthIsCodeQ_(p) {
+  var s = String(p || ''), i = s.indexOf(CODEQ_HEAD_), q = s.indexOf('«');
+  return i !== -1 && i < 20 && (q === -1 || i < q);
+}
 
 /** امضای پایدارِ یک سطرِ سلامت: بی عدد، بی تاریخ و ساعت، ۷۰ نویسهٔ اول. */
 function healthSig_(s) {
@@ -19603,7 +19614,8 @@ function healthChronic_(problems) {
       var p = String(problems[i] || '');
       /* «📒» بیرون است (۱۸.۷): سطرِ دفترِ درخواست‌ها شمارِ روزِ خودش را دارد و کارِ ناظر است، نه کد —
          ۲۸ سطرِ آن فهرستِ مزمن را پر کرده بود و ایرادِ کدِ واقعی زیرِ آن‌ها گم می‌شد. */
-      if (!p || p.indexOf(HY_) === 0 || p.indexOf(CHRONIC_HEAD_) === 0 || /^\s*📒/.test(p)) continue;
+      if (!p || p.indexOf(HY_) === 0 || p.indexOf(CHRONIC_HEAD_) === 0 || /^\s*📒/.test(p) ||
+          healthIsCodeQ_(p)) continue;
       var sg = healthSig_(p);
       if (!sg) continue;
       var k = healthSigKey_(sg);
@@ -21049,7 +21061,7 @@ function healthCheck() {
        `codeQueue` جدا گفته می‌شوند. */
     var cqP = (st.codeQueue && typeof st.codeQueue.pending === 'number') ? st.codeQueue.pending : rp.needsCode;
     if (rp.needsCode && cqP) {
-      problems.push('‏' + cqP + ' مورد در انتظار تعویض کد است (دیده‌شده در ' +
+      problems.push('‏' + cqP + ' ' + CODEQ_HEAD_ + ' (دیده‌شده در ' +
         (Number(CFG.CODE_QUIET_DAYS) || 14) + ' روزِ اخیر)' +
         (st.codeQueue && st.codeQueue.task ? ': «' + String(st.codeQueue.task.title || '').slice(0, 90) + '»' : '') + '.');
     }

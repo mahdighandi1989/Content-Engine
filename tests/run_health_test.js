@@ -1298,6 +1298,17 @@ console.log('\n=== ۱۸) ایرادِ مزمن: «گزارش‌شده» با «�
   P[PK.HEALTH_CHRONIC] = JSON.stringify({ [healthSig_('الف ۱')]: { f: onDay(70, () => Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd')), l: onDay(71, () => Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd')), d: 2, t: 'الف ۱' } });
   const g4 = onDay(72, () => healthChronic_(['الف ۲']));
   ok18('۱۸.۱۲ قالبِ پیشین بی سوختنِ روزها به قالبِ فشرده می‌رود', g4.n === 1 && g4.list[0].days === 3, JSON.stringify(g4.list));
+  /* ۲۰.۰: سطرِ اندازهٔ صفِ کد خودش را می‌خورد — مزمن ⇒ ردیفِ NEEDS_CODE ⇒ همان صف ⇒ همان سطر، که عنوانِ «کارِ امروز» (= همان ردیفِ مزمن)
+     را نقل می‌کرد (`ENG-20261129-1007#chronic-9f692b27`). متن عیناً از `_STATUS.health` ۳۰ نوامبر. ایرادی که عنوانش نقلِ همین جمله است
+     (پس از «») بیرون نمی‌رود. */
+  delete P[PK.HEALTH_CHRONIC];
+  const cq = '\u200f25 مورد در انتظار تعویض کد است (دیده‌شده در 14 روزِ اخیر): «ایرادِ مزمن (5 روزِ پیاپی): \u200f22 مورد در انتظار تعویض کد است (دیده‌شده در 14 روزِ اخیر): «ر».';
+  const other = 'پیامی دیگر: «۲۵ مورد در انتظار تعویض کد است» را نقل می‌کند';
+  let g5; for (let d = 0; d < 5; d++) g5 = onDay(80 + d, () => healthChronic_([cq, other, 'الف ' + d]));
+  ok18('۲۰.۰ سطرِ اندازهٔ صفِ کد مزمن شمرده نمی‌شود (وگرنه ردیفِ تازه به همان صف می‌افزود)',
+       g5.list.every((c) => c.text.indexOf(cq.slice(0, 30)) !== 0) && g5.list.some((c) => /پیامی دیگر/.test(c.text)) && g5.n === 2,
+       JSON.stringify(g5.list.map((c) => c.text.slice(0, 40))));
+  delete P[PK.HEALTH_CHRONIC];
   delete P[PK.HEALTH_CHRONIC];
   console.log('  ✅ بندِ ۱۸: ' + p18 + ' سنجه');
 }
