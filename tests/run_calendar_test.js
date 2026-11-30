@@ -540,4 +540,79 @@ ok('۹.۵ ضربان پیش از کار نوشته می‌شود، نه پس ا�
   ok('۹.۲۲-ب بی ضربانِ کشته، همان جملهٔ سالم', /تا آخر می‌رود/.test(String(nightStarveStatus_().line || '')));
 }
 
+console.log('\n══ ۱۰) ۱۹.۷ — روزهای هفته دقیق، جبران در روزِ تعطیل، و هشدارِ «N ساعت پیش» ══');
+{
+  /* ۱۰.۱ «شنبه» درونِ «دوشنبه» است: indexOf شنبه را روزِ تولید می‌دید. */
+  ok('۱۰.۱ «یکشنبه، سه‌شنبه» شنبه را روزِ تولید نمی‌کند', calDayOk_('یکشنبه، سه‌شنبه', 'شنبه') === false &&
+     calDayOk_('یکشنبه، سه‌شنبه', 'یکشنبه') === true && calDayOk_('یکشنبه، سه‌شنبه', 'سه‌شنبه') === true);
+  const pat = 'شنبه، دوشنبه، چهارشنبه، جمعه';
+  const want = { 'شنبه': true, 'یکشنبه': false, 'دوشنبه': true, 'سه‌شنبه': false, 'چهارشنبه': true, 'پنجشنبه': false, 'جمعه': true };
+  ok('۱۰.۲ الگوی یک‌روزدرمیان: هر هفت روز درست', FA_WEEKDAYS.every(w => calDayOk_(pat, w) === want[w]),
+     FA_WEEKDAYS.map(w => w + ':' + calDayOk_(pat, w)).join(' '));
+  ok('۱۰.۳ «پنج شنبه»/«سه شنبه» با فاصله هم شناخته می‌شوند، و «همه»/خالی یعنی همه',
+     calDayOk_('پنج شنبه', 'پنجشنبه') && calDayOk_('سه شنبه', 'سه‌شنبه') && !calDayOk_('پنج شنبه', 'شنبه') &&
+     calDayOk_('همه', 'جمعه') && calDayOk_('', 'جمعه'));
+  /* ۱۰.۴ تخته همان را نشان می‌دهد — وگرنه ذخیرهٔ بعدیِ تخته تیکِ ناخواسته را واقعی می‌کرد. */
+  const kOn = sh().getRange(rowOf('variety'), CC.ON).getValue(), kDays = sh().getRange(rowOf('variety'), CC.DAYS).getValue();
+  setCell('variety', CC.ON, 'بله'); setCell('variety', CC.DAYS, 'دوشنبه');
+  const bd = calBoardData_().shows.filter(x => x.key === 'variety')[0];
+  ok('۱۰.۴ تخته: «دوشنبه» فقط دوشنبه را تیک می‌زند، نه شنبه', bd && bd.days.filter(Boolean).length === 1 &&
+     bd.days[FA_WEEKDAYS.indexOf('دوشنبه')] === true && bd.days[FA_WEEKDAYS.indexOf('شنبه')] === false, JSON.stringify(bd && bd.days));
+  /* ۱۰.۵ رفت‌وبرگشتِ تخته الگو را عوض نمی‌کند. */
+  const ticks = FA_WEEKDAYS.map(w => want[w]);
+  calBoardSave_('variety', true, ticks, '');
+  const bd2 = calBoardData_().shows.filter(x => x.key === 'variety')[0];
+  ok('۱۰.۵ ذخیره و خواندنِ دوبارهٔ تخته همان چهار روز را می‌دهد', JSON.stringify(bd2.days) === JSON.stringify(ticks),
+     String(sh().getRange(rowOf('variety'), CC.DAYS).getValue()));
+
+  /* ۱۰.۶ جبران در روزِ تعطیل: دروازه «تعطیل» گفته ⇒ نه تلاش، نه ایمیل. */
+  const P = global.__PROPS, td = calToday_().iso;
+  const offDay = FA_WEEKDAYS.filter(w => w !== today.weekday)[0];
+  setCell('variety', CC.DAYS, offDay);
+  const g = calGate_('variety', 'از همه جا از همه رنگ');
+  ok('۱۰.۶ دروازه امروز «تعطیل» و تصمیم در Properties', g.ok === false && calOffToday_('variety', td) === true, g.why);
+  P[PK.EP_LAST] = JSON.stringify({ episode: 90, at: '2000-01-01 07:00' });
+  for (const k of Object.keys(P)) if (k.indexOf(PK.EP_MADE_DAY) === 0) delete P[k];
+  delete P[PK.PENDING]; delete P[PK.SP_PENDING]; delete P[PK.SP_LAST];
+  global.__TRIGGERS.length = 0;
+  const kNow = global.nowStr_; global.nowStr_ = () => td + ' 11:40';
+  const r = epCatchUp_({ hour: 11, today: td });
+  ok('۱۰.۷ روزِ تعطیل ⇒ «از همه جا» جبران نمی‌شود و تریگری ساخته نمی‌شود', r.length === 0 &&
+     !global.__TRIGGERS.some(t => t.getHandlerFunction() === 'produceEpisodeRetry'), JSON.stringify(r));
+  /* ۱۰.۸ همان روز اگر تقویم «ساخته شد» گفته بود، جبران مثلِ قبل می‌رود — درمان فقط روزِ تعطیل را می‌بیند. */
+  setCell('variety', CC.DAYS, 'همه'); calGate_('variety', 'از همه جا از همه رنگ');
+  for (const k of Object.keys(P)) if (k.indexOf(PK.EP_MADE_DAY) === 0) delete P[k];
+  global.__TRIGGERS.length = 0;
+  const r2 = epCatchUp_({ hour: 11, today: td });
+  ok('۱۰.۸ روزِ تولیدِ بی‌قسمت ⇒ جبران همچنان راه می‌افتد', r2.length === 1 && r2[0].show === 'variety', JSON.stringify(r2));
+  global.nowStr_ = kNow; global.__TRIGGERS.length = 0;
+  for (const k of Object.keys(P)) if (k.indexOf(PK.EP_MADE_DAY) === 0) delete P[k];
+  delete P[PK.EP_LAST];
+
+  /* ۱۰.۹ روزهای تعطیل از فردای آخرین قسمت تا امروز شمرده می‌شوند. */
+  const twoAgo = new Date().getTime() - 2 * 86400000;
+  setCell('variety', CC.DAYS, 'همه');
+  ok('۱۰.۹ «همه» ⇒ صفر روزِ تعطیل', calOffDaysSince_(hub, 'variety', twoAgo) === 0);
+  setCell('variety', CC.ON, 'خیر');
+  ok('۱۰.۱۰ خاموش ⇒ هر دو روزِ پس از آخرین قسمت (دیروز و امروز) تعطیل', calOffDaysSince_(hub, 'variety', twoAgo) === 2,
+     String(calOffDaysSince_(hub, 'variety', twoAgo)));
+  ok('۱۰.۱۱ برنامه‌ای که ردیف ندارد ⇒ صفر (رفتارِ پیشین)', calOffDaysSince_(hub, 'no-such-show', twoAgo) === 0);
+  ok('۱۰.۱۲ سیم: هر دو هشدارِ «N ساعت پیش» در سلامت تقویم را می‌پرسند',
+     /calOffDaysSince_\([^)]*'variety', epMs\)/.test(fs.readFileSync('src/08_Health.gs', 'utf8')) &&   // healthCheck در منو پیچیده می‌شود ⇒ از متن
+     /calOffDaysSince_\(null, 'special'/.test(String(specialProblems_)));
+
+  /* ۱۰.۱۳ اجرای واقعیِ هشدار: درس‌نامهٔ ۴۰ ساعت پیش. */
+  const kSpOn = sh().getRange(rowOf('special'), CC.ON).getValue(), kSpDays = sh().getRange(rowOf('special'), CC.DAYS).getValue();
+  const spSt = (h) => ({ special: { enabled: true, series: 3, episodes: 10, lastMail: 'ارسال شد', lastTg: '',
+                                    lastAt: Utilities.formatDate(new Date(new Date().getTime() - h * 3600000), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') } });
+  const has = (arr) => arr.some(x => /ساعت پیش بوده/.test(x));
+  setCell('special', CC.ON, 'بله'); setCell('special', CC.DAYS, 'همه');
+  ok('۱۰.۱۳ «همه» و ۴۰ ساعت بی‌قسمت ⇒ هشدار (رفتارِ پیشین)', has(specialProblems_(spSt(40))));
+  setCell('special', CC.ON, 'خیر');
+  ok('۱۰.۱۴ روزهای پس از آخرین قسمت تعطیل ⇒ ۴۰ ساعت ایراد نیست', !has(specialProblems_(spSt(40))));
+  ok('۱۰.۱۵ ولی ۱۲ روز بی‌قسمت با تقویمِ روشن باز هشدار است', (setCell('special', CC.ON, 'بله'), has(specialProblems_(spSt(12 * 24)))));
+  setCell('special', CC.ON, kSpOn); setCell('special', CC.DAYS, kSpDays);
+  setCell('variety', CC.ON, kOn); setCell('variety', CC.DAYS, kDays);
+}
+
 console.log('\n✅ همه گذشت (' + pass + ' سنجه)');

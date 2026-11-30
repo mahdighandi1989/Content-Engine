@@ -922,6 +922,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «یک روز در میان» — «شنبه» درونِ «دوشنبه»، جبرانی که تقویم را نمی‌دید، و هشداری که ساعت می‌شمرد (19.7)
 - «نه خطای این اجرا» — توضیحی که خودش «خطا» بود (19.6)
 - «۷۹۹ از ۱۰۰۰» — درمان رسیده بود، ردیف باز مانده بود (19.5)
 - بدهیِ منو: «نمایش وضعیت» (19.4)
@@ -1262,9 +1263,6 @@ mistake shows as a repeat instead of a fresh row every night.
 - Fifteen columns out of sixty-one (7.27)
 - The fingerprint the sheet cannot hold (section 35, 7.26)
 - A cap that stops the scan decides by tab order, not by relevance (7.25)
-- Two layers that disagree resolve it by deleting (7.24)
-- An alarm the alarm's own writer resets (7.22)
-- Seeing is not the same as being obliged (7.18 / 7.19)
 
 ## پیش از هر آموزشِ صدا: فهرستِ چیزهایی که یک بار شکسته‌اند (8.43)
 

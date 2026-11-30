@@ -2233,11 +2233,15 @@ function healthCheck() {
   } else {
     var epMs = parseWhen_(ep.producedAt);
     var hrs = isNaN(epMs) ? null : Math.round((now - epMs) / 3600000);
-    if (hrs !== null && hrs > CFG.ALERT_NO_EPISODE_HOURS) {
-      problems.push('آخرین قسمت ' + hrs + ' ساعت پیش ساخته شده — بیش از حد انتظار. ' +
+    /* ۱۹.۷: روزهای تعطیلِ تقویم از آخرین قسمت تا امروز، هر کدام ۲۴ ساعت به آستانه — «یک روز در میان» ایراد نیست. */
+    var offV = 0;
+    try { offV = hrs === null ? 0 : calOffDaysSince_(typeof hub !== 'undefined' ? hub : null, 'variety', epMs); } catch (eOff) { offV = 0; }
+    var offNote = offV ? ' (' + offV + ' روزِ تعطیلِ تقویم در میان)' : '';
+    if (hrs !== null && hrs > CFG.ALERT_NO_EPISODE_HOURS + 24 * offV) {
+      problems.push('آخرین قسمت ' + hrs + ' ساعت پیش ساخته شده — بیش از حد انتظار' + offNote + '. ' +
                     '(قسمت ' + ep.number + ': ' + ep.title + ')');
     } else if (hrs !== null) {
-      notes.push('آخرین قسمت ' + hrs + ' ساعت پیش: قسمت ' + ep.number + ' — ' + ep.title);
+      notes.push('آخرین قسمت ' + hrs + ' ساعت پیش' + offNote + ': قسمت ' + ep.number + ' — ' + ep.title);
     }
     if (String(ep.email).indexOf('ارسال شد') === -1) {
       problems.push('ایمیل قسمت ' + ep.number + ' ارسال نشده (وضعیت: ' + ep.email + ').');
@@ -3273,10 +3277,13 @@ function specialProblems_(st) {
     out.push('هنوز هیچ قسمتی از «' + CFG.SPECIAL_SHOW_NAME + '» تولید نشده، با اینکه ' +
              sp.series + ' مجموعه شناسایی شده است.');
   } else if (sp.lastAt) {
-    var hrs = (new Date().getTime() - parseWhen_(sp.lastAt)) / 3600000;
-    if (isFinite(hrs) && hrs > CFG.ALERT_NO_SPECIAL_HOURS) {
+    var spMs = parseWhen_(sp.lastAt);
+    var hrs = (new Date().getTime() - spMs) / 3600000;
+    var offS = 0;   // ۱۹.۷: همان حسابِ تقویم، برای درس‌نامه
+    try { offS = isFinite(hrs) ? calOffDaysSince_(null, 'special', spMs) : 0; } catch (eOff) { offS = 0; }
+    if (isFinite(hrs) && hrs > CFG.ALERT_NO_SPECIAL_HOURS + 24 * offS) {
       out.push('آخرین قسمت «' + CFG.SPECIAL_SHOW_NAME + '» ' + Math.round(hrs) +
-               ' ساعت پیش بوده — بیش از حد انتظار.');
+               ' ساعت پیش بوده — بیش از حد انتظار' + (offS ? ' (' + offS + ' روزِ تعطیلِ تقویم در میان)' : '') + '.');
     }
     // شرطِ قبلی «شروع با ناموفق» بود ولی متنِ واقعی «ارسال ناموفق» است، پس
     // این هشدار هرگز نمی‌رفت. حالا مثل برنامهٔ متنوع، نبودِ «ارسال شد» ملاک است.

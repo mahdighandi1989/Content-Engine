@@ -9797,6 +9797,9 @@ function epCatchUp_(opt) {
     if (P.getProperty(s.pend)) continue;                                   // در جریان ⇒ کارِ epStallKick_
     var okKey = PK.EP_MADE_DAY + '_ok_' + s.show;
     if (String(P.getProperty(okKey) || '') === today) continue;           // امروز یک بار دیده شد ⇒ بی خواندنِ هاب
+    /* ۱۹.۷: روزِ تعطیلِ تقویم «ساخته‌نشده» نیست — دروازه امروز پرسیده شده و «تعطیل» گفته. بی این، هر روزِ تعطیل هر ساعت
+       تلاش و «جبرانِ خودکار» ایمیل می‌شد. اگر دروازه امروز اصلاً پرسیده نشده (تریگر نزده)، این‌جا چیزی نمی‌داند و جبران مثلِ قبل می‌رود. */
+    try { if (calOffToday_(s.show, today)) { P.setProperty(okKey, today); continue; } } catch (eCal) {}
     var tryKey = PK.EP_MADE_DAY + '_cu_' + s.show, tp = String(P.getProperty(tryKey) || '').split('|');
     var n = tp[0] === today ? (Number(tp[1]) || 0) : 0;
     /* ══ ۱۷.۰: هر دستهٔ علمی یک نوبت، نه دو تلاش برای چهار دسته ══

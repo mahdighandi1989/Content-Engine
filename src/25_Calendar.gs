@@ -128,11 +128,37 @@ function calException_(text, today) {
   return { hit: false };
 }
 
+/**
+ * ══ روزهای یک سلول، دقیق — نه با indexOf (۱۹.۷) ══
+ * «شنبه» درونِ «یکشنبه»، «دوشنبه»، «سه‌شنبه»، «چهارشنبه» و «پنجشنبه» هست. با `indexOf` هر فهرستی که یکی از این‌ها را
+ * داشت، شنبه را هم «روزِ تولید» می‌دید — و تخته هم شنبه را تیک‌خورده نشان می‌داد، پس ذخیرهٔ بعدیِ تخته آن تیکِ ناخواسته
+ * را واقعی می‌کرد. تا امروز دیده نشد چون هر دو برنامه «همه» بودند؛ نخستین الگوی روزانه‌ای که صاحبِ برنامه خواست
+ * (۳۰ نوامبر، کاهشِ هزینه) درست روی همین می‌نشست. حالا: نیم‌فاصله و فاصله حذف، بلندترین نام اول برداشته و جایش
+ * با جداکننده پر می‌شود — پس «شنبه» فقط وقتی هست که خودش نوشته شده باشد. «پنج شنبه»/«سه شنبه» با فاصله هم پذیرفته است.
+ * ⇒ null یعنی «همه»؛ وگرنه {نامِ روز: true}.
+ */
+function calDaySet_(days) {
+  var t = String(days || '').trim();
+  if (!t || /همه|هر ?روز|all/i.test(t)) return null;
+  var s = t.replace(/[\u200c\s]/g, '');
+  var order = FA_WEEKDAYS.map(function (w) { return { w: w, n: w.replace(/[\u200c\s]/g, '') }; })
+                         .sort(function (a, b) { return b.n.length - a.n.length; });
+  var set = {};
+  for (var i = 0; i < order.length; i++) {
+    var p;
+    while ((p = s.indexOf(order[i].n)) !== -1) {
+      set[order[i].w] = true;
+      s = s.slice(0, p) + '|' + s.slice(p + order[i].n.length);
+    }
+  }
+  return set;
+}
+
 /** آیا امروز جزوِ روزهای هفتهٔ این برنامه است؟ خالی یا «همه» = بله. */
 function calDayOk_(days, weekday) {
-  var t = String(days || '').trim();
-  if (!t || /همه|هر ?روز|all/i.test(t)) return true;
-  return t.indexOf(String(weekday)) !== -1;
+  var set = calDaySet_(days);
+  if (!set) return true;
+  return !!set[String(weekday)];
 }
 
 /** ردیفِ این برنامه؛ اگر نبود ساخته می‌شود (پیش‌فرض: روشن، همهٔ روزها). */
@@ -172,16 +198,7 @@ function calGate_(key, name) {
     return { ok: true, why: 'تقویم خوانده نشد' };
   }
 
-  var exc = calException_(r.vals[CC.EXC - 1], today);
-  if (exc.hit && !exc.on) {
-    dec = 'تعطیل — استثنا: ' + auditCut_(exc.text, 60);
-  } else if (!calOn_(r.vals[CC.ON - 1])) {
-    dec = 'تعطیل — ستونِ «فعال» خاموش است';
-  } else if (!exc.on && !calDayOk_(r.vals[CC.DAYS - 1], today.weekday)) {
-    dec = 'تعطیل — ' + today.weekday + ' جزوِ روزهای این برنامه نیست';
-  } else {
-    dec = 'ساخته شد' + (exc.hit && exc.on ? ' — استثنای فعال' : '');
-  }
+  dec = calDecide_(r.vals, today);
 
   try {
     r.sheet.getRange(r.row, CC.LAST).setValue(today.fa + ' — ' + dec);
@@ -189,7 +206,73 @@ function calGate_(key, name) {
 
   var ok = dec.indexOf('تعطیل') !== 0;
   if (!ok) logLine_('تقویمِ تولید: «' + (name || key) + '» امروز ' + dec + '.');
+  calDecRemember_(key, today.iso, ok);
   return { ok: ok, why: dec };
+}
+
+/** تصمیمِ یک ردیف برای یک روز — بی خواندن و بی نوشتن، تا سلامت هم بتواند روزهای گذشته را بپرسد (۱۹.۷). */
+function calDecide_(vals, day) {
+  var exc = calException_(vals[CC.EXC - 1], day);
+  if (exc.hit && !exc.on) return 'تعطیل — استثنا: ' + auditCut_(exc.text, 60);
+  if (!calOn_(vals[CC.ON - 1])) return 'تعطیل — ستونِ «فعال» خاموش است';
+  if (!exc.on && !calDayOk_(vals[CC.DAYS - 1], day.weekday)) return 'تعطیل — ' + day.weekday + ' جزوِ روزهای این برنامه نیست';
+  return 'ساخته شد' + (exc.hit && exc.on ? ' — استثنای فعال' : '');
+}
+
+/**
+ * ══ تصمیمِ امروز، جایی که درِ ساعتیِ جبران بی بازکردنِ هاب ببیندش (۱۹.۷) ══
+ * `epCatchUp_` (۹.۶۰) ساعتی می‌پرسد «امروز قسمتی ساخته شد؟» و در روزِ تعطیلِ تقویم جوابش «نه» بود: پس هر ساعت تلاش می‌کرد،
+ * «جبران: … امروز ساخته نشده بود» می‌نوشت و ایمیلِ «جبرانِ خودکار» صف می‌کرد — برای روزی که عمداً تعطیل بود. چیزی ساخته
+ * نمی‌شد (تلاش باز از همین دروازه رد می‌شد)، ولی هر روزِ تعطیل یک هشدارِ دروغ بود. آن تابع روی تریگرِ ساعتی است و هاب
+ * را باز نمی‌کند (۷٫۶۳)، پس تصمیم این‌جا در Properties هم نوشته می‌شود.
+ */
+function calDecRemember_(key, iso, ok) {
+  try {
+    var P = props_(), m = {};
+    try { m = JSON.parse(P.getProperty(PK.CAL_DEC) || '{}') || {}; } catch (e0) { m = {}; }
+    m[String(key)] = String(iso) + '|' + (ok ? '1' : '0');
+    P.setProperty(PK.CAL_DEC, JSON.stringify(m));
+  } catch (e) {}
+}
+
+/** امروز (iso) این برنامه طبقِ تقویم تعطیل بوده؟ فقط وقتی دروازه امروز واقعاً پرسیده شده، «بله». */
+function calOffToday_(key, iso) {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.CAL_DEC) || '{}') || {};
+    return String(m[String(key)] || '') === String(iso) + '|0';
+  } catch (e) { return false; }
+}
+
+/** ردیف را فقط بخوان — برخلافِ `calRow_` چیزی نمی‌سازد. ⇒ vals یا null */
+function calRowVals_(hub, key) {
+  try {
+    var sh = (hub || getHub_()).getSheetByName(CFG.CAL_TAB || 'تقویمِ تولید');
+    if (!sh || sh.getLastRow() < 2) return null;
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, CAL_HEADERS.length).getValues();
+    for (var i = 0; i < v.length; i++) if (String(v[i][CC.KEY - 1]).trim() === String(key)) return v[i];
+  } catch (e) {}
+  return null;
+}
+
+/**
+ * ══ «آخرین قسمت N ساعت پیش» در روزِ تعطیل (۱۹.۷) ══
+ * سلامت پس از `ALERT_NO_EPISODE_HOURS` (۳۰ ساعت) بی‌قسمتی را ایراد می‌شمرد — و تقویم را نمی‌شناخت. با «یک روز در میان»
+ * فاصلهٔ عادی تا ۴۸ ساعت است؛ هر الگویی با دو روزِ تعطیلِ پیاپی (یا یک استثنای چندروزه) هر روزش «ایرادِ» دروغ می‌ساخت.
+ * ⇒ چند روزِ تعطیل از فردای آخرین قسمت تا امروز (حداکثر ۱۴). هر روزِ تعطیل ۲۴ ساعت به آستانه اضافه می‌کند.
+ * تقویم خوانده نشد ⇒ ۰ (رفتارِ پیشین؛ هشدارِ اضافه بهتر از سکوت است).
+ */
+function calOffDaysSince_(hub, key, sinceMs) {
+  if (CFG.CAL_ENABLED === false || !isFinite(sinceMs)) return 0;
+  var vals = calRowVals_(hub, key);
+  if (!vals) return 0;
+  var n = 0, d0 = calToday_(new Date(sinceMs)), now = calToday_();
+  for (var k = 1; k <= 14; k++) {
+    var d = calToday_(new Date(sinceMs + k * 86400000));
+    if (d.g > now.g) break;
+    if (d.g === d0.g) continue;
+    if (calDecide_(vals, d).indexOf('تعطیل') === 0) n++;
+  }
+  return n;
 }
 
 /** خلاصه برای _STATUS.json و ناظرِ روزانه. */
@@ -249,9 +332,9 @@ function calBoardData_() {
       if (!key) continue;
       var days = String(v[i][CC.DAYS - 1] || 'همه').trim();
       var all = !days || /همه|هر ?روز|all/i.test(days);
-      var ticks = [];
+      var ticks = [], dset = all ? null : calDaySet_(days);   // ۱۹.۷: نه indexOf — «شنبه» درونِ «دوشنبه» است
       for (var d = 0; d < FA_WEEKDAYS.length; d++) {
-        ticks.push(all ? true : days.indexOf(FA_WEEKDAYS[d]) !== -1);
+        ticks.push(all ? true : !!(dset && dset[FA_WEEKDAYS[d]]));
       }
       out.shows.push({
         key: key,
