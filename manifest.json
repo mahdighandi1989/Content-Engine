@@ -1,15 +1,12 @@
 {
-  "version": "19.7",
+  "version": "19.8",
   "codeFile": "engine.gs",
-  "sha256": "a6814a8658e15cd9170fd2a110fad5fc3333292e719bc4c1d36906609733da8f",
-  "releasedAt": "2026-11-30T07:31:58Z",
-  "summary": "تقویمِ «یک روز در میان» (کاهشِ هزینهٔ جمینای بی افتِ کیفیت، R-20261130-01): «شنبه» دیگر درونِ «دوشنبه» پیدا نمی‌شود (دروازه و تخته)، جبرانِ ساعتی روزِ تعطیل را «ساخته‌نشده» نمی‌داند، هشدارِ «آخرین قسمت N ساعت پیش» روزهای تعطیل را می‌شمارد؛ پرامپتِ ناظر v117 روزِ تعطیل را سبک می‌کند؛ تولیدِ موازیِ درس‌نامه با ۶۰ روز شبیه‌سازی سنجیده شد.",
+  "sha256": "2cd792410327ceef32d41572779cb3a19a9b03e5ddd4b54f75133c4b55cedfc2",
+  "releasedAt": "2026-11-30T07:52:17Z",
+  "summary": "مرورِ بزرگِ شبانه (recapNightly_) روزی که تقویمِ درس‌نامه «تعطیل» است صبر می‌کند تا شبِ روزِ تولیدِ بعدی — تخته و موتور یکی؛ دکمهٔ منو آزاد. (پیرو ۱۹.۷، R-20261130-01)",
   "fixes": [
-    "src/25_Calendar.gs: calDaySet_ (نام‌ها بلندترین‌اول، نه indexOf) برای calDayOk_ و calBoardData_؛ calDecide_ مشترکِ دروازه و سلامت؛ calDecRemember_/calOffToday_ (PK.CAL_DEC)؛ calOffDaysSince_.",
-    "src/03_Producer.gs epCatchUp_: روزی که دروازه «تعطیل» گفته ⇒ نه تریگر، نه «جبرانِ خودکار».",
-    "src/08_Health.gs: هر دو هشدارِ «آخرین قسمت N ساعت پیش» ۲۴ ساعت برای هر روزِ تعطیلِ تقویم می‌افزایند.",
-    "docs/prompts/_PROMPT-monitor-v117.md: روزِ تعطیل ⇒ وارسی‌های قسمتِ تازه «لازم نبود — تقویم».",
-    "tests: run_calendar_test.js §۱۰ (۱۵ سنجه، با ابطالِ هر سه درمان) و run_v197_test.js (۶۰ روز موازی + تقویم)."
+    "src/30_Recap.gs recapNightly_: calRowVals_+calDecide_ برای «special»؛ تعطیل ⇒ reason «calendar» با سطرِ سیاهه؛ تقویمِ ناخوانا ⇒ مثلِ قبل.",
+    "tests/run_v197_test.js §۳ (۳ سنجه، با ابطال)."
   ],
   "sourceReportIds": [],
   "answers": {
@@ -28,10 +25,5 @@
       "RPT-202611251416#1"
     ]
   },
-  "promptImpact": [
-    "_STATUS.calendar در ناظر: روزِ تعطیل، وارسیِ قسمتِ تازه «لازم نبود»"
-  ],
-  "promptImpactKinds": [
-    "monitor"
-  ]
+  "promptImpact": []
 }

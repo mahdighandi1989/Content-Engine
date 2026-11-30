@@ -49,5 +49,26 @@ ok('۱.۶ مجموعهٔ جاری (A، تیک‌نخورده) از گردش بی
 rows.forEach((r) => { r.vals[SC.PAR - 1] = ''; });
 const p0 = pickSeriesPlan_({}, mkReg(rows), { byKey: {} });
 ok('۲.۱ برداشتنِ همهٔ تیک‌ها ⇒ مسیرِ پیشین بی خطا یک مجموعه می‌دهد', !!(p0 && p0.rec && !p0.par), p0 && p0.rec && p0.rec.key);
+
+/* ۳) مرورِ بزرگِ شبانه روزِ تعطیلِ درس‌نامه صبر می‌کند */
+{
+  const sv = { calRowVals_: global.calRowVals_, recapRunNext_: global.recapRunNext_, recapAutoRun_: global.recapAutoRun_ };
+  let ran = 0;
+  global.recapRunNext_ = () => { ran++; return { ok: true, series: 'S', episode: 1 }; };
+  global.recapAutoRun_ = () => { ran++; return { ok: true }; };
+  delete global.__PROPS[PK.SP_PENDING];
+  const today = calToday_();
+  const offDays = FA_WEEKDAYS.filter((w) => w !== today.weekday).join('، ');
+  global.calRowVals_ = () => ['special', 'درس‌نامه', 'بله', offDays, '', '', ''];
+  const r1 = recapNightly_();
+  ok('۳.۱ امروز جزوِ روزهای درس‌نامه نیست ⇒ مرور ساخته نمی‌شود، با علت', r1.reason === 'calendar' && ran === 0, JSON.stringify(r1));
+  global.calRowVals_ = () => ['special', 'درس‌نامه', 'بله', 'همه', '', '', ''];
+  const r2 = recapNightly_();
+  ok('۳.۲ روزِ تولید ⇒ همان رفتارِ پیشین', r2.ok === true && ran === 1);
+  global.calRowVals_ = () => null;
+  ran = 0;
+  ok('۳.۳ تقویم خوانده نشد ⇒ مرور می‌رود (سکوت بدتر از کارِ اضافه)', recapNightly_().ok === true && ran === 1);
+  Object.assign(global, sv);
+}
 for (const k of Object.keys(keep)) global[k] = keep[k];
 summary('۱۹.۷');
