@@ -207,6 +207,7 @@ function calGate_(key, name) {
   var ok = dec.indexOf('تعطیل') !== 0;
   if (!ok) logLine_('تقویمِ تولید: «' + (name || key) + '» امروز ' + dec + '.');
   calDecRemember_(key, today.iso, ok);
+  try { gemUseCal_(key, today.iso, ok); } catch (eGu) {}   // ۱۹.۹: کنتورِ مصرف «روزِ تولید/تعطیل» را از همین می‌داند
   return { ok: ok, why: dec };
 }
 

@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 19.8
+ *  موتور محتوا و پادکست — نسخهٔ 19.9
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2369,6 +2369,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // تقویمِ تولید (بخشِ ۲۵). خاموش‌کردنش یعنی تقویم نادیده گرفته شود و همه‌چیز
   // مثلِ قبل هر روز ساخته شود.
   CAL_ENABLED: true,
+  GEM_USE_KEEP_DAYS: 14,       // ۱۹.۹ — کنتورِ مصرف چند روز نگه داشته شود (سقفِ ۸ کیلوبایت هم دارد)
 
   AUDIT_ENABLED: true,
   AUDIT_FOLDER: 'بایگانی — سنجهٔ محتوا',
@@ -2402,7 +2403,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '19.8',
+  CODE_VERSION: '19.9',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3519,6 +3520,7 @@ var PK = {
      دیگر خالی بود — و خالی بودنِ آن برای `produceEpisode` یعنی «قسمتِ
      تازه بساز». تلاشِ دوباره‌ای که یادش نباشد برای چه بوده، کارِ دیگری
      می‌کند. */
+  GEM_USE: 'GEMINI_USAGE_DAYS',          // ۱۹.۹ — کنتورِ روزانهٔ مصرفِ جمینای (usageMetadata)
   CAL_DEC: 'CAL_DECISION_TODAY',       // ۱۹.۷ — {برنامه: 'yyyy-MM-dd|1/0'} تصمیمِ امروزِ تقویم، برای درِ ساعتیِ جبران
   EP_MADE_DAY: 'EPISODE_MADE_DAY',     // '<show>|<yyyy-MM-dd>' آخرین ساختِ تازه
   BUSY_RETRY: 'PRODUCE_BUSY_RETRY',    // شمارندهٔ تلاشِ دوبارهٔ روزانه
@@ -5050,6 +5052,92 @@ function fullRebuild() {
 
 // ------------------------------------------------------------ تماس با Gemini
 
+/* ══ کنتور: مصرفِ واقعیِ جمینای، روز به روز، از شمارشِ خودِ گوگل (۱۹.۹) ══
+ * صاحبِ برنامه پس از ۱۹.۷: «اجرایی ببین نه حدسی — آیا مصرف واقعاً پایین می‌آید؟» تا امروز تنها عددِ روزانهٔ موتور شمارِ
+ * تصویر بود؛ توکنِ متن و صدا هیچ‌جا شمرده نمی‌شد، پس «کمتر شد» فقط از صورت‌حسابِ ماهِ بعد معلوم می‌شد. هر پاسخِ
+ * generateContent خودش `usageMetadata` دارد (همان عددی که گوگل پولش را می‌گیرد)؛ این‌جا تنها گلوگاهِ متن، صدا و تصویر
+ * است (`geminiText_`، `geminiShort_`، TTS و `lvGenOne_` همه از `geminiFetch_` می‌گذرند). کنار هر روز تصمیمِ تقویمِ همان
+ * روز هم نشسته (`gemUseCal_`)، تا «روزِ تولید» و «روزِ تعطیل» با عددِ واقعی مقایسه شوند.
+ * هرگز فراخوان را نمی‌کُشد: هر خطا بلعیده می‌شود. ⇒ {d: {'yyyy-MM-dd': {m: {model: [فراخوان، ورودی، خروجی]}, cal: {show: 1|0}}}} */
+function gemUseDay_() { return Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd'); }
+function gemUseLoad_() {
+  try { var o = JSON.parse(props_().getProperty(PK.GEM_USE) || '{}') || {}; if (!o.d) o.d = {}; return o; }
+  catch (e) { return { d: {} }; }
+}
+function gemUseSave_(o) {
+  var today = gemUseDay_();
+  var ks = Object.keys(o.d).filter(function (k) { return k !== today; }).sort();   // امروز هرگز بریده نمی‌شود، به هر ترتیبی
+  while (ks.length > (Number(CFG.GEM_USE_KEEP_DAYS) || 14) - 1) delete o.d[ks.shift()];
+  /* سقفِ هر مقدار در Properties ۹ کیلوبایت است (۱۵.۴: دفتری که از آن رد شد، بی‌صدا یخ زد). قدیمی‌ترین روز اول می‌رود؛
+     امروز هرگز. */
+  var t = JSON.stringify(o);
+  while (t.length > 8000 && ks.length) { delete o.d[ks.shift()]; t = JSON.stringify(o); }
+  props_().setProperty(PK.GEM_USE, t);
+}
+function gemMeter_(url, j) {
+  try {
+    var mm = String(url || '').match(/\/models\/([^:?\/]+)/), model = mm ? mm[1] : 'other';
+    var u = (j && j.usageMetadata) || {};
+    var inT = Number(u.promptTokenCount) || 0;
+    var outT = (Number(u.candidatesTokenCount) || 0) + (Number(u.thoughtsTokenCount) || 0);
+    var o = gemUseLoad_(), day = gemUseDay_();
+    var rec = o.d[day] || (o.d[day] = { m: {} });
+    if (!rec.m) rec.m = {};
+    var a = rec.m[model] || (rec.m[model] = [0, 0, 0]);
+    a[0] += 1; a[1] += inT; a[2] += outT;
+    gemUseSave_(o);
+  } catch (e) {}
+}
+/** تصمیمِ تقویم کنارِ مصرفِ همان روز (از `calDecRemember_`). */
+function gemUseCal_(key, iso, ok) {
+  try {
+    var o = gemUseLoad_();
+    var rec = o.d[iso] || (o.d[iso] = { m: {} });
+    if (!rec.cal) rec.cal = {};
+    rec.cal[String(key)] = ok ? 1 : 0;
+    gemUseSave_(o);
+  } catch (e) {}
+}
+/**
+ * برای `_STATUS.gemUse` و یادداشتِ ایمیلِ ۱۰: هر روزِ کامل (نه امروزِ نیمه‌کاره) یکی از سه دسته است — «تولید» (دست‌کم یک
+ * برنامه ساخته شد)، «تعطیل» (هر دو تعطیل) یا «نامعلوم» (تصمیمی ثبت نشده). میانگینِ دو دستهٔ اول کنارِ هم: همان سنجه‌ای که
+ * کاهشِ مصرف را نشان می‌دهد یا نمی‌دهد. عددِ تصویر = فراخوانِ مدل‌هایی که نامشان «image» دارد.
+ */
+function gemUseStatus_() {
+  var o = gemUseLoad_(), today = gemUseDay_(), out = { days: [], line: '' };
+  var ks = Object.keys(o.d).sort();
+  var agg = { on: { n: 0, tok: 0, img: 0, calls: 0 }, off: { n: 0, tok: 0, img: 0, calls: 0 } };
+  for (var i = 0; i < ks.length; i++) {
+    var rec = o.d[ks[i]] || {}, m = rec.m || {}, tok = 0, img = 0, calls = 0;
+    for (var md in m) {
+      var a = m[md] || [0, 0, 0];
+      calls += a[0]; tok += a[1] + a[2];
+      if (/image/i.test(md)) img += a[0];
+    }
+    var cal = rec.cal || {}, vals = Object.keys(cal).map(function (k) { return cal[k]; });
+    var kind = !vals.length ? 'نامعلوم' : (vals.indexOf(1) !== -1 ? 'تولید' : 'تعطیل');
+    out.days.push({ day: ks[i], kind: kind, calls: calls, tok: tok, img: img, cal: cal, m: m });
+    if (ks[i] === today || kind === 'نامعلوم') continue;
+    var g = kind === 'تولید' ? agg.on : agg.off;
+    g.n++; g.tok += tok; g.img += img; g.calls += calls;
+  }
+  var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
+  var kt = function (n) { return fa(Math.round(n / 1000)) + ' هزار توکن'; };
+  var avg = function (g) { return g.n ? { tok: g.tok / g.n, img: g.img / g.n, calls: g.calls / g.n } : null; };
+  out.onAvg = avg(agg.on); out.offAvg = avg(agg.off); out.onDays = agg.on.n; out.offDays = agg.off.n;
+  var t = out.days.length ? out.days[out.days.length - 1] : null;
+  var L = ['📊 مصرفِ جمینای (شمارشِ خودِ گوگل در پاسخ‌ها):'];
+  if (t && t.day === today) L.push('امروز تا این ساعت ' + kt(t.tok) + '، ' + fa(t.img) + ' تصویر، ' + fa(t.calls) + ' فراخوان');
+  if (out.onAvg) L.push('روزِ تولید (' + fa(agg.on.n) + ' روز) میانگین ' + kt(out.onAvg.tok) + ' و ' + fa(Math.round(out.onAvg.img)) + ' تصویر');
+  if (out.offAvg) L.push('روزِ تعطیل (' + fa(agg.off.n) + ' روز) میانگین ' + kt(out.offAvg.tok) + ' و ' + fa(Math.round(out.offAvg.img)) + ' تصویر');
+  if (out.onAvg && out.offAvg && out.onAvg.tok > 0) {
+    out.offPct = Math.round(100 * (1 - out.offAvg.tok / out.onAvg.tok));
+    L.push('روزِ تعطیل ' + fa(out.offPct) + '٪ کمتر از روزِ تولید');
+  } else if (!out.offAvg) L.push('هنوز هیچ روزِ تعطیلِ کاملی شمرده نشده');
+  out.line = L.join(' · ');
+  return out;
+}
+
 function geminiFetch_(url, payload) {
   var res = UrlFetchApp.fetch(url, {
     method: 'post',
@@ -5063,9 +5151,11 @@ function geminiFetch_(url, payload) {
   // پوستهٔ پاسخ هم گاهی ناقص می‌رسد (اتصال وسط کار بریده می‌شود). بدون این
   // محافظ، خطای خامِ JSON.parse تا بالا می‌رفت و کلِ مرحله دور ریخته می‌شد —
   // همان چیزی که در قسمت اول، گزینش تحریریه‌ای را انداخت.
-  try { return JSON.parse(txt); } catch (e) {
+  /* ۱۹.۹: کنتور روی **همان** parse — پاسخِ صدا و تصویر چند مگابایت base64 است و دو بار parse وقت و حافظه می‌خورد. */
+  try { var jOk = JSON.parse(txt); gemMeter_(url, jOk); return jOk; } catch (e) {
     var salvaged = repairJson_(txt, e.message);
     if (salvaged) {
+      gemMeter_(url, salvaged);
       logLine_('پاسخ ناقصِ API ترمیم شد (' + String(e.message).slice(0, 80) + ').');
       return salvaged;
     }
@@ -19334,6 +19424,7 @@ function writeStatus_(hub, note) {
     destinations: (function () { try { return destStatus_(); } catch (e) { return null; } })(),
     facebook: (function () { try { return fbStatus_(); } catch (e) { return null; } })(),
     seriesPar: (function () { try { return seriesParStatus_(); } catch (e) { return null; } })(),
+    gemUse: (function () { try { var g = gemUseStatus_(); return { line: g.line, onAvg: g.onAvg, offAvg: g.offAvg, onDays: g.onDays, offDays: g.offDays, offPct: g.offPct, days: g.days.slice(-14) }; } catch (e) { return null; } })(),   // ۱۹.۹
     ytOwnerPrivate: (function () { try { return { ids: ytOwnerPrivList_().length, line: ytOwnerPrivLine_() }; } catch (e) { return null; } })(),
     lessonMotion: (function () { try { return lvMotionStatus_(); } catch (e) { return null; } })(),
     lessonCards: (function () { try { return lvOvStatus_(); } catch (e) { return null; } })(),
@@ -21520,6 +21611,7 @@ function healthCheck() {
   try { var clW = ytClaimWatchLine_(); if (clW && clW.line) (clW.hit.length ? problems : notes).push(clW.line); } catch (eCw) {}   // ۱۴.۱
   try { var fbS = fbStatus_(); if (fbS.on || fbS.queued) notes.push(fbS.line); } catch (eFs) {}
   try { var spS = seriesParStatus_(); if (spS.line) notes.push(spS.line); } catch (eSp) {}
+  try { var guS = gemUseStatus_(); if (guS.line) notes.push(guS.line); } catch (eGu) {}   // ۱۹.۹: کنتورِ مصرفِ جمینای، هر روز
   try { var ytOffL = ytShowsOffLine_(); if (ytOffL) notes.push(ytOffL); } catch (eYo) {}
   try { if (typeof vidLinkStatus_ === 'function') notes.push(vidLinkStatus_().line); } catch (eVl) {}
   try { if (typeof extNlmStatus_ === 'function') notes.push(extNlmStatus_().line); } catch (eXn) {}
@@ -48374,6 +48466,7 @@ function calGate_(key, name) {
   var ok = dec.indexOf('تعطیل') !== 0;
   if (!ok) logLine_('تقویمِ تولید: «' + (name || key) + '» امروز ' + dec + '.');
   calDecRemember_(key, today.iso, ok);
+  try { gemUseCal_(key, today.iso, ok); } catch (eGu) {}   // ۱۹.۹: کنتورِ مصرف «روزِ تولید/تعطیل» را از همین می‌داند
   return { ok: ok, why: dec };
 }
 

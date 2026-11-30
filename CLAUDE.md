@@ -922,6 +922,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «اجرایی ببین نه حدسی» — کنتورِ روزانهٔ مصرفِ جمینای از usageMetadata (19.9)
 - مرورِ بزرگِ شبانه هم روزِ تعطیلِ تقویم صبر می‌کند (19.8)
 - «یک روز در میان» — «شنبه» درونِ «دوشنبه»، جبرانی که تقویم را نمی‌دید، و هشداری که ساعت می‌شمرد (19.7)
 - «نه خطای این اجرا» — توضیحی که خودش «خطا» بود (19.6)
@@ -1260,8 +1261,6 @@ mistake shows as a repeat instead of a fresh row every night.
 - The wrong party accused again — and rationalised the second time (7.32)
 - A guard bigger than the budget, and a spend bigger than the guard (7.30 / 7.31)
 - The night a version installs is the one night its new code does not run (7.29)
-- The first real night gave the number, and it was four times my estimate (7.28)
-- Fifteen columns out of sixty-one (7.27)
 
 ## پیش از هر آموزشِ صدا: فهرستِ چیزهایی که یک بار شکسته‌اند (8.43)
 

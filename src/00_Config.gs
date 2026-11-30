@@ -2350,6 +2350,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // تقویمِ تولید (بخشِ ۲۵). خاموش‌کردنش یعنی تقویم نادیده گرفته شود و همه‌چیز
   // مثلِ قبل هر روز ساخته شود.
   CAL_ENABLED: true,
+  GEM_USE_KEEP_DAYS: 14,       // ۱۹.۹ — کنتورِ مصرف چند روز نگه داشته شود (سقفِ ۸ کیلوبایت هم دارد)
 
   AUDIT_ENABLED: true,
   AUDIT_FOLDER: 'بایگانی — سنجهٔ محتوا',
@@ -2383,7 +2384,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '19.8',
+  CODE_VERSION: '19.9',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3500,6 +3501,7 @@ var PK = {
      دیگر خالی بود — و خالی بودنِ آن برای `produceEpisode` یعنی «قسمتِ
      تازه بساز». تلاشِ دوباره‌ای که یادش نباشد برای چه بوده، کارِ دیگری
      می‌کند. */
+  GEM_USE: 'GEMINI_USAGE_DAYS',          // ۱۹.۹ — کنتورِ روزانهٔ مصرفِ جمینای (usageMetadata)
   CAL_DEC: 'CAL_DECISION_TODAY',       // ۱۹.۷ — {برنامه: 'yyyy-MM-dd|1/0'} تصمیمِ امروزِ تقویم، برای درِ ساعتیِ جبران
   EP_MADE_DAY: 'EPISODE_MADE_DAY',     // '<show>|<yyyy-MM-dd>' آخرین ساختِ تازه
   BUSY_RETRY: 'PRODUCE_BUSY_RETRY',    // شمارندهٔ تلاشِ دوبارهٔ روزانه

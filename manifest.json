@@ -1,12 +1,13 @@
 {
-  "version": "19.8",
+  "version": "19.9",
   "codeFile": "engine.gs",
-  "sha256": "2cd792410327ceef32d41572779cb3a19a9b03e5ddd4b54f75133c4b55cedfc2",
-  "releasedAt": "2026-11-30T07:52:17Z",
-  "summary": "مرورِ بزرگِ شبانه (recapNightly_) روزی که تقویمِ درس‌نامه «تعطیل» است صبر می‌کند تا شبِ روزِ تولیدِ بعدی — تخته و موتور یکی؛ دکمهٔ منو آزاد. (پیرو ۱۹.۷، R-20261130-01)",
+  "sha256": "992bda62d7814482c4a8b220e9a60d765f605e3c4073379ac047f72261f9a0c0",
+  "releasedAt": "2026-11-30T08:19:10Z",
+  "summary": "کنتورِ روزانهٔ مصرفِ جمینای (R-20261130-01، «اجرایی ببین نه حدسی»): هر پاسخِ متن، صدا و تصویر usageMetadataِ خودش را در PK.GEM_USE می‌شمارد و دروازهٔ تقویم تصمیمِ همان روز را کنارش می‌گذارد؛ _STATUS.gemUse و ایمیلِ ۱۰ میانگینِ روزِ تولید و روزِ تعطیل را با عددِ واقعی می‌گویند. رفتارِ تولید عوض نشده.",
   "fixes": [
-    "src/30_Recap.gs recapNightly_: calRowVals_+calDecide_ برای «special»؛ تعطیل ⇒ reason «calendar» با سطرِ سیاهه؛ تقویمِ ناخوانا ⇒ مثلِ قبل.",
-    "tests/run_v197_test.js §۳ (۳ سنجه، با ابطال)."
+    "src/03_Producer.gs: gemMeter_ در geminiFetch_ (روی همان parse، خطا بلعیده)، gemUseCal_، gemUseStatus_؛ سقفِ ۱۴ روز و ۸۰۰۰ نویسه، امروز هرگز بریده نمی‌شود.",
+    "src/25_Calendar.gs calGate_ ⇒ gemUseCal_؛ src/08_Health.gs: _STATUS.gemUse و یادداشتِ روزانه.",
+    "tests/run_v199_test.js (۱۱ سنجه؛ ابطال: بی کنتور ۱.۲/۱.۳/۲.۱ می‌افتند)."
   ],
   "sourceReportIds": [],
   "answers": {

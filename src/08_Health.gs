@@ -770,6 +770,7 @@ function writeStatus_(hub, note) {
     destinations: (function () { try { return destStatus_(); } catch (e) { return null; } })(),
     facebook: (function () { try { return fbStatus_(); } catch (e) { return null; } })(),
     seriesPar: (function () { try { return seriesParStatus_(); } catch (e) { return null; } })(),
+    gemUse: (function () { try { var g = gemUseStatus_(); return { line: g.line, onAvg: g.onAvg, offAvg: g.offAvg, onDays: g.onDays, offDays: g.offDays, offPct: g.offPct, days: g.days.slice(-14) }; } catch (e) { return null; } })(),   // ۱۹.۹
     ytOwnerPrivate: (function () { try { return { ids: ytOwnerPrivList_().length, line: ytOwnerPrivLine_() }; } catch (e) { return null; } })(),
     lessonMotion: (function () { try { return lvMotionStatus_(); } catch (e) { return null; } })(),
     lessonCards: (function () { try { return lvOvStatus_(); } catch (e) { return null; } })(),
@@ -2956,6 +2957,7 @@ function healthCheck() {
   try { var clW = ytClaimWatchLine_(); if (clW && clW.line) (clW.hit.length ? problems : notes).push(clW.line); } catch (eCw) {}   // ۱۴.۱
   try { var fbS = fbStatus_(); if (fbS.on || fbS.queued) notes.push(fbS.line); } catch (eFs) {}
   try { var spS = seriesParStatus_(); if (spS.line) notes.push(spS.line); } catch (eSp) {}
+  try { var guS = gemUseStatus_(); if (guS.line) notes.push(guS.line); } catch (eGu) {}   // ۱۹.۹: کنتورِ مصرفِ جمینای، هر روز
   try { var ytOffL = ytShowsOffLine_(); if (ytOffL) notes.push(ytOffL); } catch (eYo) {}
   try { if (typeof vidLinkStatus_ === 'function') notes.push(vidLinkStatus_().line); } catch (eVl) {}
   try { if (typeof extNlmStatus_ === 'function') notes.push(extNlmStatus_().line); } catch (eXn) {}
