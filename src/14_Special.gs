@@ -2728,8 +2728,8 @@ function renderSpecialAudioStep_() {
         props_().setProperty(PK.SP_PENDING, JSON.stringify(st));
         var okMail = false;
         try { okMail = sendSpecialEmail_(meta, audioLinks, docBlob, dur, folder, tags); }
-        catch (eMa) { logLine_('ایمیل درس‌نامه ناموفق: ' + eMa.message); }
-        st.mailed = okMail ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق';
+        catch (eMa) { logLine_('ایمیل درس‌نامه ناموفق: ' + eMa.message); mailFailNote_(eMa); }
+        st.mailed = okMail ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق' + mailFailWhy_();
       } else {
         st.mailed = 'ارسال ناموفق (اجرا وسط ارسال قطع شد ' + st.mailTried + ')';
       }

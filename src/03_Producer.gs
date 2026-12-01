@@ -10470,7 +10470,7 @@ function renderAudioStep_() {
 
     if (!st.mailed) {
       var mailed = sendEpisodeEmail_(epNum, ep, allItems, cat, audioLinks, docBlob, dur, folder);
-      st.mailed = mailed ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق';
+      st.mailed = mailed ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق' + mailFailWhy_();
       props_().setProperty(PK.PENDING, JSON.stringify(st));
     }
     pod.getRange(st.podRow, 11).setValue(st.mailed);

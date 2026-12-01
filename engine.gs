@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 20.0
+ *  موتور محتوا و پادکست — نسخهٔ 20.1
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2403,7 +2403,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '20.0',
+  CODE_VERSION: '20.1',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -15515,7 +15515,7 @@ function renderAudioStep_() {
 
     if (!st.mailed) {
       var mailed = sendEpisodeEmail_(epNum, ep, allItems, cat, audioLinks, docBlob, dur, folder);
-      st.mailed = mailed ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق';
+      st.mailed = mailed ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق' + mailFailWhy_();
       props_().setProperty(PK.PENDING, JSON.stringify(st));
     }
     pod.getRange(st.podRow, 11).setValue(st.mailed);
@@ -15840,6 +15840,25 @@ function findItem_(items, id) {
   return null;
 }
 
+/* ══ «ارسال ناموفق» با علت (20.1) ══
+   ۳۰ نوامبر ایمیلِ قسمتِ ۱۱۸ِ «از همه جا» نرفت و `_STATUS` فقط «ارسال ناموفق» گفت؛
+   علت تنها در یک سطرِ سیاهه بود که فردا از `recentLog` بیرون رفته بود. هر «نشد»
+   باید علتش را همان‌جا که دیده می‌شود داشته باشد (قاعدهٔ ۱۵.۶). پس دو فرستنده
+   متنِ خطا و سهمیهٔ باقیِ MailApp را این‌جا می‌گذارند و فراخواننده کنارِ
+   «ارسال ناموفق» می‌نویسدش — همان ستونی که `lastEpisode.email` و وارسیِ سلامت می‌خوانند. */
+var MAIL_FAIL_WHY__ = '';
+function mailFailNote_(e) {
+  var why = String((e && e.message) || e || '').replace(/\s+/g, ' ').slice(0, 160);
+  try { why += ' · سهمیهٔ باقیِ ایمیلِ امروز: ' + MailApp.getRemainingDailyQuota(); } catch (eQ) {}
+  MAIL_FAIL_WHY__ = why;
+  return why;
+}
+function mailFailWhy_() {
+  var w = MAIL_FAIL_WHY__;
+  MAIL_FAIL_WHY__ = '';
+  return w ? ' — ' + w : '';
+}
+
 function sendEpisodeEmail_(epNum, ep, items, cat, audioLinks, docBlob, dur, folder) {
   try {
     var html = episodeHtml_(epNum, ep, items, cat, audioLinks);
@@ -15864,6 +15883,7 @@ function sendEpisodeEmail_(epNum, ep, items, cat, audioLinks, docBlob, dur, fold
     return true;
   } catch (e) {
     logLine_('خطای ارسال ایمیل: ' + e.message);
+    mailFailNote_(e);
     return false;
   }
 }
@@ -16054,6 +16074,7 @@ function sendSpecialEmail_(meta, audioLinks, docBlob, dur, folder, tags) {
     return true;
   } catch (e) {
     logLine_('خطای ارسال ایمیل درس‌نامه: ' + e.message);
+    mailFailNote_(e);
     return false;
   }
 }
@@ -30422,8 +30443,8 @@ function renderSpecialAudioStep_() {
         props_().setProperty(PK.SP_PENDING, JSON.stringify(st));
         var okMail = false;
         try { okMail = sendSpecialEmail_(meta, audioLinks, docBlob, dur, folder, tags); }
-        catch (eMa) { logLine_('ایمیل درس‌نامه ناموفق: ' + eMa.message); }
-        st.mailed = okMail ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق';
+        catch (eMa) { logLine_('ایمیل درس‌نامه ناموفق: ' + eMa.message); mailFailNote_(eMa); }
+        st.mailed = okMail ? 'ارسال شد ' + nowStr_() : 'ارسال ناموفق' + mailFailWhy_();
       } else {
         st.mailed = 'ارسال ناموفق (اجرا وسط ارسال قطع شد ' + st.mailTried + ')';
       }

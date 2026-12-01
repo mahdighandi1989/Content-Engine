@@ -210,6 +210,25 @@ function findItem_(items, id) {
   return null;
 }
 
+/* ══ «ارسال ناموفق» با علت (20.1) ══
+   ۳۰ نوامبر ایمیلِ قسمتِ ۱۱۸ِ «از همه جا» نرفت و `_STATUS` فقط «ارسال ناموفق» گفت؛
+   علت تنها در یک سطرِ سیاهه بود که فردا از `recentLog` بیرون رفته بود. هر «نشد»
+   باید علتش را همان‌جا که دیده می‌شود داشته باشد (قاعدهٔ ۱۵.۶). پس دو فرستنده
+   متنِ خطا و سهمیهٔ باقیِ MailApp را این‌جا می‌گذارند و فراخواننده کنارِ
+   «ارسال ناموفق» می‌نویسدش — همان ستونی که `lastEpisode.email` و وارسیِ سلامت می‌خوانند. */
+var MAIL_FAIL_WHY__ = '';
+function mailFailNote_(e) {
+  var why = String((e && e.message) || e || '').replace(/\s+/g, ' ').slice(0, 160);
+  try { why += ' · سهمیهٔ باقیِ ایمیلِ امروز: ' + MailApp.getRemainingDailyQuota(); } catch (eQ) {}
+  MAIL_FAIL_WHY__ = why;
+  return why;
+}
+function mailFailWhy_() {
+  var w = MAIL_FAIL_WHY__;
+  MAIL_FAIL_WHY__ = '';
+  return w ? ' — ' + w : '';
+}
+
 function sendEpisodeEmail_(epNum, ep, items, cat, audioLinks, docBlob, dur, folder) {
   try {
     var html = episodeHtml_(epNum, ep, items, cat, audioLinks);
@@ -234,6 +253,7 @@ function sendEpisodeEmail_(epNum, ep, items, cat, audioLinks, docBlob, dur, fold
     return true;
   } catch (e) {
     logLine_('خطای ارسال ایمیل: ' + e.message);
+    mailFailNote_(e);
     return false;
   }
 }
@@ -424,6 +444,7 @@ function sendSpecialEmail_(meta, audioLinks, docBlob, dur, folder, tags) {
     return true;
   } catch (e) {
     logLine_('خطای ارسال ایمیل درس‌نامه: ' + e.message);
+    mailFailNote_(e);
     return false;
   }
 }
