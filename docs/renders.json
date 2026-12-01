@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-30 22:57",
+ "updatedAt": "2026-12-01 05:55",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -13310,7 +13310,8 @@
     "برشِ کلیپ از آغاز: صحنهٔ 10: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 11: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 17: شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-P · صحنهٔ 20: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
     "لحظهٔ 149s: موسیقی جدا شد (46.1ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
     "لحظهٔ 437s: موسیقی جدا شد (12.7ث)؛ فقط گفتارِ کلیپ پخش می‌شود"
-   ]
+   ],
+   "pruned": "2026-12-01"
   },
   "special:120": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-120.mp4",
@@ -13386,7 +13387,8 @@
     "smoothright": 31,
     "fade": 24
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-120-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-120-cover.jpg",
+   "pruned": "2026-12-01"
   },
   "variety:117": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-117.mp4",
@@ -18954,8 +18956,8 @@
   }
  },
  "release": {
-  "assets": 807,
-  "gb": 5.92,
-  "at": "2026-11-30 22:57"
+  "assets": 805,
+  "gb": 5.83,
+  "at": "2026-12-01 05:55"
  }
 }
