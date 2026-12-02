@@ -2046,6 +2046,8 @@ function healthCheck() {
     try { st.recentLog = recentLog_(hub, 25); } catch (e3) {}
     try { st.sourceErrors = srcErrorSummary_(hub, 20); } catch (e4) {}
   }
+  /* ۲۰.۲: صورت‌حسابِ جمینای — اولِ فهرست، چون همهٔ ایرادهای دیگرِ امروز از همین می‌آیند. */
+  try { var gbl = gemBillingLine_(); if (gbl) problems.unshift(HY_ + gbl); } catch (eGb) {}
   /* ۹.۴۱: هزینهٔ نوشتنِ وضعیت — عددِ کاملِ اجرای پیشین (با نوشتنِ فایل). بیش از نیمی از شش دقیقه یعنی
      همین تابع است که سینک و وارسیِ سلامت را می‌کُشد؛ نامِ سنگین‌ترین بلوک‌ها همان‌جاست. */
   try {

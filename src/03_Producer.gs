@@ -93,6 +93,48 @@ function gemUseStatus_() {
   return out;
 }
 
+/* ══ ۲۰.۲ — «حسابِ پرداخت بدهی دارد»: کاری که فقط از صاحبِ برنامه برمی‌آید، و همان لحظه ══
+ * ۲ دسامبر هر دو پادکست ساخته نشدند: هر فراخوانِ جمینای 403 گرفت با «There are issues with your billing account, please
+ * resolve / pay your outstanding balance». موتور سه بار جبران کرد (بی‌فایده — بدهی با تلاشِ دوباره پاک نمی‌شود) و تنها شاهد
+ * یک سطر میانِ ۴۹ سطرِ ایمیلِ ۱۰ بود: «در گزارش ۸ سطر خطا ثبت شده» — بی «⟨شما⟩» و بی گفتنِ اینکه کار چیست.
+ * این تنها گلوگاهِ همهٔ فراخوان‌هاست، پس همین‌جا شناخته می‌شود: روزی یک بار تلگرام و ایمیلِ **فوری** (مثلِ پشتیبانِ
+ * شکسته — تا ۱۰ صبح نمی‌شود صبر کرد، پادکستِ ۷ صبح همین الان نیامده)، و سطرِ «⟨شما⟩» در سلامت تا ۲۴ ساعت پس از
+ * آخرین 403. هرگز فراخوان را عوض نمی‌کند و هرگز پرتاب نمی‌کند. */
+function gemBillingIs_(txt) { return /billing account|outstanding balance|BILLING_DISABLED|billing (is )?(not )?(enabled|disabled)/i.test(String(txt || '')); }
+function gemBillingLoad_() {
+  try { return JSON.parse(props_().getProperty(PK.GEM_BILLING) || '{}') || {}; } catch (e) { return {}; }
+}
+function gemBillingHit_(txt) {
+  if (!gemBillingIs_(txt)) return false;
+  var o = gemBillingLoad_(), now = nowStr_(), day = gemUseDay_();
+  var proj = (String(txt).match(/projects\/(\d+)/) || [])[1] || '';
+  if (o.day !== day) { o.first = now; o.n = 0; }
+  o.day = day; o.last = now; o.n = (Number(o.n) || 0) + 1; o.proj = proj;
+  var tell = o.told !== day;
+  if (tell) o.told = day;
+  props_().setProperty(PK.GEM_BILLING, JSON.stringify(o));
+  if (!tell) return true;
+  var msg = 'جمینای همهٔ درخواست‌ها را با 403 رد می‌کند: «حسابِ پرداختِ Google Cloud' + (proj ? ' (پروژهٔ ' + proj + ')' : '') +
+            ' بدهی یا ایراد دارد». تا تسویه نشود هیچ پادکست، تصویر یا تحلیلی ساخته نمی‌شود. کارِ شما: Google Cloud Console ⇒ ' +
+            'Billing ⇒ پرداختِ بدهی. پس از آن کاری لازم نیست — جبرانِ خودکارِ موتور قسمتِ امروز را دوباره می‌سازد.';
+  try { if (tgEnabled_()) tgSend_('⛔️ <b>صورت‌حسابِ جمینای</b>\n' + tgEsc_(msg) + '\n🕒 ' + tgEsc_(now)); } catch (e1) {}
+  try {
+    MailApp.sendEmail({ to: CFG.EMAIL_TO, subject: 'موتور محتوا — جمینای به‌خاطرِ صورت‌حساب متوقف است (کارِ شما)',
+      htmlBody: '<div dir="rtl" style="font-family:Tahoma">' + msg + '<br>🕒 ' + now + '</div>' });
+  } catch (e2) {}
+  try { logLine_('⛔ صورت‌حسابِ جمینای: ' + msg); } catch (e3) {}
+  return true;
+}
+/** سطرِ سلامت: تا ۲۴ ساعت پس از آخرین 403ِ صورت‌حساب ⇒ «⟨شما⟩»؛ وگرنه null. */
+function gemBillingLine_() {
+  var o = gemBillingLoad_();
+  if (!o.last) return null;
+  var t = new Date(String(o.last).replace(' ', 'T') + ':00').getTime();
+  if (!isFinite(t) || Date.now() - t > 24 * 3600 * 1000 + 4 * 3600 * 1000) return null;
+  return 'جمینای به‌خاطرِ صورت‌حساب متوقف است: ' + (Number(o.n) || 0) + ' درخواست امروز با 403 رد شد (از ' + o.first +
+         ' تا ' + o.last + (o.proj ? '، پروژهٔ ' + o.proj : '') + '). بدهیِ Google Cloud Billing را تسویه کنید؛ بقیه خودکار است.';
+}
+
 function geminiFetch_(url, payload) {
   var res = UrlFetchApp.fetch(url, {
     method: 'post',
@@ -102,7 +144,10 @@ function geminiFetch_(url, payload) {
   });
   var code = res.getResponseCode();
   var txt = res.getContentText();
-  if (code !== 200) throw new Error('Gemini HTTP ' + code + ': ' + txt.slice(0, 500));
+  if (code !== 200) {
+    if (code === 403) try { gemBillingHit_(txt); } catch (eB) {}
+    throw new Error('Gemini HTTP ' + code + ': ' + txt.slice(0, 500));
+  }
   // پوستهٔ پاسخ هم گاهی ناقص می‌رسد (اتصال وسط کار بریده می‌شود). بدون این
   // محافظ، خطای خامِ JSON.parse تا بالا می‌رفت و کلِ مرحله دور ریخته می‌شد —
   // همان چیزی که در قسمت اول، گزینش تحریریه‌ای را انداخت.

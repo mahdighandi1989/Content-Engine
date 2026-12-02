@@ -1,17 +1,17 @@
 {
-  "version": "20.1",
+  "version": "20.2",
   "codeFile": "engine.gs",
-  "sha256": "4e6137811b03e136832961924fb627312743e6968b6c8a0813a53feae9426947",
-  "releasedAt": "2026-12-01T08:16:08Z",
-  "summary": "«ارسال ناموفق» با علت: متنِ خطای MailApp و سهمیهٔ باقیِ امروز کنارِ وضعیتِ ایمیلِ هر دو برنامه می‌نشیند (ستونِ «ایمیل» ⇒ lastEpisode.email / special.lastMail ⇒ سطرِ سلامت). ایمیلِ قسمتِ ۱۱۸ِ «از همه جا» ۳۰ نوامبر نرفت و علتش جز در سیاهه هیچ‌جا نبود. (RPT-202611301415#1) — و run-died با شاهدِ امروز بسته شد: runs خالی، epGuard در ۴۸ ساعت هیچ کشته‌ای ندارد (درمانِ ۱۸.۱).",
+  "sha256": "9c640677e0dd8f5604b71519afca3ad08582d5c8406b4d2972a2ce596abee6aa",
+  "releasedAt": "2026-12-02T08:15:28Z",
+  "summary": "«صورت‌حسابِ جمینای»: 403ِ billing account / outstanding balance در geminiFetch_ شناخته می‌شود — روزی یک تلگرام و ایمیلِ فوری با «کارِ شما»، و سطرِ «⟨شما⟩» اولِ فهرستِ سلامت تا ۲۴ ساعت پس از آخرین 403. ۲ دسامبر هر دو پادکست به همین علت نیامدند و تنها شاهد یک سطرِ گم در ایمیلِ ۱۰ بود.",
   "fixes": [
-    "src/04_Mailer.gs: mailFailNote_ در catchِ sendEpisodeEmail_ و sendSpecialEmail_ (متنِ خطا + MailApp.getRemainingDailyQuota)، mailFailWhy_ یک‌بارمصرف.",
-    "src/03_Producer.gs و src/14_Special.gs: 'ارسال ناموفق' + mailFailWhy_().",
-    "tests/run_v201_test.js: هر دو فرستنده با MailAppی که خطا می‌دهد اجرا می‌شوند."
+    "src/03_Producer.gs: gemBillingIs_/gemBillingHit_/gemBillingLine_؛ geminiFetch_ روی 403 gemBillingHit_ را صدا می‌زند (خطا مثلِ قبل پرتاب می‌شود).",
+    "src/08_Health.gs: سطرِ ⟨شما⟩ِ صورت‌حساب اولِ problems.",
+    "src/00_Config.gs: PK.GEM_BILLING، CODE_VERSION 20.2.",
+    "tests/run_v202_test.js: همان متنِ واقعیِ 403ِ گوگل از راهِ geminiFetch_."
   ],
   "sourceReportIds": [
-    "RPT-202611301415#1",
-    "ENG-20261003-1008#run-died"
+    "MON-20261202#gem-billing"
   ],
   "answers": {
     "18.8": [
@@ -34,6 +34,9 @@
     "20.1": [
       "RPT-202611301415#1",
       "run-died"
+    ],
+    "20.2": [
+      "gem-billing"
     ]
   },
   "promptImpact": []
