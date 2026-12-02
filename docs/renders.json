@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-01 22:48",
+ "updatedAt": "2026-12-02 21:58",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -13530,7 +13530,8 @@
     "صحنهٔ 25: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 27: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 30: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
-   ]
+   ],
+   "pruned": "2026-12-02"
   },
   "special:121": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-121.mp4",
@@ -13606,7 +13607,8 @@
     "smoothright": 37,
     "fade": 29
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-121-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-121-cover.jpg",
+   "pruned": "2026-12-02"
   },
   "variety:118": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-118.mp4",
@@ -13733,7 +13735,8 @@
     "صحنهٔ 13: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 15: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 18: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
-   ]
+   ],
+   "pruned": "2026-12-02"
   },
   "special:122": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-122.mp4",
@@ -13807,7 +13810,8 @@
     "smoothright": 27,
     "fade": 22
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-122-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-122-cover.jpg",
+   "pruned": "2026-12-02"
   }
  },
  "art": {
@@ -15596,7 +15600,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 36,
-   "at": "2026-11-04 09:49"
+   "at": "2026-11-04 09:49",
+   "pruned": "2026-12-02"
   },
   "ig:special:59.2": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-59-2.mp4",
@@ -15628,7 +15633,8 @@
    "imgs": 3,
    "segs": 3,
    "subs": 35,
-   "at": "2026-11-05 10:00"
+   "at": "2026-11-05 10:00",
+   "pruned": "2026-12-02"
   },
   "ig:special:60.2": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-60-2.mp4",
@@ -18978,8 +18984,8 @@
   }
  },
  "release": {
-  "assets": 803,
-  "gb": 5.77,
-  "at": "2026-12-01 22:48"
+  "assets": 793,
+  "gb": 5.54,
+  "at": "2026-12-02 21:58"
  }
 }
