@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03 09:20",
+ "updatedAt": "2026-12-03 11:25",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -8965,10 +8965,10 @@
   },
   "variety:98": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-98.mp4",
-   "bytes": 42204904,
+   "bytes": 42267125,
    "parts": 1,
-   "at": "2026-11-29 15:19",
-   "replace": "qa-19.5",
+   "at": "2026-12-03 11:19",
+   "replace": "r2-20.3",
    "mode": "media",
    "media": {
     "clips": 9,
@@ -8978,7 +8978,7 @@
     "failed": 0,
     "why": [
      "صحنهٔ 6: گفتاری در کلیپ شنیده نشد",
-     "صحنهٔ 24: شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-C"
+     "صحنهٔ 24: شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-5"
     ],
     "layouts": {
      "fill": 13,
@@ -9005,15 +9005,15 @@
      "made": 1,
      "why": [
       "59s: عبارت در کلیپ پیدا نشد (گفتاری در کلیپ شنیده نشد)",
-      "401s: عبارت در کلیپ پیدا نشد (شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-C)"
+      "401s: عبارت در کلیپ پیدا نشد (شنیدن نشد: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', '/tmp/yt-5)"
      ],
      "separated": 1,
      "sec": 37,
      "fallback": 1
     },
     "fit": {
-     "mb": 40.2,
-     "was": 84.3,
+     "mb": 40.3,
+     "was": 85.2,
      "how": "بازکدگذاری"
     }
    },
@@ -9029,17 +9029,18 @@
    "seconds": 610,
    "qa": {
     "n": 32,
-    "matched": 29,
+    "matched": 30,
     "miss": [
      14,
      30
     ],
-    "blank": [
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0.1,
+    "darkSrc": [
      10
     ],
-    "ok": false,
-    "why": "1 قابِ خالی (صحنهٔ 10)",
-    "durDiff": 0.1,
     "sync": {
      "n": 3,
      "ok": true,
@@ -9047,10 +9048,10 @@
       {
        "n": 13,
        "t": 197.4,
-       "own": 0.61,
+       "own": 0.57,
        "nb": 0.17,
        "ok": true,
-       "heard": "تصوری از یک پوست آموزشی در شبکاهای اجتمایی با این انوان در آرشی وزد.  رئیس اوپن ای آی بهترین روش برای ساخت پرامپ ترف"
+       "heard": "تصوری از یک پوست آموزشی در شبکاهای اجتمایی با این انوان در آرشی وزد.  رئیس اوپن ای آی بحترین روش برای ساخت پرامپ ترف"
       },
       {
        "n": 24,
@@ -9066,7 +9067,7 @@
        "own": 0.35,
        "nb": 0.18,
        "ok": true,
-       "heard": "که دستیار هاشم اصنوی در نرمفسار وورد مطنتولید و ترجمی می کند.  و عبزار پر پلکسیتی فورمولهای تحلیل دا..."
+       "heard": "که دستیار هوشم اصنوی در نرمفسار وورد مطنتولید و ترجمی می کند.  و عبزار پر پلکسیتی فورمولهای تحلیل دا..."
       }
      ],
      "why": "",
@@ -18101,6 +18102,38 @@
    "segs": 4,
    "subs": 35,
    "at": "2026-11-30 11:30"
+  },
+  "ig:special:123": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123-cover.jpg",
+   "sig": "cf6d7f9d6d75",
+   "seconds": 73.8,
+   "bytes": 17002088,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123-short.mp4",
+   "shortSeconds": 69.9,
+   "align": "faster-whisper",
+   "phrases": 42,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 38,
+   "at": "2026-12-03 11:22"
+  },
+  "ig:special:123.2": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123-2.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123-2-cover.jpg",
+   "sig": "59a25f6d7429",
+   "seconds": 79,
+   "bytes": 17541976,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-123-2-short.mp4",
+   "shortSeconds": 75.1,
+   "align": "faster-whisper",
+   "phrases": 43,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 39,
+   "at": "2026-12-03 11:25"
   }
  },
  "musicPrev": {
@@ -19231,8 +19264,8 @@
   }
  },
  "release": {
-  "assets": 795,
-  "gb": 5.6,
-  "at": "2026-12-03 09:20"
+  "assets": 801,
+  "gb": 5.66,
+  "at": "2026-12-03 11:25"
  }
 }
