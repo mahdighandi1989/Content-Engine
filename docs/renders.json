@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03 08:06",
+ "updatedAt": "2026-12-03 09:20",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -13888,6 +13888,171 @@
     "fade": 21
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-123-cover.jpg"
+  },
+  "variety:119": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-119.mp4",
+   "bytes": 41960496,
+   "parts": 1,
+   "at": "2026-12-03 09:20",
+   "mode": "media",
+   "media": {
+    "clips": 14,
+    "photos": 10,
+    "found": 5,
+    "notFound": 0,
+    "failed": 0,
+    "why": [
+     "صحنهٔ 9: تکهٔ برگزیده 31٪ تیره بود ⇒ از ثانیهٔ 96.5",
+     "صحنهٔ 11: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
+     "صحنهٔ 14: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)"
+    ],
+    "layouts": {
+     "fill": 10,
+     "left": 7,
+     "right": 3,
+     "center": 4
+    },
+    "teaserTiles": 5,
+    "teaserSec": 52.6,
+    "cropped": 21,
+    "teaser": 5,
+    "tailCut": 10,
+    "cardFlat": 3,
+    "darkMoved": 1,
+    "filled": 5,
+    "filledSec": 118,
+    "replayed": 2,
+    "cardMoving": 5,
+    "cardOwn": 5,
+    "cards": 5,
+    "cardTrim": 1,
+    "moments": {
+     "asked": 5,
+     "placed": 5,
+     "made": 3,
+     "why": [
+      "206s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 14٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 14٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا",
+      "455s: عبارت در کلیپ پیدا نشد (گفتاری در کلیپ شنیده نشد)"
+     ],
+     "separated": 3,
+     "replaced": 3,
+     "sec": 122,
+     "music": 1,
+     "whole": 1,
+     "fallback": 1
+    },
+    "fit": {
+     "mb": 40,
+     "was": 81.8,
+     "how": "بازکدگذاری"
+    }
+   },
+   "inserts": [
+    {
+     "at": 65.9,
+     "d": 33.3,
+     "cut": 73.6
+    },
+    {
+     "at": 274,
+     "d": 55.1,
+     "cut": 64.2
+    },
+    {
+     "at": 375.4,
+     "d": 34,
+     "cut": 47
+    }
+   ],
+   "scenes": 29,
+   "want": 29,
+   "snapped": 22,
+   "seconds": 638,
+   "qa": {
+    "n": 29,
+    "matched": 29,
+    "miss": [],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 10,
+       "t": 140.3,
+       "own": 0.45,
+       "nb": 0.25,
+       "ok": true,
+       "heard": "در باری محاوصبی فاوصلی روی اعداود  ویدیوی دیار مفقوم قدر مطلق را اختلاف و فاوصل معرفی می کند  مثلا اختلاف سن بستوشی"
+      },
+      {
+       "n": 14,
+       "t": 261.8,
+       "own": 0.56,
+       "nb": 0.17,
+       "ok": true,
+       "heard": "و افصایش سن حس می کنیم زمان سری ترمی گزرد.  گوینده برای اسباط ریازی حس گزر زمان را با کسرها بایان می."
+      },
+      {
+       "n": 17,
+       "t": 344.2,
+       "own": 0.29,
+       "nb": 0.14,
+       "ok": true,
+       "heard": "بیدیوی در باری نظریی گراف گویند با اددعای شگیفتنگیز میگوید  در دنیای با هودود 8 ملیارد آدم"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    },
+    "freeze": [],
+    "clipSound": {
+     "clips": 14,
+     "asked": 5,
+     "made": 3,
+     "heard": 3,
+     "quiet": [],
+     "why": ""
+    }
+   },
+   "ov": {
+    "asked": 10,
+    "placed": 10,
+    "busy": 0,
+    "failed": 0,
+    "kinds": {
+     "points": 8,
+     "headline": 2
+    },
+    "forced": 4
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "clip": {
+    "asked": 29,
+    "used": 29,
+    "why": []
+   },
+   "xf": {
+    "circleopen": 3,
+    "dissolve": 12,
+    "smoothright": 2,
+    "wiperight": 3,
+    "zoomin": 2,
+    "radial": 2,
+    "fade": 2
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-119-cover.jpg",
+   "notes": [
+    "صحنهٔ 8: زمینهٔ کارت یکدست بود (sd 1.6) ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 18: زمینهٔ کارت یکدست بود (sd 1.6) ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 20: زمینهٔ کارت یکدست بود (sd 1.6) ⇒ خودِ عکس، کنارِ کارت",
+    "برشِ کلیپ از آغاز: صحنهٔ 9: تکهٔ برگزیده 31٪ تیره بود ⇒ از ثانیهٔ 96.5 · صحنهٔ 11: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 14: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
+    "لحظهٔ 66s: موسیقی جدا شد (32.8ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
+    "لحظهٔ 274s: موسیقی جدا شد (24.7ث)؛ فقط گفتارِ کلیپ پخش می‌شود"
+   ]
   }
  },
  "art": {
@@ -15693,7 +15858,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 34,
-   "at": "2026-11-04 17:36"
+   "at": "2026-11-04 17:36",
+   "pruned": "2026-12-03"
   },
   "ig:special:60": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-60.mp4",
@@ -19065,8 +19231,8 @@
   }
  },
  "release": {
-  "assets": 796,
-  "gb": 5.58,
-  "at": "2026-12-03 08:06"
+  "assets": 795,
+  "gb": 5.6,
+  "at": "2026-12-03 09:20"
  }
 }
