@@ -637,7 +637,8 @@ function build(it, ctx) {
            کارت، کوتاه و نرم (توانِ سه)؛ مرحله‌ها فقط محو می‌شوند — حرکتِ دوم روی همان
            کارت شلوغی است. */
         const o = ovFile[gk];
-        const Wn = OVL.windowOf(x.d, OVL.OV.fadeIn + sh, (o.stages || []).length);
+        /* ۲۰.۳: صحنهٔ کارتِ حالتِ رسانه (`ctx.cards`) ⇒ کارت تا پایانِ صحنه؛ زیرش فقط محو است، نه نقاشی. */
+        const Wn = OVL.windowOf(x.d, OVL.OV.fadeIn + sh, (o.stages || []).length, !!(ctx.cards && ctx.cards[String(s.n)]));
         a.push('-loop', '1', '-framerate', String(SK.fps), '-t', clip.toFixed(3), '-i', o.file);
         const io = inIdx++;
         f.push('[' + io + ':v]format=rgba,fade=t=in:st=' + Wn.st.toFixed(2) + ':d=' + OVL.OV.fade +
@@ -862,8 +863,22 @@ function qa(ff, dest, tl, durSec) {
         if (f2 && sd(f2) >= SK.qaBlankSd) { fr = f2; break; }
       }
     }
+    let rf = src[keyOf(x)];
+    /* ۲۰.۳ — «۱ قابِ خالی (صحنهٔ ۱۰)»ِ variety:98، دو ساختِ پیاپی: لحظهٔ سنجشِ صریحِ کلیپ (`qt`/`refT`) درست روی ثانیه‌ای افتاد
+       که **خودِ کلیپِ منبع** سیاه بود (۱۵۱٫۰ث: گوشیِ «Recommended for You» از سیاهی وارد می‌شود). خروجی وفادار بود، سنجه «خالی»
+       خواند، و چون همان کلیپ هر بار همان‌جا سیاه است، هیچ ساختِ دوباره‌ای درمانش نمی‌کرد — ۱۶ روز Unlisted. پس وقتی **مرجعِ همان
+       لحظه هم** زیرِ آستانه است، تیرگی مالِ منبع است: سنجه چند دهم ثانیه آن‌سوتر، روی خروجی **و** مرجع با هم، دوباره نگاه
+       می‌کند. خروجیِ سیاه با مرجعِ روشن همچنان «خالی» است (۱۲.۵-ب). */
+    if ((!fr || sd(fr) < SK.qaBlankSd) && x.qt !== undefined && x.ref && x.refT !== undefined && sd(rf) < SK.qaBlankSd) {
+      for (const dt of [0.6, -0.6, 1.2, -1.2]) {
+        const q2 = x.qt + dt, r2t = x.refT + dt;
+        if (q2 < 0.2 || q2 > x.d - 0.2 || r2t < 0) continue;
+        const f2 = gray(ff, dest, x.t0 + q2), r2 = gray(ff, x.ref, r2t);
+        if (f2 && sd(f2) >= SK.qaBlankSd && r2 && sd(r2) >= SK.qaBlankSd) { fr = f2; rf = r2; out.darkSrc = (out.darkSrc || []).concat([x.n]); break; }
+      }
+    }
     if (!fr || sd(fr) < SK.qaBlankSd) { out.blank.push(x.n); continue; }
-    const own = mad(fr, src[keyOf(x)]);
+    const own = mad(fr, rf);
     let ok = own <= SK.qaMad;
     for (const j of [k - 1, k + 1]) {
       if (j < 0 || j >= tl.length || tl[j].img === x.img) continue;

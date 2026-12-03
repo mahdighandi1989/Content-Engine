@@ -1,17 +1,20 @@
 {
-  "version": "20.2",
+  "version": "20.3",
   "codeFile": "engine.gs",
-  "sha256": "9c640677e0dd8f5604b71519afca3ad08582d5c8406b4d2972a2ce596abee6aa",
-  "releasedAt": "2026-12-02T08:15:28Z",
-  "summary": "«صورت‌حسابِ جمینای»: 403ِ billing account / outstanding balance در geminiFetch_ شناخته می‌شود — روزی یک تلگرام و ایمیلِ فوری با «کارِ شما»، و سطرِ «⟨شما⟩» اولِ فهرستِ سلامت تا ۲۴ ساعت پس از آخرین 403. ۲ دسامبر هر دو پادکست به همین علت نیامدند و تنها شاهد یک سطرِ گم در ایمیلِ ۱۰ بود.",
+  "sha256": "422c0c5315f8115cd8123ff16596ed8a8ebfac2b5cd002a30927d0369a1010c4",
+  "releasedAt": "2026-12-03T08:21:22Z",
+  "summary": "«ویدئو در انتظارِ وارسی، ۱۶ روز» (variety:98): سنجهٔ رانر تیرگیِ خودِ کلیپِ منبع را «قابِ خالی» نمی‌خواند؛ کارتِ حالتِ رسانه تا پایانِ صحنه می‌ماند (نه ۶ ثانیه و بعد ۳۵ ثانیه فقط پس‌زمینهٔ تار)؛ و جایگزینیِ دوم روی جایگزینی‌ای که در «swap» مانده، ویدئوی عمومیِ واقعی را به ارث می‌برد و تازهٔ ردشده را در پایان خصوصی می‌کند.",
   "fixes": [
-    "src/03_Producer.gs: gemBillingIs_/gemBillingHit_/gemBillingLine_؛ geminiFetch_ روی 403 gemBillingHit_ را صدا می‌زند (خطا مثلِ قبل پرتاب می‌شود).",
-    "src/08_Health.gs: سطرِ ⟨شما⟩ِ صورت‌حساب اولِ problems.",
-    "src/00_Config.gs: PK.GEM_BILLING، CODE_VERSION 20.2.",
-    "tests/run_v202_test.js: همان متنِ واقعیِ 403ِ گوگل از راهِ geminiFetch_."
+    "tools/scenekit.js qa(): لحظهٔ سنجشِ صریحِ کلیپ که مرجعش هم تیره است ⇒ ±۰٫۶/۱٫۲ث روی خروجی و مرجع با هم؛ خروجیِ سیاه با مرجعِ روشن همچنان «خالی» (out.darkSrc).",
+    "tools/overlay.js windowOf(…, whole) + tools/scenekit.js + tools/render.js (prepMedia ⇒ cards): کارتِ صحنهٔ «کارت»ِ حالتِ رسانه تا d−۰٫۷.",
+    "src/27_YouTube.gs ytReplaceTick_: carryOld/staleVid — tagِ تازه روی swapِ گیرکرده، oldVid = عمومیِ واقعی؛ build منتظرِ آپلودِ تازه (نه staleVid)؛ پایان staleVid را هم خصوصی و از پلی‌لیست بیرون می‌کند (پاک هرگز).",
+    "docs/yt-replace.json: variety:98 ⇒ r2-20.3.",
+    "tests/run_v203_test.js (fixture: ۳٫۵ ثانیه از خودِ variety-98.mp4، ۱۴۹٫۵–۱۵۳ث)؛ بدهیِ منو: runBackupNow (۵ شاخه) پرداخت شد.",
+    "src/00_Config.gs: CODE_VERSION 20.3."
   ],
   "sourceReportIds": [
-    "MON-20261202#gem-billing"
+    "ENG-20261119-1008#chronic-d738029d",
+    "MON-20261203#vm-card-blur"
   ],
   "answers": {
     "18.8": [
@@ -37,6 +40,10 @@
     ],
     "20.2": [
       "gem-billing"
+    ],
+    "20.3": [
+      "chronic-d738029d",
+      "vm-card-blur"
     ]
   },
   "promptImpact": []

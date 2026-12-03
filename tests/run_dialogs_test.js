@@ -357,7 +357,7 @@ console.log('\n══ ۷) دفترِ بدهی — کدام گزینهٔ منو �
    توجیه می‌کند، نه اینکه کد بی‌صدا از کنارش رد شود. */
 const MENU_DEBT = [
   'checkSources', 'fullRebuild', 'refreshModels',
-  'runAuditSourceScripts', 'runBackupNow', 'runBlockVoice',
+  'runAuditSourceScripts', 'runBlockVoice',   // runBackupNow پرداخت شد (۲۰.۳)
   'runContentAudit', 'runContentSearch', 'runEmbedBuild',
   'runEmbedRebuild', 'runEmbedSelfTest', 'runIngestReports',
   'runInstallSourceUpdates', 'runJudgeSeries', 'runLocalJudgeAll',

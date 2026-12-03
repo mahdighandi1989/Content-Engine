@@ -745,7 +745,7 @@ function brandMarkSave(lg) {
 function prepMedia(it, scenes, dir, notes, placed) {
   const MKIT = require('./mediakit.js');
   const FF = ffmpegExe();
-  const got = {}, imgs = {}, clips = {}, full = {};
+  const got = {}, imgs = {}, clips = {}, full = {}, cardSc = {};
   const st = { clips: 0, photos: 0, found: 0, notFound: 0, failed: 0, why: [] };
   const fileOf = url => {
     if (got[url] !== undefined) return got[url];
@@ -896,7 +896,7 @@ function prepMedia(it, scenes, dir, notes, placed) {
         }
         if (isCard && bgv) st.cardMoving = (st.cardMoving || 0) + 1;
         if (isCard && srcImg !== g.file) st.cardOwn = (st.cardOwn || 0) + 1;
-        if (pc.kind === 'card') st.cards = (st.cards || 0) + 1;
+        if (pc.kind === 'card') { st.cards = (st.cards || 0) + 1; cardSc[String(s.n)] = true; }
         clips[String(s.n)] = pc.file; imgs[String(s.n)] = pc.still; full[String(s.n)] = true;
         st.layouts[pc.kind === 'scroll' ? 'scroll' : pc.layout] = (st.layouts[pc.kind === 'scroll' ? 'scroll' : pc.layout] || 0) + 1;
         if (pc.box) st.cropped = (st.cropped || 0) + 1;
@@ -961,7 +961,7 @@ function prepMedia(it, scenes, dir, notes, placed) {
     }
   });
   if (st.why.length) notes.push('برشِ کلیپ از آغاز: ' + st.why.slice(0, 4).join(' · '));
-  return { imgs: imgs, clips: clips, full: full, got: got, heard: heard, moCut: moCut, stat: st };
+  return { imgs: imgs, clips: clips, full: full, cards: cardSc, got: got, heard: heard, moCut: moCut, stat: st };
 }
 
 /**
@@ -1200,7 +1200,7 @@ function buildScenesVideo(it, scenes, wav, durSec, dest, dir, notes) {
   const moSec = mp ? mp.moCut.filter(c => c.ok).reduce((p, c) => p + (Number(c.len) || 0), 0) : 0;
   const r = SKIT.build(it, { ff: ffmpegExe(), ffRun: ff, exe: exe, wav: wav, durSec: durSec, vmaxSec: durSec + moSec, genre: String(it.genre || ''),
                              dest: dest, dir: dir, imgs: imgs, clips: clips, mark: mark, notes: notes,
-                             full: mp ? mp.full : null,
+                             full: mp ? mp.full : null, cards: mp ? mp.cards : null,
                              kf: mp ? mp.moCut.filter(c => c.ok).map(c => c.m.at) : [],
                              keepSilent: !!(mp && mp.moCut.some(c => c.ok)) });
   stage('سنجشِ قاب‌ها');

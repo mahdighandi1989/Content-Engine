@@ -606,10 +606,18 @@ function render(ctx, ov, img, n, avoid, opt) {
  * دوباره مالِ بیننده است. مرحله‌ها با فاصلهٔ برابر درونِ همان پنجره می‌آیند.
  * @return {{st:number, end:number, at:number[]}}
  */
-function windowOf(d, from, nStages) {
+function windowOf(d, from, nStages, whole) {
   const st = Math.max(0, from);
   const want = Math.max(OV.showMin, OV.showBase + OV.showPer * nStages);
   const end = Math.max(st + 1.2, Math.min(d - 0.7, st + want));
+  /* ۲۰.۳ — `whole`: صحنهٔ «کارت» در حالتِ رسانه (کارت روی محوِ کلیپِ پیشین، mediakit.photoClip) نقاشی‌ای ندارد که پس از
+     رفتنِ کارت «دوباره مالِ بیننده» شود؛ پس از پنجرهٔ بالا فقط همان محو می‌مانْد. variety:98 (۴۱۵–۴۶۱ث): کارت ۶ ثانیه آمد و
+     رفت و ~۳۵ ثانیه «فقط پس‌زمینهٔ تار» ماند — همان چیزی که ناظر ۲۹ نوامبر با چشم دید. آهنگِ مرحله‌ها همان پنجرهٔ خواندن
+     است؛ فقط کارت تا پایانِ صحنه می‌ماند. */
+  if (whole) {
+    const w = windowOf(d, from, nStages, false);
+    return { st: w.st, end: Math.round(Math.max(w.end, d - 0.7) * 100) / 100, at: w.at };
+  }
   /* سطرِ اول درست پس از نشستنِ کارت می‌آید — کارتِ خالی که دو ثانیه منتظر بماند، قابِ
      بی‌معناست (نخستین ساختِ واقعی نشانش داد) — و آخری پیش از دُمِ پنجره. */
   const first = st + OV.slide + 0.35, last = Math.max(first, end - OV.showTail);

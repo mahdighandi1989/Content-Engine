@@ -11512,6 +11512,12 @@ function ytReplaceTick_(budgetMs, hubIn) {
       if (cur.tag !== tag) {
         // ── آغاز: قبلی کنار، صحنه‌ها آماده، صف ──
         var rec = getPub()[showK + ':' + ep];
+        /* ۲۰.۳ — tagِ تازه روی جایگزینی‌ای که در «swap» مانده (variety:98: ۱۶ روز «منتظرِ عمومی‌شدنِ تازه»): نسخهٔ تازهٔ قبلی
+           از سنجش رد شده و هرگز عمومی نشد، ولی دفترِ انتشار حالا **آن** را «منتشرشده» می‌داند. اگر `oldVid` از آن خوانده شود،
+           جایگزینیِ دوم ویدئوی Unlistedِ خودمان را خصوصی می‌کند و ویدئوی عمومیِ واقعی (`cur.oldVid`) برای همیشه در پلی‌لیست
+           کنارِ تازه می‌مانَد — دوتایی. پس عمومیِ واقعی به ارث می‌رسد، و تازهٔ ردشده `staleVid` می‌شود که پایانِ کار آن را هم
+           خصوصی و از پلی‌لیست بیرون می‌کند (پاک هرگز). */
+        var carryOld = (cur.phase === 'swap' && cur.oldVid && cur.newVid && rec && rec.videoId === cur.newVid) ? String(cur.oldVid) : '';
         if (!rec || !rec.videoId) {
           st[key] = { tag: tag, phase: 'skip', at: nowStr_(), notPub: true,
                       why: 'این قسمت هنوز منتشر نشده؛ انتشارِ عادی همان ویدئوی تازه را می‌سازد' };
@@ -11568,16 +11574,19 @@ function ytReplaceTick_(budgetMs, hubIn) {
         dl.push({ key: showK + ':' + ep, show: showK, ep: String(ep), folderId: folderId,
                   seriesKey: sKey, seriesName: String(rec.series || ''), replace: tag, at: nowStr_() });
         ytDueSave_(ytDueOrder_(dl));
-        st[key] = { tag: tag, phase: 'build', at: nowStr_(), oldVid: rec.videoId, oldUrl: String(rec.url || ''),
+        st[key] = { tag: tag, phase: 'build', at: nowStr_(), oldVid: carryOld || rec.videoId,
+                    oldUrl: carryOld ? String(cur.oldUrl || '') : String(rec.url || ''),
+                    staleVid: carryOld ? String(cur.newVid) : '',
                     folderId: folderId, seriesKey: sKey, tries: 0, aside: aside, why: list[key].why || '' };
         changed = true; out.prepped++;
         logLine_('جایگزینیِ ویدئوی ' + key + ' آغاز شد: ' + aside + ' ویدئوی قبلی به «پیشین» رفت' +
-                 (scNote ? '؛ ' + scNote : '') + '؛ قبلی (' + rec.videoId + ') تا عمومی‌شدنِ تازه سرِ جایش است.');
+                 (scNote ? '؛ ' + scNote : '') + '؛ قبلی (' + (carryOld || rec.videoId) + ') تا عمومی‌شدنِ تازه سرِ جایش است' +
+                 (carryOld ? '؛ تازهٔ ردشدهٔ دورِ پیش (' + cur.newVid + ') در پایان خصوصی می‌شود' : '') + '.');
         continue;
       }
       if (cur.phase === 'build') {
         var rec2 = getPub()[showK + ':' + ep] || {};
-        if (rec2.videoId && rec2.videoId !== cur.oldVid) {
+        if (rec2.videoId && rec2.videoId !== cur.oldVid && rec2.videoId !== String(cur.staleVid || '')) {
           cur.newVid = rec2.videoId; cur.newUrl = String(rec2.url || ''); cur.phase = 'swap'; cur.upAt = nowStr_();
           changed = true;
         } else {
@@ -11614,13 +11623,20 @@ function ytReplaceTick_(budgetMs, hubIn) {
           if (!Object.prototype.hasOwnProperty.call(pmap, pk) || !(pmap[pk] || {}).id) continue;
           var its = ytPlItems_(pmap[pk].id);
           for (var q = 0; q < its.length; q++) {
-            if (its[q].videoId !== cur.oldVid) continue;
+            if (its[q].videoId !== cur.oldVid && !(cur.staleVid && its[q].videoId === cur.staleVid)) continue;
             if (!ytQuotaTake_(YT_COST.itemsDelete, false)) break;
             yt.PlaylistItems.remove(its[q].id); pulled++;
           }
         }
         if (!ytQuotaTake_(YT_COST.videosUpdate, false)) { cur.why = 'سهمیهٔ امروز برای خصوصی‌کردنِ قبلی نماند'; st[key] = cur; changed = true; continue; }
         yt.Videos.update({ id: cur.oldVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+        /* ۲۰.۳: تازهٔ ردشدهٔ دورِ پیش (هرگز عمومی نشد) هم خصوصی — نه پاک. سهمیه نماند ⇒ فقط گفته می‌شود؛ Unlisted است و دیده نمی‌شود. */
+        if (cur.staleVid) {
+          if (ytQuotaTake_(YT_COST.videosUpdate, false)) {
+            try { yt.Videos.update({ id: cur.staleVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status'); cur.staleDone = true; }
+            catch (eSv) { cur.staleWhy = String(eSv.message).slice(0, 100); }
+          } else cur.staleWhy = 'سهمیه نماند';
+        }
         cur.phase = 'done'; cur.doneAt = nowStr_(); cur.pulled = pulled; cur.why = '';
         st[key] = cur; changed = true; out.swapped++;
         ytPlOrderDirty_();
