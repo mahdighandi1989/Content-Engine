@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-02 22:43",
+ "updatedAt": "2026-12-03 08:06",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -13812,6 +13812,82 @@
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-122-cover.jpg",
    "pruned": "2026-12-02"
+  },
+  "special:123": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-123.mp4",
+   "bytes": 44888277,
+   "parts": 2,
+   "at": "2026-12-03 08:06",
+   "mode": "scenes",
+   "scenes": 54,
+   "want": 54,
+   "snapped": 44,
+   "seconds": 1354,
+   "qa": {
+    "n": 54,
+    "matched": 50,
+    "miss": [
+     4,
+     8,
+     15,
+     52
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 14,
+       "t": 328.4,
+       "own": 0.47,
+       "nb": 0.27,
+       "ok": true,
+       "heard": "اگر اصول موزوه و قزایی مو این برقرار باشند، انگاه مجموء زواییی مسلس 180 درجه است،"
+      },
+      {
+       "n": 28,
+       "t": 674.1,
+       "own": 0.5,
+       "nb": 0.22,
+       "ok": true,
+       "heard": "چه ثابت شود این است. اگر حندسی اقلیدوسی سازگار باشد, حندسی لوبا چفسکی هم سازگار است.  سازگاری در اینجا نیس بیس."
+      },
+      {
+       "n": 41,
+       "t": 989,
+       "own": 0.56,
+       "nb": 0.11,
+       "ok": true,
+       "heard": "و بزاره ای چون مجموء زواییی موصللس 180 درج است و سایر قزایی مشتق نسبت به اصول پیشین خود ضروری."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 20,
+    "placed": 11,
+    "busy": 9,
+    "failed": 0,
+    "kinds": {
+     "headline": 3,
+     "points": 5,
+     "quote": 1,
+     "compare": 2
+    }
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 46,
+   "xf": {
+    "smoothright": 27,
+    "fade": 21
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-123-cover.jpg"
   }
  },
  "art": {
@@ -18989,8 +19065,8 @@
   }
  },
  "release": {
-  "assets": 794,
-  "gb": 5.54,
-  "at": "2026-12-02 22:43"
+  "assets": 796,
+  "gb": 5.58,
+  "at": "2026-12-03 08:06"
  }
 }
