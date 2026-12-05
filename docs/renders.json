@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-05 08:37",
+ "updatedAt": "2026-12-05 10:33",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -18232,6 +18232,22 @@
    "segs": 5,
    "subs": 35,
    "at": "2026-12-05 08:37"
+  },
+  "ig:special:124.2": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-124-2.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-124-2-cover.jpg",
+   "sig": "dd4ec646b9fb",
+   "seconds": 65.5,
+   "bytes": 15061097,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-124-2-short.mp4",
+   "shortSeconds": 61.7,
+   "align": "faster-whisper",
+   "phrases": 41,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 38,
+   "at": "2026-12-05 10:33"
   }
  },
  "musicPrev": {
@@ -19362,8 +19378,8 @@
   }
  },
  "release": {
-  "assets": 794,
-  "gb": 5.63,
-  "at": "2026-12-05 08:37"
+  "assets": 797,
+  "gb": 5.66,
+  "at": "2026-12-05 10:33"
  }
 }
