@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04 19:28",
+ "updatedAt": "2026-12-05 06:09",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14054,6 +14054,84 @@
     "لحظهٔ 66s: موسیقی جدا شد (32.8ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
     "لحظهٔ 274s: موسیقی جدا شد (24.7ث)؛ فقط گفتارِ کلیپ پخش می‌شود"
    ]
+  },
+  "special:124": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-124.mp4",
+   "bytes": 45444263,
+   "parts": 2,
+   "at": "2026-12-05 06:09",
+   "mode": "scenes",
+   "scenes": 61,
+   "want": 61,
+   "snapped": 47,
+   "seconds": 1271,
+   "qa": {
+    "n": 61,
+    "matched": 56,
+    "miss": [
+     4,
+     8,
+     39,
+     43,
+     50
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 16,
+       "t": 334.1,
+       "own": 0.23,
+       "nb": 0.08,
+       "ok": true,
+       "heard": "ان سی ابارتند از اصل حوییت، اصل امتنا اتناغوز و اصل تردش اقصالس یا ارتفاو نقیزین."
+      },
+      {
+       "n": 31,
+       "t": 613.6,
+       "own": 0.31,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "دوزارهای منتقی بر هرچه بتحوان در بار اشسوخن گوفت سیدق می کنند.  کمیتها، کیفیتها، جانواران، گیاهان"
+      },
+      {
+       "n": 46,
+       "t": 912.3,
+       "own": 0.2,
+       "nb": 0.1,
+       "ok": true,
+       "heard": "وزندی قضایی مقنها هستند  نوازگان  وازه ها جوملات رامی سازند  و جوملات قضایی"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 24,
+    "placed": 15,
+    "busy": 9,
+    "failed": 0,
+    "kinds": {
+     "points": 7,
+     "quote": 2,
+     "steps": 2,
+     "headline": 3,
+     "compare": 1
+    }
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 55,
+   "xf": {
+    "smoothright": 30,
+    "fade": 24
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-124-cover.jpg"
   }
  },
  "art": {
@@ -19267,8 +19345,8 @@
   }
  },
  "release": {
-  "assets": 792,
-  "gb": 5.58,
-  "at": "2026-12-04 19:28"
+  "assets": 794,
+  "gb": 5.63,
+  "at": "2026-12-05 06:09"
  }
 }
