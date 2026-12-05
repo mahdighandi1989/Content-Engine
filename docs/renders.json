@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-05 12:35",
+ "updatedAt": "2026-12-05 18:53",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -9118,7 +9118,8 @@
     "صحنهٔ 18: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 20: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 22: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
-   ]
+   ],
+   "pruned": "2026-12-05"
   },
   "special:101": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-101.mp4",
@@ -13888,7 +13889,8 @@
     "smoothright": 27,
     "fade": 21
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-123-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-123-cover.jpg",
+   "pruned": "2026-12-05"
   },
   "variety:119": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-119.mp4",
@@ -14053,7 +14055,8 @@
     "برشِ کلیپ از آغاز: صحنهٔ 9: تکهٔ برگزیده 31٪ تیره بود ⇒ از ثانیهٔ 96.5 · صحنهٔ 11: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 14: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
     "لحظهٔ 66s: موسیقی جدا شد (32.8ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
     "لحظهٔ 274s: موسیقی جدا شد (24.7ث)؛ فقط گفتارِ کلیپ پخش می‌شود"
-   ]
+   ],
+   "pruned": "2026-12-05"
   },
   "special:124": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-124.mp4",
@@ -16055,7 +16058,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 37,
-   "at": "2026-11-05 21:39"
+   "at": "2026-11-05 21:39",
+   "pruned": "2026-12-05"
   },
   "ig:special:64": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-64.mp4",
@@ -19394,8 +19398,8 @@
   }
  },
  "release": {
-  "assets": 800,
-  "gb": 5.68,
-  "at": "2026-12-05 12:35"
+  "assets": 794,
+  "gb": 5.52,
+  "at": "2026-12-05 18:53"
  }
 }
