@@ -1589,6 +1589,9 @@ function selfUpdateDaily() {
       }
     } catch (eXn) { logLine_('دفترِ NotebookLM: ' + eXn.message); }
   }
+  if (nightHas_(20000, 'گزارشِ ماهانهٔ ذخیرهٔ علمی')) {   // ۲۰.۵
+    try { var ss = sciStockMonthly_(); if (ss) logLine_(ss.line); } catch (eSs) { logLine_('ذخیرهٔ علمی: ' + eSs.message); }
+  }
   if (nightHas_(45000, 'نشانیِ ویدئوها در شیت')) {
     try {
       if (typeof vidLinkBackfill_ === 'function') {

@@ -1,16 +1,17 @@
 {
   "version": "20.5",
   "codeFile": "engine.gs",
-  "sha256": "24a91ba360092db40e0df7cd9a2339d0069966c52d10cb2f19cff685758d5df6",
-  "releasedAt": "2026-12-06T08:05:42Z",
-  "summary": "«رهاشده»ای که بیرون از انتشار است: variety:71 زیرِ کفِ YT_SHOW_MIN_EP (۸۴) است و صف از ۱۱.۲ کنارش گذاشته، ولی ytStatus_ آن را «رهاشده» می‌شمرد و سلامت ۱۸ روز «هفته‌ای یک بار دوباره امتحان می‌کند» می‌نوشت (ایرادِ مزمنِ chronic-b448323e). حالا شمارنده همان دری را می‌پرسد که صف می‌پرسد (ytItemOff_)؛ قسمتِ بیرون از انتشار جدا شمرده می‌شود (failedOff)، بی هشدار. همهٔ ۲۰.۴ (و ۲۰.۳) را دارد.",
+  "sha256": "cb9a4485641d035fd587f942395938fb94d1945fb97f4a56c16a6c6e8eb887c7",
+  "releasedAt": "2026-12-06T11:02:00Z",
+  "summary": "«د» از نقشهٔ راهِ ۶ دسامبر: گزارشِ ماهانهٔ ذخیرهٔ علمیِ «از همه جا» — شمارِ استفاده‌نشده و تازهٔ هر دستهٔ قفل و برآوردِ هفته‌ها از روزهای بازِ تقویم، در ایمیلِ ۱۰ صبح و _STATUS.sciStock؛ بی فراخوانِ مدل.",
   "fixes": [
-    "src/27_YouTube.gs ytStatus_(): ردیفِ «نشد» که ytItemOff_ بیرون از انتشار می‌داند (کفِ قسمت، برنامهٔ خاموش، کنارِ دستوری) دیگر در failed/failedKeys نمی‌آید؛ در failedOff/failedOffKeys شمرده می‌شود",
-    "tests/run_v205_test.js: دادهٔ واقعیِ variety:71 از راهِ خودِ ytStatus_، با ابطال در دو جهت (بالای کف و درس‌نامه همچنان رهاشده؛ بی کف ⇒ رفتارِ پیشین)"
+    "src/03_Producer.gs sciStock_/sciStockMonthly_/sciStockLast_: همان tabStats_ِ تولید برای دسته‌های قفل، روزها از ردیفِ «variety» تقویم",
+    "src/21_SelfUpdate.gs: پشتِ nightHas_، ماهی یک بار و شبِ اولِ پس از نصب",
+    "src/08_Health.gs: _STATUS.sciStock",
+    "tests/run_v205_test.js (۱۳ سنجه، ابطال‌شده)"
   ],
   "sourceReportIds": [
-    "ENG-20261121-1008#chronic-b448323e",
-    "ENG-20261018-1008#code-task-ignored"
+    "R-20261206-01"
   ],
   "answers": {
     "18.8": [

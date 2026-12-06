@@ -7270,6 +7270,65 @@ function catLockNote_(cat, why) {
   try { props_().setProperty(PK.CAT_LOCK_LAST, JSON.stringify({ cat: String(cat || ''), why: String(why || ''), at: nowStr_() })); } catch (e) {}
 }
 
+/**
+ * ══ گزارشِ ماهانهٔ ذخیرهٔ علمی (۲۰.۵) ══
+ * ۵ دسامبر «از همه جا» ساخته نشد: «علمی و آموزشی» پس از دروازه و داور ۳ آیتمِ پذیرفتنی داشت و کف ۴ است، و سه دستهٔ علمیِ دیگر هم
+ * صفر. هیچ‌جا گفته نمی‌شد ذخیره رو به پایان است تا صاحبِ برنامه منبعِ تازه بدهد. ⇒ برای هر دستهٔ قفل (همان `catLockList_`)
+ * شمارِ آیتمِ استفاده‌نشده و تازه، و برآوردِ «چند هفته» با شمارِ روزهای بازِ تقویمِ «از همه جا». شمار پیش از دروازه و داور است،
+ * پس سقفِ خوش‌بینانه است و این را خودِ خط می‌گوید. فقط شیت‌های هاب خوانده می‌شود — هیچ فراخوانِ مدلی.
+ */
+function sciStock_(hub) {
+  hub = hub || getHub_();
+  var per = Number(CFG.SCI_ITEMS_PER_EP) || 6, days = 7;
+  try {
+    if (typeof calRowVals_ === 'function') {      // بخشِ ۲۵؛ وابستگیِ رو‌به‌جلو پشتِ try
+      var v = calRowVals_(hub, 'variety');
+      if (v) {
+        if (!calOn_(v[CC.ON - 1])) days = 0;
+        else { var set = calDaySet_(v[CC.DAYS - 1]); days = set ? Object.keys(set).length : 7; }
+      }
+    }
+  } catch (eCal) { days = 7; }
+  var cats = [], total = 0;
+  catLockList_().forEach(function (cat) {
+    var st = { rows: [] };
+    try { st = tabStats_(hub, cat, CFG.MIN_PRIORITY); } catch (e) {}
+    var fresh = 0;
+    for (var i = 0; i < st.rows.length; i++) if (st.rows[i].fresh) fresh++;
+    cats.push({ cat: cat, unused: st.rows.length, fresh: fresh });
+    total += st.rows.length;
+  });
+  var perWeek = days * per;
+  var weeks = perWeek ? Math.floor(total / perWeek) : null;
+  var low = weeks !== null && weeks < (Number(CFG.SCI_STOCK_WARN_WEEKS) || 4);
+  var line = (low ? '⚠️ ' : '') + '🔬 ذخیرهٔ علمیِ «از همه جا»: ' +
+    cats.map(function (c) { return '«' + c.cat + '» ' + c.unused + ' (تازه ' + c.fresh + ')'; }).join(' · ') +
+    ' — جمع ' + total + '؛ مصرف ~' + perWeek + ' در هفته (' + days + ' روزِ تولید × ' + per + ')' +
+    (weeks === null ? ' — تقویم خاموش است.' : ' ⇒ حداکثر ~' + weeks + ' هفته.') +
+    ' این سقفِ خوش‌بینانه است: دروازهٔ منبع و داور بخشی را رد می‌کنند (۵ دسامبر از ۵۳ نامزد ۳ پذیرفته شد).' +
+    (low ? ' منبعِ علمیِ تازه به شیت‌های منبع برسد.' : '');
+  return { at: nowStr_(), month: Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM'),
+           cats: cats, total: total, days: days, perWeek: perWeek, weeks: weeks, low: low, line: line };
+}
+
+/** شبانه، ماهی یک بار (و بارِ اول پس از نصب): گزارش در ایمیلِ ۱۰ صبح و `_STATUS.sciStock`. ⇒ گزارش یا null */
+function sciStockMonthly_(hub) {
+  var month = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM');
+  var prev = null;
+  try { prev = JSON.parse(props_().getProperty(PK.SCI_STOCK) || 'null'); } catch (e) { prev = null; }
+  if (prev && prev.month === month) return null;
+  var r = sciStock_(hub);
+  props_().setProperty(PK.SCI_STOCK, JSON.stringify(r));
+  var queued = mailQueue_('sci-stock', 'ذخیرهٔ منابعِ علمی — ' + month, r.line);
+  if (!queued) logLine_('گزارشِ ذخیرهٔ علمی در صفِ ایمیل ننشست: ' + r.line);
+  return r;
+}
+
+/** آخرین گزارشِ ذخیره، بی خواندنِ شیت — برای _STATUS. */
+function sciStockLast_() {
+  try { return JSON.parse(props_().getProperty(PK.SCI_STOCK) || 'null'); } catch (e) { return null; }
+}
+
 /** خطِ روزانهٔ قفل — همیشه، حتی وقتی همه‌چیز سرِ جایش است (سکوت با «قفل کار نکرد» یکی است). */
 function catLockLine_() {
   if (!catLockOn_()) return '📚 قفلِ دسته‌های علمی: خاموش' + (catLockUi_() ? ' (از تختهٔ مجموعه‌ها)' : ' (CAT_LOCK_ON)') + ' — چرخشِ عادی میانِ همهٔ دسته‌ها.';
