@@ -12518,6 +12518,22 @@ function ytStatus_() {
           }
         }
       } else if (pub[k].tries >= Math.max(1, Number(CFG.YT_TRY_MAX) || 3)) {
+        /* ══ ۲۰.۵: «هفته‌ای یک بار دوباره امتحان می‌کند» برای قسمتی که هرگز امتحان نمی‌شود ══
+           variety:71 از ۱۳ اکتبر «نشد: هیچ فایلِ صوتی» بود و ۱۸ روز ایرادِ مزمن (`chronic-b448323e`) و هر روز «کارِ کدِ
+           امروزِ ناظر» شد. ولی ۷۱ زیرِ کفِ `YT_SHOW_MIN_EP` (۸۴) است — به خواستِ صاحبِ کانال هرگز بالا نمی‌رود و صف
+           (`ytDueList_` ← `ytItemOff_`) از ۱۱.۲ کنارش گذاشته؛ هیچ تلاشی پس از ۱۳ اکتبر ثبت نشده. شمارنده همان در را
+           نمی‌پرسید و قولِ تلاشِ هفتگی دروغ بود. قسمتِ بیرون از انتشار «رهاشده» نیست؛ جدا شمرده می‌شود، بی هشدار. */
+        var offIt = null;
+        try {
+          var kp = String(k).split(':');
+          offIt = { key: k, show: kp[0], ep: kp.slice(1).join(':') };
+          if (!ytItemOff_(offIt)) offIt = null;
+        } catch (eOff) { offIt = null; }
+        if (offIt) {
+          out.failedOff = (out.failedOff || 0) + 1;
+          (out.failedOffKeys = out.failedOffKeys || []).push(k);
+          continue;
+        }
         out.failed++;
         (out.failedKeys = out.failedKeys || []).push({ key: k, at: pub[k].at,
           /* «نشد» تنها، علت نیست (۸.۹۵): ستونِ «نتیجه» فقط حکم است و علت در «یادداشت» است — ایمیلِ ۱۴
