@@ -1,14 +1,15 @@
 {
-  "version": "20.5",
+  "version": "20.6",
   "codeFile": "engine.gs",
-  "sha256": "cb9a4485641d035fd587f942395938fb94d1945fb97f4a56c16a6c6e8eb887c7",
-  "releasedAt": "2026-12-06T11:02:00Z",
+  "sha256": "1b178bf5bdfd99976eb684e82b1f066b584718f8213902dfb7477dd1f380b059",
+  "releasedAt": "2026-12-06T11:54:59Z",
   "summary": "«د» از نقشهٔ راهِ ۶ دسامبر: گزارشِ ماهانهٔ ذخیرهٔ علمیِ «از همه جا» — شمارِ استفاده‌نشده و تازهٔ هر دستهٔ قفل و برآوردِ هفته‌ها از روزهای بازِ تقویم، در ایمیلِ ۱۰ صبح و _STATUS.sciStock؛ بی فراخوانِ مدل.",
   "fixes": [
     "src/03_Producer.gs sciStock_/sciStockMonthly_/sciStockLast_: همان tabStats_ِ تولید برای دسته‌های قفل، روزها از ردیفِ «variety» تقویم",
     "src/21_SelfUpdate.gs: پشتِ nightHas_، ماهی یک بار و شبِ اولِ پس از نصب",
     "src/08_Health.gs: _STATUS.sciStock",
-    "tests/run_v205_test.js (۱۳ سنجه، ابطال‌شده)"
+    "tests/run_v206_test.js (۱۳ سنجه، ابطال‌شده)",
+    "شمارهٔ نسخه: ناظر هم‌زمان ۲۰.۵ را منتشر کرده بود؛ این گام ۲۰.۶ شد و آزمونِ ۲۰.۵ِ ناظر (run_v205_test.js) سرِ جایش برگشت"
   ],
   "sourceReportIds": [
     "R-20261206-01"
@@ -43,6 +44,8 @@
       "vm-card-blur"
     ],
     "20.5": [
+      "ENG-20261018-1008#code-task-ignored",
+      "ENG-20261121-1008#chronic-b448323e",
       "chronic-b448323e",
       "code-task-ignored"
     ]

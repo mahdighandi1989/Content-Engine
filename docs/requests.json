@@ -1909,8 +1909,8 @@
       "id": "R-20261206-01",
       "ask": "گزارشِ ماهانه از منابعِ علمیِ ته‌کشیده تا منبعِ تازه بدهم («د» از نقشهٔ راهِ ۶ دسامبر، «هر سه شروع شود»)",
       "done": "هر ماه یک خطِ «🔬 ذخیرهٔ علمیِ «از همه جا»» در ایمیلِ ۱۰ صبح، با شمارِ استفاده‌نشده و تازهٔ هر دستهٔ قفل و «حداکثر ~N هفته» از روزهای بازِ تقویم؛ زیرِ SCI_STOCK_WARN_WEEKS با «⚠️»؛ همان در _STATUS.sciStock",
-      "how": "_STATUS.sciStock (month، cats، weeks) و صفِ ایمیل (kind: sci-stock)؛ tests/run_v205_test.js",
-      "ver": "20.5"
+      "how": "_STATUS.sciStock (month، cats، weeks) و صفِ ایمیل (kind: sci-stock)؛ tests/run_v206_test.js",
+      "ver": "20.6"
     }
   ]
 }

@@ -770,7 +770,7 @@ function writeStatus_(hub, note) {
     destinations: (function () { try { return destStatus_(); } catch (e) { return null; } })(),
     facebook: (function () { try { return fbStatus_(); } catch (e) { return null; } })(),
     seriesPar: (function () { try { return seriesParStatus_(); } catch (e) { return null; } })(),
-    sciStock: (function () { try { return sciStockLast_(); } catch (e) { return null; } })(),   // ۲۰.۵
+    sciStock: (function () { try { return sciStockLast_(); } catch (e) { return null; } })(),   // ۲۰.۶
     gemUse: (function () { try { var g = gemUseStatus_(); return { line: g.line, onAvg: g.onAvg, offAvg: g.offAvg, onDays: g.onDays, offDays: g.offDays, offPct: g.offPct, days: g.days.slice(-14) }; } catch (e) { return null; } })(),   // ۱۹.۹
     ytOwnerPrivate: (function () { try { return { ids: ytOwnerPrivList_().length, line: ytOwnerPrivLine_() }; } catch (e) { return null; } })(),
     lessonMotion: (function () { try { return lvMotionStatus_(); } catch (e) { return null; } })(),

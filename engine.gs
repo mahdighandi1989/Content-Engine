@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 20.5
+ *  موتور محتوا و پادکست — نسخهٔ 20.6
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -138,8 +138,8 @@ var CFG = {
      قبلی دیگر قسمت نمی‌سازد (کمتر از ۵ ردیفِ واجد یا ۴ آیتمِ خواندنی). همه تمام ⇒ رتبه‌بندیِ پیشین (همهٔ دسته‌ها)، با
      خبر. «فرهنگی، تاریخی و ادبی» و «مستند و مصاحبه» دانش‌اند ولی نه به معنای «علمی»؛ عقب‌تر. خاموش: CAT_LOCK_ON: false. */
   CAT_LOCK_ON: true,
-  SCI_ITEMS_PER_EP: 6,        // ۲۰.۵: آیتمِ هر قسمتِ «از همه جا» برای برآوردِ ذخیرهٔ علمی
-  SCI_STOCK_WARN_WEEKS: 4,    // ۲۰.۵: کمتر از این ⇒ گزارشِ ماهانه با «⚠️»
+  SCI_ITEMS_PER_EP: 6,        // ۲۰.۶: آیتمِ هر قسمتِ «از همه جا» برای برآوردِ ذخیرهٔ علمی
+  SCI_STOCK_WARN_WEEKS: 4,    // ۲۰.۶: کمتر از این ⇒ گزارشِ ماهانه با «⚠️»
   CAT_LOCK: ['علمی و آموزشی', 'روانشناسی و رشد فردی', 'فرهنگی، تاریخی و ادبی', 'مستند و مصاحبه'],
   /* ۱۳.۴ — ورودیِ «از همه جا» (بخشِ ۳۷، `vgGate_`): فقط مجموعه‌های «آموزشی = بله» با دستهٔ قفلِ علمی، فقط بخش‌های
      محتوایی، نویسندگی و زبان‌آموزی بیرون مگر در تبِ استثنا (فقط صاحبِ کانال پرش می‌کند)؛ بی‌مجموعه فقط با «بله»ی داور. */
@@ -2405,7 +2405,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '20.5',
+  CODE_VERSION: '20.6',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3674,7 +3674,7 @@ var PK = {
   IG_FMT: 'IG_FMT',                // ۱۲.۱: قالبِ هر ریلز (فقط غیرپیش‌فرض‌ها) — شناسهٔ ریلز ⇒ قالب، برای سنجشِ «جملهٔ کوتاه» در برابرِ «آموزشی»
   IG_PATTERN: 'IG_PATTERN',        // ۱۱.۰: الگوی ساعت/قالبِ ریلزها (igPattern_) — کلیدِ جدا از IG_STATE
   CAT_LOCK_LAST: 'CAT_LOCK_LAST',
-  SCI_STOCK: 'SCI_STOCK_MONTHLY',   // ۲۰.۵: آخرین گزارشِ ماهانهٔ ذخیرهٔ علمی
+  SCI_STOCK: 'SCI_STOCK_MONTHLY',   // ۲۰.۶: آخرین گزارشِ ماهانهٔ ذخیرهٔ علمی
   DEST_CACHE: 'DEST_CACHE',        // ۱۱.۵: آخرین خواندنِ سالمِ تبِ «مقصدها» — اگر تب خوانده نشود
   FB_DAY: 'FB_DAY',                // ۱۱.۵: شمارِ بازنشرِ فیسبوکِ امروز
   FB_Q: 'FB_Q',
@@ -12320,7 +12320,7 @@ function catLockNote_(cat, why) {
 }
 
 /**
- * ══ گزارشِ ماهانهٔ ذخیرهٔ علمی (۲۰.۵) ══
+ * ══ گزارشِ ماهانهٔ ذخیرهٔ علمی (۲۰.۶) ══
  * ۵ دسامبر «از همه جا» ساخته نشد: «علمی و آموزشی» پس از دروازه و داور ۳ آیتمِ پذیرفتنی داشت و کف ۴ است، و سه دستهٔ علمیِ دیگر هم
  * صفر. هیچ‌جا گفته نمی‌شد ذخیره رو به پایان است تا صاحبِ برنامه منبعِ تازه بدهد. ⇒ برای هر دستهٔ قفل (همان `catLockList_`)
  * شمارِ آیتمِ استفاده‌نشده و تازه، و برآوردِ «چند هفته» با شمارِ روزهای بازِ تقویمِ «از همه جا». شمار پیش از دروازه و داور است،
@@ -19553,7 +19553,7 @@ function writeStatus_(hub, note) {
     destinations: (function () { try { return destStatus_(); } catch (e) { return null; } })(),
     facebook: (function () { try { return fbStatus_(); } catch (e) { return null; } })(),
     seriesPar: (function () { try { return seriesParStatus_(); } catch (e) { return null; } })(),
-    sciStock: (function () { try { return sciStockLast_(); } catch (e) { return null; } })(),   // ۲۰.۵
+    sciStock: (function () { try { return sciStockLast_(); } catch (e) { return null; } })(),   // ۲۰.۶
     gemUse: (function () { try { var g = gemUseStatus_(); return { line: g.line, onAvg: g.onAvg, offAvg: g.offAvg, onDays: g.onDays, offDays: g.offDays, offPct: g.offPct, days: g.days.slice(-14) }; } catch (e) { return null; } })(),   // ۱۹.۹
     ytOwnerPrivate: (function () { try { return { ids: ytOwnerPrivList_().length, line: ytOwnerPrivLine_() }; } catch (e) { return null; } })(),
     lessonMotion: (function () { try { return lvMotionStatus_(); } catch (e) { return null; } })(),
@@ -39896,7 +39896,7 @@ function selfUpdateDaily() {
       }
     } catch (eXn) { logLine_('دفترِ NotebookLM: ' + eXn.message); }
   }
-  if (nightHas_(20000, 'گزارشِ ماهانهٔ ذخیرهٔ علمی')) {   // ۲۰.۵
+  if (nightHas_(20000, 'گزارشِ ماهانهٔ ذخیرهٔ علمی')) {   // ۲۰.۶
     try { var ss = sciStockMonthly_(); if (ss) logLine_(ss.line); } catch (eSs) { logLine_('ذخیرهٔ علمی: ' + eSs.message); }
   }
   if (nightHas_(45000, 'نشانیِ ویدئوها در شیت')) {
