@@ -922,6 +922,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «۳۷ ساعت بی قسمت» که روزِ تعطیل بود — داوریِ نصب تقویم را نمی‌دید (20.4)
 - «۱۶ روز Unlisted» — سیاهیِ منبع و کارتِ شش‌ثانیه‌ای (20.3)
 - «ارسال ناموفق» بی علت — ایمیلِ قسمتِ ۱۱۸ (20.1)
 - صفی که از اندازهٔ خودش ردیف می‌ساخت — «۲۵ مورد در انتظار تعویض کد» (20.0)
@@ -1260,8 +1261,6 @@ mistake shows as a repeat instead of a fresh row every night.
 - The control that was never where the work is (7.35)
 - Colour was cloned; the soul was not (7.34)
 - A question already answered is a question that was never read (7.34)
-- Half a question is a whole silence (7.33)
-- The wrong party accused again — and rationalised the second time (7.32)
 
 ## پیش از هر آموزشِ صدا: فهرستِ چیزهایی که یک بار شکسته‌اند (8.43)
 

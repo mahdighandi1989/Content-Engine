@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 20.3
+ *  موتور محتوا و پادکست — نسخهٔ 20.4
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2403,7 +2403,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '20.3',
+  CODE_VERSION: '20.4',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -42092,6 +42092,18 @@ function engVerdict_() {
   // قبلی داشت می‌ساخت. اگر نسخهٔ قبلی هم نمی‌ساخت، برگرداندن دردی دوا نمی‌کند.
   var stopped = (made === 0) && (rec.wasProducing === null || rec.wasProducing > 0);
 
+  // ۲۰.۴: پنجره‌ای که تقویم در آن هیچ نوبتِ تولیدی نگذاشته بود، دربارهٔ کد چیزی نمی‌گوید — ۲۰.۳ برای همین برگشت خورد و مسدود شد.
+  // داوری می‌ماند تا نخستین روزِ تولید بگذرد. فراخوانِ بخشِ ۲۵ پشتِ try است (وابستگیِ رو‌به‌جلو؛ CLAUDE.md).
+  if (stopped) {
+    var slots = null;
+    try { if (typeof calProdSlotsBetween_ === 'function') slots = calProdSlotsBetween_(Number(rec.ms || 0), now); } catch (eSl) { slots = null; }
+    if (slots === 0) {
+      out.state = 'زود است — در پنجره روزِ تولیدی نبود (تقویم)';
+      out.slots = 0;
+      return out;
+    }
+  }
+
   if (stopped && CFG.ENG_ROLLBACK !== false) {
     var why = 'در ' + out.hours + ' ساعت پس از نصبِ ' + rec.version +
               ' هیچ قسمتی ساخته نشد' +
@@ -48612,6 +48624,37 @@ function calOffDaysSince_(hub, key, sinceMs) {
     if (d.g > now.g) break;
     if (d.g === d0.g) continue;
     if (calDecide_(vals, d).indexOf('تعطیل') === 0) n++;
+  }
+  return n;
+}
+
+/**
+ * ══ «۳۷ ساعت بی قسمت» که روزِ تعطیل بود (۲۰.۴) ══
+ * داوریِ نصب (`engVerdict_`، بخشِ ۲۲) ۲۰ ساعت پس از هر نصب می‌پرسد «قسمتی ساخته شد؟» و اگر نه، کد را برمی‌گرداند و آن نسخه را
+ * مسدود می‌کند. با تقویمِ دو روز در هفته، پنجره‌ای که هیچ ساعتِ تولیدی در آن نیست عادی است: ۲۰.۳ ساعتِ ۱۳:۲۴ِ چهارشنبه نصب شد،
+ * پنجشنبه با استثنا ساخته شد و پیش از نصب بود، جمعه تعطیل بود ⇒ «۳۷ ساعت هیچ قسمتی» ⇒ برگشت و مسدود — برای نسخه‌ای که هیچ عیبی نداشت.
+ * ⇒ شمارِ «نوبت‌های تولید» (ساعتِ تولیدِ هر برنامه در روزی که تقویم بازش گذاشته) میانِ دو لحظه. تقویم خوانده نشد ⇒ null (نامعلوم؛
+ * داوری مثلِ پیش). صفر یعنی واقعاً نوبتی نبود و «قسمتی نساخت» چیزی دربارهٔ کد نمی‌گوید.
+ */
+function calProdSlotsBetween_(fromMs, toMs, hub) {
+  if (CFG.CAL_ENABLED === false || !isFinite(fromMs) || !isFinite(toMs) || toMs <= fromMs) return null;
+  var shows = [['variety', Number(CFG.EPISODE_HOUR) || 7], ['special', Number(CFG.SPECIAL_HOUR) || 8]];
+  var rows = shows.map(function (s) { return calRowVals_(hub || null, s[0]); });
+  if (!rows[0] && !rows[1]) return null;
+  var n = 0;
+  for (var k = 0; k <= 15; k++) {
+    var t = fromMs + k * 86400000;
+    if (t > toMs + 86400000) break;
+    var d = calToday_(new Date(t));
+    var y = Math.floor(d.g / 10000), m = Math.floor(d.g / 100) % 100, dd = d.g % 100;
+    // فاصلهٔ منطقهٔ زمانی از خودِ ساعتِ محلی (نه از قالبِ «Z» که همه‌جا یکسان پیاده نشده)
+    var lp = String(Utilities.formatDate(new Date(t), CFG.TIMEZONE, 'yyyy-MM-dd-HH-mm')).split('-');
+    var offMin = Math.round((Date.UTC(+lp[0], +lp[1] - 1, +lp[2], +lp[3], +lp[4]) - Math.floor(t / 60000) * 60000) / 60000);
+    for (var i = 0; i < shows.length; i++) {
+      var slot = Date.UTC(y, m - 1, dd, shows[i][1], 0, 0) - offMin * 60000;
+      if (!isFinite(slot) || slot <= fromMs || slot > toMs) continue;
+      if (!rows[i] || calDecide_(rows[i], d).indexOf('تعطیل') !== 0) n++;
+    }
   }
   return n;
 }

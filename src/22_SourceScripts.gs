@@ -1212,6 +1212,18 @@ function engVerdict_() {
   // قبلی داشت می‌ساخت. اگر نسخهٔ قبلی هم نمی‌ساخت، برگرداندن دردی دوا نمی‌کند.
   var stopped = (made === 0) && (rec.wasProducing === null || rec.wasProducing > 0);
 
+  // ۲۰.۴: پنجره‌ای که تقویم در آن هیچ نوبتِ تولیدی نگذاشته بود، دربارهٔ کد چیزی نمی‌گوید — ۲۰.۳ برای همین برگشت خورد و مسدود شد.
+  // داوری می‌ماند تا نخستین روزِ تولید بگذرد. فراخوانِ بخشِ ۲۵ پشتِ try است (وابستگیِ رو‌به‌جلو؛ CLAUDE.md).
+  if (stopped) {
+    var slots = null;
+    try { if (typeof calProdSlotsBetween_ === 'function') slots = calProdSlotsBetween_(Number(rec.ms || 0), now); } catch (eSl) { slots = null; }
+    if (slots === 0) {
+      out.state = 'زود است — در پنجره روزِ تولیدی نبود (تقویم)';
+      out.slots = 0;
+      return out;
+    }
+  }
+
   if (stopped && CFG.ENG_ROLLBACK !== false) {
     var why = 'در ' + out.hours + ' ساعت پس از نصبِ ' + rec.version +
               ' هیچ قسمتی ساخته نشد' +
