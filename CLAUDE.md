@@ -922,6 +922,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «حداکثر ~۸۹۸ هفته» — گزارشِ ذخیره‌ای که به هیچ تصمیمی نمی‌خورد (20.7)
 - «منبعِ تازه بده» — گزارشِ ماهانهٔ ذخیرهٔ علمی (20.6)
 - «۳۷ ساعت بی قسمت» که روزِ تعطیل بود — داوریِ نصب تقویم را نمی‌دید (20.4)
 - «۱۶ روز Unlisted» — سیاهیِ منبع و کارتِ شش‌ثانیه‌ای (20.3)
@@ -1258,8 +1259,6 @@ mistake shows as a repeat instead of a fresh row every night.
 - Reviewers must run it, not read it — and the debt register (7.44)
 - The guard stood one layer above the breakage (7.43)
 - The cure for one bug left the only door behind a manual step (7.42)
-- Half a request delivered is a request you have to be asked about twice (7.41)
-- The control that was never where the work is (7.35)
 
 ## پیش از هر آموزشِ صدا: فهرستِ چیزهایی که یک بار شکسته‌اند (8.43)
 

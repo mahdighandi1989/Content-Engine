@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 20.6
+ *  موتور محتوا و پادکست — نسخهٔ 20.7
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2405,7 +2405,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '20.6',
+  CODE_VERSION: '20.7',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -12347,17 +12347,23 @@ function sciStock_(hub) {
     cats.push({ cat: cat, unused: st.rows.length, fresh: fresh });
     total += st.rows.length;
   });
+  /* ۲۰.۷: نخستین گزارش (۷ دسامبر) «حداکثر ~۸۹۸ هفته» گفت — از ۱۰٬۷۸۵ ردیفِ استفاده‌نشده. آن عدد دروغ نبود ولی به هیچ تصمیمی نمی‌خورد:
+     ۵ دسامبر با همین بایگانی قسمت ساخته نشد، چون تولید از ۵۴ نامزدِ برتر می‌چیند و داور بیشترشان را رد کرد. پرسشِ صاحبِ برنامه
+     «منبعِ تازه بدهم یا نه» است، و جوابش **ورودیِ تازه در برابرِ مصرف** است: «تازه» یعنی در FRESH_WINDOW_DAYS روزِ اخیر آمده. */
   var perWeek = days * per;
-  var weeks = perWeek ? Math.floor(total / perWeek) : null;
-  var low = weeks !== null && weeks < (Number(CFG.SCI_STOCK_WARN_WEEKS) || 4);
-  var line = (low ? '⚠️ ' : '') + '🔬 ذخیرهٔ علمیِ «از همه جا»: ' +
-    cats.map(function (c) { return '«' + c.cat + '» ' + c.unused + ' (تازه ' + c.fresh + ')'; }).join(' · ') +
-    ' — جمع ' + total + '؛ مصرف ~' + perWeek + ' در هفته (' + days + ' روزِ تولید × ' + per + ')' +
-    (weeks === null ? ' — تقویم خاموش است.' : ' ⇒ حداکثر ~' + weeks + ' هفته.') +
-    ' این سقفِ خوش‌بینانه است: دروازهٔ منبع و داور بخشی را رد می‌کنند (۵ دسامبر از ۵۳ نامزد ۳ پذیرفته شد).' +
-    (low ? ' منبعِ علمیِ تازه به شیت‌های منبع برسد.' : '');
-  return { at: nowStr_(), month: Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM'),
-           cats: cats, total: total, days: days, perWeek: perWeek, weeks: weeks, low: low, line: line };
+  var fresh = 0;
+  cats.forEach(function (c) { fresh += c.fresh; });
+  var win = Number(CFG.FRESH_WINDOW_DAYS) || 21;
+  var inWeek = Math.round(fresh * 7 / win);
+  var low = perWeek > 0 && inWeek < perWeek;
+  var weeks = null;
+  var line = (low ? '⚠️ ' : '') + '🔬 منابعِ علمیِ «از همه جا»: ورودیِ تازه ~' + inWeek + ' آیتم در هفته (' + fresh + ' در ' + win +
+    ' روزِ اخیر) در برابرِ مصرفِ ~' + perWeek + ' (' + days + ' روزِ تولید × ' + per + ') — ' +
+    cats.map(function (c) { return '«' + c.cat + '» تازه ' + c.fresh; }).join(' · ') +
+    '؛ بایگانیِ استفاده‌نشده ' + total + ' (قدیمی‌تر؛ داور بیشترِ آن‌ها را برای قسمت نمی‌پذیرد).' +
+    (perWeek === 0 ? ' تقویمِ «از همه جا» خاموش است.' : low ? ' ورودی از مصرف کمتر است — منبعِ علمیِ تازه به شیت‌های منبع برسد.' : ' ورودی از مصرف بیشتر است.');
+  return { at: nowStr_(), month: Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM'), basis: 'inflow',
+           cats: cats, total: total, fresh: fresh, inWeek: inWeek, days: days, perWeek: perWeek, weeks: weeks, low: low, line: line };
 }
 
 /** شبانه، ماهی یک بار (و بارِ اول پس از نصب): گزارش در ایمیلِ ۱۰ صبح و `_STATUS.sciStock`. ⇒ گزارش یا null */
@@ -12365,7 +12371,7 @@ function sciStockMonthly_(hub) {
   var month = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM');
   var prev = null;
   try { prev = JSON.parse(props_().getProperty(PK.SCI_STOCK) || 'null'); } catch (e) { prev = null; }
-  if (prev && prev.month === month) return null;
+  if (prev && prev.month === month && prev.basis === 'inflow') return null;   // ۲۰.۷: گزارشِ قدیمیِ «۸۹۸ هفته» همین ماه از نو
   var r = sciStock_(hub);
   props_().setProperty(PK.SCI_STOCK, JSON.stringify(r));
   var queued = mailQueue_('sci-stock', 'ذخیرهٔ منابعِ علمی — ' + month, r.line);

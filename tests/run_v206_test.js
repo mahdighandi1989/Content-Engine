@@ -1,4 +1,4 @@
-/* ══ آزمونِ ۲۰.۶ — گزارشِ ماهانهٔ ذخیرهٔ علمی («د» از نقشهٔ راهِ ۶ دسامبر) ══
+/* ══ آزمونِ ۲۰.۶/۲۰.۷ — گزارشِ ماهانهٔ ذخیرهٔ علمی («د» از نقشهٔ راهِ ۶ دسامبر) ══
  * همان شکلِ ۵ دسامبر: چهار دستهٔ قفل، تقویمِ «چهارشنبه، شنبه». شمار از tabStats_ (همان که تولید می‌خواند)، روزها از همان ردیفِ تقویم. */
 require('./lib/root.js');
 const L = require('./lib/probe_r4_lib.js');
@@ -13,18 +13,20 @@ const hub = {};
 
 const r = sciStock_(hub);
 ok('۱.۱ چهار دستهٔ قفل، به ترتیبِ قفل', r.cats.map((c) => c.cat).join('|') === CFG.CAT_LOCK.join('|'), JSON.stringify(r.cats));
-ok('۱.۲ جمع ۷۳ و تازهٔ «علمی و آموزشی» ۴۰', r.total === 73 && r.cats[0].fresh === 40);
-ok('۱.۳ دو روزِ تولید از تقویم ⇒ ۱۲ آیتم در هفته ⇒ ۶ هفته', r.days === 2 && r.perWeek === 12 && r.weeks === 6, JSON.stringify({ d: r.days, p: r.perWeek, w: r.weeks }));
-ok('۱.۴ خط می‌گوید سقفِ خوش‌بینانه است', /خوش‌بینانه/.test(r.line) && !r.low, r.line);
+ok('۱.۲ بایگانی ۷۳، تازه ۴۲', r.total === 73 && r.fresh === 42 && r.cats[0].fresh === 40);
+ok('۱.۳ ۲۰.۷: ورودیِ هفتگی از تازه‌ها (۴۲ در ۲۱ روز ⇒ ۱۴) در برابرِ مصرفِ ۱۲ (۲ روز × ۶) ⇒ بی هشدار',
+   r.days === 2 && r.perWeek === 12 && r.inWeek === 14 && !r.low && r.basis === 'inflow', JSON.stringify({ d: r.days, p: r.perWeek, i: r.inWeek }));
+ok('۱.۴ عددِ «هفته» از بایگانی دیگر گفته نمی‌شود (۷ دسامبر: «~۸۹۸ هفته»)', r.weeks === null && !/هفته\.|~\d+ هفته/.test(r.line.replace(/در هفته/g, '')), r.line);
 
-DATA['علمی و آموزشی'] = rowsOf(20, 3);
+DATA['علمی و آموزشی'] = rowsOf(4449, 3);
 const r2 = sciStock_(hub);
-ok('۲.۱ ذخیرهٔ کم (۴۰ ⇒ ۳ هفته) ⇒ «⚠️» و درخواستِ منبعِ تازه', r2.low && /^⚠️/.test(r2.line) && /منبعِ علمیِ تازه/.test(r2.line), r2.line);
+ok('۲.۱ بایگانیِ بزرگ ولی ورودیِ کم (۵ در ۲۱ روز ⇒ ۲) ⇒ «⚠️» و درخواستِ منبعِ تازه', r2.low && /^⚠️/.test(r2.line) && /منبعِ علمیِ تازه/.test(r2.line), r2.line);
 
 stub('calRowVals_', () => ['variety', 'نام', 'بله', 'همه', '', '', '']);
 ok('۲.۲ «همه» ⇒ ۷ روز', sciStock_(hub).days === 7);
 stub('calRowVals_', () => ['variety', 'نام', 'خیر', 'همه', '', '', '']);
-ok('۲.۳ برنامه خاموش ⇒ «تقویم خاموش است»، بی تقسیم بر صفر', sciStock_(hub).weeks === null);
+const off = sciStock_(hub);
+ok('۲.۳ برنامه خاموش ⇒ «خاموش است»، بی هشدار', off.perWeek === 0 && !off.low && /خاموش/.test(off.line));
 stub('calRowVals_', () => ['variety', 'نام', 'بله', 'چهارشنبه، شنبه', '', '', '']);
 
 // ۳) ماهی یک بار، در صفِ ایمیلِ ۱۰ صبح
@@ -34,7 +36,9 @@ ok('۳.۱ بارِ اول: ساخته شد و در صفِ ایمیل نشست', 
 ok('۳.۲ همان ماه دوباره نه', sciStockMonthly_(hub) === null && JSON.parse(P[PK.MAIL_QUEUE] || '[]').filter((x) => x.kind === 'sci-stock').length === 1);
 const old = JSON.parse(P[PK.SCI_STOCK]); old.month = '2000-01'; P[PK.SCI_STOCK] = JSON.stringify(old);
 ok('۳.۳ ماهِ تازه ⇒ دوباره', !!sciStockMonthly_(hub));
-ok('۳.۴ _STATUS بی خواندنِ شیت: sciStockLast_', sciStockLast_() && sciStockLast_().total === 40);
+ok('۳.۴ _STATUS بی خواندنِ شیت: sciStockLast_', sciStockLast_() && sciStockLast_().total === 4469);
+P[PK.SCI_STOCK] = JSON.stringify({ month: Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM'), line: 'کهنه' });
+ok('۳.۵ ۲۰.۷: گزارشِ قدیمیِ همین ماه (بی basis) از نو ساخته می‌شود', !!sciStockMonthly_(hub) && sciStockLast_().basis === 'inflow');
 
 // ۴) سیم‌ها
 const src = require('fs').readFileSync('src/21_SelfUpdate.gs', 'utf8');
