@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 20.7
+ *  موتور محتوا و پادکست — نسخهٔ 20.8
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2405,7 +2405,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '20.7',
+  CODE_VERSION: '20.8',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -20008,11 +20008,25 @@ function watchdogHeartbeats_(st) {
   var reqAt = '';
   try { reqAt = String(props_().getProperty(PK.ENRICH_REQ_AT) || ''); } catch (e2a) {}
   var reqDays = whDays_(reqAt, now);
+  /* ══ «۲ روز است کاری نکرده» در دوشنبه‌ای که تقویم تعطیل بود (۲۰.۸) ══
+   * درخواست فقط در روزِ تولید نوشته می‌شود. با تقویمِ «چهارشنبه، شنبه» درخواستِ شنبه تا چهارشنبه تنها می‌ماند و این زنگ
+   * هر دوشنبه و سه‌شنبه «اجرای آماده‌سازی نرسیده یا پشتِ قفل مانده» می‌گفت — برای اجرایی که عمداً نباید می‌دوید (۷ دسامبر).
+   * همان درمانِ ۱۹.۷ برای «آخرین قسمت N ساعت پیش»: هر روزی که **هر دو** برنامه تعطیل بودند یک روز به آستانه. یکی باز بود ⇒
+   * درخواست باید نوشته می‌شد و آن روز به حساب نمی‌آید. تقویم خوانده نشد ⇒ ۰ (رفتارِ پیشین). */
+  var reqOff = 0;
+  try {
+    var reqMs = parseWhen_(reqAt);
+    if (reqDays > 0 && isFinite(reqMs)) {
+      reqOff = Math.min(calOffDaysSince_(null, 'variety', reqMs), calOffDaysSince_(null, 'special', reqMs));
+    }
+  } catch (eOffR) { reqOff = 0; }
+  if (!(reqOff > 0)) reqOff = 0;
   if (CFG.ENRICH_ENABLED !== false) {
     out.push({ key: 'enrichReq', name: 'درخواستِ غنی‌سازی (کارِ موتور)',
-               what: 'نوشتنِ _ENRICH-REQ-* پیش از صداگذاری',
-               at: reqAt, days: reqDays,
-               maxDays: Math.max(1, Number(CFG.ENRICH_REQ_STALE_DAYS) || 2),
+               what: 'نوشتنِ _ENRICH-REQ-* پیش از صداگذاری' +
+                     (reqOff ? ' — ' + faDigitsOut_(String(reqOff)) + ' روزِ تعطیلِ تقویم در میان' : ''),
+               at: reqAt, days: reqDays, calOff: reqOff,
+               maxDays: Math.max(1, Number(CFG.ENRICH_REQ_STALE_DAYS) || 2) + reqOff,
                fix: 'اجرای «آماده‌سازیِ متن» (ساعت ' + (CFG.PREPARE_HOUR || 4) +
                     ') نرسیده یا پشتِ قفل مانده — سیاهه را برای «اسکریپت دیگری ' +
                     'در حال اجراست» ببینید. تا موتور نپرسد، غنی‌سازی کاری ندارد.' });
