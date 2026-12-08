@@ -132,6 +132,42 @@ def main_part(spans, near=None, min_len=6.0, max_len=20.0, gap=0.6):
     end = sentence_end(spans, start, start + 0.1, min_len, max_len)
     return {'from': round(start, 2), 'end': round(end, 2), 'how': how}
 
+class NoAudio(Exception):
+    """کلیپی که اصلاً جریانِ صدا ندارد — «بی‌گفتار»، نه «شنیدن نشد»."""
+
+def has_audio(f):
+    """True/False از ffprobe؛ None وقتی خودِ ffprobe نتوانست فایل را بخوانَد."""
+    try:
+        r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
+                            '-of', 'csv=p=0', f], capture_output=True, text=True, timeout=60)
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    return bool(r.stdout.strip())
+
+def to_wav(f, tmp):
+    """صوتِ کلیپ ⇒ WAVِ ۱۶ کیلوهرتزِ تک‌کاناله.
+
+    ══ «شنیدن نشد: Command '['ffmpeg', … '/tmp/yt-5» (۲۰.۹) ══
+    از ۲ نوامبر در ۸ ویدئوی «از همه جا» (۹۱، ۹۸، ۹۹، ۱۰۱، ۱۰۷، ۱۱۱، ۱۱۶، ۱۱۷) یک کلیپ همین علت را گرفت و لحظهٔ با‌صدایش
+    افتاد. `check=True` پیامِ CalledProcessError را می‌داد — **خودِ فرمان**، که در ۸۰ نویسه بریده می‌شد — و stderrِ ffmpeg
+    (با `-loglevel error` تنها جای علت) دور ریخته می‌شد: «نشد»ی که علتش هیچ‌جا نوشته نبود. شایع‌ترین علت کلیپی است که
+    جریانِ صدا ندارد: ffmpeg با `-vn` «Output file does not contain any stream» می‌گوید و ۲۳۴ برمی‌گرداند. حالا آن حالت
+    `NoAudio` است (بی‌گفتار، با نام) و هر شکستِ دیگر جملهٔ خودِ ffmpeg را با خود می‌آورد."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', f, '-vn',
+                        '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', tmp], capture_output=True, text=True)
+    if r.returncode == 0:
+        return
+    ha = has_audio(f)
+    if ha is False:
+        raise NoAudio()
+    err = [l.strip() for l in (r.stderr or '').splitlines() if l.strip()]
+    msg = (' | '.join(err[-2:]) if err else 'بی پیام')
+    if ha is None:
+        msg = 'فایل خوانده نشد — ' + msg
+    raise RuntimeError('ffmpeg ' + str(r.returncode) + ': ' + msg)
+
 def _save(path, out):
     """۱۴.۸: نتیجه پس از هر کلیپ روی دیسک — «از همه جا» ۸۷ با ۱۸ کلیپ از سقفِ ۱۲ دقیقه‌ایِ فراخوان گذشت، فرآیند کشته شد و
     نتیجهٔ کلیپ‌هایی هم که شنیده شده بودند با آن رفت: هر ۵ لحظه «شنیدن نشد: ETIMEDOUT». شاهدی که با حادثه می‌میرد شاهد نیست."""
@@ -168,11 +204,20 @@ def main():
         if not f or not quote.strip():
             out[i] = {'found': False, 'why': 'عبارتی نبود'}
             continue
+        if cache.get(f + '#noaudio'):
+            out[i] = {'found': False, 'why': 'کلیپ صدا ندارد (بی‌گفتار)'}
+            _save(part, out)
+            continue
         try:
             if f not in cache:
                 tmp = tempfile.mktemp(suffix='.wav')
-                subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', f, '-vn',
-                                '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', tmp], check=True)
+                try:
+                    to_wav(f, tmp)
+                except NoAudio:
+                    cache[f + '#noaudio'] = True
+                    out[i] = {'found': False, 'why': 'کلیپ صدا ندارد (بی‌گفتار)'}
+                    _save(part, out)
+                    continue
                 segs, _ = model.transcribe(read_wav(tmp), language='fa', word_timestamps=True,
                                            vad_filter=True, beam_size=1)
                 words = []
@@ -200,7 +245,7 @@ def main():
                           'spans': [[round(a, 2), round(b, 2)] for a, b in cache[f + '#spans']][:400],   # ۹.۱۱: اندازهٔ لحظه از کلِ گفتارِ کلیپ
                           'why': ''}
         except Exception as e:
-            out[i] = {'found': False, 'why': 'شنیدن نشد: ' + str(e)[:80]}
+            out[i] = {'found': False, 'why': 'شنیدن نشد: ' + str(e)[:160]}
         _save(part, out)
     print(json.dumps(out, ensure_ascii=False))
 

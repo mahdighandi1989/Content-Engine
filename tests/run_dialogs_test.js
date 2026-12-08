@@ -366,7 +366,7 @@ const MENU_DEBT = [
   'runRecapNow', 'runRejudgeAll', 'runSelfUpdateDiagnose',
   'runShowSourceVerdict', 'runSyncNow', 'runVoiceAudition',
   'runVoiceIntake', 'runYouTubeStats',
-  'setApiKey', 'showEnrichStatus', 'showPersonaBoard',
+  'setApiKey', 'showPersonaBoard',   // showEnrichStatus پرداخت شد (۲۰.۹)
   'testGemini',   // testTelegram پرداخت شد (۸.۸۶)، showStatus (۱۹.۴)
 ];
 {
