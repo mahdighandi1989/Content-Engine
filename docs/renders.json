@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07 22:49",
+ "updatedAt": "2026-12-08 15:50",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -16145,7 +16145,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 32,
-   "at": "2026-11-06 20:41"
+   "at": "2026-11-06 20:41",
+   "pruned": "2026-12-08"
   },
   "ig:special:66": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-66.mp4",
@@ -16161,7 +16162,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 38,
-   "at": "2026-11-06 22:36"
+   "at": "2026-11-06 22:36",
+   "pruned": "2026-12-08"
   },
   "ig:special:58.9": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-58-9.mp4",
@@ -16177,7 +16179,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 16,
-   "at": "2026-11-07 07:37"
+   "at": "2026-11-07 07:37",
+   "pruned": "2026-12-08"
   },
   "ig:special:65.9": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-65-9.mp4",
@@ -19414,8 +19417,8 @@
   }
  },
  "release": {
-  "assets": 780,
-  "gb": 5.3,
-  "at": "2026-12-07 22:49"
+  "assets": 771,
+  "gb": 5.22,
+  "at": "2026-12-08 15:50"
  }
 }
