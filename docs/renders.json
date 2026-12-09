@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09 09:37",
+ "updatedAt": "2026-12-09 13:35",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -16425,7 +16425,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 13,
-   "at": "2026-11-07 08:35"
+   "at": "2026-11-07 08:35",
+   "pruned": "2026-12-09"
   },
   "ig:special:66.2": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-66-2.mp4",
@@ -16441,7 +16442,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 36,
-   "at": "2026-11-07 09:33"
+   "at": "2026-11-07 09:33",
+   "pruned": "2026-12-09"
   },
   "ig:special:67": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-67.mp4",
@@ -16457,7 +16459,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 36,
-   "at": "2026-11-07 12:40"
+   "at": "2026-11-07 12:40",
+   "pruned": "2026-12-09"
   },
   "ig:special:67.2": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-67-2.mp4",
@@ -18522,6 +18525,22 @@
    "segs": 5,
    "subs": 41,
    "at": "2026-12-09 09:37"
+  },
+  "ig:special:125.2": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-125-2.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-125-2-cover.jpg",
+   "sig": "45e4b558ada1",
+   "seconds": 77.6,
+   "bytes": 15659241,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-125-2-short.mp4",
+   "shortSeconds": 73.7,
+   "align": "faster-whisper",
+   "phrases": 42,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 39,
+   "at": "2026-12-09 13:35"
   }
  },
  "musicPrev": {
@@ -19662,8 +19681,8 @@
   }
  },
  "release": {
-  "assets": 778,
-  "gb": 5.34,
-  "at": "2026-12-09 09:37"
+  "assets": 772,
+  "gb": 5.3,
+  "at": "2026-12-09 13:35"
  }
 }
