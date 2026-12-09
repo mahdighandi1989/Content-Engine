@@ -1,7 +1,6 @@
 # Content-Engine — agent brief (CLAUDE.md)
 
 > این فایل، بریفِ عاملِ کلاد برای این ریپوست. هر سشن اولْ این را بخواند.
-> Read this first. It encodes the rules that keep the auto-update cycle intact.
 
 ## What this is
 A single-file Google Apps Script engine ("موتور محتوا") that produces two daily
@@ -922,6 +921,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- yt-stalled در روزِ تعطیل (21.0)
 - clipfind بی علت (20.9)
 - enrichReq در روزِ تعطیلِ تقویم (20.8)
 - «حداکثر ~۸۹۸ هفته» — گزارشی بی تصمیم (20.7)

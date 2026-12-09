@@ -12083,6 +12083,13 @@ function ytLastRun_() {
  * می‌رود و فقط اگر آن هم چیزی نداشت، «هرگز» می‌گوید.
  */
 function ytPubIdleDays_(hub) {
+  var ms = ytLastPubMs_(hub);
+  if (!ms) return -1;
+  return Math.floor((new Date().getTime() - ms) / 86400000);
+}
+
+/** لحظهٔ آخرین انتشارِ موفق (میلی‌ثانیه) یا ۰. جدا از شمارِ روزها، چون بندِ «گیر کرده» (۲۱.۰) تقویم را از همین لحظه می‌شمارد. */
+function ytLastPubMs_(hub) {
   var ms = 0;
   try {
     var raw = props_().getProperty(PK.YT_LASTPUB);
@@ -12101,8 +12108,23 @@ function ytPubIdleDays_(hub) {
       }
     } catch (e2) {}
   }
-  if (!ms) return -1;
-  return Math.floor((new Date().getTime() - ms) / 86400000);
+  return ms;
+}
+
+/**
+ * ══ «۳ روز هیچ انتشاری» که سه روزِ تعطیلِ تقویم بود (۲۱.۰) ══
+ * ۹ دسامبر ۱۰:۰۷ یافتهٔ «جدی»ِ `yt-stalled` ساخته شد: «صفِ یوتیوب پر است و 3 روز هیچ انتشاری نبوده». آخرین انتشار شنبه ۵ دسامبر
+ * بود؛ یکشنبه تا سه‌شنبه هر دو برنامه طبقِ تقویم تعطیل بودند و دو قسمتِ «در صف» همان صبحِ چهارشنبه ساخته شده بودند. صف گیر نکرده
+ * بود — چیزی برای انتشار نبود. همان شکلِ ۱۹.۷ (سلامت) و ۲۰.۴ (داوریِ نصب)، این بار در بخشِ ۲۷.
+ * ⇒ روزهای تعطیل از فردای آخرین انتشار تا امروز کم می‌شوند — کمینهٔ دو برنامه، پس اگر یکی کار کرده باشد آن روز شمرده می‌شود.
+ * تقویم خوانده نشد ⇒ ۰ (رفتارِ پیشین؛ هشدارِ اضافه بهتر از سکوت).
+ */
+function ytCalOffSince_(lastMs) {
+  if (!lastMs) return 0;
+  try {
+    return Math.max(0, Math.min(calOffDaysSince_(null, 'variety', lastMs),
+                                calOffDaysSince_(null, 'special', lastMs)) || 0);
+  } catch (e) { return 0; }
 }
 
 /**
@@ -12699,13 +12721,19 @@ function ytHealth_(problems, notes) {
     var idle = ytPubIdleDays_(null);
     var stallD = Math.max(1, Number(CFG.YT_STALL_DAYS) || 2);
     var lr = ytLastRun_();
-    if (st.due > 0 && idle >= stallD) {
+    var calOff = (st.due > 0 && idle >= stallD) ? ytCalOffSince_(ytLastPubMs_(null)) : 0;
+    if (st.due > 0 && idle >= stallD && idle - calOff < stallD) {
+      notes.push('یوتیوب: ' + faDigitsOut_(String(idle)) + ' روز بی انتشار، ولی ' + faDigitsOut_(String(calOff)) +
+                 ' روزش طبقِ تقویم تعطیل بود — صف گیر نکرده؛ ' + faDigitsOut_(String(st.due)) + ' قسمتِ در صف تازه‌اند.');
+    }
+    if (st.due > 0 && idle >= stallD && idle - calOff >= stallD) {
       var why = (lr && lr.notes && lr.notes.length)
         ? ' علت‌هایی که آخرین دور گفت: ' + lr.notes.join(' · ')
         : ' آخرین دورِ صف هیچ علتی ثبت نکرده.';
       problems.push('یوتیوب گیر کرده: ' + faDigitsOut_(String(st.due)) +
                     ' قسمت در صف است ولی ' + faDigitsOut_(String(idle)) +
                     ' روز است هیچ ویدئویی منتشر نشده' +
+                    (calOff ? ' (' + faDigitsOut_(String(calOff)) + ' روزِ تعطیلِ تقویم در میان)' : '') +
                     (lr && lr.quota ? ' (سهمیهٔ یوتیوب تمام شده بود)' : '') + '.' + why);
       try {
         logSelfFinding_(getHub_(), {
