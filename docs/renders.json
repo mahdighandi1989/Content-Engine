@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10 20:03",
+ "updatedAt": "2026-12-12 03:15",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14291,7 +14291,8 @@
     "صحنهٔ 17: زمینهٔ کارت یکدست بود (sd 1.9) ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 20: زمینهٔ کارت یکدست بود (sd 5.2) ⇒ خودِ عکس، کنارِ کارت",
     "برشِ کلیپ از آغاز: صحنهٔ 14: عبارت دقیق نبود ⇒ بخشِ اصلیِ گفتار (longest) · صحنهٔ 19: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)"
-   ]
+   ],
+   "pruned": "2026-12-12"
   },
   "special:125": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-125.mp4",
@@ -14364,7 +14365,8 @@
     "smoothright": 18,
     "fade": 14
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-125-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-125-cover.jpg",
+   "pruned": "2026-12-12"
   }
  },
  "art": {
@@ -16510,7 +16512,8 @@
    "imgs": 5,
    "segs": 5,
    "subs": 39,
-   "at": "2026-11-07 21:36"
+   "at": "2026-11-07 21:36",
+   "pruned": "2026-12-12"
   },
   "ig:special:68.9": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-68-9.mp4",
@@ -19688,8 +19691,8 @@
   }
  },
  "release": {
-  "assets": 767,
-  "gb": 5.24,
-  "at": "2026-12-10 20:03"
+  "assets": 762,
+  "gb": 5.11,
+  "at": "2026-12-12 03:15"
  }
 }
