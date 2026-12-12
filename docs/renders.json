@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-12 05:38",
+ "updatedAt": "2026-12-12 05:57",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14529,6 +14529,83 @@
     "برشِ کلیپ از آغاز: صحنهٔ 6: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 9: شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpn2nch62c.wav. | Error opening output files: Invalid argument · صحنهٔ 29: شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpseorwnrx.wav. | Error opening output files: Invalid argument · صحنهٔ 30: عبارت دقیق نبود ⇒ بخشِ اصلیِ گفتار (longest)",
     "لحظه‌ها: 55s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 30٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 18٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا · 139s: عبارت در کلیپ پیدا نشد (شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpn2nch62c.wav. | Error opening output files: Invalid argument) · 517s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 91٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 37٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا"
    ]
+  },
+  "special:126": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126.mp4",
+   "bytes": 45682599,
+   "parts": 2,
+   "at": "2026-12-12 05:57",
+   "mode": "scenes",
+   "scenes": 63,
+   "want": 63,
+   "snapped": 50,
+   "seconds": 1264,
+   "qa": {
+    "n": 63,
+    "matched": 58,
+    "miss": [
+     8,
+     17,
+     33,
+     40,
+     58
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 16,
+       "t": 262.8,
+       "own": 0.67,
+       "nb": 0.33,
+       "ok": true,
+       "heard": "گوربه است. همچنین اگر پی مستلزم کیو باشد و پی سادق باشد,  انگاه کیو سادق است. یا اگر گو..."
+      },
+      {
+       "n": 32,
+       "t": 579.1,
+       "own": 0.36,
+       "nb": 0,
+       "ok": true,
+       "heard": "این ادعا مجموئی معرفت شناسی مجتبام سباق  فصل اقصام سگانی مفاہیم کولی و پیامت فرم"
+      },
+      {
+       "n": 48,
+       "t": 896,
+       "own": 0.35,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "اگرام میگوید این قزیه هیچ واقعییت یا دانشی حتى کولی در باری میز بمان نمیدهد  اگرام میبذیرد که این"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 22,
+    "placed": 12,
+    "busy": 10,
+    "failed": 0,
+    "kinds": {
+     "points": 5,
+     "quote": 1,
+     "headline": 5,
+     "steps": 1
+    }
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 56,
+   "xf": {
+    "smoothright": 31,
+    "fade": 25
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126-cover.jpg"
   }
  },
  "art": {
@@ -19853,8 +19930,8 @@
   }
  },
  "release": {
-  "assets": 764,
-  "gb": 5.16,
-  "at": "2026-12-12 05:38"
+  "assets": 766,
+  "gb": 5.2,
+  "at": "2026-12-12 05:57"
  }
 }
