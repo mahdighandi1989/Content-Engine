@@ -1,5 +1,5 @@
 {
- "rev": 126,
+ "rev": 128,
  "items": {
   "special:49": {
    "urls": [
@@ -35933,8 +35933,534 @@
     "capHz": 127.1,
     "overPct": 42.0
    }
+  },
+  "special:126": {
+   "urls": [
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-126-ba169f9e-1of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-126-ba169f9e-2of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-126-ba169f9e-3of3.wav"
+   ],
+   "pieceBytes": [
+    41922638,
+    41918542,
+    17296344
+   ],
+   "bytes": 101137524,
+   "seconds": 1264.2,
+   "minutes": 34.2,
+   "parts": 2,
+   "pieces": 3,
+   "speaker": "razavi",
+   "at": "2026-12-12T07:01:49Z",
+   "mp3": {
+    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-126-ba169f9e.mp3",
+    "bytes": 20228431
+   },
+   "pitch": "-6",
+   "loud": {
+    "rawLufs": -19.0,
+    "rawTp": 0.1,
+    "gainDb": 2.99,
+    "limited": true,
+    "lufs": -16.6,
+    "tp": -1.8
+   },
+   "pitchAuto": {
+    "srcHz": 148.1,
+    "targetHz": 106.9,
+    "pitch": -6,
+    "groups": [
+     {
+      "hz": 148.1,
+      "pitch": -6,
+      "secs": 1190.2
+     }
+    ],
+    "by": "speech-only"
+   },
+   "mix": {
+    "speechSec": 1190.2,
+    "keptSec": 74.0,
+    "lagSec": [
+     -0.93
+    ],
+    "lagCorr": [
+     0.63
+    ],
+    "alignCorr": 0.85
+   },
+   "quality": {
+    "sec": 1260.2,
+    "voicedPct": 59.3,
+    "cracks": [
+     {
+      "t": 13.83,
+      "fromHz": 173.9,
+      "toHz": 347.8,
+      "ms": 80
+     },
+     {
+      "t": 79.05,
+      "fromHz": 102.6,
+      "toHz": 190.5,
+      "ms": 100
+     },
+     {
+      "t": 106.55,
+      "fromHz": 68.4,
+      "toHz": 500.0,
+      "ms": 60
+     },
+     {
+      "t": 113.95,
+      "fromHz": 89.9,
+      "toHz": 177.8,
+      "ms": 60
+     },
+     {
+      "t": 152.49,
+      "fromHz": 74.1,
+      "toHz": 500.0,
+      "ms": 120
+     },
+     {
+      "t": 156.01,
+      "fromHz": 92.0,
+      "toHz": 186.0,
+      "ms": 60
+     },
+     {
+      "t": 160.13,
+      "fromHz": 100.0,
+      "toHz": 333.3,
+      "ms": 80
+     },
+     {
+      "t": 180.47,
+      "fromHz": 73.4,
+      "toHz": 347.8,
+      "ms": 80
+     },
+     {
+      "t": 195.79,
+      "fromHz": 71.4,
+      "toHz": 500.0,
+      "ms": 100
+     },
+     {
+      "t": 274.85,
+      "fromHz": 76.2,
+      "toHz": 181.8,
+      "ms": 60
+     },
+     {
+      "t": 304.01,
+      "fromHz": 85.1,
+      "toHz": 166.7,
+      "ms": 60
+     },
+     {
+      "t": 382.41,
+      "fromHz": 72.7,
+      "toHz": 381.0,
+      "ms": 60
+     },
+     {
+      "t": 387.69,
+      "fromHz": 69.6,
+      "toHz": 129.0,
+      "ms": 140
+     },
+     {
+      "t": 406.81,
+      "fromHz": 69.0,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 442.97,
+      "fromHz": 186.0,
+      "toHz": 363.6,
+      "ms": 120
+     },
+     {
+      "t": 444.03,
+      "fromHz": 186.0,
+      "toHz": 363.6,
+      "ms": 60
+     },
+     {
+      "t": 510.15,
+      "fromHz": 88.9,
+      "toHz": 186.0,
+      "ms": 120
+     },
+     {
+      "t": 512.47,
+      "fromHz": 74.8,
+      "toHz": 333.3,
+      "ms": 80
+     },
+     {
+      "t": 514.43,
+      "fromHz": 115.9,
+      "toHz": 266.7,
+      "ms": 160
+     },
+     {
+      "t": 619.37,
+      "fromHz": 133.3,
+      "toHz": 266.7,
+      "ms": 60
+     },
+     {
+      "t": 640.95,
+      "fromHz": 133.3,
+      "toHz": 400.0,
+      "ms": 60
+     },
+     {
+      "t": 661.85,
+      "fromHz": 65.0,
+      "toHz": 500.0,
+      "ms": 80
+     },
+     {
+      "t": 686.97,
+      "fromHz": 135.6,
+      "toHz": 421.1,
+      "ms": 80
+     },
+     {
+      "t": 694.27,
+      "fromHz": 115.9,
+      "toHz": 275.9,
+      "ms": 100
+     },
+     {
+      "t": 703.15,
+      "fromHz": 72.7,
+      "toHz": 250.0,
+      "ms": 60
+     },
+     {
+      "t": 771.21,
+      "fromHz": 70.2,
+      "toHz": 421.1,
+      "ms": 100
+     },
+     {
+      "t": 774.75,
+      "fromHz": 76.2,
+      "toHz": 400.0,
+      "ms": 60
+     },
+     {
+      "t": 790.41,
+      "fromHz": 81.6,
+      "toHz": 200.0,
+      "ms": 60
+     },
+     {
+      "t": 888.69,
+      "fromHz": 76.9,
+      "toHz": 470.6,
+      "ms": 100
+     },
+     {
+      "t": 905.85,
+      "fromHz": 80.8,
+      "toHz": 500.0,
+      "ms": 100
+     },
+     {
+      "t": 922.15,
+      "fromHz": 64.0,
+      "toHz": 177.8,
+      "ms": 60
+     },
+     {
+      "t": 925.79,
+      "fromHz": 117.6,
+      "toHz": 235.3,
+      "ms": 80
+     },
+     {
+      "t": 943.99,
+      "fromHz": 117.6,
+      "toHz": 500.0,
+      "ms": 80
+     },
+     {
+      "t": 962.03,
+      "fromHz": 76.2,
+      "toHz": 500.0,
+      "ms": 80
+     },
+     {
+      "t": 1000.59,
+      "fromHz": 73.4,
+      "toHz": 500.0,
+      "ms": 60
+     },
+     {
+      "t": 1009.33,
+      "fromHz": 89.9,
+      "toHz": 181.8,
+      "ms": 60
+     },
+     {
+      "t": 1011.59,
+      "fromHz": 186.0,
+      "toHz": 421.1,
+      "ms": 60
+     },
+     {
+      "t": 1146.01,
+      "fromHz": 111.1,
+      "toHz": 533.3,
+      "ms": 60
+     },
+     {
+      "t": 1151.43,
+      "fromHz": 98.8,
+      "toHz": 347.8,
+      "ms": 180
+     },
+     {
+      "t": 1162.43,
+      "fromHz": 60.6,
+      "toHz": 400.0,
+      "ms": 60
+     }
+    ],
+    "crackPerMin": 1.95,
+    "jitterSt": 0.115,
+    "shimmerDb": 2.36,
+    "bounds": [],
+    "medianHz": 109.6,
+    "bad": ""
+   },
+   "f0Out": {
+    "medianHz": 108.1,
+    "lowPct": 11,
+    "frames": 1864,
+    "p95Hz": 216.2,
+    "highPct": 34.8,
+    "capHz": 127.1,
+    "overPct": 40.0
+   }
+  },
+  "variety:121": {
+   "urls": [
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/variety-121-1a573de5-1of2.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/variety-121-1a573de5-2of2.wav"
+   ],
+   "pieceBytes": [
+    41922638,
+    8026318
+   ],
+   "bytes": 49948956,
+   "seconds": 624.4,
+   "minutes": 17.0,
+   "parts": 1,
+   "pieces": 2,
+   "speaker": "spk-1g0r95d",
+   "at": "2026-12-12T07:19:32Z",
+   "mp3": {
+    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/variety-121-1a573de5.mp3",
+    "bytes": 9990939
+   },
+   "pitch": "0",
+   "loud": {
+    "rawLufs": -19.8,
+    "rawTp": -0.2,
+    "gainDb": 3.82,
+    "limited": true,
+    "lufs": -16.4,
+    "tp": -2.4
+   },
+   "hx": {
+    "ok": true,
+    "frames": 4490,
+    "pct": 11.4,
+    "gainDb": 0.0,
+    "thrDb": 14.0,
+    "mode": "soft",
+    "cutDb": 12.0
+   },
+   "quality": {
+    "sec": 624.4,
+    "voicedPct": 58.5,
+    "cracks": [
+     {
+      "t": 17.19,
+      "fromHz": 114.3,
+      "toHz": 296.3,
+      "ms": 60
+     },
+     {
+      "t": 54.99,
+      "fromHz": 228.6,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 141.95,
+      "fromHz": 200.0,
+      "toHz": 400.0,
+      "ms": 100
+     },
+     {
+      "t": 169.11,
+      "fromHz": 94.1,
+      "toHz": 258.1,
+      "ms": 60
+     },
+     {
+      "t": 187.91,
+      "fromHz": 67.2,
+      "toHz": 160.0,
+      "ms": 80
+     },
+     {
+      "t": 220.67,
+      "fromHz": 87.0,
+      "toHz": 571.4,
+      "ms": 60
+     },
+     {
+      "t": 224.47,
+      "fromHz": 296.3,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 241.33,
+      "fromHz": 101.3,
+      "toHz": 205.1,
+      "ms": 60
+     },
+     {
+      "t": 270.95,
+      "fromHz": 66.1,
+      "toHz": 228.6,
+      "ms": 60
+     },
+     {
+      "t": 272.67,
+      "fromHz": 64.5,
+      "toHz": 250.0,
+      "ms": 80
+     },
+     {
+      "t": 289.97,
+      "fromHz": 163.3,
+      "toHz": 307.7,
+      "ms": 60
+     },
+     {
+      "t": 296.59,
+      "fromHz": 80.0,
+      "toHz": 296.3,
+      "ms": 140
+     },
+     {
+      "t": 299.85,
+      "fromHz": 112.7,
+      "toHz": 275.9,
+      "ms": 180
+     },
+     {
+      "t": 340.79,
+      "fromHz": 87.0,
+      "toHz": 571.4,
+      "ms": 60
+     },
+     {
+      "t": 373.25,
+      "fromHz": 77.7,
+      "toHz": 571.4,
+      "ms": 80
+     },
+     {
+      "t": 376.83,
+      "fromHz": 150.9,
+      "toHz": 444.4,
+      "ms": 60
+     },
+     {
+      "t": 397.53,
+      "fromHz": 145.5,
+      "toHz": 275.9,
+      "ms": 60
+     },
+     {
+      "t": 412.37,
+      "fromHz": 131.1,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 435.25,
+      "fromHz": 111.1,
+      "toHz": 571.4,
+      "ms": 60
+     },
+     {
+      "t": 436.59,
+      "fromHz": 105.3,
+      "toHz": 250.0,
+      "ms": 60
+     },
+     {
+      "t": 443.01,
+      "fromHz": 98.8,
+      "toHz": 275.9,
+      "ms": 60
+     },
+     {
+      "t": 480.51,
+      "fromHz": 195.1,
+      "toHz": 400.0,
+      "ms": 220
+     },
+     {
+      "t": 486.17,
+      "fromHz": 100.0,
+      "toHz": 296.3,
+      "ms": 120
+     },
+     {
+      "t": 598.49,
+      "fromHz": 94.1,
+      "toHz": 242.4,
+      "ms": 60
+     }
+    ],
+    "crackPerMin": 2.31,
+    "jitterSt": 0.107,
+    "shimmerDb": 3.3,
+    "bounds": [],
+    "medianHz": 160.0,
+    "bad": "لرزشِ بلندی 3.30 دسی‌بل (سقف 2.80)"
+   },
+   "qualityFail": "لرزشِ بلندی 3.30 دسی‌بل (سقف 2.80)",
+   "ab": {
+    "indexRate": "",
+    "protect": "",
+    "nocolour": false,
+    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/variety-121-ab-ff01ba41.wav"
+   },
+   "f0Out": {
+    "medianHz": 156.9,
+    "lowPct": 2,
+    "frames": 1784,
+    "p95Hz": 275.9,
+    "highPct": 32.6
+   }
   }
  },
- "at": "2026-12-09T23:01:54Z",
+ "at": "2026-12-12T07:19:35Z",
  "note": "خروجیِ پلِ رنگِ صدا. گردش‌کارِ voice-bridge می‌نویسد و موتور (بخشِ ۳۶) از gitHub raw می‌خوانَد. دست‌نویس نکنید."
 }
