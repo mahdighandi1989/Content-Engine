@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 21.0
+ *  موتور محتوا و پادکست — نسخهٔ 21.1
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -1556,6 +1556,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   IG_SHORT_KEEP_UP: 2,           // ۹.۳۲: شورتز فقط از سهمیه‌ای برمی‌دارد که این‌قدر آپلودِ قسمتِ کاملِ امروز هنوز جا داشته باشد
   IG_STORY: true,                // استوریِ کاورِ همان ریلز
   IG_TAB: 'انتشار در اینستاگرام',
+  IG_QUOTE_GIVEUP_H: 72,         // ۲۱.۱: «جملهٔ کوتاه»ی که پس از این ساعت از نخستین تلاش هنوز به سقفِ تلاش می‌خورد، رها می‌شود (فقط آن؛ درسِ آموزشی هرگز)
   IG_TRY_MAX: 3,                 // پس از این شمار شکست، آن درس کنار می‌رود (در _STATUS دیده می‌شود)
   IG_VOICE_NEED_SEC: 170,       // ۹.۸۷: گامِ صدا فقط با این‌قدر وقتِ باقی‌مانده آغاز می‌شود (وگرنه اجرای تازه تا یک دقیقه)
   IG_QUICK_PER_H: 6,            // ۹.۸۷: سقفِ اجرای تازهٔ یک‌دقیقه‌ای در هر ساعت
@@ -2405,7 +2406,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '21.0',
+  CODE_VERSION: '21.1',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -6627,6 +6628,22 @@ var TTS_LB_SCHEMA_ = {
   required: ['errs']
 };
 
+/**
+ * پاسخِ گوشِ لحن ⇒ هر فیلد یک سطر و حداکثر ۱۰۰ نویسه (۲۱.۱). ۱۲ دسامبر مدل فکرِ خودش را درونِ رشتهٔ `q` نوشت
+ * («… صبر کن، طولِ کلِ خروجی نباید زیاد شود! …») و همان چند هزار نویسه عیناً در `instagram.line` و ایمیلِ ده صبح
+ * نشست. داوری فقط از واژهٔ اول می‌آید («صاف»، «بالا»، «نه»)؛ دنبالهٔ بلند چیزی به آن نمی‌افزاید.
+ */
+function ttsProsTrim_(p) {
+  if (!p || typeof p !== 'object') return null;
+  var out = {};
+  ['q', 'mark', 'jump', 'mood'].forEach(function (k) {
+    if (p[k] == null) return;
+    var v = String(p[k]).split(/\n/)[0].trim();
+    out[k] = v.length > 100 ? v.slice(0, 99) + '…' : v;
+  });
+  return out;
+}
+
 /** شنیدنِ یک تکه در برابرِ متنش ⇒ {errs:[{word,heard,kind,fix}], failed}. */
 function ttsListenCheck_(pcmB64, text, mood) {
   try {
@@ -6671,7 +6688,7 @@ function ttsListenCheck_(pcmB64, text, mood) {
     var t = String(extractText_(j) || '').trim();
     if (!t) return { errs: [], failed: true, why: String(j && j._why || 'پاسخ خالی') };
     var o = JSON.parse(t);
-    return { errs: ttsListenTrim_(o && o.errs, text), failed: false, pros: (o && o.pros) || null };
+    return { errs: ttsListenTrim_(o && o.errs, text), failed: false, pros: ttsProsTrim_(o && o.pros) };
   } catch (e) {
     return { errs: [], failed: true, why: String(e.message || e).slice(0, 100) };
   }
@@ -87159,11 +87176,34 @@ function igOrderDec_(arr) {
 function igFailHold_(st, ep) {
   var maxTry = Math.max(1, Number(CFG.IG_TRY_MAX) || 3), f = st.fails || {}, at = st.failAt || {};
   if ((Number(f[String(ep)]) || 0) < maxTry) return false;
+  if (igQuoteGiveUp_(st, ep)) return true;
   var t = Number(at[String(ep)]) || 0;
   if (t && Date.now() - t > Math.max(1, Number(CFG.IG_RETRY_H) || 24) * 3600000) {
     f[String(ep)] = 0; st.fails = f;
     return false;
   }
+  return true;
+}
+
+/**
+ * ریلزِ «جملهٔ کوتاه» که پس از `IG_QUOTE_GIVEUP_H` ساعت هنوز به سقفِ تلاش می‌خورد ⇒ رها، نه چرخهٔ بی‌پایان (۲۱.۱).
+ * آن ریلز آزمایشی و «هرگز مانع» است (۱۲.۲)؛ ولی چرخهٔ «سه تلاش ⇒ شش ساعت صبر ⇒ صفر ⇒ سه تلاش» هیچ پایانی نداشت: 52.9
+ * از ۳ نوامبر ۹۸۴ ساعت در «کنار تا تلاشِ بعد» ماند، هر شش ساعت سه فراخوانِ مدل خرج کرد، و هر روز یافتهٔ «جدی»ِ
+ * `chronic-77bfeb4f` ساخت. داور همان درس را هر بار به همان علت رد می‌کرد — جمله‌ای که در درس نیست با تلاشِ چهلم پیدا
+ * نمی‌شود. درسِ آموزشی (بخش ۱ و ۲ و مرور) هرگز این‌جا رها نمی‌شود: جاافتادنِ آن ترتیب را می‌شکند (۹.۳۰).
+ * رهاشده `fails = 9` می‌گیرد (همان نشانِ «پوشه پیدا نشد» که `igHeld_` نمی‌شمارد) و در `st.quoteDropped` با علتش می‌ماند.
+ */
+function igQuoteGiveUp_(st, uid) {
+  var u = String(uid), m = /\.(\d+)$/.exec(u);
+  if (!m || Number(m[1]) !== igQuotePart_()) return false;
+  if ((st.quoteDropped || {})[u]) { st.fails = st.fails || {}; st.fails[u] = 9; return true; }  // رهاشده، رهاشده می‌ماند
+  var first = Number((st.firstAt || {})[u]) || Number((st.failAt || {})[u]) || 0;
+  var lim = Math.max(1, Number(CFG.IG_QUOTE_GIVEUP_H) || 72) * 3600000;
+  if (!first || Date.now() - first < lim) return false;
+  st.fails = st.fails || {}; st.fails[u] = 9;
+  st.quoteDropped = st.quoteDropped || {};
+  st.quoteDropped[u] = { at: nowStr_(), why: String((st.failWhy || {})[u] || '').slice(0, 90) };
+  if (st.firstAt) delete st.firstAt[u];
   return true;
 }
 
@@ -88994,6 +89034,8 @@ function igStatus_() {
       igInsLine_(st.ins) +
       ((st.shortQ || []).length ? '. شورتزِ در صف: ' + st.shortQ.length + ' (به ترتیب؛ ' + (st.shortWhy || 'دورِ بعد') + ')' : '') +
       ((st.gaps || []).length ? '. ⚠️ ترتیب: ' + st.gaps.join(' · ') : '') +
+      (Object.keys(st.quoteDropped || {}).length ? '. ✂ جملهٔ کوتاهِ رهاشده (پس از ' + (Number(CFG.IG_QUOTE_GIVEUP_H) || 72) + ' ساعت شکست؛ درسِ آموزشی‌اش سرِ جایش است): ' +
+        Object.keys(st.quoteDropped).slice(-5).join('، ') : '') +
       (out.held.length ? '. ⏸ کنار تا تلاشِ بعد: ' + out.held.map(function (h) { return 'درسِ ' + h.ep + ' (' + h.tries + ' بار، ' + h.ageH + ' ساعت؛ ' + h.why + ')'; }).join(' · ') : '') +
       (igBookUrl_() ? '. دفتر: ' + igBookUrl_() : '') +
       '. ⟨شما⟩ هایلایت، بیو و برچسبِ پیوندِ استوری از API در دسترس نیست — از خودِ اپ.';
@@ -90045,7 +90087,7 @@ function igEarStatus_() {
   var a = [];
   try { a = JSON.parse(props_().getProperty(PK.IG_EAR) || '[]') || []; } catch (e) { a = []; }
   if (!a.length) return { list: [], line: 'گوشِ ریلز: هنوز ریلزی شنیده نشده.' };
-  var x = a[0], p = x.pros || {};
+  var x = a[0], p = ttsProsTrim_(x.pros) || {};  /* ۲۱.۱: پاسخِ کهنهٔ ذخیره‌شده هم کوتاه */
   return { list: a, line: 'گوشِ ریلز (آخرین: ' + x.key.split(':').pop() + '، ' + String(x.at || '').slice(0, 16) + '): ' +
     (x.failed ? 'شنیده نشد — ' + (x.why || 'بی علت') : (x.n ? x.n + ' واژهٔ بدخوانده (' + (x.w || []).join('، ') + ')' : 'هیچ واژهٔ بدخوانده‌ای') +
      (p.q ? '، پرسش: ' + p.q : '') + (p.mark && !/^\s*نه/.test(p.mark) ? '، نشانهٔ خوانده‌شده: ' + p.mark : '') +

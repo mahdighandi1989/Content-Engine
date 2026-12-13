@@ -921,6 +921,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- ۹۸۴ ساعت (21.1)
 - yt-stalled در روزِ تعطیل (21.0)
 - clipfind بی علت (20.9)
 - enrichReq در روزِ تعطیلِ تقویم (20.8)

@@ -1578,6 +1578,22 @@ var TTS_LB_SCHEMA_ = {
   required: ['errs']
 };
 
+/**
+ * پاسخِ گوشِ لحن ⇒ هر فیلد یک سطر و حداکثر ۱۰۰ نویسه (۲۱.۱). ۱۲ دسامبر مدل فکرِ خودش را درونِ رشتهٔ `q` نوشت
+ * («… صبر کن، طولِ کلِ خروجی نباید زیاد شود! …») و همان چند هزار نویسه عیناً در `instagram.line` و ایمیلِ ده صبح
+ * نشست. داوری فقط از واژهٔ اول می‌آید («صاف»، «بالا»، «نه»)؛ دنبالهٔ بلند چیزی به آن نمی‌افزاید.
+ */
+function ttsProsTrim_(p) {
+  if (!p || typeof p !== 'object') return null;
+  var out = {};
+  ['q', 'mark', 'jump', 'mood'].forEach(function (k) {
+    if (p[k] == null) return;
+    var v = String(p[k]).split(/\n/)[0].trim();
+    out[k] = v.length > 100 ? v.slice(0, 99) + '…' : v;
+  });
+  return out;
+}
+
 /** شنیدنِ یک تکه در برابرِ متنش ⇒ {errs:[{word,heard,kind,fix}], failed}. */
 function ttsListenCheck_(pcmB64, text, mood) {
   try {
@@ -1622,7 +1638,7 @@ function ttsListenCheck_(pcmB64, text, mood) {
     var t = String(extractText_(j) || '').trim();
     if (!t) return { errs: [], failed: true, why: String(j && j._why || 'پاسخ خالی') };
     var o = JSON.parse(t);
-    return { errs: ttsListenTrim_(o && o.errs, text), failed: false, pros: (o && o.pros) || null };
+    return { errs: ttsListenTrim_(o && o.errs, text), failed: false, pros: ttsProsTrim_(o && o.pros) };
   } catch (e) {
     return { errs: [], failed: true, why: String(e.message || e).slice(0, 100) };
   }
