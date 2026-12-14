@@ -7548,7 +7548,7 @@ function lvOvNote_(key, rme, nature) {
   try { prev = JSON.parse(P.getProperty(PK.LV_OV_LAST) || 'null'); } catch (e) { prev = null; }
   if (prev && prev.key === key) return prev;                  // همان درس دو بار شمرده نمی‌شود
   var rec = { key: key, at: nowStr_(), scenes: sc, asked: Number(ov.asked) || 0, placed: placed,
-              busy: Number(ov.busy) || 0, kinds: kinds, need: need, thin: thin,
+              busy: Number(ov.busy) || 0, moved: Number(ov.moved) || 0, kinds: kinds, need: need, thin: thin,
               struct: struct, flat: flat, nature: String(nature || ''),
               n: (thin || flat) ? ((prev && Number(prev.n)) || 0) + 1 : 0 };
   try { P.setProperty(PK.LV_OV_LAST, JSON.stringify(rec)); } catch (e2) {}
@@ -7563,7 +7563,8 @@ function lvOvStatus_() {
   var kinds = Object.keys(r.kinds || {}).map(function (k) { return k + ' ' + faDigitsOut_(String(r.kinds[k])); }).join('، ');
   var line = '🪧 کارت‌های نوشتاری: آخرین درس (' + r.key + ') ' + faDigitsOut_(String(r.placed)) + ' کارت روی ' +
              faDigitsOut_(String(r.scenes)) + ' صحنه نشست (خواسته ' + faDigitsOut_(String(r.asked)) +
-             (r.busy ? '، بی‌جا ' + faDigitsOut_(String(r.busy)) : '') + ')' + (kinds ? ' · ' + kinds : '') +
+             (r.busy ? '، بی‌جا ' + faDigitsOut_(String(r.busy)) : '') +
+             (r.moved ? '، به صحنهٔ بعد ' + faDigitsOut_(String(r.moved)) : '') + ')' + (kinds ? ' · ' + kinds : '') +
              (r.thin ? ' · ❌ کمتر از کفِ ' + faDigitsOut_(String(r.need)) : '') +
              (r.flat ? ' · ⚠️ یکنواخت: فقط ' + faDigitsOut_(String(r.struct || 0)) +
                        ' فهرست/گام/مقایسه — بقیه تیتر و نقل' : '');

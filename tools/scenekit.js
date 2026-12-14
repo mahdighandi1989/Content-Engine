@@ -512,10 +512,7 @@ function build(it, ctx) {
   const ovFile = {}, ovStat = { asked: 0, placed: 0, busy: 0, failed: 0, kinds: {} };
   const ovCtx = { ff: ctx.ff, ffRun: ctx.ffRun, dir: ctx.dir, genre: ctx.genre || '',
                   shoot: (h, png) => shoot(ctx.exe, h, png, SK.w, SK.h, ctx.ffRun) };
-  tl.forEach((x, k) => {
-    const s = have[x.i];
-    if (!s.ov || x.d - shiftOf(k) < 5) return;
-    ovStat.asked++;
+  const avoidOf = (x, s) => {
     const avoid = [];
     if (ctx.mark && ctx.mark.handle) {
       const b = MARK.box(MARK.cornerAt(x.t0, ctx.mark.everySec), SK.w, SK.h, 70);
@@ -524,6 +521,14 @@ function build(it, ctx) {
     /* کارت روی همان چیزی که گوینده درباره‌اش حرف می‌زند نمی‌نشیند (۸.۵۶). */
     const fbx = fbBox(s.fb);
     if (fbx) avoid.push(fbx);
+    return avoid;
+  };
+  const busyK = [];
+  tl.forEach((x, k) => {
+    const s = have[x.i];
+    if (!s.ov || x.d - shiftOf(k) < 5) return;
+    ovStat.asked++;
+    const avoid = avoidOf(x, s);
     let r = null;
     try { r = OVL.render(ovCtx, s.ov, ctx.imgs[String(s.n)], k, avoid, { force: !!(s.media && s.media.card) }); }
     catch (e) { r = null; notes.push('نوشتهٔ صحنهٔ ' + s.n + ': ' + String(e.message).split('\n')[0].slice(0, 60)); }
@@ -531,8 +536,29 @@ function build(it, ctx) {
       ovFile[k] = r; ovStat.placed++;
       ovStat.kinds[r.kind] = (ovStat.kinds[r.kind] || 0) + 1;
       if (r.forced) ovStat.forced = (ovStat.forced || 0) + 1;
-    } else if (r && r.skip === 'busy') ovStat.busy++;
+    } else if (r && r.skip === 'busy') { ovStat.busy++; busyK.push(k); }
     else ovStat.failed++;
+  });
+  /* ══ ۲۱.۲ — کارتِ «بی‌جا» به صحنهٔ بعدیِ همان بخش، نه به سطل ══
+     special:113 تا 126: هر درس ۹ تا ۱۵ کارت (۴۰ تا ۵۰٪ِ خواسته‌ها) «بی‌جا» کنار رفت و یافتهٔ `lv-ov-thin`
+     یازده بار آمد (۱۲ از کفِ ۱۳ در special:126). سدِ شلوغی/توده درست کار می‌کند — کارت نباید روی آدم و
+     کانونِ نقاشی بنشیند — ولی کارتی که روی نقاشیِ **خودش** جا ندارد، روی نقاشیِ **بعدی** (چند ثانیه بعد،
+     همان بخش، همان مطلب) اغلب جا دارد. فقط وقتی آن صحنه کارتِ خودش را نخواسته، رسانهٔ منبع نیست، و بخشش
+     عوض نشده — کارت هرگز از مرزِ بخش رد نمی‌شود و هرگز **پیش** از جمله‌اش نمی‌آید. سدها همان‌اند. */
+  busyK.forEach(k => {
+    const j = k + 1;
+    if (j >= tl.length || ovFile[j]) return;
+    const s = have[tl[k].i], y = tl[j], sj = have[y.i];
+    if (sj.ov || sj.media || s.media) return;
+    if (s.sec && sj.sec && s.sec !== sj.sec) return;
+    if (y.d - shiftOf(j) < 5) return;
+    let r = null;
+    try { r = OVL.render(ovCtx, s.ov, ctx.imgs[String(sj.n)], j, avoidOf(y, sj)); } catch (e) { r = null; }
+    if (r && r.file) {
+      ovFile[j] = r; ovStat.placed++; ovStat.busy--;
+      ovStat.moved = (ovStat.moved || 0) + 1;
+      ovStat.kinds[r.kind] = (ovStat.kinds[r.kind] || 0) + 1;
+    }
   });
   tl.forEach((x, k) => {
     const s = have[x.i];

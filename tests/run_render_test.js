@@ -854,6 +854,24 @@ console.log('\n══ ۱۳) نوشتهٔ رویِ نقاشی و نشانِ بی�
      JSON.stringify({ mode: vr.mode, qa: vr.qa && { ok: vr.qa.ok, m: vr.qa.matched, why: vr.qa.why },
                       ov: vr.ov, refs: vr.refs, diff: diff.toFixed(2), drawn: drawn, cap: capOv.toFixed(1) + '/' + capPlain.toFixed(1), notes: vr.notes }));
 
+  /* ۱۳.۴-ج (۲۱.۲) — **از درِ اجرا:** کارتی که روی نقاشیِ شلوغِ خودش جا ندارد، به صحنهٔ آرامِ بعدیِ **همان
+     بخش** می‌رود (`moved`)؛ ولی از مرزِ بخش رد نمی‌شود — کارتِ صحنهٔ ۳ (بخشِ ۱) روی صحنهٔ ۴ (بخشِ ۲) نمی‌نشیند. */
+  {
+    const plain = path.join(d, 'plain.png');
+    ff(['-f', 'lavfi', '-i', 'color=c=0xDED8CC:s=1920x1080', '-frames:v', '1', plain]);
+    const ovP = { kind: 'points', title: 'دو راهِ انتقال', lines: ['قیاس: نتیجه ضرورتاً می‌آید', 'استقرا: فقط محتمل'] };
+    const imgs = [busy, plain, busy, plain];
+    const it2 = { key: 'special:ovmv', mode: 'scenes', coverTitle: 'آزمون',
+      scenes: imgs.map((f, i) => ({ n: i + 1, t0: i * 8 + (i ? 0.3 : 0), url: serve('mv' + i + '.png', f),
+        sec: i < 3 ? 1 : 2, ov: (i === 0 || i === 2) ? ovP : null })) };
+    const d2 = fs.mkdtempSync(path.join(TMP, 'ovmv-'));
+    const vr2 = R.buildVideo(it2, null, wav, R.wavSeconds(wav), path.join(d2, 'o.mp4'), d2);
+    ok('۱۳.۴-ج کارتِ بی‌جا به صحنهٔ بعدیِ همان بخش رفت، و از مرزِ بخش رد نشد',
+       vr2.mode === 'scenes' && vr2.ov && vr2.ov.asked === 2 && vr2.ov.placed === 1 && vr2.ov.moved === 1 &&
+       vr2.ov.busy === 1 && vr2.refs === 1 && fs.existsSync(path.join(d2, 'ref1.jpg')) && !fs.existsSync(path.join(d2, 'ref3.jpg')),
+       JSON.stringify({ mode: vr2.mode, ov: vr2.ov, refs: vr2.refs, notes: vr2.notes }));
+  }
+
   /* ۱۳.۵ — **نشان بی مربعِ سیاه:** آواتاری با زمینهٔ سیاه (همان شکلِ عکسِ پروفایلِ
      کانال: ۸۷٪ سیاه) بریده و بی‌زمینه می‌شود؛ گوشه‌ها شفاف‌اند. */
   const av = path.join(d, 'av.jpg');
