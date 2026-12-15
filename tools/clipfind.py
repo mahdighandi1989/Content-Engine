@@ -135,16 +135,33 @@ def main_part(spans, near=None, min_len=6.0, max_len=20.0, gap=0.6):
 class NoAudio(Exception):
     """کلیپی که اصلاً جریانِ صدا ندارد — «بی‌گفتار»، نه «شنیدن نشد»."""
 
+NO_STREAM = 'does not contain any stream'
+
 def has_audio(f):
-    """True/False از ffprobe؛ None وقتی خودِ ffprobe نتوانست فایل را بخوانَد."""
+    """True/False؛ None وقتی فایل خوانده نشد.
+
+    ══ «ffmpeg 234: فایل خوانده نشد — Error opening output file …» (۲۱.۳) ══
+    ۲۰.۹ این را فقط از `ffprobe` می‌پرسید — و رانرِ رندر **ffprobe ندارد**: باینریِ استاتیکِ `imageio-ffmpeg` فقط ffmpeg است
+    (`tools/render.js` همین را از پیش نوشته بود). پس روی رانر `ffprobe` همیشه FileNotFoundError می‌داد ⇒ None ⇒ کلیپِ بی‌صدا
+    «فایل خوانده نشد» گرفت، نه «بی‌گفتار» (variety:121، صحنهٔ ۹ و ۲۹). آزمونِ ۲۰.۹ روی ماشینی سبز بود که ffprobe داشت.
+    حالا اگر ffprobe نبود، خودِ ffmpeg با `-i` سربرگِ جریان‌ها را می‌گوید."""
     try:
         r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
                             '-of', 'csv=p=0', f], capture_output=True, text=True, timeout=60)
+        if r.returncode == 0:
+            return bool(r.stdout.strip())
+    except FileNotFoundError:
+        pass
     except Exception:
         return None
-    if r.returncode != 0:
+    try:
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-i', f], capture_output=True, text=True, timeout=60)
+    except Exception:
         return None
-    return bool(r.stdout.strip())
+    err = r.stderr or ''
+    if 'Stream #' not in err:
+        return None
+    return bool(re.search(r'Stream #\S+.*?: Audio:', err))
 
 def to_wav(f, tmp):
     """صوتِ کلیپ ⇒ WAVِ ۱۶ کیلوهرتزِ تک‌کاناله.
@@ -159,6 +176,9 @@ def to_wav(f, tmp):
                         '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', tmp], capture_output=True, text=True)
     if r.returncode == 0:
         return
+    # خودِ ffmpeg گفته جریانی برای نوشتن نماند (`-vn` و هیچ صدایی) — بی‌گفتار، بی پرسشِ دوم (۲۱.۳)
+    if NO_STREAM in (r.stderr or ''):
+        raise NoAudio()
     ha = has_audio(f)
     if ha is False:
         raise NoAudio()

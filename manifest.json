@@ -1,16 +1,15 @@
 {
-  "version": "21.2",
+  "version": "21.3",
   "codeFile": "engine.gs",
-  "sha256": "845e72f353209b7e76d67e32e37d59c9c1823f0efa33698af00cad67180325ae",
-  "releasedAt": "2026-12-14T08:30:00Z",
-  "summary": "کارت‌های نوشتاریِ ویدئوی درس‌نامه: از special:113 تا 126 هر درس ۹ تا ۱۵ کارت (۴۰ تا ۵۰٪ِ خواسته‌ها) «بی‌جا» کنار رفت چون نقاشیِ همان صحنه جای خالی نداشت، و یافتهٔ lv-ov-thin یازده بار آمد (special:126: ۱۲ کارت، کفِ ۱۳). tools/scenekit.js حالا کارتِ بی‌جا را یک بار روی نقاشیِ صحنهٔ بعدیِ همان بخش امتحان می‌کند — با همان سدهای شلوغی/توده/کانون؛ هرگز از مرزِ بخش رد نمی‌شود، هرگز پیش از جمله‌اش نمی‌آید، و صحنه‌ای که کارتِ خودش را خواسته یا رسانهٔ منبع است دست نمی‌خورد. شمارش در ov.moved و خطِ «🪧 کارت‌های نوشتاری» («به صحنهٔ بعد N»).",
+  "sha256": "92da61678aa2d23014133876159aaa99a718be85484cfd7852ca9093d933a758",
+  "releasedAt": "2026-12-15T08:45:00Z",
+  "summary": "tools/clipfind.py: کلیپِ بی‌صدا روی رانرِ رندر «ffmpeg 234: فایل خوانده نشد» می‌گرفت، نه «بی‌گفتار» (variety:121، صحنهٔ ۹ و ۲۹) — ۲۰.۹ تشخیص را فقط از ffprobe می‌پرسید و رانر (imageio-ffmpeg) ffprobe ندارد. حالا پیامِ خودِ ffmpeg و در نبودِ ffprobe سربرگِ ffmpeg -i جواب می‌دهند. engine.gs فقط نسخه‌اش عوض شده.",
   "fixes": [
-    "tools/scenekit.js: کارتِ busy ⇒ تلاشِ دوم روی صحنهٔ k+1 (همان sec، بی ov و بی media، ≥۵ ثانیه) — ov.moved",
-    "src/27_YouTube.gs: lvOvNote_/lvOvStatus_ شمارِ moved را ثبت و در خط می‌گویند",
-    "tests/run_render_test.js ۱۳.۴-ج: از درِ اجرا — کارت به صحنهٔ بعدیِ همان بخش می‌رود و از مرزِ بخش نه"
+    "tools/clipfind.py: to_wav «does not contain any stream» ⇒ NoAudio؛ has_audio بی ffprobe از ffmpeg -i",
+    "tests/run_v213_test.js: PATHی با ffmpeg و بی ffprobe (مثلِ رانر)؛ روی ۲۱.۲ همان پیامِ تولید را می‌دهد و سرخ است"
   ],
   "sourceReportIds": [
-    "ENG-20261009-1008#lv-ov-thin"
+    "RPT-202612141414#2"
   ],
   "answers": {
     "18.8": [
@@ -59,6 +58,9 @@
     "21.2": [
       "ENG-20261009-1008#lv-ov-thin",
       "lv-ov-thin"
+    ],
+    "21.3": [
+      "RPT-202612141414#2"
     ]
   },
   "promptImpact": []
