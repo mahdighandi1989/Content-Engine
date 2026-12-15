@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14 22:43",
+ "updatedAt": "2026-12-15 07:57",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14528,7 +14528,8 @@
     "صحنهٔ 31: زمینهٔ کارت یکدست بود (sd 5.8) ⇒ خودِ عکس، کنارِ کارت",
     "برشِ کلیپ از آغاز: صحنهٔ 6: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر) · صحنهٔ 9: شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpn2nch62c.wav. | Error opening output files: Invalid argument · صحنهٔ 29: شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpseorwnrx.wav. | Error opening output files: Invalid argument · صحنهٔ 30: عبارت دقیق نبود ⇒ بخشِ اصلیِ گفتار (longest)",
     "لحظه‌ها: 55s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 30٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 18٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا · 139s: عبارت در کلیپ پیدا نشد (شنیدن نشد: ffmpeg 234: فایل خوانده نشد — Error opening output file /tmp/tmpn2nch62c.wav. | Error opening output files: Invalid argument) · 517s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 91٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 37٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا"
-   ]
+   ],
+   "pruned": "2026-12-15"
   },
   "special:126": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126.mp4",
@@ -14605,7 +14606,8 @@
     "smoothright": 31,
     "fade": 25
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126-cover.jpg",
+   "pruned": "2026-12-15"
   }
  },
  "art": {
@@ -19973,8 +19975,8 @@
   }
  },
  "release": {
-  "assets": 755,
-  "gb": 5.1,
-  "at": "2026-12-14 22:43"
+  "assets": 753,
+  "gb": 5.01,
+  "at": "2026-12-15 07:57"
  }
 }
