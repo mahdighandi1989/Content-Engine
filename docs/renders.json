@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15 22:47",
+ "updatedAt": "2026-12-16 07:17",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14608,6 +14608,82 @@
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-126-cover.jpg",
    "pruned": "2026-12-15"
+  },
+  "special:127": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-127.mp4",
+   "bytes": 45820323,
+   "parts": 2,
+   "at": "2026-12-16 07:17",
+   "mode": "scenes",
+   "scenes": 57,
+   "want": 57,
+   "snapped": 47,
+   "seconds": 1256,
+   "qa": {
+    "n": 57,
+    "matched": 53,
+    "miss": [
+     16,
+     30,
+     31,
+     43
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 15,
+       "t": 303.5,
+       "own": 0.4,
+       "nb": 0.13,
+       "ok": true,
+       "heard": "مرزهای با طابلوی ورود ممنو ادارند.  و اوبورنا پذیری از انها امری زروری در واقعییت است."
+      },
+      {
+       "n": 29,
+       "t": 591.3,
+       "own": 0.33,
+       "nb": 0.07,
+       "ok": true,
+       "heard": "با بطی مطعدی یا تراغوزرا هرگاه میان اولی و دو ومی و دو ومی و سی ومی بر قرار باشد  ضرورتن میان اولی و سی ومی"
+      },
+      {
+       "n": 43,
+       "t": 915.4,
+       "own": 0.75,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "وقتی میری سایت خرید اینترنتی و زیر یه مدل کفش نوشت ناموجود،  مشکل از کلمی ناموجود توی سایت نمید،"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 24,
+    "placed": 14,
+    "busy": 10,
+    "failed": 0,
+    "kinds": {
+     "points": 8,
+     "compare": 1,
+     "headline": 5
+    },
+    "moved": 1
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 47,
+   "xf": {
+    "smoothright": 28,
+    "fade": 23
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-127-cover.jpg"
   }
  },
  "art": {
@@ -19992,8 +20068,8 @@
   }
  },
  "release": {
-  "assets": 750,
-  "gb": 4.94,
-  "at": "2026-12-15 22:47"
+  "assets": 752,
+  "gb": 4.99,
+  "at": "2026-12-16 07:17"
  }
 }
