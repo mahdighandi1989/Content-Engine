@@ -1739,6 +1739,7 @@ function markCodeRowsInstalled_(version) {
     }
   } catch (e) {}
   var marked = 0, refused = 0;
+  var claims = codeClaims_();
   /* ══ وضعیتِ زنده **تنبل** خوانده می‌شود، و این احتیاط نیست، لازم است ══
      این تابع از دلِ `afterCodeSwap` صدا زده می‌شود — همان مسیری که
      زمان‌بندی‌ها را دوباره می‌چیند. اگر آنجا بمیرد، موتور بی‌زمان‌بندی
@@ -1827,8 +1828,16 @@ function markCodeRowsInstalled_(version) {
         sh.getRange(2 + i, RC.DONE, 1, 2).setValues([[r[RC.DONE - 1], r[RC.DONE_AT - 1]]]);
       } catch (eW) {}
       refused++;
+      /* ══ ادعای ردشده فراموش نمی‌شود (۲۱.۴) ══
+         ۲۱.۲ ردیفِ `lv-ov-thin` را جواب داد و سرِ نصب درست رد شد: درمان فقط روی **درسِ بعدی** دیده می‌شد و
+         آخرین درس هنوز نحیف بود. ۱۶ دسامبر درسِ ۱۲۷ معیار را برآورد (۱۴ کارت، کف ۱۲) و ردیف باز ماند، چون
+         تنها درِ بستن همین تابع است و فقط سرِ نصبِ نسخهٔ **بعدی** می‌دود — ناظر سه روز «کارِ کدِ امروز» را
+         همان ردیفِ حل‌شده دید. پس ادعا این‌جا نگه داشته می‌شود و `selfVerifySweep_` روزی که مشاهده «نیست»
+         گفت، با همان سنجنده می‌بندد. */
+      if (rkey) claims[rkey] = String(version);
       continue;
     }
+    if (rkey && claims[rkey]) delete claims[rkey];
     r[RC.STATUS - 1] = RST.INSTALLED;
     r[RC.DONE - 1] = String(r[RC.DONE - 1] || '');
     r[RC.DONE - 1] = (r[RC.DONE - 1] ? r[RC.DONE - 1] + ' | ' : '') +
@@ -1837,6 +1846,7 @@ function markCodeRowsInstalled_(version) {
     sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[r[RC.STATUS - 1], r[RC.DONE - 1], r[RC.DONE_AT - 1]]]);
     marked++;
   }
+  codeClaimsSave_(claims);
   if (refused) {
     try { logLine_('markCodeRowsInstalled_: ' + refused + ' ردیف باز ماند — شرطشان هنوز برقرار بود.'); } catch (eL) {}
   }

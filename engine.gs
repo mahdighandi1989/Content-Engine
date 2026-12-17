@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 21.3
+ *  موتور محتوا و پادکست — نسخهٔ 21.4
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2406,7 +2406,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '21.3',
+  CODE_VERSION: '21.4',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3616,6 +3616,7 @@ var PK = {
   LV_AUD_KNOWN: 'LV_AUD_KNOWN',    // مدل‌های تصویری که تا امروز دیده شده‌اند
   LV_AUD_DUE: 'LV_AUD_DUE',        // مدل‌های تازه‌ای که هنوز آزموده نشده‌اند
   LV_AUD_LOG: 'LV_AUD_LOG',        // نتیجهٔ آزمون‌ها، برای خطِ روزانه
+  CODE_CLAIMS: 'CODE_CLAIMS',      // ادعای نسخه‌ای که سرِ نصب رد شد چون شرط هنوز زنده بود: {کلید: نسخه} — سنجشِ روزانه با مشاهده می‌بندد (۲۱.۴)
   LV_OV_LAST: 'LV_OV_LAST',        // کارت‌های نوشتاریِ آخرین ویدئوی صحنه‌ای: چند نشست، و شمارِ نحیفِ پیاپی (۸.۵۶)
   LV_SCENE_FB: 'LV_SCENE_FB',      // آخرین درسی که از صحنه به کارتِ ساده افتاد: کدام، کِی، چرا، چند بارِ پیاپی (۸.۶۰)
   VM_LAST: 'VM_LAST',              // آخرین قسمتِ «از همه جا» با رسانهٔ منبع: صحنه‌ها، کلیپ‌ها، لحظه‌ها، یا علتِ نشدن (۸.۹۶)
@@ -25471,9 +25472,26 @@ function selfVerifyOne_(key, st) {
  * «نادیده گرفته شد» زده‌اید دست نمی‌خورد — تصمیمِ آدم بر مشاهدهٔ کد مقدم
  * است، همان مرزی که `touchExisting_` از قبل نگه می‌دارد.
  */
+/** ادعاهای ردشده سرِ نصب: {کلیدِ یافته: نسخه} — فقط Properties (۲۱.۴). */
+function codeClaims_() {
+  var c = null;
+  try { c = JSON.parse(props_().getProperty(PK.CODE_CLAIMS) || 'null'); } catch (e) { c = null; }
+  return (c && typeof c === 'object' && !(c instanceof Array)) ? c : {};
+}
+function codeClaimsSave_(c) {
+  try {
+    var ks = Object.keys(c || {});
+    if (!ks.length) { props_().deleteProperty(PK.CODE_CLAIMS); return; }
+    var o = {};
+    ks.slice(-40).forEach(function (k) { o[k] = String(c[k]); });   // سقف: ادعا کوچک است، Properties نه بی‌نهایت
+    props_().setProperty(PK.CODE_CLAIMS, JSON.stringify(o));
+  } catch (e) {}
+}
+
 function selfVerifySweep_(hub, st) {
-  var out = { checked: 0, reopened: 0, live: 0, uncovered: 0, broken: [],
+  var out = { checked: 0, reopened: 0, confirmed: 0, live: 0, uncovered: 0, broken: [],
               keys: [], ok: true, line: '' };
+  var claims = codeClaims_(), claimsDirty = false;
   var sh;
   try {
     var state = loadReportRows_(hub || getHub_());
@@ -25500,6 +25518,24 @@ function selfVerifySweep_(hub, st) {
       if (out.broken.indexOf(key) === -1) out.broken.push(key + ' (' + v.why + ')');
       continue;
     }
+    /* ══ درِ سوم: ادعایی که سرِ نصب زود بود، با مشاهده بسته می‌شود (۲۱.۴) ══
+       فقط ردیفِ بازِ «کد» که نسخه‌ای **به‌نام** جوابش را داده و سرِ نصب رد شده بود (`CODE_CLAIMS`)، و فقط
+       وقتی سنجنده «نیست» می‌گوید — نه «نمی‌دانم». سکوتِ بی‌ادعا هنوز هیچ ردیفی را نمی‌بندد (۷٫۴۲). متن همان
+       «کدِ نسخهٔ X خودکار نصب شد» است تا `codeQueue_` همین را جوابِ نسخه بشمارد. */
+    if (v.still === false && stt === RST.NEEDS_CODE && claims[key] &&
+        String(r[RC.OWNER - 1] || '').indexOf('کد') !== -1) {
+      r[RC.STATUS - 1] = RST.INSTALLED;
+      r[RC.DONE - 1] = (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') +
+                       'کدِ نسخهٔ ' + claims[key] + ' خودکار نصب شد — ادعایش سرِ نصب زود بود و حالا با مشاهده تأیید شد (' +
+                       v.what + ')';
+      r[RC.DONE_AT - 1] = nowStr_();
+      try {
+        sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[r[RC.STATUS - 1], r[RC.DONE - 1], r[RC.DONE_AT - 1]]]);
+        out.confirmed++;
+        if (out.keys.indexOf(key) === -1) out.keys.push(key);
+      } catch (eC) { out.ok = false; out.error = eC.message; }
+      continue;
+    }
     if (v.still !== true) continue;
     out.live++;
     if (out.keys.indexOf(key) === -1) out.keys.push(key);
@@ -25522,6 +25558,15 @@ function selfVerifySweep_(hub, st) {
       alertCodeRows_(null, 2 + i, [r], sh);
     } catch (eW) { out.ok = false; out.error = eW.message; }
   }
+  /* ادعایی که ردیفِ بازی پشتش نمانده (بسته شد، یا هرگز ردیفی نداشت) پاک می‌شود. */
+  if (out.confirmed) {
+    var openK = {};
+    for (var j = 0; j < n; j++) {
+      if (String(vals[j][RC.STATUS - 1] || '') === RST.NEEDS_CODE) openK[selfRowKey_(String(vals[j][RC.ID - 1] || ''))] = true;
+    }
+    Object.keys(claims).forEach(function (k) { if (!openK[k]) { delete claims[k]; claimsDirty = true; } });
+  }
+  if (claimsDirty) codeClaimsSave_(claims);
   if (out.broken.length) out.ok = false;
   out.line = selfVerifyLine_(out);
   return out;
@@ -25542,6 +25587,7 @@ function selfVerifyLine_(v) {
   var bits = [];
   bits.push('سنجیده: ' + fa(v.checked));
   if (v.reopened) bits.push('**بازگشایی: ' + fa(v.reopened) + '**');
+  if (v.confirmed) bits.push('بسته با مشاهده (ادعای نسخه تأیید شد): ' + fa(v.confirmed));
   if (v.live) bits.push('شرطش هنوز برقرار: ' + fa(v.live));
   if (v.uncovered) bits.push('بی‌سنجنده (باز): ' + fa(v.uncovered));
   var line = 'سنجشِ ردیف‌های بسته — ' + bits.join(' · ');
@@ -40083,6 +40129,7 @@ function markCodeRowsInstalled_(version) {
     }
   } catch (e) {}
   var marked = 0, refused = 0;
+  var claims = codeClaims_();
   /* ══ وضعیتِ زنده **تنبل** خوانده می‌شود، و این احتیاط نیست، لازم است ══
      این تابع از دلِ `afterCodeSwap` صدا زده می‌شود — همان مسیری که
      زمان‌بندی‌ها را دوباره می‌چیند. اگر آنجا بمیرد، موتور بی‌زمان‌بندی
@@ -40171,8 +40218,16 @@ function markCodeRowsInstalled_(version) {
         sh.getRange(2 + i, RC.DONE, 1, 2).setValues([[r[RC.DONE - 1], r[RC.DONE_AT - 1]]]);
       } catch (eW) {}
       refused++;
+      /* ══ ادعای ردشده فراموش نمی‌شود (۲۱.۴) ══
+         ۲۱.۲ ردیفِ `lv-ov-thin` را جواب داد و سرِ نصب درست رد شد: درمان فقط روی **درسِ بعدی** دیده می‌شد و
+         آخرین درس هنوز نحیف بود. ۱۶ دسامبر درسِ ۱۲۷ معیار را برآورد (۱۴ کارت، کف ۱۲) و ردیف باز ماند، چون
+         تنها درِ بستن همین تابع است و فقط سرِ نصبِ نسخهٔ **بعدی** می‌دود — ناظر سه روز «کارِ کدِ امروز» را
+         همان ردیفِ حل‌شده دید. پس ادعا این‌جا نگه داشته می‌شود و `selfVerifySweep_` روزی که مشاهده «نیست»
+         گفت، با همان سنجنده می‌بندد. */
+      if (rkey) claims[rkey] = String(version);
       continue;
     }
+    if (rkey && claims[rkey]) delete claims[rkey];
     r[RC.STATUS - 1] = RST.INSTALLED;
     r[RC.DONE - 1] = String(r[RC.DONE - 1] || '');
     r[RC.DONE - 1] = (r[RC.DONE - 1] ? r[RC.DONE - 1] + ' | ' : '') +
@@ -40181,6 +40236,7 @@ function markCodeRowsInstalled_(version) {
     sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[r[RC.STATUS - 1], r[RC.DONE - 1], r[RC.DONE_AT - 1]]]);
     marked++;
   }
+  codeClaimsSave_(claims);
   if (refused) {
     try { logLine_('markCodeRowsInstalled_: ' + refused + ' ردیف باز ماند — شرطشان هنوز برقرار بود.'); } catch (eL) {}
   }

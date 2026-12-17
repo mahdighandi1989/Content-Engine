@@ -977,6 +977,41 @@ console.log('\n=== ی) صفِ تعویضِ کد — چرا خالی نمی‌ش�
   ok('ک.۹-ب و سنجندهٔ خراب به‌نام گفته می‌شود',
      /سنجندهٔ خراب/.test(selfVerifyLine_({ checked: 1, reopened: 0, live: 0, uncovered: 0, broken: ['k (نیست)'], keys: [] })),
      'بی‌صدا رد شدن یعنی نقشه کهنه می‌شود و هیچ‌کس نمی‌فهمد');
+
+  // ── ک.۱۰ ادعایی که سرِ نصب زود بود، با مشاهده بسته می‌شود (۲۱.۴) ──
+  /* ۲۱.۲ ردیفِ `lv-ov-thin` را جواب داد؛ سرِ نصب درسِ ۱۲۶ هنوز نحیف بود و ادعا درست رد شد. ۱۶ دسامبر درسِ ۱۲۷
+     معیار را برآورد و ردیف باز ماند — تنها درِ بستن سرِ نصبِ نسخهٔ بعدی بود. */
+  {
+    const P = global.__PROPS; delete P[PK.CODE_CLAIMS];
+    const a4 = rt.getLastRow() + 1;
+    rt.getRange(a4, 1, 2, REPORT_HEADERS.length).setValues([
+      mkR('ENG-20261009-1008#lv-ov-thin', RST.NEEDS_CODE, ''),
+      mkR('ENG-20261009-1009#lv-clip-fail', RST.NEEDS_CODE, '')]);
+    const realM = global.readCodeManifest_, realS = global.writeStatus_;
+    const thin = { lessonCards: { ok: false }, lessonClip: { ok: true } };
+    const fine = { lessonCards: { ok: true },  lessonClip: { ok: true } };
+    global.readCodeManifest_ = () => ({ ok: true, info: { version: '21.2', answers: { '21.2': ['lv-ov-thin'] } } });
+    global.writeStatus_ = () => thin;
+    const u1 = quiet(); markCodeRowsInstalled_('21.2'); u1();
+    const c1 = JSON.parse(P[PK.CODE_CLAIMS] || '{}');
+    ok('ک.۱۰ ادعای ردشده سرِ نصب ثبت می‌شود',
+       String(rowOf('ENG-20261009-1008#lv-ov-thin')[RC.STATUS-1]) === RST.NEEDS_CODE && c1['lv-ov-thin'] === '21.2',
+       JSON.stringify(c1));
+    const u2 = quiet(); const s1 = selfVerifySweep_(hub, thin); u2();
+    ok('ک.۱۰-ب تا شرط زنده است، سنجش نمی‌بندد',
+       String(rowOf('ENG-20261009-1008#lv-ov-thin')[RC.STATUS-1]) === RST.NEEDS_CODE && !s1.confirmed);
+    const u3 = quiet(); const s2 = selfVerifySweep_(hub, fine); u3();
+    const rr = rowOf('ENG-20261009-1008#lv-ov-thin');
+    ok('ک.۱۰-پ شرط که رفت، ردیف با همان ادعا بسته می‌شود — بی نصبِ تازه',
+       String(rr[RC.STATUS-1]) === RST.INSTALLED && s2.confirmed === 1 &&
+       /کدِ نسخهٔ\s*21\.2\s*خودکار نصب شد/.test(String(rr[RC.DONE-1])) && /بسته با مشاهده/.test(s2.line),
+       String(rr[RC.DONE-1]).slice(0, 90) + ' · ' + s2.line);
+    ok('ک.۱۰-ت ردیفِ بی‌ادعا با همان «نیست» باز می‌ماند (سکوت نمی‌بندد)',
+       String(rowOf('ENG-20261009-1009#lv-clip-fail')[RC.STATUS-1]) === RST.NEEDS_CODE);
+    ok('ک.۱۰-ث ادعای مصرف‌شده پاک می‌شود',
+       !JSON.parse(P[PK.CODE_CLAIMS] || '{}')['lv-ov-thin'], String(P[PK.CODE_CLAIMS] || ''));
+    global.readCodeManifest_ = realM; global.writeStatus_ = realS;
+  }
 }
 
 console.log('\n=== ل) یافته‌ای که در جای اشتباه فرستاده شود، گم نمی‌شود (۸.۲۱) ===');
