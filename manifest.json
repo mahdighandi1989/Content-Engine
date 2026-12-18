@@ -1,17 +1,17 @@
 {
-  "version": "21.4",
+  "version": "21.5",
   "codeFile": "engine.gs",
-  "sha256": "22b1321d66ad43d48220abaa18da6c2dccf9e32fe5dfc1bfdd664cca0de66a4a",
-  "releasedAt": "2026-12-17T08:07:29Z",
-  "summary": "صفِ کد: ادعای نسخه‌ای که سرِ نصب رد شد چون درمان فقط روی تولیدِ بعدی دیده می‌شود، در PK.CODE_CLAIMS می‌ماند و selfVerifySweep_ (۱۰ صبح) روزی که همان سنجنده «نیست» گفت ردیف را می‌بندد. lv-ov-thin چهار روز «کارِ کدِ امروز» ماند با اینکه ۲۱.۲ جوابش بود و درسِ ۱۲۷ معیار را برآورد.",
+  "sha256": "1f8e2a89afca3fc7829b59dc7c5a5d40e3244b93f6b4188138658f6ed8cc4771",
+  "releasedAt": "2026-12-18T08:07:48Z",
+  "summary": "گوشِ صدا: پاسخِ JSONِ نیمه‌کاره (MAX_TOKENS وسطِ رشتهٔ pros) دیگر تکه را «شنیده‌نشده» نمی‌کند — geminiShort_ پاسخِ طرح‌واره‌دارِ بریده را یک بار با سقفِ بزرگ‌تر دوباره می‌پرسد، و ttsListenParse_ اگر باز هم ناتمام بود errs را نجات می‌دهد و pros را دور می‌ریزد. ۱۶ دسامبر: lastWhy «Unterminated string in JSON at position 4804».",
   "fixes": [
-    "src/21_SelfUpdate.gs markCodeRowsInstalled_: ادعای ردشده ⇒ PK.CODE_CLAIMS",
-    "src/12_Reports.gs selfVerifySweep_: ردیفِ NEEDS_CODEِ «کد» با ادعا + سنجندهٔ «نیست» ⇒ «کدِ نسخهٔ X خودکار نصب شد»؛ بی‌ادعا باز می‌ماند",
-    "tests/run_reports_test.js ک.۱۰"
+    "src/03_Producer.gs geminiShort_: پاسخِ JSON با طرح‌واره که JSON.parse نمی‌شود و finishReason=MAX_TOKENS ⇒ یک تلاشِ دوباره با سقفِ ×۴ و بی فکر (پیش‌تر فقط پاسخِ خالی)",
+    "src/03_Producer.gs ttsListenParse_ (تازه): نجاتِ آرایهٔ errs از JSONِ بریده با شمارشِ عمقِ براکت بیرونِ رشته‌ها؛ errsِ نیمه‌کاره هرگز",
+    "tests/run_v215_test.js: ۱۳ سنجه — روی کدِ ۲۱.۴ سرخ"
   ],
   "sourceReportIds": [
-    "ENG-20261009-1008#lv-ov-thin",
-    "lv-ov-thin"
+    "tts-listen-residual",
+    "REPORT-20261218#tts-listen-residual"
   ],
   "answers": {
     "18.8": [
@@ -67,6 +67,9 @@
     "21.4": [
       "ENG-20261009-1008#lv-ov-thin",
       "lv-ov-thin"
+    ],
+    "21.5": [
+      "tts-listen-residual"
     ]
   },
   "promptImpact": []

@@ -206,6 +206,20 @@ function geminiShort_(parts, opt) {
   /* پاسخِ بریده (سقف) یک بار با سقفِ بزرگ‌تر و بی فکر — همان پلهٔ آخرِ
      `geminiText_`، نه همهٔ نردبانش: این فراخوان‌ها کوتاه‌اند و ارزان باید بمانند. */
   try {
+    /* ۲۱.۵: پاسخِ JSONِ **نیمه‌کاره** هم بریده است. تا ۲۱.۴ فقط پاسخِ خالی دوباره پرسیده می‌شد؛ شنوندهٔ صدا
+       (`ttsListenCheck_`) ۱۶ دسامبر «Unterminated string in JSON at position 4804» گرفت — متن بود، ولی وسطِ
+       رشته‌ای بریده (MAX_TOKENS) — و آن تکه «شنیده‌نشده» شمرده شد. همان پلهٔ یک‌باره، برای همین حالت. */
+    var tx0 = String(extractText_(j) || '').trim();
+    if (tx0 && opt.schema && emptyWhy_(j).truncated) {
+      var okJ = true;
+      try { JSON.parse(tx0); } catch (eJ) { okJ = false; }
+      if (!okJ) {
+        gen.maxOutputTokens = Math.max(4096, gen.maxOutputTokens * 4);
+        delete gen.thinkingConfig;
+        var j2 = geminiFetch_(url, payload);
+        if (String(extractText_(j2) || '').trim()) j = j2;
+      }
+    }
     if (!String(extractText_(j) || '').trim()) {
       var w = emptyWhy_(j);
       if (w && w.truncated && !w.blocked) {
@@ -1594,6 +1608,30 @@ function ttsProsTrim_(p) {
   return out;
 }
 
+/**
+ * پاسخِ شنونده ⇒ شیء، یا null (۲۱.۵). اگر JSON کامل نیست، `errs` — که پیش از `pros` می‌آید و کوتاه است — نجات
+ * داده می‌شود: ۲۱.۱ دید مدل فکرش را درونِ رشته‌های `pros` می‌نویسد، و همان پرحرفی سقف را پر می‌کند و JSON را
+ * وسطِ `pros` می‌بُرد. داوریِ تلفظ نباید فدای یادداشتِ لحن شود؛ `pros` در این حالت دور ریخته می‌شود.
+ * و هرگز `errs`ِ نیمه‌کاره ساخته نمی‌شود: فقط آرایه‌ای که با `]` بسته شده پذیرفته است.
+ */
+function ttsListenParse_(t) {
+  t = String(t || '');
+  try { return JSON.parse(t); } catch (e0) {}
+  var m = /"errs"\s*:\s*\[/.exec(t);
+  if (!m) return null;
+  var i = m.index + m[0].length - 1, depth = 0, inStr = false, esc = false;
+  for (var k = i; k < t.length; k++) {
+    var c = t.charAt(k);
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) {
+      try { return { errs: JSON.parse(t.slice(i, k + 1)), salvaged: true }; } catch (e1) { return null; }
+    } }
+  }
+  return null;
+}
+
 /** شنیدنِ یک تکه در برابرِ متنش ⇒ {errs:[{word,heard,kind,fix}], failed}. */
 function ttsListenCheck_(pcmB64, text, mood) {
   try {
@@ -1637,7 +1675,8 @@ function ttsListenCheck_(pcmB64, text, mood) {
     wav = null;
     var t = String(extractText_(j) || '').trim();
     if (!t) return { errs: [], failed: true, why: String(j && j._why || 'پاسخ خالی') };
-    var o = JSON.parse(t);
+    var o = ttsListenParse_(t);
+    if (!o) return { errs: [], failed: true, why: 'پاسخِ JSONِ ناتمام (' + t.length + ' نویسه) — errs هم نجات نیافت' };
     return { errs: ttsListenTrim_(o && o.errs, text), failed: false, pros: ttsProsTrim_(o && o.pros) };
   } catch (e) {
     return { errs: [], failed: true, why: String(e.message || e).slice(0, 100) };
