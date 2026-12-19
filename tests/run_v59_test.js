@@ -177,7 +177,7 @@ console.log('\n=== ۱. دو نسخه متن: صوتیِ اعراب‌دار + خ
   // مدارشکن: مدلِ خراب پادکست را گروگان نمی‌گیرد
   const realStub = global.__STUB;
   global.__STUB = function (url, body) {
-    if (String(body && body.contents && body.contents[0].parts[0].text).indexOf('اعراب‌گذاریِ کامل') !== -1) {
+    if (String(body && body.contents && body.contents[0].parts[0].text).indexOf('اعراب‌گذاریِ حداقلی') !== -1) {
       return { code: 200, json: { candidates: [{ content: { parts: [{ text: '{"v":"چیزِ بی‌ربط"}' }] } }] } };
     }
     return realStub(url, body);

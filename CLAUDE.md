@@ -288,8 +288,7 @@ no. An absent model is not silent approval.
 Rejects are moved to a subfolder, never deleted — if the check is wrong, the
 file is still there.
 
-**Nothing generates music.** No model composes anything — the model only chooses
-which existing track plays where and where to cut it.
+**Nothing generates music**: the model only picks existing tracks and cut points.
 
 **What is not possible here.** A music bed *under* the narration for a whole
 episode means sample-wise addition over ~14M samples; Google's six-minute limit
@@ -732,7 +731,7 @@ reference is not.
 Recorded in three places, and the handout and the recap both read from the same
 log — «چون در واقع جزوِ خودِ محتوا شده». One source, never a second copy.
 
-## Two settings that must move together — and one that moved (6.43)
+## Two settings that must move together (6.43)
 `SPECIAL_ONE_FILE` is now **false**, by the owner's explicit decision: «سقفِ هر
 صوتِ درس‌نامه را بگذار حداقل روی ۱۵ دقیقه و اگر در دو فایل شد مشکلی ندارد.» With
 references, contemporizing and enrichment all landing after the writer, a 10.8-minute
@@ -921,6 +920,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- اعرابِ حداقلی و «ساخته شد»ِ زودهنگام (21.7)
 - ادعای زودِ نصب (21.4)
 - رانری که ffprobe نداشت (21.3)
 - کارتِ بی‌جا به صحنهٔ بعد (21.2)

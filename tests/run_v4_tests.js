@@ -49,7 +49,7 @@ global.__STUB=function(url,body){
       referenceIds:refs.slice(0,3), rejected:cand.slice(10,18)})}]}}]}};}
   if(url.indexOf('tts')!==-1){const b=Buffer.alloc(500000);for(let i=0;i<b.length;i+=2)b.writeInt16LE(700,i);
     return{code:200,json:{candidates:[{content:{parts:[{inlineData:{data:b.toString('base64')}}]}}]}};}
-  if(t.indexOf('اعراب‌گذاریِ کامل')!==-1&&t.indexOf('فیلد v')!==-1){
+  if(t.indexOf('اعراب‌گذاریِ حداقلی')!==-1&&t.indexOf('فیلد v')!==-1){
     const piece=t.split('\n\n').slice(1).join('\n\n').replace(/\n\nیادآوری:[\s\S]*$/,'');
     return{code:200,json:{candidates:[{content:{parts:[{text:JSON.stringify({v:piece.replace(/([\u0622-\u064A\u066E-\u06D5])/g,'$1َ')})}]}}]}};}
   // ۶٫۲۰: بازبینیِ متنِ صوتی هم یک فراخوانِ متنی است و بی این شاخه، جای

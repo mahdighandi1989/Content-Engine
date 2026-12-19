@@ -217,7 +217,32 @@ function calDecide_(vals, day) {
   if (exc.hit && !exc.on) return 'تعطیل — استثنا: ' + auditCut_(exc.text, 60);
   if (!calOn_(vals[CC.ON - 1])) return 'تعطیل — ستونِ «فعال» خاموش است';
   if (!exc.on && !calDayOk_(vals[CC.DAYS - 1], day.weekday)) return 'تعطیل — ' + day.weekday + ' جزوِ روزهای این برنامه نیست';
-  return 'ساخته شد' + (exc.hit && exc.on ? ' — استثنای فعال' : '');
+  return CAL_PROD_DAY + (exc.hit && exc.on ? ' — استثنای فعال' : '');
+}
+
+/* ══ «ساخته شد» فقط وقتی قسمت واقعاً ساخته شد (۲۱.۷) ══
+   ۱۶ و ۱۹ دسامبر «از همه جا» ساخته نشد — هر بار دروازهٔ منبع کم آورد — و ستونِ «آخرین تصمیم» هر دو روز «ساخته شد» بود،
+   چون دروازهٔ تقویم این را **پیش از** تولید می‌نوشت: معنایش «امروز روزِ ساخت است» بود، نه «ساخته شد». ناظر و هماهنگ‌کننده
+   هر دو گمراه شدند. حالا دروازه فقط «روزِ ساخت — در جریان» می‌نویسد، و نتیجه را خودِ تولید می‌نویسد: پایانِ تحویل ⇒
+   «ساخته شد — قسمت N»، لغو در دروازهٔ منبع ⇒ «ساخته نشد — علت». خواننده‌ها فقط «تعطیل» را در آغاز می‌سنجند، پس برچسب
+   بی‌خطر عوض می‌شود. */
+var CAL_PROD_DAY = 'روزِ ساخت — در جریان';
+
+/** نتیجهٔ واقعیِ امروز را در «آخرین تصمیم» بنویس. made=true ⇒ «ساخته شد»؛ false ⇒ «ساخته نشد — why». هرگز پرتاب نمی‌کند. */
+function calOutcome_(key, made, why) {
+  if (CFG.CAL_ENABLED === false) return false;
+  try {
+    var sh = getHub_().getSheetByName(CFG.CAL_TAB || 'تقویمِ تولید');
+    if (!sh || sh.getLastRow() < 2) return false;
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < v.length; i++) {
+      if (String(v[i][0]).trim() !== String(key)) continue;
+      var txt = calToday_().fa + ' — ' + (made ? 'ساخته شد' : 'ساخته نشد') + (why ? ' — ' + auditCut_(String(why), 120) : '');
+      sh.getRange(i + 2, CC.LAST).setValue(txt);
+      return txt;
+    }
+  } catch (e) { try { logLine_('تقویمِ تولید: نتیجهٔ امروز نوشته نشد — ' + e.message); } catch (e2) {} }
+  return false;
 }
 
 /**

@@ -37,7 +37,7 @@ console.log('=== ۱) ردیف خودبه‌خود ساخته می‌شود ===')
   ok('۱.۳ پیش‌فرض: فعال و همهٔ روزها',
      String(v[CC.ON - 1]) === 'بله' && String(v[CC.DAYS - 1]) === 'همه');
   ok('۱.۴ و تصمیم در همان ردیف نوشته شد — این تنها راهِ اطمینان است',
-     String(v[CC.LAST - 1]).indexOf('ساخته شد') !== -1, String(v[CC.LAST - 1]));
+     String(v[CC.LAST - 1]).indexOf('روزِ ساخت') !== -1, String(v[CC.LAST - 1]));
 }
 
 console.log('=== ۲) توقفِ موقت ===');

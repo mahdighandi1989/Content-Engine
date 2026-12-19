@@ -1,16 +1,23 @@
 {
-  "version": "21.6",
+  "version": "21.7",
   "codeFile": "engine.gs",
-  "sha256": "9cbec9db49b8af242a8cae8e1eb2a09869acb4d2a8c3ece7cd446923ee7c3401",
-  "releasedAt": "2026-12-19T08:45:00Z",
-  "summary": "بدهیِ منو: «خواندن گزارش‌های نظارت» (runIngestReports) آزمونِ واقعی گرفت و از MENU_DEBT بیرون رفت — وارسیِ «menu»ِ ناظر سه روزِ پیاپی «نشد» خورده بود چون پرداختِ بدهی ریپو می‌خواست. شمارِ بی‌آزمونِ منو ۳۰ ⇒ ۲۹ (_STATUS.menu.untested). رفتارِ موتور عوض نشده.",
+  "sha256": "0d4aeebe480d456f7afbf2c37f56fca4a0b576d753667237cb30511890462ee2",
+  "releasedAt": "2026-12-19T08:48:10Z",
+  "summary": "اعرابِ حداقلی و هدفمند به‌جای «اعراب روی همهٔ حروف»: یک متنِ مرجع (SPEAK_MINIMAL_RULE) در vowelizePiece_، درخواستِ tashkil و speakFillBare_؛ تشدید فقط جایی که خوانش به آن بسته است؛ سدِ چگالیِ hasTashkil_ از ۱۲٪ به ۲٪. و تقویم: «ساخته شد» فقط پس از تحویلِ واقعی، لغو در دروازه «ساخته نشد — علت» (۱۶ و ۱۹ دسامبر).",
   "fixes": [
-    "tests/run_reports_test.js (بخشِ «منو»): runIngestReports خودِ تابعِ منو با گزارشِ تازه در ریشه — ردیف در تب، فایل از صف بیرون، پنجره با همان شمارها؛ بارِ دوم بی ui «خوانده‌شده: 0»",
-    "tests/run_dialogs_test.js: runIngestReports از MENU_DEBT حذف شد؛ BUILD_MENU_ = {total:63, debt:29}"
+    "src/03_Producer.gs SPEAK_MINIMAL_RULE (تازه) + vowelizePiece_ + speakFillBare_ (هر دو دور): اعرابِ حداقلی؛ دامِ تشدید در SPEAK_TRAPS مشروط",
+    "src/19_Enrich.gs: بندِ (الف)ِ tashkil و فهرستِ دام‌ها با همان قاعده؛ تشدید فقط جایی که تلفظ را عوض می‌کند",
+    "src/03_Producer.gs hasTashkil_: آستانه SPEAK_TASHKIL_MIN (۰٫۰۲)؛ speakCover_/speakBareWords_ واژهٔ رایج را نمی‌شمارند (SPEAK_MINIMAL)، کفِ ترمیم ۱۰ و کفِ یافته ۱۰۰ واژهٔ غیرِ رایج",
+    "src/25_Calendar.gs calDecide_ «روزِ ساخت — در جریان» + calOutcome_ (تازه)؛ پایانِ تحویل در 03/14 و دو درِ لغوِ «از همه جا» نتیجه را می‌نویسند",
+    "docs/prompts/_PROMPT-enrich-v21.md (§۵a حداقلی، Shadda مشروط) و _PROMPT-monitor-v119.md (برچسب‌های تازهٔ تقویم؛ یادداشتِ ۱۱۳ به monitor_history)",
+    "tests/run_v217_test.js: ۲۱ سنجه؛ ۱.۵ و ۳.۳ با تنظیمِ قدیم سرخ؛ ماکِ اعراب‌گذار در ۷ آزمون با عبارتِ تازه"
   ],
   "sourceReportIds": [
-    "menu-debt-unpaid",
-    "REPORT-20261219#menu-debt-unpaid"
+    "TASK-2026-12-18-diacritics-fix",
+    "issue#1",
+    "R-20261219-01",
+    "R-20261219-02",
+    "muse-20261219-calendar-122"
   ],
   "answers": {
     "18.8": [
@@ -74,5 +81,12 @@
       "menu-debt-unpaid"
     ]
   },
-  "promptImpact": []
+  "promptImpact": [
+    "enrich-v21: §۵(a) اعرابِ حداقلی و تشدیدِ مشروط",
+    "monitor-v119: calendar.shows[].last حالا «روزِ ساخت — در جریان» / «ساخته شد — قسمتِ N» / «ساخته نشد — علت»"
+  ],
+  "promptImpactKinds": [
+    "enrich",
+    "monitor"
+  ]
 }

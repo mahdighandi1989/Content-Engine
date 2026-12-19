@@ -147,7 +147,7 @@ function installStub() {
     STATS.otherCalls++;
     // ── اعراب‌گذاری (نسخهٔ ۵٫۹): پژواکِ وفادارِ همان متن + اعراب ──
     // strip-compare موتور باید قبولش کند، پس فقط نشانه اضافه می‌کنیم.
-    if (t.indexOf('اعراب‌گذاریِ کامل') !== -1 && t.indexOf('فیلد v') !== -1) {
+    if (t.indexOf('اعراب‌گذاریِ حداقلی') !== -1 && t.indexOf('فیلد v') !== -1) {
       STATS.speakCalls = (STATS.speakCalls || 0) + 1;
       const piece = t.split('\n\n').slice(1).join('\n\n')
                      .replace(/\n\nیادآوری:[\s\S]*$/, '');

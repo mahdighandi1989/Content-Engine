@@ -281,7 +281,7 @@ console.log('=== ۴) فهرستِ دام‌ها یک نسخه دارد و در �
      seen[0].indexOf(SPEAK_TRAPS[0]) !== -1 &&
      seen[seen.length - 1].indexOf(SPEAK_TRAPS[0]) !== -1);
   ok('۴.۴ و دو پرامپت از هم قابلِ تشخیص‌اند (وگرنه در آزمون‌ها جای هم می‌نشینند)',
-     seen[0].indexOf('اعراب‌گذاریِ کامل') !== -1 &&
+     seen[0].indexOf('اعراب‌گذاریِ حداقلی') !== -1 &&
      seen[seen.length - 1].indexOf('بازبینیِ نشانه‌گذاریِ متنِ صوتی') !== -1);
   /* تکهٔ متن باید دقیقاً یک بار و در ته پرامپت بیاید — دو تکه‌شدنش، همان
      چیزی است که یک بار کلِ اعراب‌گذاری را در آزمون‌ها از کار انداخت. */
@@ -525,7 +525,7 @@ console.log('=== ۱۱) از نوشتن تا بازبینی تا ذخیره، س�
   // مرحلهٔ یک: مدل اعراب می‌گذارد — ولی کسرهٔ پیشوند را غلط می‌گذارد.
   global.__STUB = (url, body) => {
     const t = String(body.contents[0].parts[0].text);
-    if (t.indexOf('اعراب‌گذاریِ کامل') !== -1) {
+    if (t.indexOf('اعراب‌گذاریِ حداقلی') !== -1) {
       const piece = t.split('\n\n').slice(1).join('\n\n').replace(/\n\nیادآوری:[\s\S]*$/, '');
       return { code: 200, json: { candidates: [{ content: { parts: [{
         text: JSON.stringify({ v: V(piece) }) }] } }] } };
@@ -927,7 +927,7 @@ console.log('\n=== ۲۰) پوششِ واژه‌ای: عددی که پنهان م
      'دست‌نوشته ⇒ ' + JSON.stringify(zw) + ' (اگر ۲ شد، یعنی شکسته)');
 
   /* ۱۵.۵ — درصد درست حساب می‌شود. */
-  const mix = speakCover_('پی‌ریزی کُنیم و هَندِسه');
+  const mix = speakCover_('پی‌ریزی اُقلیدُس و هَندِسه');
   ok('۲۰.۵ درصد از روی واژه‌ها حساب می‌شود، نه نویسه‌ها',
      mix.words === 3 && mix.bare === 1 && Math.abs(mix.pct - 33.3) < 0.2,
      JSON.stringify(mix));
@@ -999,14 +999,14 @@ console.log('\n=== ۲۱) ترمیمِ ریشه‌ای: واژه‌های بی‌
    * اندازه‌اش می‌گرفت نه اصلاحش می‌کرد. این بند همان حلقه را می‌بندد. */
 
   ok('۲۱.۱ واژه‌های بی‌علامت **نام‌برده** می‌شوند، نه فقط شمرده',
-     JSON.stringify(speakBareWords_('پی‌ریزی کُنیم و ساختار')) ===
-       JSON.stringify(['پی‌ریزی', 'ساختار']),
-     JSON.stringify(speakBareWords_('پی‌ریزی کُنیم و ساختار')));
+     JSON.stringify(speakBareWords_('پی‌ریزی کُنیم و هندسه')) ===
+       JSON.stringify(['پی‌ریزی', 'هندسه']),
+     JSON.stringify(speakBareWords_('پی‌ریزی کُنیم و هندسه')));
 
   /* ۲۱.۲ — و تکراری‌ها یک بار می‌آیند: فهرستی که یک واژه را ده بار داشته
      باشد، سهمیهٔ درخواست را می‌خورد بی‌آنکه چیزی اضافه کند. */
   ok('۲۱.۲ تکراری‌ها یک بار می‌آیند',
-     speakBareWords_('ساختار و ساختار و ساختار').length === 1);
+     speakBareWords_('اقلیدس و اقلیدس و اقلیدس').length === 1);
 
   /* ══ ۲۱.۳ — سدِ هویتِ حروف: بدترین حالت «همان که بود» است، نه بدتر ══
      این مهم‌ترین سدِ این بخش است. جوابِ مدل **پس از وارسی** می‌نشیند و
@@ -1075,13 +1075,14 @@ console.log('\n=== ۲۱) ترمیمِ ریشه‌ای: واژه‌های بی‌
     return null;
   };
   const ws = (bad.match(/[ء-يٮ-ۿ\u200c]+/g) || [])
-               .filter(w => w.replace(/\u200c/g, '').length >= 3);
+               .filter(w => w.replace(/\u200c/g, '').length >= 3)
+               .filter(w => !faCommon_(speakWordKey_(w)));   // ۲۱.۶: فقط واژه‌هایی که علامت لازم دارند شمرده می‌شوند
   /* همه اعراب می‌گیرند جز یکی — یعنی «عیب دارد ولی زیرِ سقف است». */
   const good = ws.map((w, i) => (i === 0 ? w : w.charAt(0) + 'َ' + w.slice(1)))
                  .join(' و ') + '.';
   const gc = speakCover_(good);
   ok('۲۱.۷-الف حالتی که می‌سنجیم واقعاً «زیرِ سقف ولی نه بی‌عیب» است',
-     gc.words >= 40 && gc.bare >= 1 && gc.pct > 0 && gc.pct <= 8,
+     gc.words >= 10 && gc.bare >= 1 && gc.pct > 0 && gc.pct <= 8,   // ۲۱.۶: کفِ ترمیم زیرِ اعرابِ حداقلی ۱۰ واژهٔ غیرِ رایج است
      gc.words + ' واژه · ' + gc.bare + ' بی‌علامت · ' + gc.pct + '٪');
   speakReviewText_(good, good);
   ok('۲۱.۷ متنِ زیرِ سقف هیچ فراخوانِ ترمیمی نمی‌خورد', calls === 0, calls + ' فراخوان');
@@ -1676,7 +1677,7 @@ console.log('\n=== ۲۶) همزهٔ اضافه و مدارشکن — دو علت
   const far = new Date().getTime() + 3600000;
   const oldGem = global.geminiText_;
   const run = (ans) => {
-    global.geminiText_ = (pr) => (String(pr).indexOf('اعراب‌گذاریِ کامل') !== -1 ? ans : null);
+    global.geminiText_ = (pr) => (String(pr).indexOf('اعراب‌گذاریِ حداقلی') !== -1 ? ans : null);
     const ep = mkEp(), segs = mkSegs();
     const un = quiet();
     let r;

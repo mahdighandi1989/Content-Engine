@@ -2796,6 +2796,7 @@ function renderSpecialAudioStep_() {
         episode: epNum, duration: dur, files: deliveredN,
         parts: st.files.length, at: nowStr_() }));
     } catch (eL) {}
+    try { if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_SPECIAL, true, 'قسمتِ ' + epNum); } catch (eCo) {}   // ۲۱.۷
 
     /* ── جزوهٔ مجموعه ──
      * بخشِ ۲۶ جلوتر از این است، پس فراخوانش در try/catch است: در فایلِ

@@ -89,7 +89,7 @@ global.__STUB = function (url, body) {
     return { code: 200, json: { candidates: [{ content: { parts: [{ inlineData: { data: buf.toString('base64') } }] } }] } };
   }
   const promptTxt = body.contents ? body.contents[0].parts[0].text : '';
-  if (promptTxt.indexOf('اعراب‌گذاریِ کامل') !== -1 && promptTxt.indexOf('فیلد v') !== -1) {
+  if (promptTxt.indexOf('اعراب‌گذاریِ حداقلی') !== -1 && promptTxt.indexOf('فیلد v') !== -1) {
     const piece = promptTxt.split('\n\n').slice(1).join('\n\n').replace(/\n\nیادآوری:[\s\S]*$/, '');
     return { code: 200, json: { candidates: [{ content: { parts: [{
       text: JSON.stringify({ v: piece.replace(/([\u0622-\u064A\u066E-\u06D5])/g, '$1َ') }) }] } }] } };

@@ -99,7 +99,7 @@ global.__STUB = function (url, body) {
     const b = Buffer.alloc(240000); for (let i = 0; i < b.length; i += 2) b.writeInt16LE(((i / 2) % 40) < 20 ? 3000 : -3000, i);
     return { code: 200, json: { candidates: [{ content: { parts: [{ inlineData: { data: b.toString('base64') } }] } }] } };
   }
-  if (t.indexOf('اعراب‌گذاریِ کامل') !== -1 && t.indexOf('فیلد v') !== -1) {
+  if (t.indexOf('اعراب‌گذاریِ حداقلی') !== -1 && t.indexOf('فیلد v') !== -1) {
     const piece = t.split('\n\n').slice(1).join('\n\n').replace(/\n\nیادآوری:[\s\S]*$/, '');
     return { code: 200, json: { candidates: [{ content: { parts: [{ text: JSON.stringify({ v: piece.replace(/([آ-يٮ-ە])/g, '$1َ') }) }] } }] } };
   }
