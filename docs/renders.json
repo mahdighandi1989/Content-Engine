@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-18 22:39",
+ "updatedAt": "2026-12-19 06:01",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14685,6 +14685,81 @@
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-127-cover.jpg",
    "pruned": "2026-12-18"
+  },
+  "special:128": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-128.mp4",
+   "bytes": 45978046,
+   "parts": 2,
+   "at": "2026-12-19 06:01",
+   "mode": "scenes",
+   "scenes": 48,
+   "want": 48,
+   "snapped": 38,
+   "seconds": 1195,
+   "qa": {
+    "n": 48,
+    "matched": 45,
+    "miss": [
+     2,
+     22,
+     42
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 13,
+       "t": 300.2,
+       "own": 0.5,
+       "nb": 0.17,
+       "ok": true,
+       "heard": "این ناصازگاری قرار دادیما نیست  پلکه واقعیت زروری در عالم واقعی است  اینکه جملیه این سنگ مرمر سراسر قرمزو"
+      },
+      {
+       "n": 30,
+       "t": 671.5,
+       "own": 0.53,
+       "nb": 0.21,
+       "ok": true,
+       "heard": "با این حال، تفاوت دانستن با حالات زهنی از جنس دیگریست.  کسی که گوزاری رام میدانت، هتمان بسید قشباور دارت."
+      },
+      {
+       "n": 42,
+       "t": 925.5,
+       "own": 0.61,
+       "nb": 0.09,
+       "ok": true,
+       "heard": "فرز کنی در سوی پنها نکوره یه ماه  که به دلیل سابت بودن رو یه ماه به سمت زمین  هرگز دید نمی شود  واقعاً کوخای باشد"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 17,
+    "placed": 11,
+    "busy": 6,
+    "failed": 0,
+    "kinds": {
+     "points": 5,
+     "headline": 3,
+     "compare": 3
+    },
+    "moved": 1
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 38,
+   "xf": {
+    "smoothright": 24,
+    "fade": 19
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-128-cover.jpg"
   }
  },
  "art": {
@@ -20164,8 +20239,8 @@
   }
  },
  "release": {
-  "assets": 747,
-  "gb": 4.84,
-  "at": "2026-12-18 22:39"
+  "assets": 749,
+  "gb": 4.88,
+  "at": "2026-12-19 06:01"
  }
 }
