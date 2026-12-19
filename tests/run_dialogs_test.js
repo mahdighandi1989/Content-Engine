@@ -359,7 +359,7 @@ const MENU_DEBT = [
   'checkSources', 'fullRebuild', 'refreshModels',
   'runAuditSourceScripts', 'runBlockVoice',   // runBackupNow پرداخت شد (۲۰.۳)
   'runContentAudit', 'runContentSearch', 'runEmbedBuild',
-  'runEmbedRebuild', 'runEmbedSelfTest', 'runIngestReports',
+  'runEmbedRebuild', 'runEmbedSelfTest',   // runIngestReports پرداخت شد (۲۱.۶)
   'runInstallSourceUpdates', 'runJudgeSeries', 'runLocalJudgeAll',
   'runMusicAuto', 'runMusicScan',   // runMusicRecheck پرداخت شد (۷٫۷۱)
   'runOrganizeFolders', 'runProduceSpecialEnriched', 'runProduceVarietyEnriched',

@@ -184,6 +184,7 @@ ok('مورد نیازمند کد به کوورک واگذار شد و وضعیت
 ok('فایل گزارش علامت خورد تا دوباره برداشته نشود',
    pendingReportFiles_().length === 0);
 
+
 // ================= B) telegram alert ====================================
 console.log('\n=== ب) هشدار تلگرامِ «کد باید عوض شود» ===');
 console.log('  پیام‌های تلگرام:', TG.length);
@@ -1181,6 +1182,40 @@ console.log('\n=== 8.93) صفِ «نیازمندِ کد» با نام، نه ف�
   const fn = src12.slice(src12.indexOf('function codeQueue_'), src12.indexOf('function codeTaskSkipMap_'));
   ok('8.93-1 codeQueue_ فهرستِ ردیف‌های در انتظار را با شناسه، عنوان، تکرار و آخرین دیده‌شدن برمی‌گرداند',
      /out\.items = cand\.slice\(0, 60\)\.map/.test(fn) && /lastDays: c\.seenD/.test(fn) && /seenD: seenD/.test(fn));
+}
+
+console.log('\n=== منو) runIngestReports ===');
+/* ══ بدهیِ منوی ۱۹ دسامبر (§۴٫۱۷): «خواندن گزارش‌های نظارت» — runIngestReports ══
+ * سه روزِ پیاپی وارسیِ «menu»ِ ناظر «نشد» خورد، چون پرداختِ بدهی ریپو می‌خواست و ناظرِ Cowork ریپو ندارد. این سنجه خودِ
+ * تابعِ منو را صدا می‌زند — نه `ingestReports_` را — با یک گزارشِ تازه در ریشه و یک بار با `ui`ِ واقعی (پنجره) و یک بار بی
+ * آن (console): ردیف در تب بنشیند، فایل از صف بیرون برود، و پنجره همان شمارها را بگوید که برگردانده شد. بارِ دوم، بی
+ * گزارشِ تازه، باید «خوانده‌شده: 0» بگوید — منو اگر هر بار همان گزارش را دوباره بخوانَد، ردیف‌ها تکرار می‌شوند. */
+{
+  const before = myRows().length;
+  OUT.createFile(CFG.REPORT_FILE_PREFIX + '2026-12-19-menu.json', JSON.stringify({
+    reportId: 'RPT-2026-12-19-MENU', at: '2026-12-19 12:30',
+    findings: [{ priority: 'کم', category: 'منو', key: 'menu-ingest-probe', title: 'آزمونِ دکمهٔ خواندنِ گزارش',
+                 detail: 'از منو', instruction: '', owner: 'موتور' }] }), 'application/json');
+  ok('م.۰ گزارشِ تازه در صف است', pendingReportFiles_().length === 1);
+  const alerts = [];
+  global.__UI = { ButtonSet: { OK: 'OK' }, alert: (t, m) => alerts.push({ t, m }) };
+  let r1 = null, err = '';
+  un = quiet(); try { r1 = runIngestReports(); } catch (e) { err = String(e && e.message || e); } un();
+  delete global.__UI;
+  ok('م.۱ runIngestReports از منو بی خطا اجرا شد', !err && !!r1, err);
+  ok('م.۲ یک فایل خوانده و یک یافتهٔ تازه ثبت شد', r1 && r1.ingest.files === 1 && r1.ingest.added === 1,
+     r1 && JSON.stringify(r1.ingest));
+  ok('م.۳ ردیفِ یافته در تبِ گزارش‌ها نشست', myRows().some(r => String(r[RC.TITLE-1]) === 'آزمونِ دکمهٔ خواندنِ گزارش') &&
+     myRows().length > before, before + ' ⇒ ' + myRows().length);
+  ok('م.۴ فایل از صف بیرون رفت', pendingReportFiles_().length === 0);
+  ok('م.۵ پنجره یک بار باز شد و همان شمارها را گفت', alerts.length === 1 && alerts[0].t === 'گزارش‌های نظارت' &&
+     /گزارش‌های خوانده‌شده: 1/.test(alerts[0].m) && /مورد تازه: 1/.test(alerts[0].m) &&
+     new RegExp('نیازمند تعویض کد: ' + r1.summary.needsCode).test(alerts[0].m), alerts[0] && alerts[0].m.slice(0, 200));
+  let said = ''; const keepLog = console.log;
+  console.log = (s) => { said += String(s) + '\n'; };
+  let r2 = null; try { r2 = runIngestReports(); } finally { console.log = keepLog; }
+  ok('م.۶ بارِ دوم بی ui: چیزی دوباره خوانده نشد و متن به console رفت',
+     r2 && r2.ingest.files === 0 && /گزارش‌های خوانده‌شده: 0/.test(said), said.slice(0, 160));
 }
 
 console.log('\n✅ هر ' + pass + ' آزمونِ حلقهٔ گزارش گذشت.');

@@ -1,17 +1,16 @@
 {
-  "version": "21.5",
+  "version": "21.6",
   "codeFile": "engine.gs",
-  "sha256": "1f8e2a89afca3fc7829b59dc7c5a5d40e3244b93f6b4188138658f6ed8cc4771",
-  "releasedAt": "2026-12-18T08:07:48Z",
-  "summary": "گوشِ صدا: پاسخِ JSONِ نیمه‌کاره (MAX_TOKENS وسطِ رشتهٔ pros) دیگر تکه را «شنیده‌نشده» نمی‌کند — geminiShort_ پاسخِ طرح‌واره‌دارِ بریده را یک بار با سقفِ بزرگ‌تر دوباره می‌پرسد، و ttsListenParse_ اگر باز هم ناتمام بود errs را نجات می‌دهد و pros را دور می‌ریزد. ۱۶ دسامبر: lastWhy «Unterminated string in JSON at position 4804».",
+  "sha256": "9cbec9db49b8af242a8cae8e1eb2a09869acb4d2a8c3ece7cd446923ee7c3401",
+  "releasedAt": "2026-12-19T08:45:00Z",
+  "summary": "بدهیِ منو: «خواندن گزارش‌های نظارت» (runIngestReports) آزمونِ واقعی گرفت و از MENU_DEBT بیرون رفت — وارسیِ «menu»ِ ناظر سه روزِ پیاپی «نشد» خورده بود چون پرداختِ بدهی ریپو می‌خواست. شمارِ بی‌آزمونِ منو ۳۰ ⇒ ۲۹ (_STATUS.menu.untested). رفتارِ موتور عوض نشده.",
   "fixes": [
-    "src/03_Producer.gs geminiShort_: پاسخِ JSON با طرح‌واره که JSON.parse نمی‌شود و finishReason=MAX_TOKENS ⇒ یک تلاشِ دوباره با سقفِ ×۴ و بی فکر (پیش‌تر فقط پاسخِ خالی)",
-    "src/03_Producer.gs ttsListenParse_ (تازه): نجاتِ آرایهٔ errs از JSONِ بریده با شمارشِ عمقِ براکت بیرونِ رشته‌ها؛ errsِ نیمه‌کاره هرگز",
-    "tests/run_v215_test.js: ۱۳ سنجه — روی کدِ ۲۱.۴ سرخ"
+    "tests/run_reports_test.js (بخشِ «منو»): runIngestReports خودِ تابعِ منو با گزارشِ تازه در ریشه — ردیف در تب، فایل از صف بیرون، پنجره با همان شمارها؛ بارِ دوم بی ui «خوانده‌شده: 0»",
+    "tests/run_dialogs_test.js: runIngestReports از MENU_DEBT حذف شد؛ BUILD_MENU_ = {total:63, debt:29}"
   ],
   "sourceReportIds": [
-    "tts-listen-residual",
-    "REPORT-20261218#tts-listen-residual"
+    "menu-debt-unpaid",
+    "REPORT-20261219#menu-debt-unpaid"
   ],
   "answers": {
     "18.8": [
@@ -70,6 +69,9 @@
     ],
     "21.5": [
       "tts-listen-residual"
+    ],
+    "21.6": [
+      "menu-debt-unpaid"
     ]
   },
   "promptImpact": []
