@@ -1,5 +1,5 @@
 {
- "rev": 129,
+ "rev": 130,
  "items": {
   "special:49": {
    "urls": [
@@ -36662,8 +36662,212 @@
     "capHz": 127.1,
     "overPct": 37.4
    }
+  },
+  "special:128": {
+   "urls": [
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-128-cba466c7-1of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-128-cba466c7-2of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-128-cba466c7-3of3.wav"
+   ],
+   "pieceBytes": [
+    41922638,
+    41918542,
+    11774724
+   ],
+   "bytes": 95615904,
+   "seconds": 1195.2,
+   "minutes": 33.5,
+   "parts": 2,
+   "pieces": 3,
+   "speaker": "razavi",
+   "at": "2026-12-19T07:35:40Z",
+   "mp3": {
+    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-128-cba466c7.mp3",
+    "bytes": 19124183
+   },
+   "pitch": "-7",
+   "loud": {
+    "rawLufs": -18.7,
+    "rawTp": 0.1,
+    "gainDb": 2.7,
+    "limited": true,
+    "lufs": -16.6,
+    "tp": -1.9
+   },
+   "pitchAuto": {
+    "srcHz": 160.0,
+    "targetHz": 106.9,
+    "pitch": -7,
+    "groups": [
+     {
+      "hz": 160.0,
+      "pitch": -7,
+      "secs": 1014.8
+     },
+     {
+      "hz": 115.9,
+      "pitch": -1,
+      "secs": 99.3
+     }
+    ],
+    "by": "speech-only"
+   },
+   "mix": {
+    "speechSec": 1114.1,
+    "keptSec": 81.1,
+    "lagSec": [
+     -2.27,
+     -2.18
+    ],
+    "lagCorr": [
+     0.53,
+     0.85
+    ],
+    "alignCorr": 0.82
+   },
+   "quality": {
+    "sec": 1189.8,
+    "voicedPct": 59.7,
+    "cracks": [
+     {
+      "t": 43.71,
+      "fromHz": 87.9,
+      "toHz": 173.9,
+      "ms": 120
+     },
+     {
+      "t": 54.17,
+      "fromHz": 67.2,
+      "toHz": 500.0,
+      "ms": 120
+     },
+     {
+      "t": 76.13,
+      "fromHz": 87.9,
+      "toHz": 170.2,
+      "ms": 100
+     },
+     {
+      "t": 77.19,
+      "fromHz": 71.4,
+      "toHz": 347.8,
+      "ms": 80
+     },
+     {
+      "t": 157.43,
+      "fromHz": 160.0,
+      "toHz": 470.6,
+      "ms": 60
+     },
+     {
+      "t": 164.27,
+      "fromHz": 89.9,
+      "toHz": 571.4,
+      "ms": 60
+     },
+     {
+      "t": 238.81,
+      "fromHz": 88.9,
+      "toHz": 266.7,
+      "ms": 120
+     },
+     {
+      "t": 242.01,
+      "fromHz": 69.6,
+      "toHz": 105.3,
+      "ms": 80
+     },
+     {
+      "t": 375.85,
+      "fromHz": 100.0,
+      "toHz": 444.4,
+      "ms": 60
+     },
+     {
+      "t": 439.85,
+      "fromHz": 93.0,
+      "toHz": 181.8,
+      "ms": 80
+     },
+     {
+      "t": 492.41,
+      "fromHz": 112.7,
+      "toHz": 320.0,
+      "ms": 60
+     },
+     {
+      "t": 529.77,
+      "fromHz": 87.9,
+      "toHz": 186.0,
+      "ms": 60
+     },
+     {
+      "t": 529.89,
+      "fromHz": 85.1,
+      "toHz": 347.8,
+      "ms": 120
+     },
+     {
+      "t": 585.41,
+      "fromHz": 58.0,
+      "toHz": 381.0,
+      "ms": 60
+     },
+     {
+      "t": 657.31,
+      "fromHz": 64.5,
+      "toHz": 242.4,
+      "ms": 60
+     },
+     {
+      "t": 769.11,
+      "fromHz": 74.8,
+      "toHz": 177.8,
+      "ms": 60
+     },
+     {
+      "t": 814.59,
+      "fromHz": 93.0,
+      "toHz": 363.6,
+      "ms": 60
+     },
+     {
+      "t": 918.71,
+      "fromHz": 235.3,
+      "toHz": 470.6,
+      "ms": 60
+     },
+     {
+      "t": 1014.77,
+      "fromHz": 101.3,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 1044.25,
+      "fromHz": 87.9,
+      "toHz": 242.4,
+      "ms": 100
+     }
+    ],
+    "crackPerMin": 1.01,
+    "jitterSt": 0.104,
+    "shimmerDb": 2.45,
+    "bounds": [],
+    "medianHz": 112.7,
+    "bad": ""
+   },
+   "f0Out": {
+    "medianHz": 112.7,
+    "lowPct": 8,
+    "frames": 1893,
+    "p95Hz": 222.2,
+    "highPct": 31.6,
+    "capHz": 127.1,
+    "overPct": 38.6
+   }
   }
  },
- "at": "2026-12-16T08:03:27Z",
+ "at": "2026-12-19T07:35:41Z",
  "note": "خروجیِ پلِ رنگِ صدا. گردش‌کارِ voice-bridge می‌نویسد و موتور (بخشِ ۳۶) از gitHub raw می‌خوانَد. دست‌نویس نکنید."
 }
