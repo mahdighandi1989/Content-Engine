@@ -313,4 +313,43 @@ const rq = row('Q', NOW, { status: 'rate limit reached' });
 ok('ولی همان عبارت در ستون وضعیت گرفته می‌شود',
    !!srcErrorOf_(rq, mm, 'rate limit reached'));
 
+// ====== منو) checkSources — «وارسی شیت‌های منبع» ==========================
+/* ══ بدهیِ منوی ۲۰ دسامبر (§۴٫۱۷) ══
+ * خودِ تابعِ منو صدا زده می‌شود، نه اجزایش: پنجره یک بار باز شود؛ شمارِ ایرادها و خطاهای ۲۴ ساعت در متن همانی باشد
+ * که برمی‌گرداند؛ هر تب یک سطر داشته باشد و تبِ راکد «راکد» بگوید؛ تبِ نبض نوشته شود؛ و شیتِ منبع دست نخورد. بارِ دوم
+ * بی ui متن به console می‌رود — پنجره‌ای که در اجرای بی‌شیت خطا بدهد، دکمه را بی‌صدا می‌شکند. */
+console.log('\n=== منو) checkSources ===');
+{
+  const alerts = [];
+  global.__UI = { ButtonSet: { OK: 'OK' }, alert: (t, m) => alerts.push({ t, m }) };
+  let r1 = null, err = '';
+  un = quiet(); try { r1 = checkSources(); } catch (e) { err = String(e && e.message || e); } un();
+  delete global.__UI;
+  ok('م.۱ checkSources از منو بی خطا اجرا شد', !err && !!r1, err);
+  ok('م.۲ پنجره یک بار با عنوانِ «وارسی منابع» باز شد', alerts.length === 1 && alerts[0].t === 'وارسی منابع',
+     alerts.length + ' پنجره');
+  const m = (alerts[0] || {}).m || '';
+  ok('م.۳ شمارِ ایرادها در متن همان است که برگردانده شد',
+     r1.problems.length > 0 && m.indexOf('⚠️ ' + r1.problems.length + ' ایراد') === 0, m.slice(0, 80));
+  ok('م.۴ خطاهای کل و ۲۴ ساعت در متن همان خلاصهٔ srcErrorSummary_اند',
+     m.indexOf('کل: ' + r1.errors.total + ' · ۲۴ ساعت اخیر: ' + r1.errors.last24h) !== -1 &&
+     r1.errors.total === srcErrorSummary_(hub, 10).total);
+  ok('م.۵ هر تب یک سطر دارد و تبِ راکد «راکد» گفته شد',
+     r1.report.feeds.every(f => m.indexOf('• ' + f.source + ' › ') !== -1) &&
+     /• منبع راکد › Audio Analysis — \d+ ردیف، آخری .+ \(راکد\)/.test(m));
+  const pt2 = hub.getSheetByName(CFG.PULSE_TAB);
+  ok('م.۶ تبِ نبض از همین اجرا نوشته شد', pt2 && pt2.getLastRow() - 1 >= r1.report.feeds.filter(f => !f.error).length,
+     (pt2.getLastRow() - 1) + ' ردیف');
+  ok('م.۷ شیتِ منبع دست نخورد', (() => {
+    const c = global.__SS['FEED_C'].getSheets()[0];
+    return c._d.length === C.length + 1 && c._d[1][ix('Status')] === 'COMPLETED';
+  })());
+  let said = ''; const keepLog = console.log;
+  console.log = (s) => { said += String(s) + '\n'; };
+  let r2 = null, err2 = '';
+  try { r2 = checkSources(); } catch (e) { err2 = String(e && e.message || e); } finally { console.log = keepLog; }
+  ok('م.۸ بارِ دوم بی ui: خطا نداد و همان متن به console رفت',
+     !err2 && r2 && said.indexOf('⚠️ ' + r2.problems.length + ' ایراد') !== -1, err2 || said.slice(0, 80));
+}
+
 console.log('\n✅ هر ' + pass + ' آزمونِ دیدبانی منابع گذشت.');

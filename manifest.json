@@ -1,19 +1,15 @@
 {
-  "version": "21.8",
+  "version": "21.9",
   "codeFile": "engine.gs",
-  "sha256": "94e09fc2ec0f5a95cb3946f282e52519283fa22edffb5149f9d472782d22cbc6",
-  "releasedAt": "2026-12-20T06:38:31Z",
-  "summary": "ردِ سردبیر و داور در روزِ بی‌قسمت هم در «رد در گزینش» ثبت می‌شود (هر آیتم روزی یک بار)، تا نامزدِ ردشده هر روزِ تولید برنگردد؛ sciStock هفتگی تازه می‌شود و شمارِ پس از دروازهٔ منبع را می‌گوید. قاعدهٔ تحریریه دست نخورد.",
+  "sha256": "529248cf68a21660c53bbaecb407fb2a97d9a3a63cddd6611345005f19945bf3",
+  "releasedAt": "2026-12-20T08:40:00Z",
+  "summary": "بدهیِ منو: «وارسی شیت‌های منبع» (checkSources) آزمونِ واقعی گرفت (۲۹ ⇒ ۲۸ بی‌آزمون). رفتارِ موتور عوض نشده؛ فقط آزمون و شمارِ BUILD_MENU_.",
   "fixes": [
-    "src/03_Producer.gs vgRejectBump_ (تازه): درِ few پیش از بازگشت، ردِ سردبیر + داور + داورِ بی‌نخ (gateDrop) را ثبت می‌کند؛ هر آیتم روزی یک بار (PK.VG_REJ_DAY)",
-    "src/03_Producer.gs vgPostNote_ (تازه) + sciStock_: شمارِ پس از دروازهٔ آخرین تلاشِ هر دسته در خط؛ هیچ دسته به ۴ نرسید ⇒ ⚠️",
-    "src/03_Producer.gs sciStockMonthly_: هر SCI_STOCK_REFRESH_DAYS (۷) روز تازه، ایمیل ماهانه",
-    "tests/run_v218_test.js: ۱۰ سنجه (۲.۵ ابطال‌پذیر)"
+    "tests/run_srchealth_test.js «منو) checkSources»: خودِ تابعِ منو با ui و بی ui — پنجرهٔ یکتا، شمارِ ایرادها و خطاهای ۲۴ ساعت همان مقدارِ برگشتی، سطرِ هر تب و «راکد»، تبِ نبض، شیتِ منبع دست‌نخورده (۸ سنجه)",
+    "tests/run_dialogs_test.js MENU_DEBT: checkSources بیرون رفت ⇒ BUILD_MENU_.debt ۲۹ ⇒ ۲۸ و docs/menu.md ✅"
   ],
   "sourceReportIds": [
-    "variety-gate-funnel-2026-12-19",
-    "muse-20261219-funnel#1",
-    "muse-20261219-funnel#2"
+    "menu-debt-unpaid"
   ],
   "answers": {
     "18.8": [
@@ -74,6 +70,9 @@
       "tts-listen-residual"
     ],
     "21.6": [
+      "menu-debt-unpaid"
+    ],
+    "21.9": [
       "menu-debt-unpaid"
     ]
   },

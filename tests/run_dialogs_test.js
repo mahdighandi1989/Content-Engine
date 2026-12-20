@@ -356,7 +356,7 @@ console.log('\n══ ۷) دفترِ بدهی — کدام گزینهٔ منو �
    همان وارونه‌سازیِ ۷٫۲۹: فهرستِ «چه چیزی مجاز است» را آدم می‌نویسد و
    توجیه می‌کند، نه اینکه کد بی‌صدا از کنارش رد شود. */
 const MENU_DEBT = [
-  'checkSources', 'fullRebuild', 'refreshModels',
+  'fullRebuild', 'refreshModels',   // checkSources پرداخت شد (۲۱.۹)
   'runAuditSourceScripts', 'runBlockVoice',   // runBackupNow پرداخت شد (۲۰.۳)
   'runContentAudit', 'runContentSearch', 'runEmbedBuild',
   'runEmbedRebuild', 'runEmbedSelfTest',   // runIngestReports پرداخت شد (۲۱.۶)
