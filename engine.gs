@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 21.7
+ *  موتور محتوا و پادکست — نسخهٔ 21.8
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -526,6 +526,7 @@ var CFG = {
      از ۱۲٪ به این عدد آمد تا تشکیلِ حداقلیِ غنی‌سازی رد نشود. */
   SPEAK_MINIMAL: true,
   SPEAK_TASHKIL_MIN: 0.02,
+  SCI_STOCK_REFRESH_DAYS: 7,     // ۲۱.۸: `_STATUS.sciStock` هر چند روز تازه شود (ایمیل همچنان ماهانه)
 
   // واژه‌هایی که بازبین «با اعراب هم درست خوانده نمی‌شوند» تشخیص می‌دهد، به تبِ
   // «تلفظ» افزوده می‌شوند تا برای همیشه اصلاح بمانند. فقط افزودن، هرگز
@@ -2410,7 +2411,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '21.7',
+  CODE_VERSION: '21.8',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3687,6 +3688,8 @@ var PK = {
   CAT_REVIEW_REV: 'CAT_REVIEW_REV',
   YT_HYPO_AT: 'YT_HYPO_AT',
   YTA_AVP: 'YTA_AVP',                // ۱۲.۱: درصدِ دیده‌شدنِ هر ویدئوی خودمان {videoId: avp} — برای سنجشِ فرضیه‌ها          // ۱۲.۰: آخرین ارسالِ جدولِ سنجشِ فرضیه‌ها  // ۱۱.۷: فهرستِ بازبینیِ دسته‌ها برای کدام نسخه به تلگرام رفت                    // ۱۱.۵: صفِ تلاشِ دوبارهٔ فیسبوک — فقط کلید و پوشه
+  VG_REJ_DAY: 'VG_REJ_DAY',        // ۲۱.۸: آیتم‌هایی که امروز ردشان در «رد در گزینش» ثبت شد {day, k[]}
+  VG_POST: 'VG_POST',              // ۲۱.۸: شمارِ پس از دروازهٔ منبع، آخرین تلاشِ هر دسته
   VG_SKIP: 'VG_SKIP',              // ۱۳.۴: دسته‌هایی که امروز پس از دروازهٔ منبع قسمت نساختند {day, cats[]}
   VG_LAST: 'VG_LAST',              // ۱۳.۴: گزارشِ منبعِ آخرین قسمت (ج)
   VG_HOLD_AT: 'VG_HOLD_AT',        // ۱۳.۴: روزِ آخرین پیمایشِ صفِ یوتیوب برای مجموعهٔ نویسندگی
@@ -12448,8 +12451,19 @@ function sciStock_(hub) {
     cats.map(function (c) { return '«' + c.cat + '» تازه ' + c.fresh; }).join(' · ') +
     '؛ بایگانیِ استفاده‌نشده ' + total + ' (قدیمی‌تر؛ داور بیشترِ آن‌ها را برای قسمت نمی‌پذیرد).' +
     (perWeek === 0 ? ' تقویمِ «از همه جا» خاموش است.' : low ? ' ورودی از مصرف کمتر است — منبعِ علمیِ تازه به شیت‌های منبع برسد.' : ' ورودی از مصرف بیشتر است.');
+  /* ۲۱.۸: شمارِ بالا **پیش از** دروازهٔ منبع است و ۱۶ و ۱۹ دسامبر «ورودی بیشتر» گفت در حالی که هیچ دسته‌ای قسمت نساخت.
+     عددِ تعیین‌کننده آن است که پس از سردبیر و داور ماند (کمتر از ۴ ⇒ قسمت نیست) — آخرین تلاشِ هر دسته. */
+  var post = null;
+  try { post = JSON.parse(props_().getProperty(PK.VG_POST) || 'null'); } catch (ePo) { post = null; }
+  if (post && Object.keys(post).length) {
+    var pk = Object.keys(post), short = pk.filter(function (k) { return (Number(post[k].n) || 0) < 4; });
+    line += ' پس از دروازه (آخرین تلاش): ' + pk.map(function (k) { return '«' + k + '» ' + post[k].n + ' (' + String(post[k].at).slice(0, 10) + ')'; }).join(' · ') +
+            (short.length === pk.length ? ' — ⚠️ هیچ دسته‌ای به ۴ عضو نرسید.' : '.');
+    if (short.length === pk.length) low = true;
+  }
+  if (low && line.indexOf('⚠️') !== 0) line = '⚠️ ' + line;
   return { at: nowStr_(), month: Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM'), basis: 'inflow',
-           cats: cats, total: total, fresh: fresh, inWeek: inWeek, days: days, perWeek: perWeek, weeks: weeks, low: low, line: line };
+           cats: cats, total: total, fresh: fresh, inWeek: inWeek, days: days, perWeek: perWeek, weeks: weeks, low: low, line: line, post: post };
 }
 
 /** شبانه، ماهی یک بار (و بارِ اول پس از نصب): گزارش در ایمیلِ ۱۰ صبح و `_STATUS.sciStock`. ⇒ گزارش یا null */
@@ -12457,7 +12471,14 @@ function sciStockMonthly_(hub) {
   var month = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM');
   var prev = null;
   try { prev = JSON.parse(props_().getProperty(PK.SCI_STOCK) || 'null'); } catch (e) { prev = null; }
-  if (prev && prev.month === month && prev.basis === 'inflow') return null;   // ۲۰.۷: گزارشِ قدیمیِ «۸۹۸ هفته» همین ماه از نو
+  /* ۲۱.۸: ایمیل ماهی یک بار، ولی عدد هفته‌ای یک بار تازه می‌شود — `_STATUS.sciStock` از ۸ تا ۱۹ دسامبر یازده روز کهنه ماند. */
+  if (prev && prev.month === month && prev.basis === 'inflow') {
+    var ageD = (Date.now() - new Date(String(prev.at || '').replace(' ', 'T')).getTime()) / 86400000;
+    if (!(ageD >= (Number(CFG.SCI_STOCK_REFRESH_DAYS) || 7))) return null;
+    var rr = sciStock_(hub);
+    props_().setProperty(PK.SCI_STOCK, JSON.stringify(rr));
+    return rr;
+  }
   var r = sciStock_(hub);
   props_().setProperty(PK.SCI_STOCK, JSON.stringify(r));
   var queued = mailQueue_('sci-stock', 'ذخیرهٔ منابعِ علمی — ' + month, r.line);
@@ -13028,6 +13049,37 @@ function bumpRefs_(hub, refs) {
     }
     if (touched) sh.getRange(2, COL.REFS, n, 1).setValues(col);
   }
+}
+
+/** ۲۱.۸: ردِ سردبیر/داور در روزِ بی‌قسمت — هر آیتم روزی یک بار (کلید: دسته|ردیف). ⇒ شمارِ ثبت‌شده */
+function vgRejectBump_(hub, list) {
+  if (!list || !list.length) return 0;
+  var P = props_(), today = String(nowStr_()).slice(0, 10), st = null;
+  try { st = JSON.parse(P.getProperty(PK.VG_REJ_DAY) || 'null'); } catch (e0) { st = null; }
+  if (!st || st.day !== today) st = { day: today, k: [] };
+  var seen = {}, out = [];
+  for (var i = 0; i < st.k.length; i++) seen[st.k[i]] = 1;
+  for (var j = 0; j < list.length; j++) {
+    var it = list[j];
+    if (!it || !it.cat || !it.row) continue;
+    var key = it.cat + '|' + it.row;
+    if (seen[key]) continue;
+    seen[key] = 1; st.k.push(key); out.push(it);
+  }
+  if (!out.length) return 0;
+  bumpRejections_(hub, out);
+  if (st.k.length > 600) st.k = st.k.slice(-600);
+  P.setProperty(PK.VG_REJ_DAY, JSON.stringify(st));
+  logLine_('دروازهٔ منبع: ردِ ' + out.length + ' نامزد در «رد در گزینش» ثبت شد (روزِ بی‌قسمت؛ هر آیتم روزی یک بار).');
+  return out.length;
+}
+
+/** ۲۱.۸: چند عضو **پس از** دروازه ماند — آخرین تلاشِ هر دسته، برای خطِ ذخیرهٔ علمی. */
+function vgPostNote_(cat, n) {
+  var P = props_(), m = {};
+  try { m = JSON.parse(P.getProperty(PK.VG_POST) || '{}') || {}; } catch (e) { m = {}; }
+  m[String(cat)] = { n: Number(n) || 0, at: nowStr_() };
+  P.setProperty(PK.VG_POST, JSON.stringify(m));
 }
 
 /** شمارندهٔ ردشدن را برای آیتم‌هایی که سردبیر کنار گذاشت، یکی بالا می‌برد. */
@@ -14569,7 +14621,7 @@ function produceEpisode(opt) {
        (یعنی بی هیچ معنایی)، و `enforceMix_` که حداقلِ هر نوع را از **کلِ دسته** پر می‌کرد. حالا پر
        کردن فقط از اعضای همان سیر است، کم بودن یعنی تلاشِ دوم با نامزدهای دسته‌های بعدی، و داورِ جدا
        هر عضو را می‌سنجد. گزینشِ بی‌نخ فقط وقتی که هیچ‌کدام نشد — و آن‌وقت بلند گفته می‌شود. */
-    var route = '', curNote = '', reusedIn = [], vgJudged = [];
+    var route = '', curNote = '', reusedIn = [], vgJudged = [], gateDrop = [];
     runStage_('متن: سردبیری و داوریِ آیتم‌ها');
     if (CFG.CURATE && pool.length > 4) {
       var minN = Math.max(3, Number(CFG.CURATE_MIN) || 5);
@@ -14623,6 +14675,7 @@ function produceEpisode(opt) {
         var jf = curateJudge_('بی‌نخ — گزینش بر پایهٔ امتیاز؛ فقط «علمی و محتوایی» را بسنج و belongs را «بله» بگذار', 'بی‌نخ', '', selF);
         items = (jf.keep || []).filter(function (x) { return !x.vgLoose || x.vgSci; });
         vgJudged = vgJudged.concat((jf.dropped || []).map(function (x) { return { id: String((x.item || {}).id || ''), why: x.why || '' }; }));
+        gateDrop = gateDrop.concat((jf.dropped || []).map(function (x) { return x.item; }).filter(function (x) { return x && !x.reused; }));
       } else items = selF;
     }
 
@@ -14638,6 +14691,13 @@ function produceEpisode(opt) {
                      ' عضو ماند. جبرانِ خودکار با دستهٔ بعدی امتحان می‌کند. دسته‌های کنارِ امروز: ' + skA.join('، '));
         } catch (eSk) {}
       }
+      /* ══ ۲۱.۸: ردِ داور در روزِ بی‌قسمت هم شمرده می‌شود ══
+         `bumpRejections_` فقط پس از ذخیرهٔ قسمت می‌دوید (عمداً: اجرای کشته‌شده نباید آیتم را جریمه کند). ولی این در
+         کشتن نیست — تصمیمِ کامل‌شدهٔ سردبیر و داور است — و بی آن، ۱۶ و ۱۹ دسامبر دقیقاً همان ۱۹۰ نامزد با همان نخ‌ها و
+         همان ردها برگشتند (گزارشِ Muse: ستونِ «رد در گزینش» در هر ۱٬۷۵۵ ردیفِ «مستند و مصاحبه» خالی). چهار تلاشِ یک روز
+         نباید یک آیتم را چهار بار جریمه کنند، پس هر آیتم روزی یک بار. */
+      try { vgRejectBump_(hub, rejected.concat(gateDrop)); } catch (eRb) { logLine_('ثبتِ ردِ دروازه ناموفق: ' + eRb.message); }
+      try { vgPostNote_(picked.combined ? SCI_COMBINE_KEY : picked.title, items.length); } catch (ePn) {}
       try {   // ۲۱.۷: لغو در دروازه «ساخته نشد + علت» است، نه «ساخته شد»
         if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false,
           'دروازهٔ منبع: در «' + picked.title + '» فقط ' + items.length + ' آیتمِ واجد ماند (کمتر از ۴)؛ جبران دستهٔ بعدی را امتحان می‌کند');
@@ -14841,6 +14901,7 @@ function produceEpisode(opt) {
                        orders: orders });
 
     markUsed_(hub, items, epNum);
+    try { vgPostNote_(picked.combined ? SCI_COMBINE_KEY : picked.title, items.length); } catch (ePn2) {}   // ۲۱.۸
     bumpRefs_(hub, refs.concat(reusedIn));   // بازاستفادهٔ کامل هم در ستونِ ارجاع ثبت می‌شود (۸.۹۹)
     // شمارندهٔ «رد در گزینش» تازه این‌جا بالا می‌رود — بعد از اینکه فایل قسمت
     // ذخیره شد. پیش‌تر بلافاصله بعدِ گزینش نوشته می‌شد و اگر اجرا وسطِ نگارش

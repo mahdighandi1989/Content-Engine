@@ -1,23 +1,19 @@
 {
-  "version": "21.7",
+  "version": "21.8",
   "codeFile": "engine.gs",
-  "sha256": "0d4aeebe480d456f7afbf2c37f56fca4a0b576d753667237cb30511890462ee2",
-  "releasedAt": "2026-12-19T08:48:10Z",
-  "summary": "اعرابِ حداقلی و هدفمند به‌جای «اعراب روی همهٔ حروف»: یک متنِ مرجع (SPEAK_MINIMAL_RULE) در vowelizePiece_، درخواستِ tashkil و speakFillBare_؛ تشدید فقط جایی که خوانش به آن بسته است؛ سدِ چگالیِ hasTashkil_ از ۱۲٪ به ۲٪. و تقویم: «ساخته شد» فقط پس از تحویلِ واقعی، لغو در دروازه «ساخته نشد — علت» (۱۶ و ۱۹ دسامبر).",
+  "sha256": "94e09fc2ec0f5a95cb3946f282e52519283fa22edffb5149f9d472782d22cbc6",
+  "releasedAt": "2026-12-20T06:38:31Z",
+  "summary": "ردِ سردبیر و داور در روزِ بی‌قسمت هم در «رد در گزینش» ثبت می‌شود (هر آیتم روزی یک بار)، تا نامزدِ ردشده هر روزِ تولید برنگردد؛ sciStock هفتگی تازه می‌شود و شمارِ پس از دروازهٔ منبع را می‌گوید. قاعدهٔ تحریریه دست نخورد.",
   "fixes": [
-    "src/03_Producer.gs SPEAK_MINIMAL_RULE (تازه) + vowelizePiece_ + speakFillBare_ (هر دو دور): اعرابِ حداقلی؛ دامِ تشدید در SPEAK_TRAPS مشروط",
-    "src/19_Enrich.gs: بندِ (الف)ِ tashkil و فهرستِ دام‌ها با همان قاعده؛ تشدید فقط جایی که تلفظ را عوض می‌کند",
-    "src/03_Producer.gs hasTashkil_: آستانه SPEAK_TASHKIL_MIN (۰٫۰۲)؛ speakCover_/speakBareWords_ واژهٔ رایج را نمی‌شمارند (SPEAK_MINIMAL)، کفِ ترمیم ۱۰ و کفِ یافته ۱۰۰ واژهٔ غیرِ رایج",
-    "src/25_Calendar.gs calDecide_ «روزِ ساخت — در جریان» + calOutcome_ (تازه)؛ پایانِ تحویل در 03/14 و دو درِ لغوِ «از همه جا» نتیجه را می‌نویسند",
-    "docs/prompts/_PROMPT-enrich-v21.md (§۵a حداقلی، Shadda مشروط) و _PROMPT-monitor-v119.md (برچسب‌های تازهٔ تقویم؛ یادداشتِ ۱۱۳ به monitor_history)",
-    "tests/run_v217_test.js: ۲۱ سنجه؛ ۱.۵ و ۳.۳ با تنظیمِ قدیم سرخ؛ ماکِ اعراب‌گذار در ۷ آزمون با عبارتِ تازه"
+    "src/03_Producer.gs vgRejectBump_ (تازه): درِ few پیش از بازگشت، ردِ سردبیر + داور + داورِ بی‌نخ (gateDrop) را ثبت می‌کند؛ هر آیتم روزی یک بار (PK.VG_REJ_DAY)",
+    "src/03_Producer.gs vgPostNote_ (تازه) + sciStock_: شمارِ پس از دروازهٔ آخرین تلاشِ هر دسته در خط؛ هیچ دسته به ۴ نرسید ⇒ ⚠️",
+    "src/03_Producer.gs sciStockMonthly_: هر SCI_STOCK_REFRESH_DAYS (۷) روز تازه، ایمیل ماهانه",
+    "tests/run_v218_test.js: ۱۰ سنجه (۲.۵ ابطال‌پذیر)"
   ],
   "sourceReportIds": [
-    "TASK-2026-12-18-diacritics-fix",
-    "issue#1",
-    "R-20261219-01",
-    "R-20261219-02",
-    "muse-20261219-calendar-122"
+    "variety-gate-funnel-2026-12-19",
+    "muse-20261219-funnel#1",
+    "muse-20261219-funnel#2"
   ],
   "answers": {
     "18.8": [
@@ -81,12 +77,5 @@
       "menu-debt-unpaid"
     ]
   },
-  "promptImpact": [
-    "enrich-v21: §۵(a) اعرابِ حداقلی و تشدیدِ مشروط",
-    "monitor-v119: calendar.shows[].last حالا «روزِ ساخت — در جریان» / «ساخته شد — قسمتِ N» / «ساخته نشد — علت»"
-  ],
-  "promptImpactKinds": [
-    "enrich",
-    "monitor"
-  ]
+  "promptImpact": []
 }

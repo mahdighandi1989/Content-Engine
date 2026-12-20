@@ -86,8 +86,7 @@ copy to the Drive «کدها» folder.
 
 7c-0. **From 5.85 you no longer upload prompts by hand.** `promptSyncFromRepo_`
    fetches `docs/prompts/_PROMPT-<kind>-v<N>.md` from GitHub raw nightly and
-   creates any version the OUTPUT root is missing — the same path
-   `outReadmeSync_` already used for the layout map. So writing the file under
+   creates any version the OUTPUT root is missing. So writing the file under
    `docs/prompts/` and pushing it **is** shipping it. It only ever adds a
    higher version and never overwrites an existing one (prompts are
    append-only and a task may be reading one right now), and it calls
@@ -920,6 +919,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- ردی که در روزِ بی‌قسمت شمرده نمی‌شد (21.8)
 - اعرابِ حداقلی و «ساخته شد»ِ زودهنگام (21.7)
 - ادعای زودِ نصب (21.4)
 - رانری که ffprobe نداشت (21.3)
