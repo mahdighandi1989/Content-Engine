@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-21 16:02",
+ "updatedAt": "2026-12-21 22:41",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14759,7 +14759,8 @@
     "smoothright": 24,
     "fade": 19
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-128-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-128-cover.jpg",
+   "pruned": "2026-12-21"
   }
  },
  "art": {
@@ -20286,11 +20287,16 @@
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/mprev-1DRPvBjT6zUO3QHcSJpZpdLN5juK5GVn6.mp3",
    "bytes": 321350,
    "at": "2026-12-19 22:46"
+  },
+  "1gtLWiVB-tGOE0UPxMT_2wosNg-c_EtW1": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/mprev-1gtLWiVB-tGOE0UPxMT-2wosNg-c-EtW1.mp3",
+   "bytes": 309098,
+   "at": "2026-12-21 22:41"
   }
  },
  "release": {
   "assets": 733,
-  "gb": 4.68,
-  "at": "2026-12-21 16:02"
+  "gb": 4.63,
+  "at": "2026-12-21 22:41"
  }
 }
