@@ -1,15 +1,21 @@
 {
-  "version": "21.9",
+  "version": "22.0",
   "codeFile": "engine.gs",
-  "sha256": "529248cf68a21660c53bbaecb407fb2a97d9a3a63cddd6611345005f19945bf3",
-  "releasedAt": "2026-12-20T08:40:00Z",
-  "summary": "بدهیِ منو: «وارسی شیت‌های منبع» (checkSources) آزمونِ واقعی گرفت (۲۹ ⇒ ۲۸ بی‌آزمون). رفتارِ موتور عوض نشده؛ فقط آزمون و شمارِ BUILD_MENU_.",
+  "sha256": "eac5c83334461aea0d99281fa621f109eb0edfa6dca253950192ef0769ca0a36",
+  "releasedAt": "2026-12-22T18:15:45Z",
+  "summary": "درس‌نامهٔ استثنایی، تک‌قسمتی (دستورِ صاحبِ برنامه، ۲۲ دسامبر): یک فایلِ مشخص در یک قسمت با خطِ لولهٔ کاملِ درس‌نامه، پس از قسمتِ عادیِ چهارشنبه، در پلی‌لیستِ «از همه جا»؛ پس از تحویل خودش خاموش می‌شود. هیچ تنظیمِ عادی عوض نشد؛ تولیدِ موازی روشن نشد.",
   "fixes": [
-    "tests/run_srchealth_test.js «منو) checkSources»: خودِ تابعِ منو با ui و بی ui — پنجرهٔ یکتا، شمارِ ایرادها و خطاهای ۲۴ ساعت همان مقدارِ برگشتی، سطرِ هر تب و «راکد»، تبِ نبض، شیتِ منبع دست‌نخورده (۸ سنجه)",
-    "tests/run_dialogs_test.js MENU_DEBT: checkSources بیرون رفت ⇒ BUILD_MENU_.debt ۲۹ ⇒ ۲۸ و docs/menu.md ✅"
+    "src/00_Config.gs CFG.SP_ONESHOT + PK.SP_ONESHOT",
+    "src/14_Special.gs spOneShot*_ (تازه) + produceSpecialOneShot؛ produceSpecialEpisode({oneshot}): مجموعه از شناسهٔ فایل، کلِ فایل، بی پرش؛ بستنِ مجموعه پس از تحویل",
+    "src/36_VoiceBridge.gs: spOneShotTick_ ساعتی کنارِ epCatchUp_",
+    "src/27_YouTube.gs: پلی‌لیستِ «از همه جا» فقط برای همین مجموعه (ytPlFor_)، جا با vpos (ytWantPos_، ytVidEps_)، همگام‌سازیِ پلی‌لیستِ مجموعه‌ها از آن رد",
+    "src/38_Instagram.gs igOrder_: استثنا در صفِ ریلز نمی‌آید",
+    "src/08_Health.gs: _STATUS.spOneShot",
+    "tests/run_v220_test.js: ۳۶ سنجه"
   ],
   "sourceReportIds": [
-    "menu-debt-unpaid"
+    "R-20261222-01",
+    "owner-20261222-oneshot"
   ],
   "answers": {
     "18.8": [

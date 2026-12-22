@@ -10891,8 +10891,18 @@ function ytUploadOne_(item, hub, pub) {
  * برنامهٔ متنوع: یکی برای کلِ برنامه.
  * نام و شماره هر دو از رجیستری می‌آیند، پس تغییرِ آن‌ها این‌جا اثر می‌گذارد.
  */
+/** ۲۲.۰: آیا این مجموعه همان درس‌نامهٔ استثنایی است که در پلی‌لیستِ «از همه جا» می‌نشیند؟ ⇒ وضع یا null */
+function ytOneShotOf_(seriesKey) {
+  try {
+    if (typeof spOneShotState_ !== 'function') return null;
+    var st = spOneShotState_();
+    return (st && st.key && String(st.key) === String(seriesKey || '')) ? st : null;
+  } catch (e) { return null; }
+}
+
 function ytPlFor_(item, seriesName, showName) {
   var isSpecial = String(item.show) === ENRICH_SHOW_SPECIAL;
+  if (isSpecial && ytOneShotOf_(item.seriesKey)) isSpecial = false;   // ۲۲.۰: فقط جای نشستن؛ نوعِ تولید درس‌نامه می‌ماند
   if (!isSpecial) {
     var t = String(showName || CFG.SHOW_NAME);
     return { id: ytPlEnsure_('show:' + ENRICH_SHOW_VARIETY, t,
@@ -10931,6 +10941,10 @@ function ytPlFor_(item, seriesName, showName) {
 function ytWantPos_(pub, item, seriesName) {
   var mine = Number(item.ep) || 0;
   var myShow = ytShowKey_(item.show);
+  /* ۲۲.۰: استثنا در پلی‌لیستِ «از همه جا» پس از آخرین قسمتِ آن برنامه در روزِ ساخت می‌نشیند (vpos = آن شماره + ۰٫۵). */
+  var os = (myShow === ENRICH_SHOW_SPECIAL) ? ytOneShotOf_(item.seriesKey) : null;
+  if (os) { myShow = ENRICH_SHOW_VARIETY; mine = Number(os.vpos) || 0; }
+  var osAny = (!os && myShow === ENRICH_SHOW_VARIETY && typeof spOneShotState_ === 'function') ? spOneShotState_() : null;
   var n = 0, gone = {};
   try { gone = ytRetireDone_(); } catch (eR) {}      // ۱۴.۴: کنارگذاشته در پلی‌لیست نیست، پس جایی نمی‌گیرد
   for (var k in pub) {
@@ -10939,7 +10953,13 @@ function ytWantPos_(pub, item, seriesName) {
     if (!rec || !rec.videoId) continue;
     var cut = String(k).lastIndexOf(':');
     var bits = [String(k).slice(0, cut), String(k).slice(cut + 1)];
+    /* ۲۲.۰: قسمتِ «از همه جا» استثنای درس‌نامه را که در پلی‌لیستِ خودش نشسته، با جای آن (vpos) می‌شمارد. */
+    if (osAny && osAny.ep && ytShowKey_(bits[0]) === ENRICH_SHOW_SPECIAL && String(bits[1]) === String(osAny.ep)) {
+      if ((Number(osAny.vpos) || 0) < mine) n++;
+      continue;
+    }
     if (ytShowKey_(bits[0]) !== myShow) continue;          // برنامهٔ دیگر
+    if (os && ytShowKey_(bits[0]) === ENRICH_SHOW_VARIETY) { if ((Number(bits[1]) || 0) && Number(bits[1]) < mine) n++; continue; }
     if (myShow === ENRICH_SHOW_SPECIAL &&
         String(rec.series || '') !== String(seriesName || '')) continue;   // مجموعهٔ دیگر
     var other = Number(bits[1]) || 0;
@@ -10966,6 +10986,8 @@ function ytWantPos_(pub, item, seriesName) {
     (ویدئوی جایگزین‌شده هم شمارهٔ خودش را دارد). */
 function ytVidEps_(hub) {
   var out = Object.create(null);
+  var os = null;
+  try { os = (typeof spOneShotState_ === 'function') ? spOneShotState_() : null; } catch (eO) { os = null; }
   try {
     var sh = (hub || getHub_()).getSheetByName(CFG.YT_TAB || 'انتشار در یوتیوب');
     if (!sh || sh.getLastRow() < 2) return out;
@@ -10975,6 +10997,8 @@ function ytVidEps_(hub) {
       var ep = Number(String(v[i][YU.EP - 1] || '').trim()) || 0;
       if (!vid || !ep) continue;
       out[vid] = { show: ytShowKey_(v[i][YU.SHOW - 1]), ep: ep };
+      /* ۲۲.۰: استثنای درس‌نامه در پلی‌لیستِ «از همه جا» با جای خودش (پس از آخرین قسمتِ آن روز) چیده می‌شود، نه با شمارهٔ درس‌نامه. */
+      if (os && os.ep && os.vpos && out[vid].show === ENRICH_SHOW_SPECIAL && ep === Number(os.ep)) out[vid].ep = Number(os.vpos);
     }
   } catch (e) {}
   return out;
@@ -11922,6 +11946,7 @@ function ytPlaylistSync_(budgetMs) {
     for (var u0 = 0; u0 < reg.rows.length; u0++) {
       var nmU = String(reg.rows[u0].vals[SC.NAME - 1] || '');
       if (!nmU || !live[nmU]) continue;
+      if (ytOneShotOf_(reg.rows[u0].key)) continue;        // ۲۲.۰: پلی‌لیستِ خودش ندارد
       var rU = mU[ytPlKey_(ENRICH_SHOW_SPECIAL, reg.rows[u0].key, nmU)] || {};
       if (!rU.id || !rU.cover || (CFG.YT_PODCAST !== false && !rU.podcast)) undressed++;
     }
@@ -11934,6 +11959,7 @@ function ytPlaylistSync_(budgetMs) {
     var rec = reg.rows[q];
     var name = String(rec.vals[SC.NAME - 1] || '');
     if (!name || !live[name]) continue;
+    if (ytOneShotOf_(rec.key)) continue;                   // ۲۲.۰: درس‌نامهٔ استثنایی در پلی‌لیستِ «از همه جا»؛ پلی‌لیستِ مجموعه ساخته نمی‌شود
     out.checked++;
     var map0 = ytPlMap_();
     var pk = ytPlKey_(ENRICH_SHOW_SPECIAL, rec.key, name);

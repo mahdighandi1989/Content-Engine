@@ -137,8 +137,13 @@ function igOrder_(pub, st, force) {
   var fresh = o && o.ms && Date.now() - Number(o.ms) < Math.max(1, Number(CFG.IG_ORDER_H) || 6) * 3600000;
   if (fresh && !force && o.s && o.s.length) return igOrderDec_(o.s);
   var names = {}, fromPub = {};
+  /* ۲۲.۰: درس‌نامهٔ استثنایی در صفِ ریلز نمی‌آید — «هیچ صفِ دیگری (اینستاگرام) دست نخورد». بی این، وقتی مجموعهٔ جاری به آخرِ
+     منتشرشده‌اش می‌رسید، صف «هم‌زمان» سراغِ مجموعهٔ بعدی (همین استثنا) می‌رفت. */
+  var osEp = '';
+  try { var osS = (typeof spOneShotState_ === 'function') ? spOneShotState_() : null; osEp = osS && osS.ep ? String(osS.ep) : ''; } catch (eOs) {}
   for (var k in pub) {
     if (!Object.prototype.hasOwnProperty.call(pub, k) || k.indexOf(ENRICH_SHOW_SPECIAL + ':') !== 0) continue;
+    if (osEp && k === ENRICH_SHOW_SPECIAL + ':' + osEp) continue;
     var nm = String((pub[k] || {}).series || ''), e = Number(k.split(':')[1]);
     if (!nm || !(e > 0)) continue;
     names[nm] = 1;

@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 21.9
+ *  موتور محتوا و پادکست — نسخهٔ 22.0
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2103,6 +2103,12 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // خروجی؛ برای نوشتنِ وفادار و بدون فشرده‌سازیِ بی‌جا، حدود سه برابرش متنِ ورودی
   // لازم است. این عدد سقفِ متنِ قطعه‌هایی است که در یک قسمت پوشش داده می‌شوند.
   SPECIAL_SOURCE_CHARS: 42000,
+  /* ۲۲.۰ — درس‌نامهٔ استثنایی، تک‌قسمتی (دستورِ صاحبِ برنامه، ۲۲ دسامبر): یک فایلِ مشخص، کلش در **یک** قسمت، با خطِ لولهٔ
+     کاملِ درس‌نامه، در کنارِ قسمتِ عادیِ همان روز (پس از آن)، و در پلی‌لیستِ «از همه جا». خودش را خاموش می‌کند: پس از تحویل
+     `PK.SP_ONESHOT.done`، و مجموعه‌اش «تمام‌شده» علامت می‌خورد تا هرگز به صفِ عادی نرسد. تهی ⇒ هیچ‌کاری. `until` آخرین روزِ
+     مجاز است: اگر تا آن روز قسمتِ عادی تحویل نشد، استثنا اجرا نمی‌شود و فقط گزارش می‌شود (جای قسمتِ عادی را نمی‌گیرد). */
+  SP_ONESHOT: { file: '1ylOMmWBMy1XpCiyjVeAq4JlskdYVQIkZ', name: 'How to fix your entire life in 1 day',
+                day: '2026-12-23', until: '2026-12-26', chunks: 41, chars: 400000, playlist: 'variety' },
   SPECIAL_MIN_CHUNKS: 3,            // کف: قسمت با کمتر از این تعداد قطعه ساخته نمی‌شود
   // سقفِ متنِ یک قطعه در یک قسمت. قطعهٔ بلندتر بریده نمی‌شود؛ به چند «برش»
   // تقسیم می‌شود و برش‌های بعدی به قسمت‌های بعدیِ پادکست می‌روند. بی این،
@@ -2411,7 +2417,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '21.9',
+  CODE_VERSION: '22.0',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3688,6 +3694,7 @@ var PK = {
   CAT_REVIEW_REV: 'CAT_REVIEW_REV',
   YT_HYPO_AT: 'YT_HYPO_AT',
   YTA_AVP: 'YTA_AVP',                // ۱۲.۱: درصدِ دیده‌شدنِ هر ویدئوی خودمان {videoId: avp} — برای سنجشِ فرضیه‌ها          // ۱۲.۰: آخرین ارسالِ جدولِ سنجشِ فرضیه‌ها  // ۱۱.۷: فهرستِ بازبینیِ دسته‌ها برای کدام نسخه به تلگرام رفت                    // ۱۱.۵: صفِ تلاشِ دوبارهٔ فیسبوک — فقط کلید و پوشه
+  SP_ONESHOT: 'SP_ONESHOT',        // ۲۲.۰: وضعِ درس‌نامهٔ استثنایی {key, state, ep, vpos, why, at, tries}
   VG_REJ_DAY: 'VG_REJ_DAY',        // ۲۱.۸: آیتم‌هایی که امروز ردشان در «رد در گزینش» ثبت شد {day, k[]}
   VG_POST: 'VG_POST',              // ۲۱.۸: شمارِ پس از دروازهٔ منبع، آخرین تلاشِ هر دسته
   VG_SKIP: 'VG_SKIP',              // ۱۳.۴: دسته‌هایی که امروز پس از دروازهٔ منبع قسمت نساختند {day, cats[]}
@@ -19712,6 +19719,7 @@ function writeStatus_(hub, note) {
     destinations: (function () { try { return destStatus_(); } catch (e) { return null; } })(),
     facebook: (function () { try { return fbStatus_(); } catch (e) { return null; } })(),
     seriesPar: (function () { try { return seriesParStatus_(); } catch (e) { return null; } })(),
+    spOneShot: (function () { try { return spOneShotStatus_(); } catch (e) { return null; } })(),   // ۲۲.۰
     sciStock: (function () { try { return sciStockLast_(); } catch (e) { return null; } })(),   // ۲۰.۶
     gemUse: (function () { try { var g = gemUseStatus_(); return { line: g.line, onAvg: g.onAvg, offAvg: g.offAvg, onDays: g.onDays, offDays: g.offDays, offPct: g.offPct, days: g.days.slice(-14) }; } catch (e) { return null; } })(),   // ۱۹.۹
     ytOwnerPrivate: (function () { try { return { ids: ytOwnerPrivList_().length, line: ytOwnerPrivLine_() }; } catch (e) { return null; } })(),
@@ -29043,8 +29051,26 @@ function produceSpecialEpisode(opt) {
     };
     // سقفِ پرش باید از شمارِ مجموعه‌های خراب بیشتر باشد، وگرنه چند دورهٔ
     // خراب جلوی رسیدن به دورهٔ سالم را می‌گیرند.
+    /* ۲۲.۰: درس‌نامهٔ استثنایی — مجموعه از شناسهٔ فایل، نه از برنامه‌ریز؛ کلِ فایل؛ و هیچ پرشی به مجموعهٔ دیگر. */
+    var osRec = null, srcChars = Number(CFG.SPECIAL_SOURCE_CHARS) || 42000;
+    if (opt.oneshot) {
+      var osR = spOneShotResolve_(hub, reg);
+      if (!osR.ok) {   // فایلِ تازه پشتِ سقفِ دوازده‌ساعتهٔ اسکن مانده باشد ⇒ یک بار به‌زور
+        try { scanSeries(true); reg = readSeriesReg_(hub); } catch (eOsc) {}
+        osR = spOneShotResolve_(hub, reg);
+      }
+      if (!osR.ok) {
+        spOneShotSave_({ state: 'منتظر', why: osR.why, at: nowStr_() });
+        logLine_('درس‌نامهٔ استثنایی: ' + osR.why);
+        lock.releaseLock();
+        return { ok: false, reason: 'oneshot-wait', why: osR.why };
+      }
+      osRec = osR.rec;
+      srcChars = Math.max(srcChars, Number((CFG.SP_ONESHOT || {}).chars) || 400000);
+    }
     for (var hop = 0; hop < 14 && !seg; hop++) {
-      rec = applyPlan(pickSeriesPlan_(hub, reg, readSeriesParts_(hub), badSeries));
+      if (opt.oneshot && hop > 0) break;
+      rec = osRec || applyPlan(pickSeriesPlan_(hub, reg, readSeriesParts_(hub), badSeries));
       // چیزی برای ساختن نیست؟ ممکن است دورهٔ تازه‌ای همین امروز اضافه شده باشد و
       // پشتِ سقفِ دوازده‌ساعته اسکن جا مانده باشد. یک بار به‌زور تازه می‌کنیم.
       if (!rec && !forcedRescan && CFG.SERIES_FORCE_ON_IDLE) {
@@ -29080,7 +29106,7 @@ function produceSpecialEpisode(opt) {
       }
 
       if (partRec) {
-        seg = readPartChunks_(partRec, fromNo, CFG.SPECIAL_SOURCE_CHARS, fromSlice);
+        seg = readPartChunks_(partRec, fromNo, srcChars, fromSlice);
         if (seg.error) {
           // خواندنِ این قسمت نشد (تب تغییرِ نام داده، دسترسی قطع شده…).
           // برنامه نباید بایستد: همین قسمت را کنار می‌گذاریم و سراغ قسمت یا
@@ -29123,7 +29149,7 @@ function produceSpecialEpisode(opt) {
         covers = [{ rec: partRec, seg: seg }];
         var used = seg.chars;
         var startIdx = list.indexOf(partRec);
-        while (!seg.more && used < CFG.SPECIAL_SOURCE_CHARS * 0.55 &&
+        while (!seg.more && used < srcChars * 0.55 &&
                covers.length < 3 && startIdx >= 0) {
           var nxt = null;
           for (var k2 = startIdx + 1; k2 < list.length; k2++) {
@@ -29136,7 +29162,7 @@ function produceSpecialEpisode(opt) {
           }
           if (!nxt) break;
           var c2 = spCursor_(Number(nxt.vals[SP.DONE_TO - 1]) || 0);
-          var seg2 = readPartChunks_(nxt, c2.no, CFG.SPECIAL_SOURCE_CHARS - used, c2.slice);
+          var seg2 = readPartChunks_(nxt, c2.no, srcChars - used, c2.slice);
           if (seg2.error || !seg2.chunks.length) {
             badParts[String(nxt.vals[SP.FILE - 1])] = true;
             continue;
@@ -29646,8 +29672,14 @@ function produceSpecialEpisode(opt) {
     try { ensureCast_(ep, ENRICH_SHOW_SPECIAL, epNum, seriesCatTrusted_(rec.vals)); }   // ۱۱.۷: فقط دستهٔ دستی
     catch (eCast) { logLine_('نقش‌گزینیِ درس‌نامه انجام نشد: ' + eCast.message); }
 
+    if (opt.oneshot) {
+      var vLast = 0;
+      try { vLast = Number((JSON.parse(props_().getProperty(PK.EP_LAST) || '{}') || {}).episode) || 0; } catch (eVl) {}
+      spOneShotSave_({ key: seriesKey, state: 'در ساخت', ep: epNum, vpos: vLast + 0.5, at: nowStr_(), why: '' });
+      logLine_('درس‌نامهٔ استثنایی: «' + seriesName + '» — قسمتِ ' + epNum + '، قطعهٔ ' + seg.fromNo + ' تا ' + seg.toNo + ' از ' + seg.total + '.');
+    }
     writeSpecialJson_(folder, {
-      ep: ep, seriesKey: seriesKey, seriesName: seriesName,
+      ep: ep, seriesKey: seriesKey, seriesName: seriesName, oneshot: !!opt.oneshot,
       partFile: String(partRec.vals[SP.FILE - 1]), partName: ctx.partName, partSeq: ctx.partSeq,
       covers: coverInfo,
       fromNo: seg.fromNo, toNo: seg.toNo, totalChunks: seg.total,
@@ -30887,6 +30919,7 @@ function renderSpecialAudioStep_() {
       }
     } catch (eH) { logLine_('جزوهٔ مجموعه ساخته نشد: ' + eH.message); }
 
+    if (meta.oneshot) { try { spOneShotDone_(hub, meta, epNum); } catch (eOs) { logLine_('درس‌نامهٔ استثنایی: بستن نشد — ' + eOs.message); } }
     runStage_('تحویل: نوشتنِ وضعیت');
     /* نوشتنِ وضعیت **آخرین** کار است (۹.۷۱)، نه پیش از بدهیِ جزوه و یوتیوب و `SP_LAST`: نوشتنی که
        ۲۰ اکتبر ۳۵۳ ثانیه شد و اجرا را کُشت، هر چه پس از خودش بود را می‌بُرد — و وقتِ ساختِ جزوه را هم می‌خورد. */
@@ -30904,6 +30937,96 @@ function renderSpecialAudioStep_() {
 }
 
 /** نامِ جدا برای تلاشِ دوباره — داستانش کنارِ `busyRetry_` در بخشِ ۳ است. */
+/* ══ درس‌نامهٔ استثنایی، تک‌قسمتی (۲۲.۰) ══
+   صاحبِ برنامه: «فقط برای همین یک فایل، یک قسمت با خطِ لولهٔ کاملِ درس‌نامه … در پلی‌لیستِ «از همه جا» … در کنارِ تولیدِ
+   عادیِ چهارشنبه؛ قسمتِ عادی سرِ جایش بماند.» تولیدِ موازی (`seriesPar`) این نیست — آن یک‌درمیان است و جای قسمتِ عادی را
+   می‌گرفت. پس یک درِ جدا، که فقط پس از تحویلِ قسمتِ عادیِ همان روز باز می‌شود، از همان `produceSpecialEpisode` می‌رود
+   (دستی ⇒ بی دروازهٔ تقویم و بی «روزی یکی»)، و پس از تحویل خودش را می‌بندد. هیچ تنظیمِ دیگری عوض نمی‌شود. */
+function spOneShotCfg_() {
+  var c = CFG.SP_ONESHOT;
+  return (c && c.file) ? c : null;
+}
+function spOneShotState_() {
+  try { return JSON.parse(props_().getProperty(PK.SP_ONESHOT) || '{}') || {}; } catch (e) { return {}; }
+}
+function spOneShotSave_(patch) {
+  var o = spOneShotState_();
+  for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) o[k] = patch[k];
+  try { props_().setProperty(PK.SP_ONESHOT, JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+/** مجموعهٔ این فایل در رجیستری، و اینکه همهٔ قطعه‌هایش رسیده‌اند. ⇒ {ok, rec, why} */
+function spOneShotResolve_(hub, reg) {
+  var c = spOneShotCfg_();
+  if (!c) return { ok: false, why: 'پیکربندی ندارد' };
+  var parts = readSeriesParts_(hub), pr = parts.byFile[String(c.file)];
+  if (!pr || !pr.key) return { ok: false, why: 'فایل هنوز در «' + CFG.SERIES_PART_TAB + '» نیست (اسکنِ مجموعه‌ها ندیده)' };
+  var n = Number(pr.vals[SP.CHUNKS - 1]) || 0, need = Number(c.chunks) || 0;
+  if (need && n < need) return { ok: false, why: 'فقط ' + n + ' از ' + need + ' قطعه رسیده' };
+  var rec = (reg || readSeriesReg_(hub)).byKey[pr.key];
+  if (!rec) return { ok: false, why: 'ردیفِ رجیستری برای «' + pr.key + '» نیست' };
+  var done = Number(pr.vals[SP.DONE_TO - 1]) || 0;
+  if (n && done >= n) return { ok: false, why: 'قطعه‌های این فایل پیش‌تر مصرف شده‌اند' };
+  return { ok: true, rec: rec, key: pr.key, chunks: n };
+}
+/** ساعتی (بخشِ ۳۶، کنارِ `epCatchUp_`). ⇒ چه کرد، برای آزمون. `opt`: {today, hour} */
+function spOneShotTick_(opt) {
+  opt = opt || {};
+  var c = spOneShotCfg_();
+  if (!c) return 'خاموش';
+  var st = spOneShotState_();
+  if (st.state === 'تحویل شد' || st.state === 'منقضی') return st.state;
+  var P = props_();
+  var today = opt.today || String(nowStr_()).slice(0, 10);
+  var h = (opt.hour !== undefined) ? Number(opt.hour) : Number(Utilities.formatDate(new Date(), CFG.TIMEZONE, 'H'));
+  if (today < String(c.day)) return 'پیش از روز';
+  if (today > String(c.until || c.day)) {
+    spOneShotSave_({ state: 'منقضی', why: 'تا ' + (c.until || c.day) + ' قسمتِ عادیِ درس‌نامه تحویل نشد؛ استثنا اجرا نشد', at: nowStr_() });
+    try { mailQueue_('sp-oneshot', 'درس‌نامهٔ استثنایی اجرا نشد', spOneShotState_().why); } catch (eM) {}
+    return 'منقضی';
+  }
+  if (h < (Number(CFG.SPECIAL_HOUR) || 8) + 1 || h >= (Number(CFG.EP_CATCHUP_LAST_H) || 20)) return 'بیرون از ساعت';
+  if (P.getProperty(PK.SP_PENDING)) return 'درس‌نامه در جریان';
+  var tries = st.day === today ? (Number(st.tries) || 0) : 0;
+  if (tries >= 3) return 'سقفِ تلاشِ امروز';
+  /* تلاشی که همین تازگی راه افتاد یا وسطِ نوشتن است، فرصت دارد؛ بی این، هر ساعت یک اجرای دوم روی همان کار می‌نشست.
+     ولی «در ساخت»ی که دو ساعت بی SP_PENDING مانده یعنی اجرا پیش از ثبت مُرد — دوباره، تا سقفِ روز. */
+  var ageM = (Date.now() - parseWhen_(String(st.at || ''))) / 60000;
+  if (st.state === 'راه افتاد' && ageM < 60) return 'راه افتاده';
+  if (st.state === 'در ساخت' && ageM < 120) return 'در ساخت';
+  var last = {};
+  try { last = JSON.parse(P.getProperty(PK.SP_LAST) || '{}') || {}; } catch (eL) { last = {}; }
+  if (String(last.at || '').slice(0, 10) !== today) return 'منتظرِ قسمتِ عادیِ امروز';   // جای قسمتِ عادی را نمی‌گیرد
+  spOneShotSave_({ day: today, tries: tries + 1, state: 'راه افتاد', at: nowStr_() });
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'produceSpecialOneShot') ScriptApp.deleteTrigger(t); });
+    ScriptApp.newTrigger('produceSpecialOneShot').timeBased().after(60000).create();
+  } catch (eT) { logLine_('درس‌نامهٔ استثنایی: تریگر ساخته نشد — ' + eT.message); return 'تریگر نشد'; }
+  logLine_('درس‌نامهٔ استثنایی: قسمتِ عادیِ امروز (' + (last.episode || '?') + ') تحویل شد؛ استثنا راه افتاد (تلاشِ ' + (tries + 1) + ').');
+  return 'راه افتاد';
+}
+/** تریگرِ تک‌بارِ استثنا. */
+function produceSpecialOneShot() {
+  return produceSpecialEpisode({ manual: true, oneshot: true });
+}
+/** پس از تحویل: وضع بسته می‌شود و مجموعه «تمام‌شده» — هرگز به صفِ عادی نمی‌رسد. */
+function spOneShotDone_(hub, meta, epNum) {
+  var reg = readSeriesReg_(hub || getHub_()), rec = reg.byKey[String(meta.seriesKey || '')];
+  if (rec) markSeriesDone_(reg, rec);
+  spOneShotSave_({ state: 'تحویل شد', ep: epNum, key: String(meta.seriesKey || ''), doneAt: nowStr_(), why: '' });
+  logLine_('درس‌نامهٔ استثنایی: قسمتِ ' + epNum + ' («' + String((meta.ep || {}).title || '') + '») تحویل شد؛ مجموعه بسته شد و استثنا خاموش است.');
+}
+/** خطِ وضعیت — همیشه، تا روزی که پیکربندی هست. */
+function spOneShotStatus_() {
+  var c = spOneShotCfg_();
+  if (!c) return null;
+  var st = spOneShotState_();
+  var s = st.state || 'منتظرِ روز';
+  return { file: c.file, day: c.day, state: s, ep: st.ep || null, key: st.key || '', why: st.why || '', at: st.at || '',
+           line: '🎯 درس‌نامهٔ استثنایی «' + c.name + '» (' + c.day + '، پلی‌لیستِ «از همه جا»): ' + s +
+                 (st.ep ? ' — قسمتِ ' + st.ep : '') + (st.why ? ' — ' + st.why : '') + '.' };
+}
+
 function produceSpecialEpisodeRetry() {
   try { clearRetryTriggers_('produceSpecialEpisodeRetry'); } catch (e) {}
   return produceSpecialEpisode();
@@ -63973,8 +64096,18 @@ function ytUploadOne_(item, hub, pub) {
  * برنامهٔ متنوع: یکی برای کلِ برنامه.
  * نام و شماره هر دو از رجیستری می‌آیند، پس تغییرِ آن‌ها این‌جا اثر می‌گذارد.
  */
+/** ۲۲.۰: آیا این مجموعه همان درس‌نامهٔ استثنایی است که در پلی‌لیستِ «از همه جا» می‌نشیند؟ ⇒ وضع یا null */
+function ytOneShotOf_(seriesKey) {
+  try {
+    if (typeof spOneShotState_ !== 'function') return null;
+    var st = spOneShotState_();
+    return (st && st.key && String(st.key) === String(seriesKey || '')) ? st : null;
+  } catch (e) { return null; }
+}
+
 function ytPlFor_(item, seriesName, showName) {
   var isSpecial = String(item.show) === ENRICH_SHOW_SPECIAL;
+  if (isSpecial && ytOneShotOf_(item.seriesKey)) isSpecial = false;   // ۲۲.۰: فقط جای نشستن؛ نوعِ تولید درس‌نامه می‌ماند
   if (!isSpecial) {
     var t = String(showName || CFG.SHOW_NAME);
     return { id: ytPlEnsure_('show:' + ENRICH_SHOW_VARIETY, t,
@@ -64013,6 +64146,10 @@ function ytPlFor_(item, seriesName, showName) {
 function ytWantPos_(pub, item, seriesName) {
   var mine = Number(item.ep) || 0;
   var myShow = ytShowKey_(item.show);
+  /* ۲۲.۰: استثنا در پلی‌لیستِ «از همه جا» پس از آخرین قسمتِ آن برنامه در روزِ ساخت می‌نشیند (vpos = آن شماره + ۰٫۵). */
+  var os = (myShow === ENRICH_SHOW_SPECIAL) ? ytOneShotOf_(item.seriesKey) : null;
+  if (os) { myShow = ENRICH_SHOW_VARIETY; mine = Number(os.vpos) || 0; }
+  var osAny = (!os && myShow === ENRICH_SHOW_VARIETY && typeof spOneShotState_ === 'function') ? spOneShotState_() : null;
   var n = 0, gone = {};
   try { gone = ytRetireDone_(); } catch (eR) {}      // ۱۴.۴: کنارگذاشته در پلی‌لیست نیست، پس جایی نمی‌گیرد
   for (var k in pub) {
@@ -64021,7 +64158,13 @@ function ytWantPos_(pub, item, seriesName) {
     if (!rec || !rec.videoId) continue;
     var cut = String(k).lastIndexOf(':');
     var bits = [String(k).slice(0, cut), String(k).slice(cut + 1)];
+    /* ۲۲.۰: قسمتِ «از همه جا» استثنای درس‌نامه را که در پلی‌لیستِ خودش نشسته، با جای آن (vpos) می‌شمارد. */
+    if (osAny && osAny.ep && ytShowKey_(bits[0]) === ENRICH_SHOW_SPECIAL && String(bits[1]) === String(osAny.ep)) {
+      if ((Number(osAny.vpos) || 0) < mine) n++;
+      continue;
+    }
     if (ytShowKey_(bits[0]) !== myShow) continue;          // برنامهٔ دیگر
+    if (os && ytShowKey_(bits[0]) === ENRICH_SHOW_VARIETY) { if ((Number(bits[1]) || 0) && Number(bits[1]) < mine) n++; continue; }
     if (myShow === ENRICH_SHOW_SPECIAL &&
         String(rec.series || '') !== String(seriesName || '')) continue;   // مجموعهٔ دیگر
     var other = Number(bits[1]) || 0;
@@ -64048,6 +64191,8 @@ function ytWantPos_(pub, item, seriesName) {
     (ویدئوی جایگزین‌شده هم شمارهٔ خودش را دارد). */
 function ytVidEps_(hub) {
   var out = Object.create(null);
+  var os = null;
+  try { os = (typeof spOneShotState_ === 'function') ? spOneShotState_() : null; } catch (eO) { os = null; }
   try {
     var sh = (hub || getHub_()).getSheetByName(CFG.YT_TAB || 'انتشار در یوتیوب');
     if (!sh || sh.getLastRow() < 2) return out;
@@ -64057,6 +64202,8 @@ function ytVidEps_(hub) {
       var ep = Number(String(v[i][YU.EP - 1] || '').trim()) || 0;
       if (!vid || !ep) continue;
       out[vid] = { show: ytShowKey_(v[i][YU.SHOW - 1]), ep: ep };
+      /* ۲۲.۰: استثنای درس‌نامه در پلی‌لیستِ «از همه جا» با جای خودش (پس از آخرین قسمتِ آن روز) چیده می‌شود، نه با شمارهٔ درس‌نامه. */
+      if (os && os.ep && os.vpos && out[vid].show === ENRICH_SHOW_SPECIAL && ep === Number(os.ep)) out[vid].ep = Number(os.vpos);
     }
   } catch (e) {}
   return out;
@@ -65004,6 +65151,7 @@ function ytPlaylistSync_(budgetMs) {
     for (var u0 = 0; u0 < reg.rows.length; u0++) {
       var nmU = String(reg.rows[u0].vals[SC.NAME - 1] || '');
       if (!nmU || !live[nmU]) continue;
+      if (ytOneShotOf_(reg.rows[u0].key)) continue;        // ۲۲.۰: پلی‌لیستِ خودش ندارد
       var rU = mU[ytPlKey_(ENRICH_SHOW_SPECIAL, reg.rows[u0].key, nmU)] || {};
       if (!rU.id || !rU.cover || (CFG.YT_PODCAST !== false && !rU.podcast)) undressed++;
     }
@@ -65016,6 +65164,7 @@ function ytPlaylistSync_(budgetMs) {
     var rec = reg.rows[q];
     var name = String(rec.vals[SC.NAME - 1] || '');
     if (!name || !live[name]) continue;
+    if (ytOneShotOf_(rec.key)) continue;                   // ۲۲.۰: درس‌نامهٔ استثنایی در پلی‌لیستِ «از همه جا»؛ پلی‌لیستِ مجموعه ساخته نمی‌شود
     out.checked++;
     var map0 = ytPlMap_();
     var pk = ytPlKey_(ENRICH_SHOW_SPECIAL, rec.key, name);
@@ -84166,6 +84315,7 @@ function vbrCollectHourly() {
   try { epStallKick_(); } catch (eSk) {}
   /* و قسمتی که امروز اصلاً ساخته نشد (۹.۶۰) — ساعتی، با شاهدِ ردیفِ امروز، نه مُهر. */
   try { epCatchUp_(); } catch (eCu) {}
+  try { spOneShotTick_(); } catch (eOs) {}       // ۲۲.۰: درس‌نامهٔ استثنایی، پس از تحویلِ قسمتِ عادیِ همان روز
   /* و یک بار (۹.۶۱): آخرین نمونهٔ هر گوینده دوباره در تلگرام — «آخرین نمونه‌هاش بفرست نظر بدم». */
   try { vbrResendLatest_('961'); } catch (eRs) {}
   try { vbrResendSet_(); } catch (eRs2) {}        // ۱۵.۸: فهرستِ نام‌بردهٔ نمونه‌ها، یک بار برای هر tag، با رسیدِ هر فایل
@@ -87347,8 +87497,13 @@ function igOrder_(pub, st, force) {
   var fresh = o && o.ms && Date.now() - Number(o.ms) < Math.max(1, Number(CFG.IG_ORDER_H) || 6) * 3600000;
   if (fresh && !force && o.s && o.s.length) return igOrderDec_(o.s);
   var names = {}, fromPub = {};
+  /* ۲۲.۰: درس‌نامهٔ استثنایی در صفِ ریلز نمی‌آید — «هیچ صفِ دیگری (اینستاگرام) دست نخورد». بی این، وقتی مجموعهٔ جاری به آخرِ
+     منتشرشده‌اش می‌رسید، صف «هم‌زمان» سراغِ مجموعهٔ بعدی (همین استثنا) می‌رفت. */
+  var osEp = '';
+  try { var osS = (typeof spOneShotState_ === 'function') ? spOneShotState_() : null; osEp = osS && osS.ep ? String(osS.ep) : ''; } catch (eOs) {}
   for (var k in pub) {
     if (!Object.prototype.hasOwnProperty.call(pub, k) || k.indexOf(ENRICH_SHOW_SPECIAL + ':') !== 0) continue;
+    if (osEp && k === ENRICH_SHOW_SPECIAL + ':' + osEp) continue;
     var nm = String((pub[k] || {}).series || ''), e = Number(k.split(':')[1]);
     if (!nm || !(e > 0)) continue;
     names[nm] = 1;

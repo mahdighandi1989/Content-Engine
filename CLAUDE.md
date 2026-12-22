@@ -234,9 +234,8 @@ opposite music. The model proposes and the code decides: an id that is not in
 the bank is dropped and the rule-based `musicPick_` takes over, so a
 hallucinated id can never leave an episode silent.
 
-Every schema field is a string, gain and seconds included. This repo's model
-rejects any schema carrying `integer`/`number`/`boolean`; `run_real_test.js`
-enforces it across the whole codebase, and it caught this section.
+Every schema field is a string (gain and seconds too); the model rejects
+`integer`/`number`/`boolean`, and `run_real_test.js` enforces it.
 
 **How the bank fills — and why it stayed empty for weeks.** When the bank has
 nothing for a slot, `musicWish_` appends to `_MUSIC-WISH.json`. The design was
@@ -287,7 +286,7 @@ no. An absent model is not silent approval.
 Rejects are moved to a subfolder, never deleted — if the check is wrong, the
 file is still there.
 
-**Nothing generates music**: the model only picks existing tracks and cut points.
+**Nothing generates music**: the model picks existing tracks and cuts.
 
 **What is not possible here.** A music bed *under* the narration for a whole
 episode means sample-wise addition over ~14M samples; Google's six-minute limit
@@ -919,6 +918,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- درس‌نامهٔ استثنایی، تک‌قسمتی (22.0)
 - ردی که در روزِ بی‌قسمت شمرده نمی‌شد (21.8)
 - اعرابِ حداقلی و «ساخته شد»ِ زودهنگام (21.7)
 - ادعای زودِ نصب (21.4)
