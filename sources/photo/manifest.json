@@ -4,10 +4,10 @@
  "scriptId": "1P7Zqj2oMqGYxS4htb939rNyeG50Bl3L_qzkrq1qyujI6T19vnY6vpSzV",
  "sheetId": "1VBqPb-Vd_e0yGc2IXRO7vsyFf9q4Dy6iND8yD6A9WWQ",
  "codeFile": "analyzer.gs",
- "version": "1.3",
- "sha256": "6883dc9017966d4fa525ffc98333dd96b32ec1164fb2c9fe6d0fe722023f5050",
- "baseSha256": "887f7db0de2a4d6bda301bf5b5ad6d9189c4256031bf09ff9e80aca712ff456b",
- "releasedAt": "2026-09-09 11:00",
+ "version": "1.4",
+ "sha256": "7541d87e577ecfab6caee1c9980d317b7b4fa387139ace1aee96bc5063f1c4c2",
+ "baseSha256": "6883dc9017966d4fa525ffc98333dd96b32ec1164fb2c9fe6d0fe722023f5050",
+ "releasedAt": "2026-12-23 21:30",
  "requiredFunctions": [
   "function analyzeImageContent",
   "function autoCleanErrorRows_",
@@ -21,8 +21,9 @@
   "function writeAnalysisToSheet",
   "function writeErrorToSheet"
  ],
- "summary": "مدلِ «gemini-2.5-flash» بازنشسته شد و هر فراخوان ۴۰۴ می‌گرفت (کیفیتِ استخراج: مرده، ۱۰۰٪ خانه‌های تحلیل خالی) — به «gemini-3.8-flash» عوض شد، همان مدلی که resolveModels_ خودِ موتور همین امشب به‌عنوانِ بهترینِ زندهٔ حساب انتخاب کرده.",
+ "summary": "main() دیگر برای همیشه پشتِ تریگرِ جاماندهٔ processChainedBatch نمی‌ایستد: زنجیرهٔ زنده ضربانِ CHAIN_BEAT می‌زند؛ ضربانِ کهنه‌تر از ۳۰ دقیقه ⇒ تریگرِ جامانده پاک و پردازش از نو.",
  "notes": [
+  "۱.۴ (۲۳ دسامبر): توقفِ ۱۹ دسامبر ردیفِ تازه و ERROR نداشت؛ این یکی از دو راهی است که چنین سکوتی می‌سازد. راهِ دیگر (تریگرِ ساعتی که اصلاً نمی‌زند) فقط از صفحهٔ Executions دیده می‌شود.",
   "baseSha256 اثرانگشتِ کدی است که این نسخه رویش ساخته شده. اگر کدِ زندهٔ اسکریپت با آن نخوانَد یعنی کسی دستی عوضش کرده و نصب باید متوقف شود.",
   "appsscript.json هرگز جایگزین نمی‌شود؛ فقط فایل‌های SERVER_JS. پس اسکوپ‌ها عوض نمی‌شوند و اجازهٔ تازه‌ای لازم نیست.",
   "نامِ هیچ تابعی عوض نشده تا تریگرهای موجود سرِ جایشان بمانند — API راهی برای ساختِ تریگر از راه دور ندارد.",

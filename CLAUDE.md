@@ -768,8 +768,7 @@ and the same columns** `calGate_` reads — the data model was deliberately left
 untouched, so the gate's suite still guards it and a broken dialog cannot break
 production.
 
-Seven ticks are stored as «همه», not a seven-item list — that is what
-`calDayOk_` already understood. And «on, but no day ticked» is converted to off
+Seven ticks are stored as «همه» (what `calDayOk_` understands). And «on, but no day ticked» is converted to off
 with an explicit note: it used to fall through to "every day", the exact opposite
 of what the user meant.
 
@@ -791,8 +790,7 @@ dates, Persian or Latin digits. A `= فعال` line beats a `= تعطیل` one a
 overrides the weekday filter, so one day can be reopened inside a long break
 without deleting the whole range.
 
-Note `faNumber_` spells numbers as words («هزار و چهارصد و پنج») — the date
-column uses `faDigitsOut_`.
+Dates use `faDigitsOut_`, not `faNumber_` (words).
 
 ## One operational email a day (5.91)
 The engine used to send six to eight a day: install succeeded, backup succeeded,
@@ -917,6 +915,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- عکسِ سلامتی که پس از تحویل هم «نیمه‌تمام» می‌گفت (22.3)
 - ویدئوی معیوبِ ۱۲۹ را مالک خصوصی کرد (22.2)
 - ویدئوی نیمه‌کارهٔ ۱۲۹ (22.1)
 - درس‌نامهٔ استثنایی، تک‌قسمتی (22.0)

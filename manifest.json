@@ -1,18 +1,18 @@
 {
-  "version": "22.2",
+  "version": "22.3",
   "codeFile": "engine.gs",
-  "sha256": "0d78e88ce11d82bdc8c7baa891d9f10c190d5e58169710a0eb002dd71c114845",
-  "releasedAt": "2026-12-23T07:57:22Z",
-  "summary": "ویدئوی معیوبِ ۱۲۹ (7xHfw8hlglM) را مالک در Studio خصوصی کرد: YT_OWNER_PRIVATE — هیچ مسیری (جایگزینی، پلی‌لیست، ترتیب، وضعیت) به آن دست نمی‌زند. نسخهٔ کاملِ ۱۲۹ به‌صورتِ ویدئوی تازه منتشر می‌شود؛ ۱۳۰ و «از همه جا» ۱۲۲ تا اثباتِ اصلاح نگه داشته.",
+  "sha256": "2ed53eb43c8d9fccf79594824e9a6585aee32ea3d3e443fccb18761140510c92",
+  "releasedAt": "2026-12-23T18:17:01Z",
+  "summary": "_STATUS.health دیگر پس از تحویل «نیمه‌تمام» نمی‌گوید: healthReconcile_ ایرادهای «در جریان»/«ایمیل نرفته»ِ عکسِ سلامت را که وضعیتِ تازهٔ همان فایل نقض می‌کند کنار می‌گذارد و می‌شمارد (درس‌نامهٔ ۱۳۰، ۲۳ دسامبر). همراهِ تحلیلگرِ عکس ۱.۴ در کانالِ sources/.",
   "fixes": [
-    "src/00_Config.gs: YT_OWNER_PRIVATE؛ YT_HOLD بی ۱۲۹",
-    "src/27_YouTube.gs ytHandsOff_: فهرستِ صریحِ مالک بی خواندنِ زنده",
-    "src/27_YouTube.gs ytReplaceTick_ (swap): قبلیِ مالک نه از پلی‌لیست بیرون، نه Videos.update",
-    "src/27_YouTube.gs ytVidEps_: ترتیبِ شبانه آن را نمی‌شناسد",
-    "tests/run_v221_test.js §۵"
+    "src/08_Health.gs healthReconcile_ (تازه) در writeStatus_ پیش از نوشتن",
+    "sources/photo/analyzer.gs 1.4: main() با ضربانِ CHAIN_BEAT از قفلِ تریگرِ جامانده بیرون می‌آید",
+    "tests/run_v223_test.js: ۶ سنجه"
   ],
   "sourceReportIds": [
-    "owner-20261223-129-private"
+    "owner-20261223-ep130-status",
+    "RPT-202612231215#3",
+    "owner-20261223-analyzers"
   ],
   "answers": {
     "18.8": [

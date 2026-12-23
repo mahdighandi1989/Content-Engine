@@ -827,6 +827,10 @@ function writeStatus_(hub, note) {
 
   /* کارنامهٔ قابلیت‌ها **پس از** ساختنِ `status` حساب می‌شود، چون ورودی‌اش
      همین شیء است — و همین است که هزینه‌اش را صفر می‌کند. */
+  /* ۲۲.۳: عکسِ سلامت ساعتِ ۱۰ گرفته می‌شود و هر نوشتنِ بعدی عیناً رونویسی‌اش می‌کند. ۲۳ دسامبر ساعت ۲۰:۱۶ `special` می‌گفت
+     ۱۳۰ تحویل شد (ایمیل ۱۰:۵۳) و همان فایل در `health.problems` هنوز «۱۳۰ در مرحلهٔ speak2 نیمه‌تمام» داشت — عکسِ ۱۰:۰۸.
+     پس پیش از نوشتن، ایرادهایی که همین وضعیتِ تازه نقضشان می‌کند کنار می‌روند (و شمرده می‌شوند، نه بی‌صدا). */
+  try { status.health = healthReconcile_(status.health, status); } catch (eHr) {}
   status.capabilities = wsB_('capabilities', function () { return capStatus_(status); });
   status.statusCost = wsEnd_(false);
 
@@ -857,6 +861,30 @@ function capHealthList_(list, maxChars) {
     out.push(s);
   }
   return { list: out, omitted: 0 };
+}
+
+/** ۲۲.۳: ایرادهای «در جریان» و «ایمیل نرفته»ِ عکسِ سلامت که وضعیتِ تازه نقضشان می‌کند ⇒ بیرون، با شمار و نمونه. */
+function healthReconcile_(health, st) {
+  if (!health || !health.problems || !health.problems.length) return health;
+  var sp = (st && st.special) || {}, pe = (st && st.pendingEpisode) || null;
+  var spPend = sp.pending ? String(sp.pending.episode) : '', vPend = pe ? String(pe.episode || '') : '';
+  var keep = [], gone = [];
+  for (var i = 0; i < health.problems.length; i++) {
+    var p = String(health.problems[i]), m;
+    var stale = false;
+    if ((m = p.match(/^قسمت درس‌نامهٔ (\d+) در مرحلهٔ «/))) stale = spPend !== m[1];
+    else if ((m = p.match(/^قسمت (\d+) نیمه‌تمام مانده/))) stale = vPend !== m[1];
+    else if (/^ایمیل آخرین قسمت درس‌نامه نرفته است/.test(p)) stale = String(sp.lastMail || '').indexOf('ارسال شد') !== -1;
+    if (stale) gone.push(p); else keep.push(p);
+  }
+  if (!gone.length) return health;
+  var h = {};
+  for (var k in health) if (Object.prototype.hasOwnProperty.call(health, k)) h[k] = health[k];
+  h.problems = keep;
+  h.problemCount = Math.max(0, (Number(health.problemCount) || health.problems.length) - gone.length);
+  h.reconciled = { at: nowStr_(), dropped: gone.length, examples: gone.slice(0, 3).map(function (x) { return x.slice(0, 120); }),
+                   why: 'وضعیتِ تازهٔ همین فایل نقضشان می‌کرد (عکسِ سلامت ' + String(health.checkedAt || '') + ')' };
+  return h;
 }
 
 function saveHealthSnapshot_(problems, notes, chronic) {

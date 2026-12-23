@@ -419,6 +419,7 @@ function clearPendingFilesCache() {
 
 // 🔄 تابع اصلی پردازش زنجیره‌ای بهینه‌شده
 function processChainedBatch() {
+  try { PropertiesService.getScriptProperties().setProperty('CHAIN_BEAT', String(Date.now())); } catch (eBeat) {}   // ۱.۴
   CURRENT_BATCH++;
   Logger.log(`\n🔄 شروع دسته پردازش ${CURRENT_BATCH}...`);
   
@@ -1127,11 +1128,19 @@ function setupSheetHeaders() {
 
 // 🎯 تابع اصلی برای اجرا (نقطه ورود تریگر ساعتی)
 function main() {
-  const busy = ScriptApp.getProjectTriggers()
-    .some(t => t.getHandlerFunction() === 'processChainedBatch');
-  if (busy) {
-    Logger.log('⏳ زنجیره پردازش قبلی هنوز در جریان است — این اجرا رد شد');
-    return;
+  const chain = ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'processChainedBatch');
+  if (chain.length) {
+    /* ۱.۴ (۲۳ دسامبر): تریگرِ یک‌بارهٔ after() پس از اجرا در فهرستِ تریگرها می‌ماند تا کد پاکش کند. دسته‌ای که پیش از
+       cleanupTriggers() بمیرد آن را جا می‌گذارد و از آن پس این تابع هر ساعت همین‌جا برمی‌گشت — بی هیچ ردیف و بی هیچ ERROR.
+       زنجیرهٔ زنده هر دسته ضربانِ CHAIN_BEAT می‌زند؛ ضربانِ کهنه‌تر از ۳۰ دقیقه یعنی تریگرِ جامانده: پاک، و از نو. */
+    const beat = Number(PropertiesService.getScriptProperties().getProperty('CHAIN_BEAT')) || 0;
+    if (Date.now() - beat < 30 * 60 * 1000) {
+      Logger.log('⏳ زنجیره پردازش قبلی هنوز در جریان است — این اجرا رد شد');
+      return;
+    }
+    cleanupTriggers();
+    Logger.log('🧹 تریگرِ جامانده از زنجیرهٔ مرده پاک شد (آخرین ضربان: ' + (beat ? new Date(beat).toISOString() : 'هرگز') + ') — از نو شروع می‌شود');
   }
 
   try {
