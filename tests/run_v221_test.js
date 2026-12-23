@@ -60,13 +60,26 @@ console.log('=== ۳) دروازهٔ سخت پیش از برداشت/انتشار
 
 console.log('=== ۴) نگه‌داشتن و ساختِ دوبارهٔ ۱۲۹ ===');
 {
-  ok('۴.۱ ۱۳۰ و ۱۲۲ «همه»، ۱۲۹ «انتشار»', ytHoldOf_({ key: 'special:130' }) === 'همه' && ytHoldOf_({ show: 'variety', ep: 122 }) === 'همه' &&
-     ytHoldOf_({ key: 'special:129' }) === 'انتشار' && ytHoldOf_({ key: 'special:128' }) === '');
+  ok('۴.۱ ۱۳۰ و ۱۲۲ «همه»؛ ۱۲۹ از ۲۲.۲ آزاد', ytHoldOf_({ key: 'special:130' }) === 'همه' && ytHoldOf_({ show: 'variety', ep: 122 }) === 'همه' &&
+     ytHoldOf_({ key: 'special:129' }) === '' && ytHoldOf_({ key: 'special:128' }) === '');   // ۲۲.۲: ۱۲۹ آزاد شد
   const yt = fs.readFileSync('src/27_YouTube.gs', 'utf8');
   ok('۴.۲ سیم: «همه» پیش از نقشه و رندر؛ «انتشار» پس از رسیدنِ ویدئو و پیش از آپلود', /if \(hold === 'همه'\) \{ res\.waiting = true;/.test(yt) &&
      /if \(video && hold === 'انتشار'\) \{ res\.waiting = true;/.test(yt));
   const rp = JSON.parse(fs.readFileSync('docs/yt-replace.json', 'utf8'));
   ok('۴.۳ ساختِ دوبارهٔ ۱۲۹ در صفِ جایگزینی (ویدئوی موجود تا عمومی‌شدنِ تازه سرِ جایش؛ انتشار نگه داشته)', rp.items['special:129'] && rp.items['special:129'].tag === 'r1-22.1');
+}
+
+console.log('=== ۵) ۲۲.۲ — ویدئوی معیوبِ ۱۲۹ را مالک خصوصی کرد: دست نمی‌خورد ===');
+{
+  ok('۵.۱ ytHandsOff_ بی خواندنِ زنده و حتی با محافظِ خاموش', (() => { const k = CFG.YT_PRIVATE_HANDS_OFF; CFG.YT_PRIVATE_HANDS_OFF = false;
+     const r = ytHandsOff_('7xHfw8hlglM', 'آزمون'); CFG.YT_PRIVATE_HANDS_OFF = k; return r === true; })());
+  const yt = fs.readFileSync('src/27_YouTube.gs', 'utf8');
+  ok('۵.۲ جایگزینی: قبلیِ مالک از پلی‌لیست بیرون نمی‌آید و Videos.update نمی‌گیرد', /if \(oldOff && its\[q\]\.videoId === cur\.oldVid\) continue;/.test(yt) &&
+     /if \(!oldOff\) \{\s*if \(!ytQuotaTake_\(YT_COST\.videosUpdate/.test(yt));
+  ok('۵.۳ ترتیبِ شبانه آن را نمی‌شناسد ⇒ جابه‌جا نمی‌شود', /YT_OWNER_PRIVATE \|\| \[\]\)\.indexOf\(vid\) !== -1\) continue;/.test(yt));
+  const rp5 = JSON.parse(fs.readFileSync('docs/yt-replace.json', 'utf8')).items['special:129'] || {};
+  ok('۵.۴ نسخهٔ کاملِ ۱۲۹ از درِ جایگزینیِ صریح (نه خودکار) بالا می‌رود — تنها دری که قسمتِ خصوصی را دوباره بالا می‌برد',
+     rp5.tag === 'r1-22.1' && !rp5.auto && /!ytReplaceExplicit_\(item\) && ytHandsOff_\(prevRec\.videoId/.test(yt));
 }
 
 console.log('\n✅ ' + pass + ' سنجه سبز');

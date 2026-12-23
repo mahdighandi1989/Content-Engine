@@ -1,20 +1,18 @@
 {
-  "version": "22.1",
+  "version": "22.2",
   "codeFile": "engine.gs",
-  "sha256": "5672aeb21f1741a457d340c7453d40afbb7b9014223b01ecb4154600658cbb04",
-  "releasedAt": "2026-12-23T07:35:54Z",
-  "summary": "ویدئوی درسِ ۱۲۹ فقط نیمهٔ دوم بود: «کامل» در عنوانِ قسمت، فایلِ «یکجا ۲ از ۲» را «فایلِ کامل» نشان داد. گزینشِ صوت فقط از پسوندِ نامِ خودِ موتور؛ دو دروازهٔ مستقل پیش از رندر و پیش از برداشت/انتشار (مدت، شمارِ بخش‌ها، صحنه‌ها با سندِ قسمت)، همان در رانر؛ نگه‌داشتنِ ۱۳۰ و «از همه جا» ۱۲۲؛ ۱۲۹ از نو با انتشارِ نگه‌داشته.",
+  "sha256": "0d78e88ce11d82bdc8c7baa891d9f10c190d5e58169710a0eb002dd71c114845",
+  "releasedAt": "2026-12-23T07:57:22Z",
+  "summary": "ویدئوی معیوبِ ۱۲۹ (7xHfw8hlglM) را مالک در Studio خصوصی کرد: YT_OWNER_PRIVATE — هیچ مسیری (جایگزینی، پلی‌لیست، ترتیب، وضعیت) به آن دست نمی‌زند. نسخهٔ کاملِ ۱۲۹ به‌صورتِ ویدئوی تازه منتشر می‌شود؛ ۱۳۰ و «از همه جا» ۱۲۲ تا اثباتِ اصلاح نگه داشته.",
   "fixes": [
-    "src/27_YouTube.gs ytAudioParts_: پسوندِ «— یکجا i از n»/«— کامل»/«— بخش N»، یکجا پیش از کامل، chunkSec",
-    "src/27_YouTube.gs ytAudioWhole_ (پیش از رندر) و ytRenderVerify_ (پیش از برداشت) + expSec/expParts در هر سه درخواست",
-    "tools/render.js: پیش از ساختن با expSec/expParts",
-    "src/00_Config.gs + 27: YT_HOLD (۱۳۰ و ۱۲۲ همه، ۱۲۹ انتشار)",
-    "docs/yt-replace.json: special:129 r1-22.1",
-    "tests/run_v221_test.js: ۱۸ سنجه؛ ۱.۱ روی کدِ ۲۲.۰ بازتولید شد"
+    "src/00_Config.gs: YT_OWNER_PRIVATE؛ YT_HOLD بی ۱۲۹",
+    "src/27_YouTube.gs ytHandsOff_: فهرستِ صریحِ مالک بی خواندنِ زنده",
+    "src/27_YouTube.gs ytReplaceTick_ (swap): قبلیِ مالک نه از پلی‌لیست بیرون، نه Videos.update",
+    "src/27_YouTube.gs ytVidEps_: ترتیبِ شبانه آن را نمی‌شناسد",
+    "tests/run_v221_test.js §۵"
   ],
   "sourceReportIds": [
-    "R-20261223-01",
-    "muse-20261223-render129"
+    "owner-20261223-129-private"
   ],
   "answers": {
     "18.8": [

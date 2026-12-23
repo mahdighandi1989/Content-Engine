@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 22.1
+ *  موتور محتوا و پادکست — نسخهٔ 22.2
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2109,7 +2109,11 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
      مجاز است: اگر تا آن روز قسمتِ عادی تحویل نشد، استثنا اجرا نمی‌شود و فقط گزارش می‌شود (جای قسمتِ عادی را نمی‌گیرد). */
   /* ۲۲.۱ — نگه‌داشتنِ یوتیوب به دستورِ صاحبِ برنامه (۲۳ دسامبر، پس از ویدئوی نیمه‌کارهٔ ۱۲۹). «همه» = نه رندر، نه انتشار؛
      «انتشار» = رندر/جایگزینی آماده می‌شود ولی بالا نمی‌رود و ویدئوی موجود دست نمی‌خورد. برداشتنِ کلید = آزاد. */
-  YT_HOLD: { 'special:130': 'همه', 'variety:122': 'همه', 'special:129': 'انتشار' },
+  /* ۲۲.۲: ۱۲۹ آزاد شد (تصمیمِ مالک: نسخهٔ کامل به‌صورتِ ویدئوی تازه منتشر شود)؛ ۱۳۰ و ۱۲۲ تا اثباتِ اصلاح نگه داشته‌اند. */
+  YT_HOLD: { 'special:130': 'همه', 'variety:122': 'همه' },
+  /* ۲۲.۲ — ویدئوهایی که مالک **خودش** خصوصی کرده و نباید هیچ‌وقت دست بخورند (نه عمومی‌کردن، نه پلی‌لیست، نه وضعیت، نه
+     ترتیب)، حتی اگر خواندنِ زندهٔ وضعیت نشود: 7xHfw8hlglM = ویدئوی نیمه‌کارهٔ ۱۲۹ (۲۳ دسامبر، در Studio خصوصی شد). */
+  YT_OWNER_PRIVATE: ['7xHfw8hlglM'],
   YT_HOLD_WHY: 'نگه داشته به دستورِ صاحبِ برنامه (۲۳ دسامبر): ویدئوی منتشرشدهٔ ۱۲۹ فقط نیمهٔ دوم بود — تا اطلاعِ بعدی',
   SP_ONESHOT: { file: '1ylOMmWBMy1XpCiyjVeAq4JlskdYVQIkZ', name: 'How to fix your entire life in 1 day',
                 day: '2026-12-23', until: '2026-12-26', chunks: 41, chars: 400000, playlist: 'variety' },
@@ -2421,7 +2425,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '22.1',
+  CODE_VERSION: '22.2',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -56087,7 +56091,13 @@ function ytVarSci_(item, meta) {
 
 /** ⇒ true یعنی «دست نزن». `what` برای لاگ («عمومی‌کردن»، «عنوان و توضیح»، «کاور»). */
 function ytHandsOff_(vid, what) {
-  if (CFG.YT_PRIVATE_HANDS_OFF === false || !vid) return false;
+  if (!vid) return false;
+  /* ۲۲.۲: فهرستِ صریحِ مالک بی خواندنِ زنده و حتی با YT_PRIVATE_HANDS_OFF خاموش — تصمیمِ اوست، نه برداشتِ موتور. */
+  if ((CFG.YT_OWNER_PRIVATE || []).indexOf(String(vid)) !== -1) {
+    logLine_('یوتیوب: ویدئوی ' + vid + ' را مالک خصوصی کرده — ' + (what || 'تغییر') + ' انجام نشد.');
+    return true;
+  }
+  if (CFG.YT_PRIVATE_HANDS_OFF === false) return false;
   var p = ytVidPrivacy_(vid);
   var priv = p === 'private' || (!p && ytOwnerPrivList_().indexOf(String(vid)) !== -1);
   if (p) ytOwnerPrivSet_(vid, p === 'private');
@@ -64290,6 +64300,7 @@ function ytVidEps_(hub) {
       var vid = String(v[i][YU.VID - 1] || '').trim();
       var ep = Number(String(v[i][YU.EP - 1] || '').trim()) || 0;
       if (!vid || !ep) continue;
+      if ((CFG.YT_OWNER_PRIVATE || []).indexOf(vid) !== -1) continue;   // ۲۲.۲: ناشناخته ⇒ ترتیبِ شبانه جابه‌جایش نمی‌کند
       out[vid] = { show: ytShowKey_(v[i][YU.SHOW - 1]), ep: ep };
       /* ۲۲.۰: استثنای درس‌نامه در پلی‌لیستِ «از همه جا» با جای خودش (پس از آخرین قسمتِ آن روز) چیده می‌شود، نه با شمارهٔ درس‌نامه. */
       if (os && os.ep && os.vpos && out[vid].show === ENRICH_SHOW_SPECIAL && ep === Number(os.ep)) out[vid].ep = Number(os.vpos);
@@ -64938,17 +64949,23 @@ function ytReplaceTick_(budgetMs, hubIn) {
           st[key] = cur; changed = true; continue;
         }
         var pulled = 0, pmap = ytPlMap_();
+        /* ۲۲.۲: قبلی‌ای که مالک خودش خصوصی کرده (7xHfw8hlglM ِ ۱۲۹) دست نمی‌خورد — نه از پلی‌لیست بیرون، نه وضعیتش. */
+        var oldOff = (CFG.YT_OWNER_PRIVATE || []).indexOf(String(cur.oldVid)) !== -1;
         for (var pk in pmap) {
           if (!Object.prototype.hasOwnProperty.call(pmap, pk) || !(pmap[pk] || {}).id) continue;
           var its = ytPlItems_(pmap[pk].id);
           for (var q = 0; q < its.length; q++) {
             if (its[q].videoId !== cur.oldVid && !(cur.staleVid && its[q].videoId === cur.staleVid)) continue;
+            if (oldOff && its[q].videoId === cur.oldVid) continue;
             if (!ytQuotaTake_(YT_COST.itemsDelete, false)) break;
             yt.PlaylistItems.remove(its[q].id); pulled++;
           }
         }
-        if (!ytQuotaTake_(YT_COST.videosUpdate, false)) { cur.why = 'سهمیهٔ امروز برای خصوصی‌کردنِ قبلی نماند'; st[key] = cur; changed = true; continue; }
-        yt.Videos.update({ id: cur.oldVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+        if (!oldOff) {
+          if (!ytQuotaTake_(YT_COST.videosUpdate, false)) { cur.why = 'سهمیهٔ امروز برای خصوصی‌کردنِ قبلی نماند'; st[key] = cur; changed = true; continue; }
+          yt.Videos.update({ id: cur.oldVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+        }
+        cur.oldOwner = oldOff;
         /* ۲۰.۳: تازهٔ ردشدهٔ دورِ پیش (هرگز عمومی نشد) هم خصوصی — نه پاک. سهمیه نماند ⇒ فقط گفته می‌شود؛ Unlisted است و دیده نمی‌شود. */
         if (cur.staleVid) {
           if (ytQuotaTake_(YT_COST.videosUpdate, false)) {
@@ -64959,8 +64976,8 @@ function ytReplaceTick_(budgetMs, hubIn) {
         cur.phase = 'done'; cur.doneAt = nowStr_(); cur.pulled = pulled; cur.why = '';
         st[key] = cur; changed = true; out.swapped++;
         ytPlOrderDirty_();
-        var msg = '🔁 ویدئوی ' + key + ' جایگزین شد.\nتازه: ' + cur.newUrl + '\nقبلی (' + cur.oldVid +
-                  ') پاک نشد: خصوصی شد و از پلی‌لیست بیرون آمد (' + pulled + ').';
+        var msg = '🔁 ویدئوی ' + key + ' جایگزین شد.\nتازه: ' + cur.newUrl + '\nقبلی (' + cur.oldVid + ') ' +
+                  (oldOff ? 'را خودِ مالک خصوصی کرده بود — دست نخورد.' : 'پاک نشد: خصوصی شد و از پلی‌لیست بیرون آمد (' + pulled + ').');
         logLine_(msg.replace(/\n/g, ' '));
         try { mailQueue_('یوتیوب', 'ویدئوی ' + key + ' جایگزین شد', msg); } catch (eMq) {}
         try { if (tgEnabled_()) tgApi_('sendMessage', { chat_id: tgChat_(), text: msg, disable_web_page_preview: false }); } catch (eTg) {}
