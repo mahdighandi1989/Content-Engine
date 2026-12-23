@@ -339,8 +339,7 @@ fetches it nightly and mirrors it into OUTPUT as
 overwritten. Any layout change ships as: edit `docs/drive_layout.md` **in the
 same commit** as the code, plus a row in its «تاریخچهٔ تغییرهای چیدمان» table.
 
-Prompt texts live in Drive (`_PROMPT-*-v<N>.md`, append-only — a new version is a
-new file, never an overwrite). Their source is `docs/prompts/` (5.85).
+Prompt texts: `docs/prompts/` → Drive, append-only (5.85).
 
 ## The handout — one per series, not per episode (section 26)
 The owner's ask: «نسبت به هر مجموعه‌ای که یاد می‌گیرم … یک جزوه باشد که هر سری با
@@ -918,6 +917,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- ویدئوی نیمه‌کارهٔ ۱۲۹ (22.1)
 - درس‌نامهٔ استثنایی، تک‌قسمتی (22.0)
 - ردی که در روزِ بی‌قسمت شمرده نمی‌شد (21.8)
 - اعرابِ حداقلی و «ساخته شد»ِ زودهنگام (21.7)

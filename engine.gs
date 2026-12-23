@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 22.0
+ *  موتور محتوا و پادکست — نسخهٔ 22.1
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2107,6 +2107,10 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
      کاملِ درس‌نامه، در کنارِ قسمتِ عادیِ همان روز (پس از آن)، و در پلی‌لیستِ «از همه جا». خودش را خاموش می‌کند: پس از تحویل
      `PK.SP_ONESHOT.done`، و مجموعه‌اش «تمام‌شده» علامت می‌خورد تا هرگز به صفِ عادی نرسد. تهی ⇒ هیچ‌کاری. `until` آخرین روزِ
      مجاز است: اگر تا آن روز قسمتِ عادی تحویل نشد، استثنا اجرا نمی‌شود و فقط گزارش می‌شود (جای قسمتِ عادی را نمی‌گیرد). */
+  /* ۲۲.۱ — نگه‌داشتنِ یوتیوب به دستورِ صاحبِ برنامه (۲۳ دسامبر، پس از ویدئوی نیمه‌کارهٔ ۱۲۹). «همه» = نه رندر، نه انتشار؛
+     «انتشار» = رندر/جایگزینی آماده می‌شود ولی بالا نمی‌رود و ویدئوی موجود دست نمی‌خورد. برداشتنِ کلید = آزاد. */
+  YT_HOLD: { 'special:130': 'همه', 'variety:122': 'همه', 'special:129': 'انتشار' },
+  YT_HOLD_WHY: 'نگه داشته به دستورِ صاحبِ برنامه (۲۳ دسامبر): ویدئوی منتشرشدهٔ ۱۲۹ فقط نیمهٔ دوم بود — تا اطلاعِ بعدی',
   SP_ONESHOT: { file: '1ylOMmWBMy1XpCiyjVeAq4JlskdYVQIkZ', name: 'How to fix your entire life in 1 day',
                 day: '2026-12-23', until: '2026-12-26', chunks: 41, chars: 400000, playlist: 'variety' },
   SPECIAL_MIN_CHUNKS: 3,            // کف: قسمت با کمتر از این تعداد قطعه ساخته نمی‌شود
@@ -2417,7 +2421,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '22.0',
+  CODE_VERSION: '22.1',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -54811,17 +54815,25 @@ function ytAudioParts_(folder) {
   } catch (e) { out.why = 'پوشهٔ قسمت خوانده نشد: ' + e.message; return out; }
   if (!all.length) { out.why = 'هیچ فایلِ صوتی در پوشهٔ قسمت نیست'; return out; }
 
-  // ۱) فایلِ یکجای تک — بهترین حالت
-  for (var i = 0; i < all.length; i++) {
-    if (String(all[i].getName()).indexOf('کامل') !== -1) {
-      out.parts = [all[i]]; out.kind = 'کامل'; return out;
-    }
-  }
+  /* ══ ۲۲.۱: نشانه‌ها فقط از **پسوندِ نامی که خودِ موتور می‌سازد** (`mergeLabel_`، «— بخش N») ══
+     ۲۳ دسامبر قسمتِ ۱۲۹ با عنوانِ «شواهد **کامل** و نقد معرفت شهودی» منتشر شد و ویدئو فقط نیمهٔ دوم بود: قاعدهٔ «هر نامی که
+     «کامل» دارد = فایلِ یکجای تک» فایلِ «… شواهد کامل … — یکجا 2 از 2.wav» را تنها برداشت (درایو آن را اول داد) و نیمهٔ اول
+     هرگز به رانر نرسید. واژه‌ای از عنوانِ قسمت نباید بتواند ساختارِ فایل‌ها را عوض کند. و «یکجا i از n» پیش از «کامل»: نشانهٔ
+     دقیق‌تر اول. */
+  var sfx = function (f) { return faDigits_(String(f.getName())).replace(/\.wav$/i, ''); };
+  var reMerged = /(?:^|—)\s*یکجا\s*(\d+)\s*از\s*(\d+)\s*(?:\([^)]*\))?\s*$/;
+  var reWhole = /(?:^|—)\s*کامل\s*(?:\([^)]*\))?\s*$/;
+  var reChunk = /(?:^|—)\s*بخش\s*(\d+)\s*(?:\([^)]*\))?\s*$/;
+  /* مدتِ مستقلِ قسمت (۲۲.۱): «بخش N»ها همان صدای قسمت‌اند پیش از چسباندن و در پوشه می‌مانند. سنجه‌ای که مدت را از همان
+     فایل‌هایی بگیرد که برگزیده، نیمهٔ گم‌شده را هرگز نمی‌بیند. */
+  var chunkFiles = [];
+  for (var cf = 0; cf < all.length; cf++) if (reChunk.test(sfx(all[cf]))) chunkFiles.push(all[cf]);
+  out.chunkSec = chunkFiles.length ? ytSecondsOf_(chunkFiles) : 0;
 
   // ۲) «یکجا i از n» — ترتیب از خودِ نام، نه از اندازه یا ترتیبِ درایو
   var merged = [], total = 0;
   for (var j = 0; j < all.length; j++) {
-    var m = faDigits_(String(all[j].getName())).match(/یکجا\s*(\d+)\s*از\s*(\d+)/);
+    var m = sfx(all[j]).match(reMerged);
     if (!m) continue;
     merged.push({ no: parseInt(m[1], 10), of: parseInt(m[2], 10), file: all[j] });
     total = Math.max(total, parseInt(m[2], 10));
@@ -54843,10 +54855,15 @@ function ytAudioParts_(folder) {
     return out;
   }
 
+  // ۱) فایلِ یکجای تک
+  for (var i = 0; i < all.length; i++) {
+    if (reWhole.test(sfx(all[i]))) { out.parts = [all[i]]; out.kind = 'کامل'; return out; }
+  }
+
   // ۳) تکه‌های کوتاه — همان صدا، فقط برشِ ریزتر
   var chunks = [];
   for (var c = 0; c < all.length; c++) {
-    var mc = faDigits_(String(all[c].getName())).match(/بخش\s*(\d+)/);
+    var mc = sfx(all[c]).match(reChunk);
     if (mc) chunks.push({ no: parseInt(mc[1], 10), file: all[c] });
   }
   if (chunks.length) {
@@ -54950,6 +54967,8 @@ function ytRenderAsk_(item) {
                 return { id: String(a.id || ''), name: String(a.name || ''),
                          url: ytDlUrl_(a.id) }; }),
               audioKind: String(item.audioKind || ''),
+              /* ۲۲.۱: مدت و شمارِ بخش‌هایی که قسمت **باید** داشته باشد — رانر و برداشت هر دو با این می‌سنجند، نه با نقشهٔ خودِ رانر. */
+              expSec: Number(item.expSec) || 0, expParts: Number(item.expParts) || (item.audio || []).length,
               coverFileId: String(item.coverFileId || ''),
               coverUrl: ytDlUrl_(item.coverFileId || ''),
               /* تصویرهای بخش‌ها، به ترتیب. خالی بودنش یعنی **رفتارِ امروز**:
@@ -55353,6 +55372,46 @@ function ytRenderFetch_(item, url) {
 }
 
 /** ویدئوهای آماده را از ریپو بردار. */
+/** ۲۲.۱: صوتِ برگزیده همهٔ قسمت است؟ (مجموعِ «بخش N»ها مرجعِ مستقل است؛ نبودشان ⇒ این سنجه چیزی نمی‌گوید.) */
+function ytAudioWhole_(aud, selSec) {
+  var ref = Number((aud || {}).chunkSec) || 0, sel = Number(selSec) || 0;
+  if (!ref || !sel) return { ok: true, why: '', ref: ref, sel: sel };
+  if (Math.abs(ref - sel) <= Math.max(20, ref * 0.03)) return { ok: true, why: '', ref: ref, sel: sel };
+  return { ok: false, ref: ref, sel: sel,
+           why: 'صوتِ برگزیده ' + ytTime_(sel) + ' است ولی قسمت ' + ytTime_(ref) + ' (' + String((aud || {}).kind || '') + ') — ناقص منتشر نمی‌شود' };
+}
+
+/** ۲۲.۱: ویدئوی ساخته‌شده با قسمت می‌خوانَد؟ ⇒ {ok, why} */
+function ytRenderVerify_(row, rec) {
+  var why = [];
+  var expP = Number(row.expParts) || (row.audio || []).length || 0;
+  if (rec.parts !== undefined && expP && Number(rec.parts) !== expP) why.push('رانر ' + rec.parts + ' بخشِ صوتی چسباند، قسمت ' + expP + ' بخش دارد');
+  var expS = Number(row.expSec) || 0, got = Number(rec.seconds) || 0;
+  if (expS && got && Math.abs(got - expS) > Math.max(20, expS * 0.03)) why.push('ویدئو ' + ytTime_(got) + ' است و قسمت ' + ytTime_(expS));
+  var want = Number(rec.want) || 0, sc = Number(rec.scenes) || 0;
+  if ((rec.mode === 'scenes' || rec.mode === 'media') && want > 2 && sc < want - 2) why.push(sc + ' از ' + want + ' صحنه در ویدئو نشست');
+  return { ok: !why.length, why: why.join(' · ') };
+}
+
+/** ۲۲.۱: یک بار برای هر نشانی — تا هر ساعت همان یافته و همان سطر تکرار نشود. */
+function ytRenderGateNote_(key, url, why) {
+  try {
+    var d = ytRenderRead_();
+    for (var i = 0; i < d.items.length; i++) {
+      if (String(d.items[i].key) !== String(key) || String(d.items[i].status || '') !== 'در انتظار') continue;
+      d.items[i].gate = { url: String(url || ''), why: String(why || '').slice(0, 200), at: nowStr_() };
+    }
+    ytRenderSave_(d);
+  } catch (e) {}
+}
+
+/** ۲۲.۱: نگه‌داشتنِ دستوری. ⇒ '' | 'همه' | 'انتشار' */
+function ytHoldOf_(item) {
+  var h = CFG.YT_HOLD || {};
+  var k = String((item && item.key) || ((item || {}).show + ':' + (item || {}).ep));
+  return Object.prototype.hasOwnProperty.call(h, k) ? String(h[k] || '') : '';
+}
+
 function ytRenderCollect_(budgetMs) {
   var out = { got: 0, tried: 0, why: '' };
   var d = ytRenderRead_();
@@ -55402,6 +55461,19 @@ function ytRenderCollect_(budgetMs) {
     if (/-نمونه$/.test(String(pend[i].key || ''))) continue;
     var rec = ytRenderBuilt_(pend[i], map);
     if (!rec) continue;
+    /* ۲۲.۱: دروازهٔ سخت پیش از برداشت (پس پیش از انتشار): مدتِ ویدئو با مدتِ قسمت، شمارِ بخش‌ها با درخواست، صحنه‌ها با نقشهٔ موتور.
+       «۳۰ از ۳۰ صحنه، اختلافِ مدت ۰»ِ خودآزمونِ رانر با نقشهٔ **بریدهٔ خودش** بود. ناهم‌خوان ⇒ برداشته نمی‌شود، یافتهٔ «جدی». */
+    var gv = ytRenderVerify_(pend[i], rec);
+    if (!gv.ok) {
+      if (String((pend[i].gate || {}).url || '') !== String(rec.url)) {
+        try { logSelfFinding_(null, { key: 'yt-render-gate:' + pend[i].key, priority: 'جدی', category: 'یوتیوب',
+                title: 'ویدئوی رندرشده با قسمت نمی‌خوانَد — برداشته و منتشر نشد', detail: pend[i].key + ': ' + gv.why, owner: 'موتور' }); } catch (eGf) {}
+        logLine_('یوتیوب: ویدئوی «' + pend[i].key + '» برداشته نشد — ' + gv.why);
+        ytRenderGateNote_(pend[i].key, rec.url, gv.why);
+      }
+      if (!out.why) out.why = pend[i].key + ': ' + gv.why;
+      continue;
+    }
     out.tried++;
     var r = ytRenderFetch_(pend[i], rec.url);
     if (r.ok) {
@@ -63345,6 +63417,9 @@ function ytUploadOne_(item, hub, pub) {
   if (ytEpInProd_(item.show, folder.getId())) {
     res.waiting = true; res.why = 'قسمت هنوز در ساخت است (صدا تمام نشده)'; return res;
   }
+  /* ۲۲.۱: نگه‌داشتنِ دستوری — «همه» ⇒ نه نقشه، نه رندر، نه انتشار. */
+  var hold = ytHoldOf_(item);
+  if (hold === 'همه') { res.waiting = true; res.why = String(CFG.YT_HOLD_WHY || 'نگه داشته به دستورِ صاحبِ برنامه'); return res; }
   /* ۱۱.۲: قسمتی که ویدئوی منتشرشده‌اش خصوصی است، هیچ‌وقت دوباره بالا نمی‌رود — هر راهی که آن را به صف آورده باشد
      (جایگزینی، ساختِ دوبارهٔ پس از سنجش، پیمایش). صاحبِ کانال ۶۴ قسمتِ «از همه جا» را خصوصی کرد؛ آپلودِ تازه یعنی
      همان قسمت، عمومی، با شناسهٔ دیگر — که محافظِ «دست نزن» نمی‌بیند چون ویدئو تازه است. */
@@ -63402,6 +63477,15 @@ function ytUploadOne_(item, hub, pub) {
   var aud = ytAudioParts_(folder);
   if (aud.why) { res.why = aud.why; return res; }
   var totalSec = ytSecondsOf_(aud.parts);
+  /* ۲۲.۱: دروازهٔ پیش از رندر — صوتِ برگزیده باید همان مدتِ قسمت باشد (مجموعِ «بخش N»ها، مستقل از گزینش). */
+  var audChk = ytAudioWhole_(aud, totalSec);
+  if (!audChk.ok) {
+    res.why = audChk.why;
+    try { logSelfFinding_(null, { key: 'yt-audio-partial:' + String(item.key || (item.show + ':' + item.ep)), priority: 'جدی',
+            category: 'یوتیوب', title: 'صوتِ ویدئو با مدتِ قسمت نمی‌خوانَد — رندر خواسته نشد', detail: audChk.why, owner: 'موتور' }); } catch (eAf) {}
+    logLine_('یوتیوب: ' + String(item.key || '') + ' — ' + audChk.why);
+    return res;
+  }
   var outName = ytVideoName_(String(folder.getName()));
 
   // ── نقشه: یک بار ساخته می‌شود و می‌مانَد ──
@@ -63570,6 +63654,7 @@ function ytUploadOne_(item, hub, pub) {
                      coverFoot: coverEpLabel,
                      audio: aud.parts.map(function (f) { return { id: f.getId(), name: f.getName() }; }),
                      audioKind: aud.kind, coverFileId: cover ? cover.fileId : '',
+                     expSec: aud.chunkSec || totalSec, expParts: aud.parts.length,
                      outName: outName,
                      replace: item.replace ? String(item.replace) : '' });
       res.waiting = true;
@@ -63617,6 +63702,7 @@ function ytUploadOne_(item, hub, pub) {
                      coverFoot: coverEpLabel,
                      audio: aud.parts.map(function (f) { return { id: f.getId(), name: f.getName() }; }),
                      audioKind: aud.kind, coverFileId: cover ? cover.fileId : '',
+                     expSec: aud.chunkSec || totalSec, expParts: aud.parts.length,
                      outName: outName,
                      /* کلیدِ پلی‌لیستِ همین مجموعه: رانر نقاشیِ نخستین درسِ صحنه‌ای را
                         پس‌زمینهٔ کاورِ مربعِ پلی‌لیست می‌کند (۸.۵۵). */
@@ -63676,6 +63762,8 @@ function ytUploadOne_(item, hub, pub) {
 
   // ── ویدئو رسیده؟ ──
   var video = ytVideoIn_(folder);
+  /* ۲۲.۱: «انتشار» ⇒ ویدئو (اصلاحی) آماده می‌ماند و بالا نمی‌رود؛ ویدئوی منتشرشدهٔ موجود دست نمی‌خورد تا تصمیمِ صاحبِ برنامه. */
+  if (video && hold === 'انتشار') { res.waiting = true; res.why = 'ویدئو آماده است؛ انتشار نگه داشته شد — ' + String(CFG.YT_HOLD_WHY || ''); return res; }
   /* ویدئو رسیده یعنی انتظارِ تصویر تمام است (۸.۷۱). پاک‌کردن تا ۸.۷۰ فقط درونِ
      شاخهٔ «ویدئو هنوز نیامده» بود؛ ویدئوی صحنه‌ای که رانر ساخت از آن شاخه
      نمی‌گذرد، پس special:62 پس از انتشار هم روزها «منتظرِ تصویر» گزارش می‌شد. */
@@ -63815,6 +63903,7 @@ function ytUploadOne_(item, hub, pub) {
                    audio: aud.parts.map(function (f) {
                      return { id: f.getId(), name: f.getName() }; }),
                    audioKind: aud.kind,
+                   expSec: aud.chunkSec || totalSec, expParts: aud.parts.length,
                    coverFileId: cover ? cover.fileId : '',
                    outName: outName,
                    replace: item.replace ? String(item.replace) : '' });

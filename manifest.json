@@ -1,21 +1,20 @@
 {
-  "version": "22.0",
+  "version": "22.1",
   "codeFile": "engine.gs",
-  "sha256": "eac5c83334461aea0d99281fa621f109eb0edfa6dca253950192ef0769ca0a36",
-  "releasedAt": "2026-12-22T18:15:45Z",
-  "summary": "درس‌نامهٔ استثنایی، تک‌قسمتی (دستورِ صاحبِ برنامه، ۲۲ دسامبر): یک فایلِ مشخص در یک قسمت با خطِ لولهٔ کاملِ درس‌نامه، پس از قسمتِ عادیِ چهارشنبه، در پلی‌لیستِ «از همه جا»؛ پس از تحویل خودش خاموش می‌شود. هیچ تنظیمِ عادی عوض نشد؛ تولیدِ موازی روشن نشد.",
+  "sha256": "5672aeb21f1741a457d340c7453d40afbb7b9014223b01ecb4154600658cbb04",
+  "releasedAt": "2026-12-23T07:35:54Z",
+  "summary": "ویدئوی درسِ ۱۲۹ فقط نیمهٔ دوم بود: «کامل» در عنوانِ قسمت، فایلِ «یکجا ۲ از ۲» را «فایلِ کامل» نشان داد. گزینشِ صوت فقط از پسوندِ نامِ خودِ موتور؛ دو دروازهٔ مستقل پیش از رندر و پیش از برداشت/انتشار (مدت، شمارِ بخش‌ها، صحنه‌ها با سندِ قسمت)، همان در رانر؛ نگه‌داشتنِ ۱۳۰ و «از همه جا» ۱۲۲؛ ۱۲۹ از نو با انتشارِ نگه‌داشته.",
   "fixes": [
-    "src/00_Config.gs CFG.SP_ONESHOT + PK.SP_ONESHOT",
-    "src/14_Special.gs spOneShot*_ (تازه) + produceSpecialOneShot؛ produceSpecialEpisode({oneshot}): مجموعه از شناسهٔ فایل، کلِ فایل، بی پرش؛ بستنِ مجموعه پس از تحویل",
-    "src/36_VoiceBridge.gs: spOneShotTick_ ساعتی کنارِ epCatchUp_",
-    "src/27_YouTube.gs: پلی‌لیستِ «از همه جا» فقط برای همین مجموعه (ytPlFor_)، جا با vpos (ytWantPos_، ytVidEps_)، همگام‌سازیِ پلی‌لیستِ مجموعه‌ها از آن رد",
-    "src/38_Instagram.gs igOrder_: استثنا در صفِ ریلز نمی‌آید",
-    "src/08_Health.gs: _STATUS.spOneShot",
-    "tests/run_v220_test.js: ۳۶ سنجه"
+    "src/27_YouTube.gs ytAudioParts_: پسوندِ «— یکجا i از n»/«— کامل»/«— بخش N»، یکجا پیش از کامل، chunkSec",
+    "src/27_YouTube.gs ytAudioWhole_ (پیش از رندر) و ytRenderVerify_ (پیش از برداشت) + expSec/expParts در هر سه درخواست",
+    "tools/render.js: پیش از ساختن با expSec/expParts",
+    "src/00_Config.gs + 27: YT_HOLD (۱۳۰ و ۱۲۲ همه، ۱۲۹ انتشار)",
+    "docs/yt-replace.json: special:129 r1-22.1",
+    "tests/run_v221_test.js: ۱۸ سنجه؛ ۱.۱ روی کدِ ۲۲.۰ بازتولید شد"
   ],
   "sourceReportIds": [
-    "R-20261222-01",
-    "owner-20261222-oneshot"
+    "R-20261223-01",
+    "muse-20261223-render129"
   ],
   "answers": {
     "18.8": [

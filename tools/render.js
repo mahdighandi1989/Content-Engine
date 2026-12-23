@@ -1866,6 +1866,14 @@ function main() {
       /* مدتِ **سنجیده‌شدهٔ** صوت، از خودِ فایل. زمان‌بندیِ تصویرها رویش
          مقیاس می‌شود، نه روی عددی که موتور حدس زده — وگرنه شکاف یا سرریز. */
       const durSec = wavSeconds(joined);
+      /* ۲۲.۱: صوتِ چسبانده باید همان مدتِ قسمت باشد — «۳۰ از ۳۰ صحنه، اختلافِ مدت ۰» با نقشهٔ بریدهٔ خودم بود و نیمهٔ اولِ ۱۲۹ هرگز
+         نیامده بود. موتور مدتِ قسمت (`expSec`) و شمارِ بخش‌ها (`expParts`) را در ردیف می‌گذارد؛ ناهم‌خوان ⇒ ساخته نمی‌شود. */
+      if (Number(it.expParts) && wavs.length !== Number(it.expParts)) {
+        throw new Error('بخش‌های صوتی ' + wavs.length + ' است، قسمت ' + it.expParts + ' بخش دارد — ناقص ساخته نمی‌شود');
+      }
+      if (Number(it.expSec) && Math.abs(durSec - Number(it.expSec)) > Math.max(20, Number(it.expSec) * 0.03)) {
+        throw new Error('صوت ' + Math.round(durSec) + ' ثانیه است، قسمت ' + Math.round(Number(it.expSec)) + ' ثانیه — ناقص ساخته نمی‌شود');
+      }
       const vr = buildVideo(it, cover, joined, durSec, out, dir);
       if (vr.mode === 'cover') makeMp4(cover, joined, out);
       for (const nt of (vr.notes || [])) log('    · ' + nt);
