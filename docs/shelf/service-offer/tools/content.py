@@ -62,6 +62,7 @@ def check(o):
         for w, x in (("عنوان گوگل", p["seo_title"]), ("توضیح گوگل", p["meta"]), ("بند اول", first)):
             if norm(p["kw"]) not in norm(x): err.append(f"کلمهٔ کلیدی در {w} نیست")
         if len(p["short"]) != 3 or len(p["alts"]) != 3 or len(p["faq"]) != L["faq"]: err.append("شمار توضیح کوتاه، متن تصویر یا پرسش درست نیست")
+        if lang == "fa" and not any(b[0] == "table" for b in p["desc"]): err.append("جدول مشخصات ندارد")
         stray = nums(full) - nums(p["facts"])
         if stray: err.append("عددی که مشتری نداده: " + ", ".join(sorted(stray)))
         err += [f"واژهٔ ممنوع: {w}" for w in BAN[lang] if w in full]
@@ -76,13 +77,14 @@ def check(o):
             n = len(text_of(blocks(c["text"])).split())
             if not L[key][0] <= n <= L[key][1]: bad.append(f"{c['name']}: {n} واژه است، باید {L[key][0]} تا {L[key][1]}")
             print(f"  {t[key]} «{c['name']}»: {n} واژه")
+    if any(o.get(k) for k in ("categories", "guide", "captions")) and not o.get("given"): bad.append("given نیست؛ حرف مشتری را بنویس تا عددهای متن دسته، کپشن و راهنما با آن سنجیده شود")
     if o.get("given"):
         shop = " ".join([f'{c["name"]} {c.get("seo_title", "")} {c.get("meta", "")} {text_of(blocks(c["text"]))}' for c in o.get("categories", []) + ([o["guide"]] if o.get("guide") else [])] +
                         [c["text"] for c in o.get("captions", [])] + o.get("stories", []) + [x for q in o.get("faq", []) for x in q])
         stray = nums(shop) - nums(" ".join(b for _, b in o["given"]))
         if stray: bad.append("محتوای فروشگاه: عددی که مشتری نداده: " + ", ".join(sorted(stray)))
         bad += [f"محتوای فروشگاه: واژهٔ ممنوع: {w}" for w in BAN[lang] if w in shop]
-    whole = json.dumps({k: v for k, v in o.items() if k not in ("facts_table", "engine", "dir")}, ensure_ascii=False)
+    whole = json.dumps({k: v for k, v in o.items() if k not in ("facts_table", "engine", "dir", "round")}, ensure_ascii=False)
     wrong = re.findall(r"\S*[يكۀ]\S*", whole) if lang == "fa" else re.findall(r"\S*[یکگچپژۀ۰-۹]\S*", whole)
     if wrong: bad.append("نویسهٔ زبان دیگر: " + " ".join(wrong[:4]))
     return bad
@@ -93,14 +95,18 @@ META = ["Meta: _yoast_wpseo_title", "Meta: _yoast_wpseo_metadesc", "Meta: _yoast
 
 def write_csv(o, path, update=False):
     """update: فایل دوم، برای محصولی که از قبل در سایت هست. فقط متن دارد، چون ووکامرس خانهٔ خالی را هم می‌نویسد:
-    همان فایل کامل، قیمت محصول منتشرشده را پاک و خودش را پیش‌نویس می‌کند (روی ووکامرس ۱۱.۴.۱ آزموده شد)."""
+    همان فایل کامل، قیمت محصول منتشرشده را پاک و خودش را پیش‌نویس می‌کند (روی ووکامرس ۱۱.۴.۱ آزموده شد).
+    در تحویل اول فقط محصول‌های موجود در سایت. پس از اصلاح همه، چون محصول‌های تازه هم حالا وارد شده‌اند؛ ویژگی‌هایشان هم
+    می‌آید تا غلط مشخصاتی که اصلاح شد به فروشگاه برسد."""
     t = T[o["lang"]]
-    ps = o["products"] if update else [p for p in o["products"] if not p.get("exists")]
+    old = [p for p in o["products"] if p.get("exists")]
+    ps = (old if old and not o.get("round") else o["products"]) if update else [p for p in o["products"] if not p.get("exists")]
     if not ps: return
     na = max(len(p["attrs"]) for p in ps)
     head = ["Type", "SKU", "Name", "Published", "Visibility in catalog", "Short description", "Description", "In stock?", "Regular price", "Categories", "Tags", "Images"]
     for i in range(1, na + 1): head += [f"Attribute {i} name", f"Attribute {i} value(s)", f"Attribute {i} visible", f"Attribute {i} global"]
-    head = ["SKU", "Name", "Short description", "Description"] + META if update else head + META
+    if update: head = ["SKU", "Name", "Short description", "Description"] + ([h for h in head if h.startswith("Attribute")] if o.get("round") and any(not p.get("exists") for p in ps) else [])
+    head += META
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, head, extrasaction="ignore"); w.writeheader()
         for p in ps:
@@ -110,7 +116,7 @@ def write_csv(o, path, update=False):
                       "Categories": (o["label"] + " > " if o.get("label") else "") + p["cat"], "Tags": ", ".join(p["tags"])})
             for a, b in (("_yoast_wpseo_title", "seo_title"), ("rank_math_title", "seo_title"), ("_yoast_wpseo_metadesc", "meta"), ("rank_math_description", "meta"), ("_yoast_wpseo_focuskw", "kw"), ("rank_math_focus_keyword", "kw")):
                 r["Meta: " + a] = p[b]
-            for i, (k, v) in enumerate(p["attrs"], 1):
+            for i, (k, v) in enumerate([] if update and p.get("exists") else p["attrs"], 1):         # ویژگی محصولی که مشتری خودش ساخته دست نمی‌خورد
                 r[f"Attribute {i} name"], r[f"Attribute {i} value(s)"], r[f"Attribute {i} visible"], r[f"Attribute {i} global"] = k, v, "1", "0"
             w.writerow(r)
 
@@ -155,11 +161,11 @@ def head(o, title):
 def products_html(o, ps):
     t, s = T[o["lang"]], head(o, o["title"])
     for i, p in enumerate(ps):
-        s += (f'<section class="{"product" if i else ""}"><h2>{E(p["name"])}</h2>{img(o, p, "hero")}<div class="google"><div class="meta">{t["google"]}</div><div class="u">example.com/product/{E(p["slug"])}</div>'
+        s += (f'<section class="{"product" if i and o["lang"] == "fa" else ""}"><h2>{E(p["name"])}</h2>{img(o, p, "hero")}<div class="google"><div class="meta">{t["google"]}</div><div class="u">example.com/product/{E(p["slug"])}</div>'
               f'<div class="t">{E(p["seo_title"])}</div><div class="m">{E(p["meta"])}</div></div>'
               f'<h3>{t["short"]}</h3><ul>' + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + f'</ul><h3>{t["desc"]}</h3>' + page_html(p, t) +
-              f'<h3>{t["attrs"]}</h3><table>' + "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in p["attrs"]) + "</table>" +
-              f'<p class="meta"><strong>{t["cattag"]}:</strong> {E(p["cat"])} · {E(t["sep"].join(p["tags"]))}<br><strong>{t["alts"]}:</strong> {E(t["sep"].join(p["alts"]))}</p></section>')
+              f'<p class="meta"><strong>{t["attrs"]}:</strong> ' + E(" · ".join(f"{k}: {v}" for k, v in p["attrs"])) +
+              f'<br><strong>{t["cattag"]}:</strong> {E(p["cat"])} · {E(t["sep"].join(p["tags"]))}<br><strong>{t["alts"]}:</strong> {E(t["sep"].join(p["alts"]))}</p></section>')
     return s + facts(o)
 
 
@@ -193,8 +199,10 @@ def pdf(h, path):
 
 
 def main(d, first=0):
+    if not (d / "order.json").exists(): print(f"{d / 'order.json'} نیست"); return 1
     o, out = json.loads((d / "order.json").read_text(encoding="utf-8")), d / "out"
     o["dir"] = d.resolve()
+    if (d / "job.json").exists(): o["round"] = json.loads((d / "job.json").read_text(encoding="utf-8")).get("round", 0)
     bad = check(o)
     if bad:
         print("رد شد، چیزی ساخته نشد:\n- " + "\n- ".join(bad)); return 1

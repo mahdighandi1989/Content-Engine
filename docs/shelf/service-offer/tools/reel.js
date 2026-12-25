@@ -7,9 +7,12 @@
  * کانال‌ها و ریلیز عمومی کاری ندارد. اگر reel.json فایل صدا نداشته باشد، ai.py آن را می‌سازد.
  *
  * reel.json: { lang:"fa"|"ar", hook, kicker, coverTitle, emph:[], images:["a.jpg"],
- *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, tail?, logo?, label?, wide?, crf? }
+ *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, cover?, tail?, speed?, logo?, label?, wide?, crf?,
+ *              title, idea, scenes:[] (آنچه در هر عکس images دیده می‌شود), caption, tags:[] }      سطر آخر برای نقشهٔ نماها و کپشن
  *   img   شمارهٔ عکس در images، از صفر                 say  همان جمله با اعراب، فقط برای خواندن گفتارساز
  *   tail  چند ثانیه کارت پایانی بی‌صدا پس از حرف (۳٫۲)   end  نام و نشانی فروشگاه روی همان کارت
+ *   cover شمارهٔ عکس کاور و کارت پایانی در images؛ اگر نباشد، عکس جملهٔ اول
+ *   speed ۰٫۸۵ تا ۱٫۲۵: تندتر یا کندتر، بی آنکه صدا از نو ساخته شود
  *   label فقط برای نمونه‌کار: «نمونه» یا «نموذج»         wide نسخهٔ افقی ۱۹۲۰×۱۰۸۰ هم ساخته شود
  *
  * عکسی که عمودی نیست (عکس محصول مشتری) بریده نمی‌شود: کامل و مثل یک کارت، در جایی که نوشته روی آن نمی‌افتد.
@@ -74,8 +77,15 @@ function srt(lines, wt, until) {
   return rows.map((r, i) => (i + 1) + '\n' + stamp(r.a) + ' --> ' + stamp(Math.min(until, i + 1 < rows.length ? Math.max(r.b, Math.min(r.a + 0.8, rows[i + 1].a)) : r.b + 0.2)) + '\n' + r.s + '\n').join('\n');
 }
 
+/** say فقط اعراب است، نه جملهٔ دیگر: همهٔ واژه‌های text باید به همان ترتیب در say باشند. واژهٔ لاتین و رقم را می‌شود با حروف نوشت. */
+function sameWords(l) {
+  const bare = x => x.replace(/[\u064B-\u0652\u0670\u0640]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean), b = bare(l.say); let k = 0;
+  for (const w of bare(l.text).filter(x => !/[a-z\d۰-۹٠-٩]/i.test(x))) { while (k < b.length && b[k] !== w) k++; if (k++ >= b.length) throw new Error('say با text یکی نیست، واژهٔ «' + w + '»: ' + l.text); }
+}
+
 function main(dir) {
   const t00 = Date.now(), R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8'));
+  R.lines.filter(l => l.say).forEach(sameWords);
   const out = path.join(dir, 'out'); fs.mkdirSync(out, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
   try {
@@ -86,9 +96,10 @@ function main(dir) {
       if (!fs.existsSync(raw) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') !== said)) py(['say', path.join(dir, 'reel.json'), raw]);
       fs.writeFileSync(mark, said);
     }
-    const spoken = Math.min(Number(probe(raw).format.duration), Number(R.voice && R.voice.trim) || 1e9), tail = R.tail === undefined ? 3.2 : Number(R.tail);
+    const speed = Number(R.speed) || 1; if (speed < 0.85 || speed > 1.25) throw new Error('speed باید میان ۰٫۸۵ و ۱٫۲۵ باشد');
+    const cut = Math.min(Number(probe(raw).format.duration), Number(R.voice && R.voice.trim) || 1e9), spoken = cut / speed, tail = R.tail === undefined ? 3.2 : Number(R.tail);
     const wav = path.join(tmp, 'voice.wav');
-    ff(['-t', String(spoken), '-i', raw, '-af', 'afade=t=out:st=' + (spoken - 0.12).toFixed(2) + ':d=0.12,apad=pad_dur=' + tail, '-ac', '1', wav]);
+    ff(['-t', String(cut), '-i', raw, '-af', (speed === 1 ? '' : 'atempo=' + speed + ',') + 'afade=t=out:st=' + (spoken - 0.12).toFixed(2) + ':d=0.12,apad=pad_dur=' + tail, '-ac', '1', wav]);
     const dur = Number(probe(wav).format.duration);
     if (Math.abs(dur - spoken - tail) > 0.3) throw new Error('طول صدا درست نیست: ' + dur + ' به‌جای ' + (spoken + tail));
     /* زمان واژه‌ها از خود صدا */
@@ -106,7 +117,7 @@ function main(dir) {
     const view = (k, idx, title, name) => { const p = pics[k]; if (p.tall) return p;
       const s = pics.find((x, j) => x.tall && Math.abs(j - k) === 1) || pics.find(x => x.tall);
       return { file: card(exe, p.file, place(p.w, p.h, idx, R.hook, title), s && s.file, path.join(tmp, name + '.png')), w: 1080, h: 1920 }; };
-    const imgs = [view(lines[0].img, [0], true, 'cover0')];
+    const imgs = [view(R.cover === undefined ? lines[0].img : R.cover, [0], true, 'cover0')];
     lines.forEach((l, i) => { l.orig = l.img;
       if (i && lines[i - 1].orig === l.orig) { l.img = lines[i - 1].img; return; }
       const idx = []; for (let j = i; j < said.length && said[j].img === said[i].img; j++) idx.push(j);

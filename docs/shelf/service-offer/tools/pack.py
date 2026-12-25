@@ -5,9 +5,9 @@
     python3 tools/pack.py <پوشهٔ سفارش>            out/delivery.zip برای مشتری، out/message.txt پیام تحویل، out/backup.zip برای خودت
 
 job.json در پوشهٔ سفارش:
-    {"platform": "karlancer", "service": "content", "package": "پایه", "start": "2026-12-26", "round": 0, "extras": {"محصول": 2, "کپشن": 10}, "half_time": false}
+    {"platform": "karlancer", "service": "content", "package": "پایه", "start": "2026-12-26", "round": 0, "extras": {"محصول": 2, "کپشن": 10}, "extra_rounds": 0, "half_time": false}
     {"platform": "khamsat", "service": "reels", "upgrades": [1, 4], "start": "2026-12-26", "round": 0}
-extras در محتوا «محصول» و «کپشن»، در ریلز «ریلز» و «افقی» است. upgrades شمارهٔ ترقیه در offer.json است، از یک. round شمار دورهای اصلاحی که انجام شده.
+extras در محتوا «محصول» و «کپشن»، در ریلز «ریلز» و «افقی» است. upgrades شمارهٔ ترقیه در offer.json است، از یک. round شمار دورهای اصلاحی که انجام شده و extra_rounds دورهایی که مشتری جدا خریده.
 سفارش محتوا order.json را همان‌جا دارد. در سفارش ریلز، هر ریلز یک زیرپوشه با reel.json است.
 اگر چیزی کم باشد یا فایل از سفارش عقب مانده باشد، بسته ساخته نمی‌شود.
 """
@@ -19,8 +19,9 @@ OFFER = json.loads((HERE.parent / "offer.json").read_text(encoding="utf-8"))
 KEY = {"محصول": "products", "منتجات": "products", "متن دسته": "categories", "کپشن": "captions", "منشورات": "captions", "راهنمای خرید": "guides",
        "ریلز": "reels", "ريلز": "reels", "افقی": "wide", "نسخة أفقية": "wide", "إطالة إلى 60 ثانية": "long"}
 ADD = {"content": {"محصول": (0, 1), "کپشن": (1, 10)}, "reels": {"ریلز": (0, 1), "افقی": (1, 1)}}      # افزودنی چندم offer.json، هر چند تا یک قیمت
-WORD = {"fa": {"products": "محصول", "categories": "متن دسته", "captions": "کپشن", "guides": "راهنمای خرید", "reels": "ریلز", "wide": "نسخهٔ افقی", "long": "ریلز بلند"},
-        "ar": {"products": "منتجات", "categories": "أقسام", "captions": "منشورات", "guides": "دليل شراء", "reels": "مقاطع", "wide": "نسخة أفقية", "long": "مقطع طويل"}}
+WORD = {"products": "محصول", "categories": "متن دسته", "captions": "کپشن", "guides": "راهنمای خرید", "reels": "ریلز", "wide": "نسخهٔ افقی", "long": "ریلز بلند"}
+AR = {"products": ("منتج واحد", "منتجان", "منتجات", "منتجًا"), "categories": ("وصف قسم واحد", "وصف قسمين", "أوصاف أقسام", "وصف قسم"), "captions": ("منشور واحد", "منشوران", "منشورات", "منشورًا"),
+      "guides": ("دليل شراء", "دليلان", "أدلة شراء", "دليل شراء"), "reels": ("مقطع واحد", "مقطعان", "مقاطع", "مقطعًا"), "wide": ("نسخة أفقية", "نسختان أفقيتان", "نسخ أفقية", "نسخة أفقية")}      # یک، دو، ۳ تا ۱۰، ۱۱ به بالا
 ABOUT = {"fa": {"products.csv": "محصول‌های تازه، برای «درون‌ریزی» ووکامرس. پیش‌نویس وارد می‌شوند.", "products-update.csv": "محصول‌هایی که در سایت دارید. فقط متنشان عوض می‌شود.",
                 "products.xlsx": "همهٔ متن‌ها در اکسل", "products.pdf": "همهٔ متن‌ها برای خواندن", "shop-content.pdf": "متن دسته، کپشن و راهنمای خرید", "posts.xlsx": "کپشن‌ها در اکسل", "import-guide.pdf": "راهنمای یک‌صفحه‌ای وارد کردن فایل",
                 "reel.mp4": "ویدئوی عمودی", "reel-16x9.mp4": "نسخهٔ افقی", "cover.jpg": "کاور", "reel.srt": "زیرنویس جدا", "caption.txt": "کپشن و برچسب‌ها", "shot-plan.pdf": "متن و نقشهٔ نماها"},
@@ -28,6 +29,7 @@ ABOUT = {"fa": {"products.csv": "محصول‌های تازه، برای «در�
                 "products.xlsx": "النصوص كلها في Excel", "products.pdf": "النصوص كلها للقراءة", "shop-content.pdf": "وصف الأقسام والمنشورات", "posts.xlsx": "المنشورات في Excel", "import-guide.pdf": "دليل الاستيراد في صفحة واحدة",
                 "reel.mp4": "الفيديو العمودي", "reel-16x9.mp4": "النسخة الأفقية", "cover.jpg": "الغلاف", "reel.srt": "ملف الترجمة", "caption.txt": "نص المنشور والوسوم", "shot-plan.pdf": "النص وخطة المشاهد"}}
 EMPTY_NAME = ("نام فروشگاه شما", "نشانی سایت یا پیج شما", "اسم متجرك هنا", "ومعه رابط")
+many = lambda lang, k, n: f"{fa(n)} {WORD[k]}" if lang == "fa" else AR[k][n - 1] if n < 3 else f"{n} {AR[k][2 if n <= 10 else 3]}"
 fa = lambda n: str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
 
 
@@ -62,7 +64,6 @@ def content(d, job, bad):
     o, out = json.loads((d / "order.json").read_text(encoding="utf-8")), d / "out"
     ps, cats = o.get("products", []), o.get("categories", [])
     have = {"products": len(ps), "categories": len(cats), "captions": len(o.get("captions", [])), "guides": 1 if o.get("guide") else 0}
-    if job["platform"] == "khamsat": have["products"] += len(cats)                       # در خمسات متن هر دسته یک محصول حساب می‌شود
     if o.get("label") or o.get("note"): bad.append("order.json برچسب یا یادداشت نمونه‌کار دارد")
     names = ["products.csv"] + (["products-update.csv"] if job.get("round") or any(p.get("exists") for p in ps) else []) + ["products.xlsx", "products.pdf", "shop-content.pdf", "posts.xlsx"]
     files = [(n, out / n) for n in names if (out / n).exists()]
@@ -110,17 +111,18 @@ def main(d, status):
     want, days, rounds, price = promise(job)
     lang = "fa" if job["platform"] == "karlancer" else "ar"
     due = datetime.date.fromisoformat(job["start"]) + datetime.timedelta(days=days)
-    left = rounds - job.get("round", 0)
+    left = rounds + job.get("extra_rounds", 0) - job.get("round", 0)
     money = fa(f"{price:,}".replace(",", "٬")) + " تومان" if lang == "fa" else f"{price} دلار"
-    print("قول: " + "، ".join(f"{fa(v)} {WORD['fa'][k]}" for k, v in want.items()) + f" · {fa(days)} روز، تا {due} · {fa(rounds)} دور اصلاح، {fa(max(left, 0))} تا مانده · {money}")
-    if left < 0: print("این دور اصلاح بیرون از بسته است؛ پیام extra را بفرست")
-    if status: return 0
+    print("قول: " + "، ".join(f"{fa(v)} {WORD[k]}" for k, v in want.items()) + f" · {fa(days)} روز، تا {due} · {fa(rounds)} دور اصلاح، {fa(max(left, 0))} تا مانده · {money}")
+    if left < 0: print("این دور اصلاح بیرون از بسته است؛ پیام extra را بفرست. اگر مشتری خرید، extra_rounds را در job.json یکی بالا ببر")
+    if status or left < 0: return 0 if status else 1
     bad = []
     have, files, flang = (content if job["service"] == "content" else reels)(d, job, bad)
     if flang != lang: bad.append(f"زبان فایل‌ها {flang} است، پلتفرم {lang} می‌خواهد")
     for k, n in want.items():
         if k == "long": continue
-        if have.get(k, 0) < n: bad.append(f"{WORD['fa'][k]}: {fa(have.get(k, 0))} از {fa(n)}")
+        got = have.get(k, 0) + (have["categories"] if k == "products" and job["platform"] == "khamsat" else 0)      # در خمسات متن هر دسته یک محصول حساب می‌شود
+        if got < n: bad.append(f"{WORD[k]}: {fa(got)} از {fa(n)}")
     if job["service"] == "reels" and job["platform"] == "khamsat" and have["long"] > want.get("long", 0): bad.append("ریلز بلندتر از پایه است و ترقیهٔ «إطالة» خریده نشده")
     bad += [n + ": فایل خالی است" for n, f in files if f.stat().st_size < 60]
     if bad:
@@ -132,7 +134,7 @@ def main(d, status):
         for f in sorted(d.rglob("*")):
             if f.is_file() and "out" not in f.relative_to(d).parts: z.write(f, f"{d.name}/{f.relative_to(d)}")
     seen = dict.fromkeys(n.split("/")[-1] for n, _ in files)
-    count = "، ".join(f"{fa(n) if lang == 'fa' else n} {WORD[lang][k]}" for k, n in have.items() if n and k != "long")
+    count = "، ".join(many(lang, k, n) for k, n in have.items() if n and k != "long")
     text = message(job, "revised" if job.get("round") else "deliver", count=count, files="\n".join(f"• {n}: {ABOUT[lang][n]}" for n in seen), left=fa(max(left, 0)) if lang == "fa" else max(left, 0))
     (out / "message.txt").write_text(text + "\n", encoding="utf-8")
     print(f"آماده: {out / 'delivery.zip'} ({(out / 'delivery.zip').stat().st_size / 1048576:.1f} مگابایت، {fa(len(files))} فایل)\nپیام: {out / 'message.txt'}\nبرای خودت: {out / 'backup.zip'}"); return 0
