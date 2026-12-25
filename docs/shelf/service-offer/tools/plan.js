@@ -22,7 +22,10 @@ function main(dir) {
   fs.mkdirSync(out, { recursive: true });
   const f = path.join(out, 'shots.json');
   let D = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
-  const now = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(dir, 'reel.json'))).digest('hex');
+  const now = page.src(dir, R);
+  const small = R.images.map(x => path.resolve(dir, x)).filter(x => fs.existsSync(x)).map(x => { const s = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', x], { encoding: 'utf8' })).streams[0];
+    return Math.min(s.width, s.height) < 600 ? path.basename(x) + ' ' + s.width + '×' + s.height : ''; }).filter(Boolean);
+  if (small.length) console.log('عکس کوچک است و تار می‌شود؛ بزرگ‌ترش را بخواه: ' + small.join('، '));
   const done = !!D && (!D.src || D.src === now);              // متن پس از ساخت عوض شده باشد، دوباره نسخهٔ تأیید است
   if (!done) {                                                     // هنوز ساخته نشده: جمله‌های پشت هم با یک عکس = یک نما
     let at = 0; const shots = [];
@@ -34,7 +37,7 @@ function main(dir) {
   const rows = D.shots.map((s, i) => {
     const end = i === D.shots.length - 1 && D.endCard ? D.endCard : s.t1;
     return '<tr><td>' + num(s.n) + '</td><td class="n">' + num(s.t0) + t.to + num(end) + '</td><td>' + s.text.map(E).join('<br>') + '</td><td>' + E(scene(s)) + '</td><td>' + t[s.move] + (s.trans ? (R.lang === 'fa' ? '؛ ' : '، ') + t.then + (t.tr[s.trans] || s.trans) : '') + '</td></tr>'; }).join('') +
-    (D.endCard ? '<tr><td></td><td class="n">' + num(D.endCard) + t.to + num(D.seconds) + '</td><td>–</td><td>' + t.end + ': ' + E((R.end || {}).l1) + '، ' + E((R.end || {}).l2) + '</td><td>–</td></tr>' : '');
+    (D.endCard ? '<tr><td></td><td class="n">' + num(D.endCard) + t.to + num(D.seconds) + '</td><td>–</td><td>' + t.end + ': ' + [(R.end || {}).l1, (R.end || {}).l2].filter(Boolean).map(E).join('، ') + '</td><td>–</td></tr>' : '');
   const frames = done ? '<div class="shots">' + D.shots.map(s => '<div><img src="' + s.frame + '"><div class="c">' + t.n + ' ' + num(s.n) + '</div></div>').join('') + '</div>' : '';
   const html = '<!doctype html><html lang="' + R.lang + '" dir="rtl"><meta charset="utf-8"><title>' + E(R.title || t.title) + '</title><link rel="stylesheet" href="file://' + path.join(__dirname, 'page.css') + '"><body>' +
     (R.label ? '<span class="label">' + E(R.label) + '</span>' : '') + '<h1>' + E(R.title || t.title) + '</h1>' + (R.note ? '<div class="note">' + E(R.note) + '</div>' : '') + frames +

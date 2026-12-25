@@ -78,16 +78,23 @@ def content(d, job, bad):
     return have, files, o["lang"]
 
 
+def src_of(r, R):
+    """همان اثر انگشت reel.js: reel.json، عکس‌ها، لوگو و صدا"""
+    one = lambda f: hashlib.sha1((r / f).read_bytes()).hexdigest() if (r / f).exists() else "-"
+    return hashlib.sha1("".join(one(f) for f in ["reel.json", *R["images"], *([R["logo"]] if R.get("logo") else []), (R.get("voice") or {}).get("file") or "voice.wav"]).encode()).hexdigest()
+
+
 def reels(d, job, bad):
     have, files, lang = {"reels": 0, "wide": 0, "long": 0}, [], "fa"
     for r in sorted(x.parent for x in d.glob("*/reel.json")):
         R, out, e = json.loads((r / "reel.json").read_text(encoding="utf-8")), r / "out", []
         lang = R["lang"]
         if R.get("label") or R.get("note"): e.append("برچسب یا یادداشت نمونه‌کار دارد")
-        if any(x in " ".join((R.get("end") or {}).values()) for x in EMPTY_NAME): e.append("کارت پایانی هنوز نام فروشگاه ندارد")
+        end = R.get("end") or {}
+        if not end.get("l1", "").strip() or any(x in " ".join(end.values()) for x in EMPTY_NAME): e.append("کارت پایانی هنوز نام فروشگاه ندارد")
         s = json.loads((out / "shots.json").read_text(encoding="utf-8")) if (out / "shots.json").exists() else {}
-        if s.get("src") != hashlib.sha1((r / "reel.json").read_bytes()).hexdigest():
-            bad.append(f"{r.name}: ویدئو از reel.json عقب است؛ node tools/reel.js {r}"); continue
+        if s.get("src") != src_of(r, R):
+            bad.append(f"{r.name}: متن، عکس، لوگو یا صدا پس از ساخت ویدئو عوض شده؛ node tools/reel.js {r}"); continue
         subprocess.run(["node", str(HERE / "plan.js"), str(r)], check=True, stdout=subprocess.DEVNULL)
         w, h, sec, snd, whole = probe(out / "reel.mp4")
         if not whole or ((out / "reel-16x9.mp4").exists() and not probe(out / "reel-16x9.mp4")[4]): e.append("فایل ویدئو ناقص است؛ دوباره بساز")

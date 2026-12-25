@@ -7,7 +7,7 @@
  * کانال‌ها و ریلیز عمومی کاری ندارد. اگر reel.json فایل صدا نداشته باشد، ai.py آن را می‌سازد.
  *
  * reel.json: { lang:"fa"|"ar", hook, kicker, coverTitle, emph:[], images:["a.jpg"],
- *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, cover?, tail?, speed?, logo?, label?, wide?, crf?,
+ *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, cover?, card?:[i], tail?, speed?, logo?, label?, wide?, crf?,
  *              title, idea, scenes:[] (آنچه در هر عکس images دیده می‌شود), caption, tags:[] }      سطر آخر برای نقشهٔ نماها و کپشن
  *   img   شمارهٔ عکس در images، از صفر                 say  همان جمله با اعراب، فقط برای خواندن گفتارساز
  *   tail  چند ثانیه کارت پایانی بی‌صدا پس از حرف (۳٫۲)   end  نام و نشانی فروشگاه روی همان کارت
@@ -25,6 +25,7 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const RK = require(path.join(ROOT, 'tools/reelkit.js'));
 const SK = require(path.join(ROOT, 'tools/scenekit.js'));
 const CK = require(path.join(ROOT, 'tools/cardkit/index.js'));
+const page = require('./page.js');
 const PY = process.env.PYTHON || 'python3';
 
 const ff = a => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error'].concat(a), { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -49,7 +50,7 @@ function place(w, h, idx, hook, title) {
   let free = [[184, 1640]];
   bands.forEach(([p, q]) => { free = [].concat.apply([], free.map(([a, b]) => [[a, Math.min(b, above(p))], [Math.max(a, below(q)), b]])).filter(([a, b]) => b - a > 60); });
   const best = free.map(([a, b]) => { const k = Math.min(880 / w, (b - a) / h); return { w: w * k, h: h * k, y: (a + b) / 2 - h * k / 2 }; }).sort((x, y) => y.w - x.w)[0];
-  if (!best || best.w < 420) throw new Error('عکس محصول کنار نوشته جا نشد؛ برای هر جمله یک عکس بگذار');
+  if (!best || best.w * best.h < 130000) throw new Error('عکس محصول کنار نوشته جا نشد؛ برای هر جمله یک عکس بگذار');
   return best;
 }
 /** عکس کامل روی پس‌زمینهٔ تار. عکس با زمینهٔ سفید، پس‌زمینه را از صحنهٔ کناری یا یک رنگ آرام می‌گیرد. */
@@ -83,9 +84,23 @@ function sameWords(l) {
   for (const w of bare(l.text).filter(x => !/[a-z\d۰-۹٠-٩]/i.test(x))) { while (k < b.length && b[k] !== w) k++; if (k++ >= b.length) throw new Error('say با text یکی نیست، واژهٔ «' + w + '»: ' + l.text); }
 }
 
+/** لوگوی مشتری با نسبت و رنگ خودش. رندرگیر موتور آن را مربع می‌کند و با screen می‌آمیزد، چون نشان خودش مربع و روی سیاه است.
+ *  لوگوی تیرهٔ بی‌زمینه روی کاشی سفید می‌نشیند، لوگوی روشن سایه می‌گیرد. */
+function ownLogo(file) {
+  const px = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'scale=64:64', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-']); let a = 0, y = 0, clear = 0;
+  for (let i = 0; i < px.length; i += 4) { a += px[i + 3]; y += px[i + 3] * (0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]); clear += px[i + 3] < 128; }
+  const bare = clear > px.length / 200, dark = y / Math.max(1, a) < 150, data = dataUrl(file);
+  const look = n => !bare ? 'border-radius:' + n / 10 + 'px' : dark ? 'background:#fff;border-radius:' + n / 7 + 'px;padding:' + n / 8 + 'px' : 'filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))';
+  return { data: data, fix: html => { let k = 0;
+    const h = html.replace(/width:(\d+)px;height:\1px;mix-blend-mode:screen/g, (_, n) => { k++; return 'box-sizing:border-box;height:' + n + 'px;max-width:' + n * 3 + 'px;object-fit:contain;' + look(n); });
+    if (!k && html.includes(data)) throw new Error('جای لوگو در tools/reelkit.js عوض شده؛ ownLogo را با آن هماهنگ کن');
+    return h; } };
+}
+
 function main(dir) {
   const t00 = Date.now(), R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8'));
   R.lines.filter(l => l.say).forEach(sameWords);
+  if (!String((R.end || {}).l1 || '').trim()) throw new Error('end.l1 خالی است؛ نام فروشگاه را بگذار، وگرنه کارت پایانی متن خود موتور را نشان می‌دهد');
   const out = path.join(dir, 'out'); fs.mkdirSync(out, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
   try {
@@ -112,8 +127,9 @@ function main(dir) {
     const said = lines.slice();
     if (tail > 0) lines.push({ text: (R.end && R.end.l1) || '…', img: lines[lines.length - 1].img, cta: true, t0: spoken, t1: dur });
     const exe = CK.chromeExe();
-    const pics = R.images.map(f => { const p = path.resolve(dir, f), s = probe(p).streams[0]; return { file: p, w: s.width, h: s.height, tall: s.width / s.height < 0.68 }; });
-    /* هر نما تصویر خودش را دارد: صحنهٔ عمودی همان که هست، عکس محصول روی کارت. تصویر صفر، زمینهٔ کاور و کارت پایانی است. */
+    const pics = JSON.parse(py(['photos', tmp].concat(R.images.map(f => path.resolve(dir, f)))).trim().split('\n').pop())
+      .map((p, i) => Object.assign(p, { tall: p.w / p.h > 0.53 && p.w / p.h < 0.6 && !(R.card || []).includes(i) }));      // فقط ۹:۱۶ تمام‌صفحه می‌شود
+    /* هر نما تصویر خودش را دارد: صحنهٔ ۹:۱۶ همان که هست، عکس محصول کامل روی کارت. تصویر صفر، زمینهٔ کاور و کارت پایانی است. */
     const view = (k, idx, title, name) => { const p = pics[k]; if (p.tall) return p;
       const s = pics.find((x, j) => x.tall && Math.abs(j - k) === 1) || pics.find(x => x.tall);
       return { file: card(exe, p.file, place(p.w, p.h, idx, R.hook, title), s && s.file, path.join(tmp, name + '.png')), w: 1080, h: 1920 }; };
@@ -124,9 +140,9 @@ function main(dir) {
       l.img = imgs.push(view(l.orig, idx, false, 'view' + i)) - 1; });
     /* رندر با ماژول موتور. خط کارت پایانی باید متن داشته باشد؛ reelkit خط بی‌متن را دور می‌ریزد و کارت روی جملهٔ آخر می‌افتد */
     const reel = { lines: lines, hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: R.emph || [], end: R.end || {}, short: false };
-    const logo = R.logo ? 'data:image/png;base64,' + fs.readFileSync(path.resolve(dir, R.logo)).toString('base64') : '';
-    const res = RK.build(reel, { wav: wav, dur: dur, imgs: imgs, mark: { logo: logo }, dir: tmp, ff: ff, wordTimes: al.times,
-      shoot: (html, png, W, H) => SK.shoot(exe, html, png, W, H, ff) }, path.join(tmp, 'full.mp4'));
+    const logo = R.logo ? ownLogo(path.resolve(dir, R.logo)) : null;
+    const res = RK.build(reel, { wav: wav, dur: dur, imgs: imgs, mark: { logo: logo ? logo.data : '' }, dir: tmp, ff: ff, wordTimes: al.times,
+      shoot: (html, png, W, H) => SK.shoot(exe, logo ? logo.fix(html) : html, png, W, H, ff) }, path.join(tmp, 'full.mp4'));
     const src = res.file, len = Number(probe(src).format.duration);
     /* برچسب نمونه‌کار (فقط وقتی label هست) و خروجی نهایی */
     const mp4 = path.join(out, 'reel.mp4');
@@ -150,10 +166,13 @@ function main(dir) {
                trans: k + 1 < segs.length ? RK.TRANS[k % RK.TRANS.length] : '', frame: f, text: said.filter(l => l.t0 >= s.t0 - 0.6 && l.t0 < s.t1 - 0.6).map(l => l.text) };
     });
     const p = probe(mp4), v = p.streams.find(s => s.codec_type === 'video');
-    const rep = { src: sha(fs.readFileSync(path.join(dir, 'reel.json'))), seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
+    const rep = { src: page.src(dir, R), seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
     fs.writeFileSync(path.join(out, 'shots.json'), JSON.stringify(rep, null, 1));
     console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-if (!process.argv[2]) { console.error('node tools/reel.js <پوشهٔ سفارش>'); process.exit(2); }
-main(path.resolve(process.argv[2]));
+module.exports = { ownLogo, place };                           // برای tools/check.py
+if (require.main === module) {
+  if (!process.argv[2]) { console.error('node tools/reel.js <پوشهٔ ریلز>'); process.exit(2); }
+  main(path.resolve(process.argv[2]));
+}

@@ -6,7 +6,7 @@
 هر خط یک ردیف features.json است: نتیجه و شاهدش. ردیف‌هایی که فقط با دیدن، خواندن یا اجرای واقعی سنجیده می‌شوند
 (S02، S19، S21 و بخش «دیدن» بقیه) اینجا نیستند و در SELFCHECK.md آمده‌اند.
 """
-import csv, json, re, subprocess, sys, unicodedata, urllib.parse
+import csv, json, re, subprocess, sys, tempfile, unicodedata, urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; PACK = HERE.parent; ROOT = PACK.parents[2]
@@ -244,6 +244,25 @@ def s17_20():
     row("پیام‌ها", bad, "۲۲ پیام و دو پیشنهاد، هر کدام به زبان همان پلتفرم و بی راه تماس")
 
 
+def client_files():
+    """عکس و لوگوی مشتری با همان ابزار ریلز، و هماهنگی با رندرگیر موتور که هر روز ممکن است عوض شود"""
+    from PIL import Image
+    bad = []
+    with tempfile.TemporaryDirectory() as t:
+        turned = Image.Exif(); turned[0x0112] = 6
+        Image.new("RGB", (400, 300), "red").save(f"{t}/a.jpg", exif=turned); Image.new("RGBA", (400, 300), (0, 0, 0, 0)).save(f"{t}/b.png")
+        Image.new("RGBA", (900, 300), (20, 60, 70, 255)).save(f"{t}/logo.png")
+        r = json.loads(sh(sys.executable, str(HERE / "ai.py"), "photos", t, f"{t}/a.jpg", f"{t}/b.png").stdout or "[]")
+        if [(x["w"], x["h"]) for x in r] != [(300, 400), (400, 300)]: bad.append("عکس چرخیدهٔ گوشی درست نمی‌شود")
+        elif Image.open(r[1]["file"]).getpixel((5, 5)) != (255, 255, 255): bad.append("زمینهٔ شفاف سفید نمی‌شود")
+        js = ("const R=require(process.argv[1]),K=require(process.argv[2]),L=R.ownLogo(process.argv[3]),m={logo:L.data};"
+              "for(const h of [K.hookHtml('x','',m,[]),K.endHtml({l1:'x'},m,''),K.coverHtml('x','',m,'')]) if(!h.includes(L.data)||/mix-blend/.test(L.fix(h))) process.exit(1);"
+              "R.place(1000,1500,[3],'',false)")
+        x = sh("node", "-e", js, str(HERE / "reel.js"), str(ROOT / "tools/reelkit.js"), f"{t}/logo.png")
+        if x.returncode: bad.append("لوگوی مشتری یا جای عکس با رندرگیر موتور نمی‌خواند: " + next((l for l in x.stderr.split("\n") if "Error:" in l), "رنگ یا شکل لوگو")[:160])
+    row("ابزار", bad, "عکس گوشی درست می‌چرخد، زمینهٔ شفاف سفید می‌شود، لوگو در سه جای رندرگیر موتور شکل خودش را نگه می‌دارد")
+
+
 def s22_24():
     who = set()
     for x in sh("git", "log", "--format=%an%n%ae%n%cn%n%ce").stdout.split("\n") + [sh("git", "remote", "get-url", "origin").stdout]:
@@ -273,7 +292,7 @@ def s22_24():
     row("S24", bad, "فهرست قفسه پک تازه، موج دوم ناتمام و پک چاپی لغو را دارد؛ آگهی قدیم به پک تازه نشانی می‌دهد")
 
 
-for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, s17_20, s22_24):
+for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, s17_20, client_files, s22_24):
     try: f()
     except Exception as e: OUT.append((f.__name__, False, f"خود سنجش شکست: {type(e).__name__} {e}"))
 for i, ok, why in OUT: print(("✓" if ok else "✗"), i, "·", why)

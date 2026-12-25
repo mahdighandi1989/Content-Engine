@@ -2,7 +2,7 @@
 # یک بار در هر نشست تازهٔ کلود، حدود یک دقیقه: زمان‌گیر واژه‌ها و قلم فارسی. بقیهٔ ابزارها از قبل روی دستگاه هستند.
 set -e
 cd "$(dirname "$0")"
-python3 -m pip install --quiet --root-user-action=ignore faster-whisper openpyxl numpy
+python3 -m pip install --quiet --root-user-action=ignore faster-whisper openpyxl numpy pillow
 if ! fc-list | grep -qi vazirmatn; then
   t=$(mktemp -d)
   (cd "$t" && npm pack vazirmatn --silent >/dev/null && tar xzf vazirmatn-*.tgz && mkdir -p ~/.fonts && cp package/fonts/ttf/*.ttf ~/.fonts/)

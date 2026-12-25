@@ -4,6 +4,7 @@
     python3 ai.py say   <reel.json> <out.wav>        متن را گفتارساز می‌خواند (همان مدل موتور). هر ریلز یک درخواست
     python3 ai.py scene "<English prompt>" <out.jpg>  یک صحنهٔ عمودی می‌سازد. هر صحنه یک درخواست پولی
     python3 ai.py align <wav> <req.json> <fa|ar>     زمان هر واژه از خود صدا؛ روی همین دستگاه، بی هزینه
+    python3 ai.py photos <پوشهٔ موقت> <عکس>...        عکس مشتری همان‌طور که دیده می‌شود، با اندازه‌اش؛ بی هزینه
 
 کلید لازم نیست: در سشن کلود روی همین ریپو، پروکسی خودش کلید را می‌گذارد.
 """
@@ -71,7 +72,26 @@ def align(wav, req, lang):
     print(json.dumps(res, ensure_ascii=False))
 
 
+def photos(tmp, files):
+    """چرخش گوشی اعمال می‌شود، زمینهٔ شفاف سفید، WebP و عکس خیلی بزرگ JPG. عکس سالم دست نمی‌خورد."""
+    from PIL import Image, ImageOps
+    out = []
+    for i, f in enumerate(files):
+        try:
+            im = Image.open(f); im.load()
+        except Exception:
+            sys.exit('عکس باز نشد؛ JPG یا PNG آن را از مشتری بخواه: ' + f)
+        if im.format not in ('JPEG', 'PNG') or im.mode != 'RGB' or 'transparency' in im.info or (im.getexif().get(0x0112) or 1) != 1 or max(im.size) > 3000:
+            im = ImageOps.exif_transpose(im)
+            if 'A' in im.getbands() or 'transparency' in im.info:
+                im = im.convert('RGBA'); im = Image.alpha_composite(Image.new('RGBA', im.size, 'white'), im)
+            im = im.convert('RGB'); im.thumbnail((3000, 3000)); f = os.path.join(tmp, 'photo%d.jpg' % i); im.save(f, quality=95, subsampling=0)
+        out.append({'file': f, 'w': im.width, 'h': im.height})
+    print(json.dumps(out))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'say': say(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == 'scene': scene(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == 'photos': photos(sys.argv[2], sys.argv[3:])
     else: align(sys.argv[2], sys.argv[3], sys.argv[4])

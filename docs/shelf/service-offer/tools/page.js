@@ -15,5 +15,8 @@ function page(input, out, w, h, scale) {
   execFileSync(CK.chromeExe(), args, { stdio: ['ignore', 'ignore', 'ignore'], timeout: 60000 });
   if (!fs.existsSync(out)) throw new Error('ساخته نشد: ' + out);
 }
+/** اثر انگشت هرچه ریلز از آن ساخته می‌شود: reel.json، عکس‌ها، لوگو و صدا. reel.js می‌نویسد؛ plan.js و pack.py دوباره حساب می‌کنند. */
+page.src = (dir, R) => { const sha = x => require('crypto').createHash('sha1').update(x).digest('hex'), of = f => { const p = path.resolve(dir, f); return fs.existsSync(p) ? sha(fs.readFileSync(p)) : '-'; };
+  return sha(['reel.json'].concat(R.images, R.logo || [], (R.voice && R.voice.file) || 'voice.wav').map(of).join('')); };
 module.exports = page;
 if (require.main === module) { const [i, o, w, h, s] = process.argv.slice(2); page(i, o, w, h, s); }
