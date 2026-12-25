@@ -14,13 +14,14 @@
  "read_on": "2026-12-25",
  "how": {
   "page title": "the number stands in the page's own title",
-  "search text": "the search tool's text about the page; the page itself could not be opened from here",
+  "search text": "the search tool's text about its copy of the page, not the page itself; the copy can be months old",
   "other branch": "taken from shelf/BUYERS.md on the branch production-sprint-20261225 of this repository",
   "own data": "our own channel, docs/market_research.md"
  },
  "kinds": {
   "paid": "counted: orders, jobs, projects, ratings or reviews of one seller",
   "paid example": "the seller is counted, the number of orders is not known",
+  "finished tool": "buyer reviews of a ready-made tool; counted apart from the work to order, see other_shape under asset 4",
   "platform total": "number of a whole site, not counted",
   "open job": "a posted budget, not a payment, not counted",
   "every other kind": "context, not counted"
@@ -140,6 +141,20 @@
     "price": "from the site minimum up to the usual price tags on Fiverr; the average finished MQL5 project is about US$70",
     "have": "narrow pass: every order is new code, but nothing has to be built before the first order",
     "solo": "source file, settings and test report are delivered online; writing a client's own rules is programming, not advice"
+   },
+   "holds_for": "the service only: a robot written and tested to the customer's own rules",
+   "other_shape": {
+    "what": "finished trade panels and trade copiers sold in the MQL5 shop",
+    "counted": {
+     "sellers": 7,
+     "marketplaces": [
+      "MQL5 Market"
+     ],
+     "buyer_reviews": 1429,
+     "live_sources": 2
+    },
+    "passes": false,
+    "why": "one marketplace, the bar asks for two; and this repository does not show whether one of our tools is ready to sell"
    }
   },
   {
@@ -210,6 +225,7 @@
   "first": 243383,
   "last": 252977
  },
+ "refresh_by": "opening the links by hand; the terms of MQL5.com do not allow reading it by script, and the robots file of Freelancer.com shuts out Anthropic's crawler",
  "rows": [
   {
    "id": "A4-01",
@@ -886,6 +902,237 @@
    "paid_count": 50000,
    "dated": "2018-10",
    "by": "MetaQuotes"
+  },
+  {
+   "id": "A4-41",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Forex Trade Manager MT5: opens and closes trades from a panel and works out the lot size",
+   "url": "https://www.mql5.com/en/market/product/39150",
+   "quote": "with an aggregate rating of about 4.97 from roughly 697 ratings",
+   "how": "search text",
+   "more": [
+    "listed at 99 USD on its product page, with a 4.97 rating and 65 purchases per month",
+    "The most recent critical review, dated 16 December 2026"
+   ],
+   "seller": "InvestSoft",
+   "paid_count": 697,
+   "unit": "ratings",
+   "purchases_per_month": 65,
+   "price_usd": 99,
+   "price_is": "list price",
+   "dated": "2026-12-16",
+   "note": "another copy shows US$168"
+  },
+  {
+   "id": "A4-42",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "TradePanel MT5: a panel for trading by hand; US$30 for three months, US$50 for a year, US$100 to buy",
+   "url": "https://www.mql5.com/en/market/product/35049",
+   "quote": "(aggregateRating ratingValue 4.8863635, ratingCount 176)",
+   "how": "search text",
+   "more": [
+    "The product page lists a purchase price of 100 USD, plus rental options of 30 USD for three months or 50 USD for one year",
+    "the newest dated reviews in them are from late November 2026"
+   ],
+   "seller": "Alfiya Fazylova",
+   "paid_count": 176,
+   "unit": "ratings",
+   "price_usd": 100,
+   "price_is": "list price",
+   "dated": "2026-11"
+  },
+  {
+   "id": "A4-43",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Local Trade Copier EA MT5: copies trades between accounts on one computer",
+   "url": "https://www.mql5.com/en/market/product/68951",
+   "quote": "Other snapshots of the same product show 4.94 with 149 or 150 ratings",
+   "how": "search text",
+   "more": [
+    "The listing's structured data shows a price of \"50.00\" in USD"
+   ],
+   "seller": "Juvenille Emperor Limited",
+   "paid_count": 149,
+   "unit": "ratings",
+   "price_usd": 50,
+   "price_is": "list price"
+  },
+  {
+   "id": "A4-44",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Trade Dashboard MT5: a panel with lot size and risk",
+   "url": "https://www.mql5.com/en/market/mt5/utility",
+   "quote": "The listings consistently show a 4.94 average, with review counts from 118 to 135 across different cached pages",
+   "how": "search text",
+   "more": [
+    "Its price is listed as 50 USD on the utilities listing and 99 USD on the paid page"
+   ],
+   "seller": "Fatemeh Ameri",
+   "paid_count": 118,
+   "unit": "ratings",
+   "price_usd": [
+    50,
+    99
+   ],
+   "price_is": "two list prices in two copies",
+   "note": "the lowest of the counts shown"
+  },
+  {
+   "id": "A4-45",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Trade Assistant MT5: a panel with risk per trade and trailing stop",
+   "url": "https://www.mql5.com/en/market/mt5/utility/paid",
+   "quote": "It has a rating of 4.43 (216)",
+   "how": "search text",
+   "more": [
+    "120 USD on one paid-utilities page, while the main utilities listing shows 50 USD"
+   ],
+   "seller": "Evgeniy Kravchenko",
+   "paid_count": 216,
+   "unit": "ratings",
+   "price_usd": [
+    50,
+    120
+   ],
+   "price_is": "two list prices in two copies"
+  },
+  {
+   "id": "A4-46",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Telegram To MT5 Copier: places the trades written in a Telegram group",
+   "url": "https://www.mql5.com/en/market/product/57900",
+   "quote": "the structured data reports 48 ratings averaging about 4.96",
+   "how": "search text",
+   "more": [
+    "The product page lists it at 149 USD"
+   ],
+   "seller": "Trinh Dat",
+   "paid_count": 48,
+   "unit": "ratings",
+   "price_usd": 149,
+   "price_is": "list price",
+   "note": "the author's profile shows US$199"
+  },
+  {
+   "id": "A4-47",
+   "asset": 4,
+   "kind": "finished tool",
+   "market": "MQL5 Market",
+   "what": "Trade Assistant 38 in 1: a panel with many functions",
+   "url": "https://www.mql5.com/en/market/product/71145",
+   "quote": "It is listed at 69 USD with a 4.91 rating, and its page shows Reviews (25)",
+   "how": "search text",
+   "seller": "Makarii Gubaydullin",
+   "paid_count": 25,
+   "unit": "reviews",
+   "price_usd": 69,
+   "price_is": "list price"
+  },
+  {
+   "id": "A4-48",
+   "asset": 4,
+   "kind": "other shape",
+   "market": "Makers' own sites",
+   "what": "Trade copiers also sell by subscription on the makers' own sites, outside any marketplace",
+   "url": "https://nexusfi.com/d/indicators/local-trade-copier/",
+   "quote": "NexusFi lists it at $29 - $199 / per month",
+   "how": "search text",
+   "price_usd": [
+    29,
+    199
+   ],
+   "price_is": "per month"
+  },
+  {
+   "id": "A4-49",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Market",
+   "what": "A robot published on 29 September 2026: ten demo downloads, no sale by mid-November",
+   "url": "https://www.mql5.com/en/blogs/post/781428",
+   "quote": "a listing that decays without attention, in a catalogue where the median product sells nothing",
+   "how": "search text",
+   "more": [
+    "As of the middle of November it has 10 activations, 10 demo downloads, no reviews and no sales."
+   ],
+   "dated": "2026-11-20"
+  },
+  {
+   "id": "A4-50",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Market",
+   "what": "Sellers compare their numbers, December 2026; one of them sold one copy across 12 products",
+   "url": "https://www.mql5.com/en/forum/524184",
+   "quote": "A seller reports a significant decline in both sales and demo downloads on the MQL5 Market",
+   "how": "search text",
+   "more": [
+    "One reports 1 actual sale out of my 12 working products",
+    "A December 2026 forum thread reports that previously successful products are experiencing a substantial decline in demand, including analytical tools and trading utilities"
+   ],
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-51",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Freelance",
+   "what": "Applicants per order, reported by one developer in December 2026",
+   "url": "https://www.mql5.com/en/forum/524184/page3",
+   "quote": "anywhere from 40 to 90 applicants for a single job, many with zero completed projects",
+   "how": "search text",
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-52",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Freelance",
+   "what": "A developer asks on 20 October 2026 whether others see fewer orders; no counts",
+   "url": "https://www.mql5.com/en/forum/518794",
+   "quote": "The post asks whether others have noticed fewer jobs being posted on MQL5 Freelance recently",
+   "how": "search text",
+   "more": [
+    "Posted October 20, 2026"
+   ],
+   "dated": "2026-10-20"
+  },
+  {
+   "id": "A4-53",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Freelance",
+   "what": "One developer's observation of mid-July 2026",
+   "url": "https://www.mql5.com/en/forum/394163/page4980",
+   "quote": "a large drop in freelance indicator projects, a large increase in average applicant count per listing as well as significantly more 0-project applicants",
+   "how": "search text",
+   "more": [
+    "The post is dated around July 14, 2026"
+   ],
+   "dated": "2026-07-14"
+  },
+  {
+   "id": "A4-54",
+   "asset": 4,
+   "kind": "against",
+   "market": "Fiverr",
+   "what": "Number of competing offers for trading robots",
+   "url": "https://www.fiverr.com/gigs/expert-advisor",
+   "quote": "category page lists 1340 services available",
+   "how": "search text",
+   "note": "date of the copy unknown"
   },
   {
    "id": "A1-01",
@@ -2196,6 +2443,34 @@
    "url": "https://docs.unity.com/en-us/asset-store/publishing/upm-packages/reviews",
    "quote": "any user that has downloaded your product can leave a public review",
    "how": "search text"
+  },
+  {
+   "id": "R-04",
+   "asset": 0,
+   "kind": "what a review means",
+   "market": "MQL5 Market",
+   "what": "Only buyers can review a paid product; free products can be reviewed after a full download",
+   "url": "https://www.mql5.com/en/market/rules",
+   "quote": "a limited group can leave product reviews: the Users who have purchased the product, and users who have downloaded a full version of a Product distributed at no cost",
+   "how": "search text",
+   "more": [
+    "a paid Product offered through the Market service must be at least $30",
+    "the 20% commission fee from the payment is charged automatically"
+   ]
+  },
+  {
+   "id": "R-05",
+   "asset": 0,
+   "kind": "rule about reading the site",
+   "market": "MQL5.com",
+   "what": "Terms of use, section 3.7: no access by script. Refresh these numbers by hand",
+   "url": "https://www.mql5.com/en/signals/terms/subscriber",
+   "quote": "forbids automated access, including scripts and crawlers",
+   "how": "search text",
+   "more": [
+    "the Freelance rules separately prohibit third-party software that collects information from mql5.com services"
+   ],
+   "note": "the section itself stands in https://www.mql5.com/en/about/terms"
   },
   {
    "id": "R-03",

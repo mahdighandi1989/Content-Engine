@@ -6,23 +6,24 @@ Status: verdicts of 25 December 2026. The bar was fixed and committed before the
 
 **One of the five passes: asset 4, the MT5/MQL5 trading tooling, and only as a service.** People pay to have their own trading rules written as a MetaTrader 5 robot and tested. MQL5.com, the site run by the makers of MetaTrader, reports over 100,000 finished projects worth US$7 million by June 2024, about US$70 each on average [A4-01](https://www.mql5.com/en/articles/1019). I counted 6,079 paid orders, jobs and reviews at 10 sellers on three marketplaces.
 
-None of the five passes as a finished product that only has to be put up for sale.
+**That people pay does not mean a newcomer wins the orders.** Developers on MQL5.com write about fewer orders [A4-52](https://www.mql5.com/en/forum/518794) [A4-53](https://www.mql5.com/en/forum/394163/page4980) and 40 to 90 applicants for a single one [A4-51](https://www.mql5.com/en/forum/524184/page3), and a new seller starts without reviews.
 
-Demand is proven. That we would win the orders is not: some new orders draw 7 to 90 applicants [A4-30](https://www.mql5.com/en/job), and a new seller starts without reviews.
+**As a finished product, none of the five passes.** The closest is asset 4 again: ready-made trade panels and trade copiers for MetaTrader. I counted 1,429 buyer reviews at 7 sellers in the MQL5 shop. But that is one marketplace and the bar asks for two, sellers there report falling sales [A4-50](https://www.mql5.com/en/forum/524184), and this repository does not show whether one of our tools is ready to sell.
 
 | Asset | Verdict | What people pay for | Going price | What decides it for ours |
 |---|---|---|---|---|
 | 1. Persian content engine | People pay, but not for this | Finished videos in English | US$50–200 an order | Ours are in Persian, where most jobs I found offer US$1.50–6 a video |
 | 2. 250 content packs | **No real paying demand found** | Nothing comparable found in Persian | English packs US$2–7; Persian design templates US$0.17–1.20 | No sale of such a Persian pack found |
 | 3. Books into study material | People pay, but not for this | Question sets and course material made to order, in English | US$50–600 an order | No English sample yet, and text from commercial books cannot be resold |
-| 4. MT5/MQL5 tooling | **Proven, as a service** | A robot written and tested to the customer's own rules | US$30 minimum, about US$70 on average on MQL5.com; mostly US$50–600 on Fiverr | Nothing has to be built before the first order |
+| 4. MT5/MQL5 tooling | **Proven, as a service** | A robot written and tested to the customer's own rules | US$30 minimum, about US$70 on average on MQL5.com; mostly US$50–600 on Fiverr | Nothing has to be built before the first order, but orders are reported to be falling |
 | 5. 3D detective city | People pay, but not for this | City packages that open in Unity or Unreal | US$20–300 a package | Ours is an engine of its own, not such a package |
 
 ## How to read the numbers
 
-- **I could not open the marketplaces.** The network rules of this environment block them. The numbers come from a search tool that keeps copies of the pages, so some can be months old. For every row, `evidence.json` holds the exact words, the link and how it was read.
+- **Nearly all numbers come from a search tool that keeps copies of the pages**, not from the pages themselves, so some can be months old. For every row, `evidence.json` holds the exact words, the link and how it was read.
+- **To check or refresh a number, open its link by hand, not with a script.** The terms of MQL5.com do not allow automated reading ([section 3.7](https://www.mql5.com/en/about/terms)), and the [robots file](https://www.freelancer.com/robots.txt) of Freelancer.com shuts out Anthropic's crawler.
 - An ID such as [A4-01](https://www.mql5.com/en/articles/1019) is a link to the page and the name of the row in `evidence.json`.
-- **Counted as paid:** orders, jobs, projects and reviews of a single seller. Fiverr takes reviews only on orders [R-01](https://help.fiverr.com/hc/en-us/articles/360049982353-Leaving-and-managing-reviews-on-Fiverr). Unity takes them from people who downloaded the package [R-02](https://docs.unity.com/en-us/asset-store/publishing/upm-packages/reviews). Upwork and MQL5 counts cover everything that person did on the site, not only this kind of work. A month in the title of an Upwork page dates the page, not the orders.
+- **Counted as paid:** orders, jobs, projects and reviews of a single seller. Fiverr takes reviews only on orders [R-01](https://help.fiverr.com/hc/en-us/articles/360049982353-Leaving-and-managing-reviews-on-Fiverr). Unity takes them from people who downloaded the package [R-02](https://docs.unity.com/en-us/asset-store/publishing/upm-packages/reviews). The MQL5 shop takes them only from buyers when a product costs money [R-04](https://www.mql5.com/en/market/rules). Upwork and MQL5 counts cover everything that person did on the site, not only this kind of work. A month in the title of an Upwork page dates the page, not the orders.
 - **Not counted:** posted budgets, open jobs, price lists, and totals of a whole site.
 - Toman prices are converted at 291,206 toman to the dollar [R-03](https://github.com/mahdighandi1989/Content-Engine/blob/production-sprint-20261225/shelf/BUYERS.md).
 
@@ -152,7 +153,7 @@ What people pay for is their own trading rules, written as a robot for MetaTrade
 | [A4-16](https://www.upwork.com/hire/mql-5-freelancers/) | Andrii M., Upwork | US$45 an hour | 311 jobs, over US$100,000 earned |
 | [A4-18](https://www.upwork.com/hire/mql-5-freelancers/) | Moamen G., Upwork | US$30 an hour | 89 jobs, over US$50,000 earned |
 
-The market is live: the newest robot order on the list is dated 23 December 2026 [A4-38](https://www.mql5.com/en/job/expert), and an order of US$320–390 asked for a start on 24 November [A4-22](https://www.mql5.com/en/job/252977).
+The market is live: the newest robot order on the list is dated 23 December 2026 [A4-38](https://www.mql5.com/en/job/expert), and an order of US$320–390 asked for a start on 24 November [A4-22](https://www.mql5.com/en/job/252977). It seems to be shrinking, though; see the evidence against it below.
 
 **Going price:**
 
@@ -166,15 +167,41 @@ The market is live: the newest robot order on the list is dated 23 December 2026
 
 **Licence:** as far as I know, writing a customer's own rules as code needs no licence. Selling signals or promising a return is a different business and is not part of this.
 
-**Not proven for this asset:**
+### The same asset as a finished tool: not proven yet
+
+Traders who trade by hand also buy ready-made tools: panels that place a trade and work out its size, and copiers that repeat a trade in another account. Of everything I looked at for the five assets, this comes closest to a product that is built once and sold many times.
+
+| Source | Tool and seller | Price | Proof of payment |
+|---|---|---|---|
+| [A4-41](https://www.mql5.com/en/market/product/39150) | Forex Trade Manager MT5, InvestSoft | US$99 | 697 ratings, 65 purchases a month |
+| [A4-45](https://www.mql5.com/en/market/mt5/utility/paid) | Trade Assistant MT5, Evgeniy Kravchenko | US$50–120 | 216 ratings |
+| [A4-42](https://www.mql5.com/en/market/product/35049) | TradePanel MT5, Alfiya Fazylova | US$100 | 176 ratings |
+| [A4-43](https://www.mql5.com/en/market/product/68951) | Local Trade Copier EA MT5, Juvenille Emperor Limited | US$50 | 149 ratings |
+| [A4-44](https://www.mql5.com/en/market/mt5/utility) | Trade Dashboard MT5, Fatemeh Ameri | US$50–99 | 118 ratings |
+| [A4-46](https://www.mql5.com/en/market/product/57900) | Telegram To MT5 Copier, Trinh Dat | US$149 | 48 ratings |
+| [A4-47](https://www.mql5.com/en/market/product/71145) | Trade Assistant 38 in 1, Makarii Gubaydullin | US$69 | 25 reviews |
+
+Where the table shows two prices, two copies of the page disagree.
+
+**Going price:** mostly US$50–150 once, some also for rent, such as US$30 for three months [A4-42](https://www.mql5.com/en/market/product/35049). The shop allows no price below US$30 and keeps 20% [R-04](https://www.mql5.com/en/market/rules). Outside the shop, one copier costs US$29–199 a month [A4-48](https://nexusfi.com/d/indicators/local-trade-copier/).
+
+**Why it is not proven:**
+
+- I found countable sales in one marketplace only. The bar asks for two.
+- One seller put a robot into the shop on 29 September 2026. By mid-November it had ten demo downloads and no sale. They write that in this shop "the median product sells nothing" [A4-49](https://www.mql5.com/en/blogs/post/781428).
+- In December 2026 one seller there reports a significant decline in sales and demo downloads, and another says they sold one copy across 12 products [A4-50](https://www.mql5.com/en/forum/524184).
+- The tooling is not in this repository, so I cannot say whether one of our tools is a finished panel or copier.
+
+### Other shapes that are not proven
 
 - **A ready-made robot.** In the MQL5 shop the top five listings hold 47% of the reviews [A4-34](https://www.mql5.com/en/blogs/post/776753), and an honest seller would need results that hold on data the robot was not tuned on.
 - **A backtest report on its own.** One seller has 146 reviews at prices from US$15 [A4-35](https://www.fiverr.com/vslip_/backtest-your-trading-strategy-in-tradingview). Another asks US$150 and has 2 orders [A4-36](https://www.fiverr.com/algotechdev904/run-thorough-backtest-to-optimize-your-forex-or-crypto-trading-strategy).
 - **The same work inside Iran.** One such job offers 100,000 to 500,000 toman, US$0.34–1.72 [A4-37](https://karlancer.com/projects/30256).
 
-**Strongest evidence against:**
+### Strongest evidence against the service
 
-- **It is crowded.** Over 650 developers offer their services on MQL5 [A4-28](https://www.metaquotes.net/en/services/freelance). One says they applied to 128 jobs and got 2 [A4-29](https://www.mql5.com/en/forum/509062/page1).
+- **Orders seem to be falling.** In July 2026 one developer reported a large drop in orders for indicators and more applicants for each [A4-53](https://www.mql5.com/en/forum/394163/page4980). In October another asked whether others see fewer orders too [A4-52](https://www.mql5.com/en/forum/518794). These are reports, not counts: I found no official figure per month.
+- **It is crowded.** One developer sees 40 to 90 applicants for a single job, many of them with no finished project [A4-51](https://www.mql5.com/en/forum/524184/page3). Over 650 developers offer their services on MQL5 [A4-28](https://www.metaquotes.net/en/services/freelance), and Fiverr lists 1,340 services for trading robots [A4-54](https://www.fiverr.com/gigs/expert-advisor). One developer says they applied to 128 jobs and got 2 [A4-29](https://www.mql5.com/en/forum/509062/page1).
 - **AI takes part of the work.** In a forum poll of seven developers in April 2026, four say they get clearly less work because of it [A4-29](https://www.mql5.com/en/forum/509062/page1).
 - **Some orders end in a dispute.** One developer had 57 arbitration cases in 553 projects [A4-07](https://www.mql5.com/en/job/229285).
 
@@ -204,18 +231,20 @@ What people pay for is a city package that opens in Unity or Unreal:
 
 ## The strongest candidate
 
-**Asset 4, as a service: the customer's own trading rules, written and tested as a MetaTrader 5 robot, in English, on MQL5 Freelance first and Fiverr or Upwork second.** It is the only one that passes, so no tie-break was needed. It also has the most paid transactions I could count: 6,079, against 2,543 for English videos, 1,226 for study material and 425 for city packages.
+**Asset 4, as a service: the customer's own trading rules, written and tested as a MetaTrader 5 robot, in English, on Fiverr, Upwork or MQL5 Freelance.** It is the only one that passes, so no tie-break was needed. It also has the most paid transactions I could count: 6,079, against 2,543 for English videos, 1,226 for study material and 425 for city packages.
 
-Two things to settle before any work on it:
+Three things to settle before any work on it:
 
 1. **Can the account holder be paid?** Upwork allows no accounts in Iran, North Korea, Crimea or Cuba [P-01](https://dev.to/getpaidatlas/upwork-and-fiverr-withdrawal-methods-by-country-2026-fees-minimums-timing-bpk). Freelancer.com restricts those and Syria [P-02](https://www.freelancer.com/support/employer/general/restrictions-in-some-countries). MQL5 decides by country how money can be withdrawn [P-03](https://www.mql5.com/en/articles/302). I do not know in which country the account would be registered.
 2. **Can a newcomer win orders?** Nothing I found answers this. Only applying does.
+3. **Is MQL5 Freelance still big enough?** This can be counted by hand. Its [list of finished orders](https://www.mql5.com/en/job?tab=close) shows the newest first, 20 to a page. Find the page where the orders are three months old and multiply its number by 20.
 
 **The runner-up is not one of the five:** Google Apps Script work to order, the skill behind the content engine. I counted 4,187 paid orders and jobs at 9 sellers on Fiverr and Upwork [A1-31](https://www.fiverr.com/zackreynolds/add-scripting-to-your-google-spreadsheet-to-save-or-email-a-tab-as-pdf) [A1-32](https://www.fiverr.com/jaimin_vaghani/write-google-apps-script) [A1-33](https://www.fiverr.com/josephasinyo/develop-google-app-scripts) [A1-34](https://www.upwork.com/hire/google-apps-script-freelancers/). Buyers there pay for their own spreadsheets, not for a content engine, so it does not count for asset 1.
 
-## What I could not check
+## What is missing or unchecked
 
-- No marketplace page was opened, as said above.
-- MetaQuotes' own numbers do not agree: over 120,000 orders in February 2022 [A4-02](https://www.metaquotes.net/en/company/news/5314), over 100,000 projects by June 2024 [A4-01](https://www.mql5.com/en/articles/1019). I used the lower one.
-- The counters on the MQL5 order pages, 91,000 closed orders [A4-03](https://www.mql5.com/en/job/all?tab=do) and 71,000 for robots alone [A4-04](https://www.mql5.com/en/job/expert/page101?tab=close), carry no date.
-- I found no figure for how many of these orders go to new developers.
+- **Finished orders per month on MQL5 Freelance.** I found reports of a fall, but no official figure, and the terms of the site do not allow a count by script. Point 3 above says how to count them by hand.
+- **Our MT5/MQL5 tooling itself.** It is not in this repository, so this document judges it by your description.
+- **MetaQuotes' own numbers do not agree:** over 120,000 orders in February 2022 [A4-02](https://www.metaquotes.net/en/company/news/5314), over 100,000 projects by June 2024 [A4-01](https://www.mql5.com/en/articles/1019). I used the lower one.
+- **Undated counters.** Those on the MQL5 order pages, 91,000 closed orders [A4-03](https://www.mql5.com/en/job/all?tab=do) and 71,000 for robots alone [A4-04](https://www.mql5.com/en/job/expert/page101?tab=close), carry no date.
+- **New developers.** I found no figure for how many of these orders they win.
