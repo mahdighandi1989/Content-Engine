@@ -1,11 +1,12 @@
 """Listing pictures, 2800 x 2100, drawn from the finished files - no stock photo, no image model."""
-import glob, io, math, os, struct, subprocess
+import glob, io, math, os, subprocess
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image, ImageCms, ImageFilter
+from PIL import Image, ImageFilter
 import cairocffi as cairo
 import lettering as L, scene as Sc, system as Y, pattern as P, designs as D, copy_text as T
+from raster import SRGB
 Image.MAX_IMAGE_PIXELS = None
 
 W, H, K = 2000, 1500, 1.4                                      # every picture is laid out on 2000 x 1500 and drawn K times larger: Etsy asks for 2000 px on both sides
@@ -100,7 +101,6 @@ def save(img, path, most=960_000):
         if b.tell() <= most: break
     else: raise ValueError(f'{path}: {b.tell()} bytes')
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(b.getvalue()); return f'{b.tell()//1000}K q{q}'
-SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes(); SRGB = SRGB[:24]+struct.pack('>6H', 2026, 12, 25, 0, 0, 0)+SRGB[36:]      # a fixed date, so the same picture is the same file
 
 
 # ---------------------------------------------------------------- type and flat panels

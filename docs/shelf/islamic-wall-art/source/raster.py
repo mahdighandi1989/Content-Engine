@@ -1,10 +1,10 @@
 """PDF -> 300 dpi PNG with at most 256 colours.  Every flat glaze keeps its exact value; only the in-between shades of
 smoothed edges are merged with their nearest neighbour, so the file stays small without JPEG noise."""
-import subprocess, os
+import subprocess, os, struct
 import numpy as np
 from PIL import Image, ImageCms, PngImagePlugin
 Image.MAX_IMAGE_PIXELS = None
-SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes(); SRGB = SRGB[:24]+struct.pack('>6H', 2026, 12, 25, 0, 0, 0)+SRGB[36:]      # a fixed date, so the same picture is the same file
 
 def rgb(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 
