@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""بستهٔ تحویل: فایل‌ها را با چیزی که مشتری خریده می‌سنجد، بعد zip و پیام آماده می‌سازد.
+
+    python3 tools/pack.py <پوشهٔ سفارش> --status   قول‌ها، مهلت و مبلغ؛ چیزی نمی‌سازد
+    python3 tools/pack.py <پوشهٔ سفارش>            out/delivery.zip برای مشتری، out/message.txt پیام تحویل، out/backup.zip برای خودت
+
+job.json در پوشهٔ سفارش:
+    {"platform": "karlancer", "service": "content", "package": "پایه", "start": "2026-12-26", "round": 0, "extras": {"محصول": 2, "کپشن": 10}, "half_time": false}
+    {"platform": "khamsat", "service": "reels", "upgrades": [1, 4], "start": "2026-12-26", "round": 0}
+extras در محتوا «محصول» و «کپشن»، در ریلز «ریلز» و «افقی» است. upgrades شمارهٔ ترقیه در offer.json است، از یک. round شمار دورهای اصلاحی که انجام شده.
+سفارش محتوا order.json را همان‌جا دارد. در سفارش ریلز، هر ریلز یک زیرپوشه با reel.json است.
+اگر چیزی کم باشد یا فایل از سفارش عقب مانده باشد، بسته ساخته نمی‌شود.
+"""
+import csv, datetime, hashlib, json, math, re, subprocess, sys, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OFFER = json.loads((HERE.parent / "offer.json").read_text(encoding="utf-8"))
+KEY = {"محصول": "products", "منتجات": "products", "متن دسته": "categories", "کپشن": "captions", "منشورات": "captions", "راهنمای خرید": "guides",
+       "ریلز": "reels", "ريلز": "reels", "افقی": "wide", "نسخة أفقية": "wide", "إطالة إلى 60 ثانية": "long"}
+ADD = {"content": {"محصول": (0, 1), "کپشن": (1, 10)}, "reels": {"ریلز": (0, 1), "افقی": (1, 1)}}      # افزودنی چندم offer.json، هر چند تا یک قیمت
+WORD = {"fa": {"products": "محصول", "categories": "متن دسته", "captions": "کپشن", "guides": "راهنمای خرید", "reels": "ریلز", "wide": "نسخهٔ افقی", "long": "ریلز بلند"},
+        "ar": {"products": "منتجات", "categories": "أقسام", "captions": "منشورات", "guides": "دليل شراء", "reels": "مقاطع", "wide": "نسخة أفقية", "long": "مقطع طويل"}}
+ABOUT = {"fa": {"products.csv": "محصول‌های تازه، برای «درون‌ریزی» ووکامرس. پیش‌نویس وارد می‌شوند.", "products-update.csv": "محصول‌هایی که در سایت دارید. فقط متنشان عوض می‌شود.",
+                "products.xlsx": "همهٔ متن‌ها در اکسل", "products.pdf": "همهٔ متن‌ها برای خواندن", "shop-content.pdf": "متن دسته، کپشن و راهنمای خرید", "posts.xlsx": "کپشن‌ها در اکسل", "import-guide.pdf": "راهنمای یک‌صفحه‌ای وارد کردن فایل",
+                "reel.mp4": "ویدئوی عمودی", "reel-16x9.mp4": "نسخهٔ افقی", "cover.jpg": "کاور", "reel.srt": "زیرنویس جدا", "caption.txt": "کپشن و برچسب‌ها", "shot-plan.pdf": "متن و نقشهٔ نماها"},
+         "ar": {"products.csv": "المنتجات الجديدة، للاستيراد في ووكومرس. تدخل مسودةً.", "products-update.csv": "المنتجات الموجودة في متجرك. يتغيّر نصها فقط.",
+                "products.xlsx": "النصوص كلها في Excel", "products.pdf": "النصوص كلها للقراءة", "shop-content.pdf": "وصف الأقسام والمنشورات", "posts.xlsx": "المنشورات في Excel", "import-guide.pdf": "دليل الاستيراد في صفحة واحدة",
+                "reel.mp4": "الفيديو العمودي", "reel-16x9.mp4": "النسخة الأفقية", "cover.jpg": "الغلاف", "reel.srt": "ملف الترجمة", "caption.txt": "نص المنشور والوسوم", "shot-plan.pdf": "النص وخطة المشاهد"}}
+EMPTY_NAME = ("نام فروشگاه شما", "نشانی سایت یا پیج شما", "اسم متجرك هنا", "ومعه رابط")
+fa = lambda n: str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+def promise(job):
+    """بستهٔ خریده‌شده → شمار هر چیز، روز، دور اصلاح، مبلغ"""
+    o, want, price = OFFER[job["platform"]][job["service"]], {}, 0
+    def add(gets, k=1):
+        for n, v in gets.items():
+            if n in KEY: want[KEY[n]] = want.get(KEY[n], 0) + v * k
+    if job["platform"] == "karlancer":
+        t = next(x for x in o["tiers"] if x["name"] == job["package"])
+        add(t["gets"]); days, price = t["days"], t["price"]
+        for n, v in (job.get("extras") or {}).items():
+            i, per = ADD[job["service"]][n]; add({n: v}); price += o["addons"][i]["price"] * math.ceil(v / per)
+        if job.get("half_time"): days, price = math.ceil(days / 2), price + t["price"] * o["addons"][-1]["percent"] // 100
+        return want, days, t["revisions"], price
+    add(o["base"]["gets"]); days, price = o["base"]["days"], o["base"]["price"]
+    for i in job.get("upgrades") or []:
+        u = o["upgrades"][i - 1]; add(u["gets"]); days += u["days"]; price += u["price"]
+        if "تسليم خلال 24 ساعة" in u["gets"]: days -= 1
+    return want, days, o["base"]["revisions"], price
+
+
+def probe(f):
+    j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)
+    v = next(s for s in j["streams"] if s["codec_type"] == "video")
+    return v["width"], v["height"], float(j["format"]["duration"]), any(s["codec_type"] == "audio" for s in j["streams"])
+
+
+def content(d, job, bad):
+    if subprocess.run([sys.executable, str(HERE / "content.py"), str(d)]).returncode: sys.exit(1)
+    o, out = json.loads((d / "order.json").read_text(encoding="utf-8")), d / "out"
+    ps, cats = o.get("products", []), o.get("categories", [])
+    have = {"products": len(ps), "categories": len(cats), "captions": len(o.get("captions", [])), "guides": 1 if o.get("guide") else 0}
+    if job["platform"] == "khamsat": have["products"] += len(cats)                       # در خمسات متن هر دسته یک محصول حساب می‌شود
+    if o.get("label") or o.get("note"): bad.append("order.json برچسب یا یادداشت نمونه‌کار دارد")
+    names = ["products.csv"] + (["products-update.csv"] if job.get("round") or any(p.get("exists") for p in ps) else []) + ["products.xlsx", "products.pdf", "shop-content.pdf", "posts.xlsx"]
+    files = [(n, out / n) for n in names if (out / n).exists()]
+    for n, f in files:
+        if n.endswith(".csv"):
+            rows = list(csv.DictReader(open(f, encoding="utf-8-sig")))
+            if any(not r["SKU"] or not r["Name"] or not r["Description"] for r in rows): bad.append(n + ": ردیف ناقص")
+    if ps: files.append(("import-guide.pdf", HERE.parent / "client-guide" / f"import-{o['lang']}.pdf"))
+    return have, files, o["lang"]
+
+
+def reels(d, job, bad):
+    have, files, lang = {"reels": 0, "wide": 0, "long": 0}, [], "fa"
+    for r in sorted(x.parent for x in d.glob("*/reel.json")):
+        R, out, e = json.loads((r / "reel.json").read_text(encoding="utf-8")), r / "out", []
+        lang = R["lang"]
+        if R.get("label") or R.get("note"): e.append("برچسب یا یادداشت نمونه‌کار دارد")
+        if any(x in " ".join((R.get("end") or {}).values()) for x in EMPTY_NAME): e.append("کارت پایانی هنوز نام فروشگاه ندارد")
+        s = json.loads((out / "shots.json").read_text(encoding="utf-8")) if (out / "shots.json").exists() else {}
+        if s.get("src") != hashlib.sha1((r / "reel.json").read_bytes()).hexdigest():
+            bad.append(f"{r.name}: ویدئو از reel.json عقب است؛ node tools/reel.js {r}"); continue
+        subprocess.run(["node", str(HERE / "plan.js"), str(r)], check=True, stdout=subprocess.DEVNULL)
+        w, h, sec, snd = probe(out / "reel.mp4")
+        if (w, h) != (1080, 1920) or not snd: e.append(f"ویدئو {w}×{h} است یا صدا ندارد")
+        if sec > 60.5: e.append(f"{sec:.0f} ثانیه است، باید تا ۶۰")
+        if len(s["shots"]) < (4 if job["platform"] == "karlancer" else 2): e.append(f"فقط {len(s['shots'])} نما دارد")
+        need = ["reel.mp4", "cover.jpg", "reel.srt", "caption.txt", "shot-plan.pdf"]
+        e += [n + " نیست" for n in need if not (out / n).exists()]
+        have["reels"] += 1; have["wide"] += (out / "reel-16x9.mp4").exists(); have["long"] += (s.get("endCard") or sec) > 25
+        files += [(f"{r.name}/{n}", out / n) for n in need[:1] + (["reel-16x9.mp4"] if (out / "reel-16x9.mp4").exists() else []) + need[1:] if (out / n).exists()]
+        bad += [f"{r.name}: {x}" for x in e]
+    return have, files, lang
+
+
+def message(job, key, **kw):
+    t = (HERE.parent / "messages.md").read_text(encoding="utf-8")
+    m = re.search(r"<!-- %s/%s/%s -->\s*```text\n(.*?)\n```" % (job["platform"], job["service"], key), t, re.S).group(1)
+    for k, v in kw.items(): m = m.replace("{" + k + "}", str(v))
+    if re.search(r"\{\w+\}", m): sys.exit("پیام جای خالی دارد: " + m)
+    return m
+
+
+def main(d, status):
+    job = json.loads((d / "job.json").read_text(encoding="utf-8"))
+    want, days, rounds, price = promise(job)
+    lang = "fa" if job["platform"] == "karlancer" else "ar"
+    due = datetime.date.fromisoformat(job["start"]) + datetime.timedelta(days=days)
+    left = rounds - job.get("round", 0)
+    money = fa(f"{price:,}".replace(",", "٬")) + " تومان" if lang == "fa" else f"{price} دلار"
+    print("قول: " + "، ".join(f"{fa(v)} {WORD['fa'][k]}" for k, v in want.items()) + f" · {fa(days)} روز، تا {due} · {fa(rounds)} دور اصلاح، {fa(max(left, 0))} تا مانده · {money}")
+    if left < 0: print("این دور اصلاح بیرون از بسته است؛ پیام extra را بفرست")
+    if status: return 0
+    bad = []
+    have, files, flang = (content if job["service"] == "content" else reels)(d, job, bad)
+    if flang != lang: bad.append(f"زبان فایل‌ها {flang} است، پلتفرم {lang} می‌خواهد")
+    for k, n in want.items():
+        if k == "long": continue
+        if have.get(k, 0) < n: bad.append(f"{WORD['fa'][k]}: {fa(have.get(k, 0))} از {fa(n)}")
+    if job["service"] == "reels" and job["platform"] == "khamsat" and have["long"] > want.get("long", 0): bad.append("ریلز بلندتر از پایه است و ترقیهٔ «إطالة» خریده نشده")
+    bad += [n + ": فایل خالی است" for n, f in files if f.stat().st_size < 60]
+    if bad:
+        print("بسته ساخته نشد:\n- " + "\n- ".join(bad)); return 1
+    out = d / "out"; out.mkdir(exist_ok=True)
+    with zipfile.ZipFile(out / "delivery.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for n, f in files: z.write(f, n)
+    with zipfile.ZipFile(out / "backup.zip", "w", zipfile.ZIP_DEFLATED) as z:              # برای اصلاح در نشستی دیگر؛ فقط ورودی‌ها
+        for f in sorted(d.rglob("*")):
+            if f.is_file() and "out" not in f.relative_to(d).parts: z.write(f, f"{d.name}/{f.relative_to(d)}")
+    seen = dict.fromkeys(n.split("/")[-1] for n, _ in files)
+    count = "، ".join(f"{fa(n) if lang == 'fa' else n} {WORD[lang][k]}" for k, n in have.items() if n and k != "long")
+    text = message(job, "revised" if job.get("round") else "deliver", count=count, files="\n".join(f"• {n}: {ABOUT[lang][n]}" for n in seen), left=fa(max(left, 0)) if lang == "fa" else max(left, 0))
+    (out / "message.txt").write_text(text + "\n", encoding="utf-8")
+    print(f"آماده: {out / 'delivery.zip'} ({(out / 'delivery.zip').stat().st_size / 1048576:.1f} مگابایت، {fa(len(files))} فایل)\nپیام: {out / 'message.txt'}\nبرای خودت: {out / 'backup.zip'}"); return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]).resolve(), "--status" in sys.argv))

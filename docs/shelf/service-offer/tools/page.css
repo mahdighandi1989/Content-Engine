@@ -32,3 +32,13 @@ th { background: #eef4f6; font-weight: 700; }
 .long { break-inside: auto; }
 .long tr { break-inside: avoid; }
 .n { white-space: nowrap; }
+/* راهنماهای یک‌صفحه‌ای: tools/guide.py */
+.guide { font-size: 10pt; line-height: 1.75; }
+.guide h1 { font-size: 17pt; margin-bottom: 2pt; }
+.guide h2 { font-size: 12pt; margin: 9pt 0 3pt; }
+.guide p { margin-bottom: 4pt; }
+.guide table { font-size: 9.4pt; margin: 3pt 0 6pt; }
+.guide th, .guide td { padding: 2pt 6pt; line-height: 1.65; }
+.guide .note { font-size: 9.6pt; margin: 4pt 0 6pt; padding: 4pt 9pt; }
+.guide pre { background: #f3f6f7; border: 1px solid #cfd8de; border-radius: 6pt; padding: 5pt 9pt; font-family: Vazirmatn, sans-serif; font-size: 9.2pt; line-height: 1.7; margin: 3pt 0 6pt; white-space: pre-wrap; }
+.guide code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; direction: ltr; unicode-bidi: isolate; }

@@ -11,10 +11,13 @@
  *   img   شمارهٔ عکس در images، از صفر                 say  همان جمله با اعراب، فقط برای خواندن گفتارساز
  *   tail  چند ثانیه کارت پایانی بی‌صدا پس از حرف (۳٫۲)   end  نام و نشانی فروشگاه روی همان کارت
  *   label فقط برای نمونه‌کار: «نمونه» یا «نموذج»         wide نسخهٔ افقی ۱۹۲۰×۱۰۸۰ هم ساخته شود
+ *
+ * عکسی که عمودی نیست (عکس محصول مشتری) بریده نمی‌شود: کامل و مثل یک کارت، در جایی که نوشته روی آن نمی‌افتد.
  */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
+const crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '../../../..');
 const RK = require(path.join(ROOT, 'tools/reelkit.js'));
 const SK = require(path.join(ROOT, 'tools/scenekit.js'));
@@ -26,6 +29,34 @@ const probe = f => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_str
 const py = a => execFileSync(PY, [path.join(__dirname, 'ai.py')].concat(a), { encoding: 'utf8', maxBuffer: 1 << 24 });
 const stamp = t => { const ms = Math.max(0, Math.round(t * 1000)), p = (n, l) => String(n).padStart(l, '0');
   return p(Math.floor(ms / 3600000), 2) + ':' + p(Math.floor(ms / 60000) % 60, 2) + ':' + p(Math.floor(ms / 1000) % 60, 2) + ',' + p(ms % 1000, 3); };
+
+const sha = x => crypto.createHash('sha1').update(x).digest('hex');
+const dataUrl = f => 'data:image/' + (/png$/i.test(f) ? 'png' : 'jpeg') + ';base64,' + fs.readFileSync(f).toString('base64');
+
+/* جای نوشته‌ها را رندرگیر موتور تعیین می‌کند: جملهٔ i در POS[i % 3] می‌نشیند و جملهٔ اول، قلاب، در ۳۰۰. از خود همان فایل خوانده می‌شود. */
+const POS = (fs.readFileSync(path.join(ROOT, 'tools/reelkit.js'), 'utf8').match(/const POS = \[(\d+), (\d+), (\d+)\]/) || []).slice(1).map(Number);
+if (POS.length !== 3) throw new Error('جای نوشته‌ها در tools/reelkit.js پیدا نشد؛ چیدن عکس محصول را با آن هماهنگ کن');
+const ZOOM = 1.16, MID = 960;                                 // بزرگ‌نمایی آرام رندرگیر، دور مرکز قاب
+const above = y => y <= MID ? y : MID + (y - MID) / ZOOM;     // پایین‌ترین جایی که پس از بزرگ‌نمایی هم بالای y می‌ماند
+const below = y => y >= MID ? y : MID - (MID - y) / ZOOM;
+
+/** بزرگ‌ترین جای خالی برای عکس w×h وقتی نوشته‌های این جمله‌ها روی قاب‌اند. */
+function place(w, h, idx, hook, title) {
+  const bands = title ? [[1130, 1920]] : idx.map(i => i === 0 && hook ? [280, 330 + 112 * Math.ceil(hook.length / 26)] : [POS[i % 3] - 20, POS[i % 3] + 250]);
+  let free = [[184, 1640]];
+  bands.forEach(([p, q]) => { free = [].concat.apply([], free.map(([a, b]) => [[a, Math.min(b, above(p))], [Math.max(a, below(q)), b]])).filter(([a, b]) => b - a > 60); });
+  const best = free.map(([a, b]) => { const k = Math.min(880 / w, (b - a) / h); return { w: w * k, h: h * k, y: (a + b) / 2 - h * k / 2 }; }).sort((x, y) => y.w - x.w)[0];
+  if (!best || best.w < 420) throw new Error('عکس محصول کنار نوشته جا نشد؛ برای هر جمله یک عکس بگذار');
+  return best;
+}
+/** عکس کامل روی پس‌زمینهٔ تار. عکس با زمینهٔ سفید، پس‌زمینه را از صحنهٔ کناری یا یک رنگ آرام می‌گیرد. */
+function card(exe, file, box, scene, png) {
+  const white = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'crop=iw/16:ih/16:0:0,scale=1:1,format=gray', '-frames:v', '1', '-f', 'rawvideo', '-'])[0] > 225;
+  const bg = white ? scene : file;
+  return SK.shoot(exe, '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#16323d}div,img{position:absolute}</style>' +
+    '<div style="inset:0;overflow:hidden;background:linear-gradient(160deg,#1d5566,#0d1726)">' + (bg ? '<img src="' + dataUrl(bg) + '" style="left:-90px;top:-90px;width:1260px;height:2100px;object-fit:cover;filter:blur(42px) brightness(.55)">' : '') + '</div>' +
+    '<img src="' + dataUrl(file) + '" style="left:' + ((1080 - box.w) / 2).toFixed(1) + 'px;top:' + box.y.toFixed(1) + 'px;width:' + box.w.toFixed(1) + 'px;height:' + box.h.toFixed(1) + 'px;border-radius:26px;box-shadow:0 26px 80px rgba(0,0,0,.6)">', png, 1080, 1920, ff);
+}
 
 /** زیرنویس جدا: واژه‌ها با زمان خودشان؛ هر جمله به ردیف‌های هم‌اندازه (حداکثر ~۴۲ نویسه) بخش می‌شود تا واژه‌ای تنها نماند. */
 function srt(lines, wt, until) {
@@ -50,7 +81,11 @@ function main(dir) {
   try {
     /* صدا؛ سپس چند ثانیه سکوت برای کارت پایانی */
     const raw = R.voice && R.voice.file ? path.resolve(dir, R.voice.file) : path.join(dir, 'voice.wav');
-    if (!fs.existsSync(raw)) py(['say', path.join(dir, 'reel.json'), raw]);
+    if (!(R.voice && R.voice.file)) {                          // صدا فقط وقتی از نو ساخته می‌شود که متن یا گوینده عوض شده باشد
+      const said = sha(R.lines.map(l => l.say || l.text).join('\n') + '|' + ((R.voice || {}).name || '')), mark = raw + '.sha';
+      if (!fs.existsSync(raw) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') !== said)) py(['say', path.join(dir, 'reel.json'), raw]);
+      fs.writeFileSync(mark, said);
+    }
     const spoken = Math.min(Number(probe(raw).format.duration), Number(R.voice && R.voice.trim) || 1e9), tail = R.tail === undefined ? 3.2 : Number(R.tail);
     const wav = path.join(tmp, 'voice.wav');
     ff(['-t', String(spoken), '-i', raw, '-af', 'afade=t=out:st=' + (spoken - 0.12).toFixed(2) + ':d=0.12,apad=pad_dur=' + tail, '-ac', '1', wav]);
@@ -65,11 +100,20 @@ function main(dir) {
       return Object.assign({}, l, { t0: a, t1: b }); });
     const said = lines.slice();
     if (tail > 0) lines.push({ text: (R.end && R.end.l1) || '…', img: lines[lines.length - 1].img, cta: true, t0: spoken, t1: dur });
-    const imgs = R.images.map(f => { const p = path.resolve(dir, f), s = probe(p).streams[0]; return { file: p, w: s.width, h: s.height }; });
+    const exe = CK.chromeExe();
+    const pics = R.images.map(f => { const p = path.resolve(dir, f), s = probe(p).streams[0]; return { file: p, w: s.width, h: s.height, tall: s.width / s.height < 0.68 }; });
+    /* هر نما تصویر خودش را دارد: صحنهٔ عمودی همان که هست، عکس محصول روی کارت. تصویر صفر، زمینهٔ کاور و کارت پایانی است. */
+    const view = (k, idx, title, name) => { const p = pics[k]; if (p.tall) return p;
+      const s = pics.find((x, j) => x.tall && Math.abs(j - k) === 1) || pics.find(x => x.tall);
+      return { file: card(exe, p.file, place(p.w, p.h, idx, R.hook, title), s && s.file, path.join(tmp, name + '.png')), w: 1080, h: 1920 }; };
+    const imgs = [view(lines[0].img, [0], true, 'cover0')];
+    lines.forEach((l, i) => { l.orig = l.img;
+      if (i && lines[i - 1].orig === l.orig) { l.img = lines[i - 1].img; return; }
+      const idx = []; for (let j = i; j < said.length && said[j].img === said[i].img; j++) idx.push(j);
+      l.img = imgs.push(view(l.orig, idx, false, 'view' + i)) - 1; });
     /* رندر با ماژول موتور. خط کارت پایانی باید متن داشته باشد؛ reelkit خط بی‌متن را دور می‌ریزد و کارت روی جملهٔ آخر می‌افتد */
     const reel = { lines: lines, hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: R.emph || [], end: R.end || {}, short: false };
     const logo = R.logo ? 'data:image/png;base64,' + fs.readFileSync(path.resolve(dir, R.logo)).toString('base64') : '';
-    const exe = CK.chromeExe();
     const res = RK.build(reel, { wav: wav, dur: dur, imgs: imgs, mark: { logo: logo }, dir: tmp, ff: ff, wordTimes: al.times,
       shoot: (html, png, W, H) => SK.shoot(exe, html, png, W, H, ff) }, path.join(tmp, 'full.mp4'));
     const src = res.file, len = Number(probe(src).format.duration);
@@ -91,11 +135,11 @@ function main(dir) {
     const shots = segs.map((s, k) => {
       const at = Math.min(len - 0.3, (s.t0 + Math.min(s.t1, len)) / 2), f = 'shot' + (k + 1) + '.jpg';
       ff(['-ss', at.toFixed(2), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', path.join(out, f)]);
-      return { n: k + 1, t0: +s.t0.toFixed(1), t1: +Math.min(s.t1, len).toFixed(1), image: s.img >= 0 ? path.basename(R.images[s.img]) : '', move: k % 3 === 0 ? 'in' : 'out',
+      return { n: k + 1, t0: +s.t0.toFixed(1), t1: +Math.min(s.t1, len).toFixed(1), image: path.basename(R.images[lines.find(l => l.img === s.img).orig]), move: k % 3 === 0 ? 'in' : 'out',
                trans: k + 1 < segs.length ? RK.TRANS[k % RK.TRANS.length] : '', frame: f, text: said.filter(l => l.t0 >= s.t0 - 0.6 && l.t0 < s.t1 - 0.6).map(l => l.text) };
     });
     const p = probe(mp4), v = p.streams.find(s => s.codec_type === 'video');
-    const rep = { seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
+    const rep = { src: sha(fs.readFileSync(path.join(dir, 'reel.json'))), seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
     fs.writeFileSync(path.join(out, 'shots.json'), JSON.stringify(rep, null, 1));
     console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

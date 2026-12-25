@@ -6,6 +6,7 @@
 
 اگر حتی یک محصول از سنجش رد شود، هیچ فایلی ساخته نمی‌شود. مهم‌ترین سنجش: هر عددی که در متن آمده
 باید در facts همان محصول (چیزی که مشتری داده) هم باشد. نمونهٔ order.json در پوشهٔ samples است.
+محصولی که از قبل در سایت مشتری هست "exists": true می‌گیرد و فقط در products-update.csv می‌آید.
 """
 import csv, html, json, re, subprocess, sys
 from pathlib import Path
@@ -87,17 +88,24 @@ def check(o):
     return bad
 
 
-def write_csv(o, path):
-    ps, t = o["products"], T[o["lang"]]
+META = ["Meta: _yoast_wpseo_title", "Meta: _yoast_wpseo_metadesc", "Meta: _yoast_wpseo_focuskw", "Meta: rank_math_title", "Meta: rank_math_description", "Meta: rank_math_focus_keyword"]
+
+
+def write_csv(o, path, update=False):
+    """update: فایل دوم، برای محصولی که از قبل در سایت هست. فقط متن دارد، چون ووکامرس خانهٔ خالی را هم می‌نویسد:
+    همان فایل کامل، قیمت محصول منتشرشده را پاک و خودش را پیش‌نویس می‌کند (روی ووکامرس ۱۱.۴.۱ آزموده شد)."""
+    t = T[o["lang"]]
+    ps = o["products"] if update else [p for p in o["products"] if not p.get("exists")]
+    if not ps: return
     na = max(len(p["attrs"]) for p in ps)
     head = ["Type", "SKU", "Name", "Published", "Visibility in catalog", "Short description", "Description", "In stock?", "Regular price", "Categories", "Tags", "Images"]
     for i in range(1, na + 1): head += [f"Attribute {i} name", f"Attribute {i} value(s)", f"Attribute {i} visible", f"Attribute {i} global"]
-    head += ["Meta: _yoast_wpseo_title", "Meta: _yoast_wpseo_metadesc", "Meta: _yoast_wpseo_focuskw", "Meta: rank_math_title", "Meta: rank_math_description", "Meta: rank_math_focus_keyword"]
+    head = ["SKU", "Name", "Short description", "Description"] + META if update else head + META
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, head); w.writeheader()
+        w = csv.DictWriter(f, head, extrasaction="ignore"); w.writeheader()
         for p in ps:
             r = dict.fromkeys(head, "")
-            r.update({"Type": "simple", "SKU": p["sku"], "Name": p["name"], "Published": "-1", "Visibility in catalog": "visible", "In stock?": "1",
+            r.update({"Type": "simple", "SKU": p["sku"], "Name": (o["label"] + ": " if update and o.get("label") else "") + p["name"], "Published": "-1", "Visibility in catalog": "visible", "In stock?": "1",
                       "Short description": "<ul>" + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + "</ul>", "Description": page_html(p, t),
                       "Categories": (o["label"] + " > " if o.get("label") else "") + p["cat"], "Tags": ", ".join(p["tags"])})
             for a, b in (("_yoast_wpseo_title", "seo_title"), ("rank_math_title", "seo_title"), ("_yoast_wpseo_metadesc", "meta"), ("rank_math_description", "meta"), ("_yoast_wpseo_focuskw", "kw"), ("rank_math_focus_keyword", "kw")):
@@ -191,10 +199,12 @@ def main(d, first=0):
     if bad:
         print("رد شد، چیزی ساخته نشد:\n- " + "\n- ".join(bad)); return 1
     out.mkdir(exist_ok=True)
+    for x in out.glob("*"):
+        if x.suffix in (".csv", ".pdf", ".xlsx") and (x.name != "approval.pdf" or first): x.unlink()
     if first:
         pdf(products_html({**o, "facts_table": None}, o["products"][:first]), out / "approval.pdf"); print("out/approval.pdf"); return 0
     if o.get("products"):
-        write_csv(o, out / "products.csv"); pdf(products_html(o, o["products"]), out / "products.pdf")
+        write_csv(o, out / "products.csv"); write_csv(o, out / "products-update.csv", True); pdf(products_html(o, o["products"]), out / "products.pdf")
         write_xlsx(o, out / "products.xlsx")
     if o.get("shop_title"):
         pdf(shop_html(o), out / "shop-content.pdf")

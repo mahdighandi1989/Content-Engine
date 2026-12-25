@@ -20,10 +20,11 @@ function main(dir) {
   const R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8')), t = T[R.lang], out = path.join(dir, 'out');
   const num = s => R.lang === 'fa' ? String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫') : String(s);
   fs.mkdirSync(out, { recursive: true });
-  const f = path.join(out, 'shots.json'), done = fs.existsSync(f);
-  let D;
-  if (done) D = JSON.parse(fs.readFileSync(f, 'utf8'));
-  else {                                                     // هنوز ساخته نشده: جمله‌های پشت هم با یک عکس = یک نما
+  const f = path.join(out, 'shots.json');
+  let D = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+  const now = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(dir, 'reel.json'))).digest('hex');
+  const done = !!D && (!D.src || D.src === now);              // متن پس از ساخت عوض شده باشد، دوباره نسخهٔ تأیید است
+  if (!done) {                                                     // هنوز ساخته نشده: جمله‌های پشت هم با یک عکس = یک نما
     let at = 0; const shots = [];
     R.lines.forEach(l => { const d = l.text.split(/\s+/).length / 2, last = shots[shots.length - 1];
       if (last && last.img === l.img) { last.t1 = at + d; last.text.push(l.text); } else shots.push({ img: l.img, t0: at, t1: at + d, text: [l.text] }); at += d; });
