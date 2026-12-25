@@ -1394,7 +1394,11 @@ function vbrShareHeal_() {
       } catch (eS) {}
     }
   }
-  if (n) { try { logLine_('پل: ' + n + ' صوتِ ردیفِ در انتظار بسته شده بود و دوباره باز شد.'); } catch (eL) {} }
+  if (n) {
+    try { logLine_('پل: ' + n + ' صوتِ ردیفِ در انتظار بسته شده بود و دوباره باز شد.'); } catch (eL) {}
+    /* ۲۲.۷: و همان لحظه رانر — وگرنه ردیفِ بازشده منتظرِ cronِ گیت‌هاب می‌مانَد. */
+    try { ghKick_(String(CFG.GH_VBR_WF || 'voice-bridge.yml'), 'صوتِ ردیفِ در انتظار دوباره باز شد: ' + n); } catch (eK) {}
+  }
   return n;
 }
 
@@ -2618,8 +2622,9 @@ function vbrCollectHourly() {
   try { vbrRedoStale_(null); } catch (eRs) {
     try { logLine_('دوباره‌سازیِ چیدنِ ناهم‌تراز ناموفق: ' + eRs.message); } catch (eRsb) {}
   }
+  var r = null;
   try {
-    var r = vbrIngest_(null);
+    r = vbrIngest_(null);
     /* سیاهه فقط وقتی چیزی شد — سطرِ «۰ برداشته شد» ساعتی یک بار، یعنی
        سیاهه‌ای که کسی نمی‌خوانَد (قاعدهٔ همین پرونده دربارهٔ هشدارِ
        بی‌موضوع). */
@@ -2629,11 +2634,16 @@ function vbrCollectHourly() {
                  (r.failed || []).length + ' نشد');
       } catch (eL) {}
     }
-    return r;
   } catch (e) {
+    r = null;
     try { logLine_('برداشتِ ساعتیِ پل ناموفق: ' + e.message); } catch (e2) {}
-    return null;
   }
+  /* ۲۲.۷: بازکردنِ صوتِ بسته‌شده تا این نسخه فقط ۰۲:۳۰ می‌دوید؛ ردیفی که ظهر گیر می‌کرد تا سحر می‌ماند. پس از برداشت، نه پیش از آن:
+     صوتِ ردیفی که همین حالا «رسید» شد بیهوده باز نمی‌شود. */
+  try { vbrShareHeal_(); } catch (eHl) {
+    try { logLine_('بازکردنِ اشتراکِ صفِ پل ناموفق: ' + eHl.message); } catch (eHlb) {}
+  }
+  return r;
 
   } finally { runExit_('vbrCollectHourly'); }
 }

@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 22.6
+ *  موتور محتوا و پادکست — نسخهٔ 22.7
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2433,7 +2433,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '22.6',
+  CODE_VERSION: '22.7',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -55527,7 +55527,11 @@ function ytRenderCollect_(budgetMs) {
     if (r.ok) {
       out.got++;
       ytRenderDone_(pend[i].show, pend[i].ep);
-      ytRenderShare_(pend[i], false);
+      /* ۲۲.۷: با `keep`، مثلِ جاروب (۱۸.۰). ۲۵ دسامبر ۱۱:۴۶ همین سطر صوتی را بست که پلِ صدا هنوز لازم داشت: رانر سرِ ۱۳۰ بود و ۱۱:۵۷
+         که به ۱۲۲ رسید «چیزی که رسید فایل نبود». پل کارش که تمام شد، خودش می‌بنددش (`vbrUnshare_`). */
+      var keepC = {};
+      try { keepC = ytShareKeep_(ytRenderRead_(), '') || {}; } catch (eKc) { keepC = {}; }
+      ytRenderShare_(pend[i], false, keepC);
       try { vmRenderSeen_(pend[i].key, rec); } catch (eVs) {}   // ۱۸.۱: عددِ لحظه‌ها از رانر (۲۷ ← ۳۷، پس در try)
       logLine_('ویدئوی «' + pend[i].key + '» رسید و در پوشهٔ قسمت نشست.');
     } else {
@@ -83568,7 +83572,11 @@ function vbrShareHeal_() {
       } catch (eS) {}
     }
   }
-  if (n) { try { logLine_('پل: ' + n + ' صوتِ ردیفِ در انتظار بسته شده بود و دوباره باز شد.'); } catch (eL) {} }
+  if (n) {
+    try { logLine_('پل: ' + n + ' صوتِ ردیفِ در انتظار بسته شده بود و دوباره باز شد.'); } catch (eL) {}
+    /* ۲۲.۷: و همان لحظه رانر — وگرنه ردیفِ بازشده منتظرِ cronِ گیت‌هاب می‌مانَد. */
+    try { ghKick_(String(CFG.GH_VBR_WF || 'voice-bridge.yml'), 'صوتِ ردیفِ در انتظار دوباره باز شد: ' + n); } catch (eK) {}
+  }
   return n;
 }
 
@@ -84792,8 +84800,9 @@ function vbrCollectHourly() {
   try { vbrRedoStale_(null); } catch (eRs) {
     try { logLine_('دوباره‌سازیِ چیدنِ ناهم‌تراز ناموفق: ' + eRs.message); } catch (eRsb) {}
   }
+  var r = null;
   try {
-    var r = vbrIngest_(null);
+    r = vbrIngest_(null);
     /* سیاهه فقط وقتی چیزی شد — سطرِ «۰ برداشته شد» ساعتی یک بار، یعنی
        سیاهه‌ای که کسی نمی‌خوانَد (قاعدهٔ همین پرونده دربارهٔ هشدارِ
        بی‌موضوع). */
@@ -84803,11 +84812,16 @@ function vbrCollectHourly() {
                  (r.failed || []).length + ' نشد');
       } catch (eL) {}
     }
-    return r;
   } catch (e) {
+    r = null;
     try { logLine_('برداشتِ ساعتیِ پل ناموفق: ' + e.message); } catch (e2) {}
-    return null;
   }
+  /* ۲۲.۷: بازکردنِ صوتِ بسته‌شده تا این نسخه فقط ۰۲:۳۰ می‌دوید؛ ردیفی که ظهر گیر می‌کرد تا سحر می‌ماند. پس از برداشت، نه پیش از آن:
+     صوتِ ردیفی که همین حالا «رسید» شد بیهوده باز نمی‌شود. */
+  try { vbrShareHeal_(); } catch (eHl) {
+    try { logLine_('بازکردنِ اشتراکِ صفِ پل ناموفق: ' + eHl.message); } catch (eHlb) {}
+  }
+  return r;
 
   } finally { runExit_('vbrCollectHourly'); }
 }

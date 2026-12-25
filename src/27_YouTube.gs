@@ -2270,7 +2270,11 @@ function ytRenderCollect_(budgetMs) {
     if (r.ok) {
       out.got++;
       ytRenderDone_(pend[i].show, pend[i].ep);
-      ytRenderShare_(pend[i], false);
+      /* ۲۲.۷: با `keep`، مثلِ جاروب (۱۸.۰). ۲۵ دسامبر ۱۱:۴۶ همین سطر صوتی را بست که پلِ صدا هنوز لازم داشت: رانر سرِ ۱۳۰ بود و ۱۱:۵۷
+         که به ۱۲۲ رسید «چیزی که رسید فایل نبود». پل کارش که تمام شد، خودش می‌بنددش (`vbrUnshare_`). */
+      var keepC = {};
+      try { keepC = ytShareKeep_(ytRenderRead_(), '') || {}; } catch (eKc) { keepC = {}; }
+      ytRenderShare_(pend[i], false, keepC);
       try { vmRenderSeen_(pend[i].key, rec); } catch (eVs) {}   // ۱۸.۱: عددِ لحظه‌ها از رانر (۲۷ ← ۳۷، پس در try)
       logLine_('ویدئوی «' + pend[i].key + '» رسید و در پوشهٔ قسمت نشست.');
     } else {
