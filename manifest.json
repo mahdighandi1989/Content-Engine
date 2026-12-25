@@ -1,14 +1,14 @@
 {
-  "version": "22.8",
+  "version": "22.9",
   "codeFile": "engine.gs",
-  "sha256": "71f6dbe9ccd80b11b195b38947d3530522cb504c57d3d7ede5638c046c60e670",
-  "releasedAt": "2026-12-25T09:02:00Z",
-  "summary": "عمومی‌کردنِ ویدئو دیگر پخش در سایت‌های دیگر را نمی‌بندد و بازنویسیِ عنوان زبانِ صدا را انگلیسی نمی‌کند (یوتیوب هرچه در به‌روزرسانی نیاید را برمی‌گرداند).",
+  "sha256": "d3d048b18cf82be1301fa60d1f3e4bae44ea37ae8eaf18ea03829875dccaf205",
+  "releasedAt": "2026-12-25T10:48:36Z",
+  "summary": "به تصمیمِ صاحبِ برنامه: پخش در سایت‌های دیگر (embed) برای ۳۱۱ ویدئوی عمومیِ پیشین دسته‌ای باز می‌شود (دو روزِ سهمیه، بی دست به خصوصی‌ها)؛ قسمتِ ۱۳۰ همین‌طور می‌ماند.",
   "fixes": [
-    "src/27_YouTube.gs ytStatusBody_: بدنهٔ کاملِ status (embeddable و publicStatsViewable) در هر ده به‌روزرسانی",
-    "src/27_YouTube.gs ytRedoOne_: defaultAudioLanguage",
-    "src/38_Instagram.gs igShortPub_ و دو خصوصی‌کردن: همان بدنه",
-    "tests/run_v228_test.js، run_instagram_test.js ۴-ب.۲-ب"
+    "src/27_YouTube.gs ytEmbedTick_ و docs/yt-embed.json: بازکردنِ دسته‌ایِ embed، شمارش در _STATUS.youtube.embedOpen",
+    "src/27_YouTube.gs ytStatusBody_(…, live): به‌روزرسانیِ فقط embed، بی privacyStatus",
+    "src/27_YouTube.gs ytReplaceList_ و CFG.YT_KEEP: special:130 از هیچ راهی به جایگزینی نمی‌رود",
+    "tests/run_v229_test.js"
   ],
   "sourceReportIds": [],
   "answers": {

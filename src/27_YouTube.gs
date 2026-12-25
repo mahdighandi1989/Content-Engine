@@ -38,7 +38,10 @@ function ytOn_() { return CFG.YT_ENABLED !== false && !!ytSvc_(); }
  * موتور فقط `privacyStatus` می‌فرستاد، پس هر ویدئویی که عمومی کرد پخشش در سایت‌های دیگر بسته شد: ۲۵ دسامبر، از ۵۳۴ ویدئوی
  * عمومیِ کانال همهٔ ۳۱۱ تای موتور بسته بودند و همهٔ ۲۲۳ تای خودِ صاحبِ کانال باز. یک تعریف برای همهٔ درها؛ `run_v228_test.js` §۴
  * هر به‌روزرسانیِ `status`ِ دست‌نوشته را رد می‌کند. */
-function ytStatusBody_(privacy) {
+function ytStatusBody_(privacy, live) {
+  /* ۲۲.۹ — `live` یعنی فقط embedِ ویدئوی موجود باز شود. `privacyStatus` و «برای کودکان» عمداً نیستند: مستند می‌گوید نفرستادنشان
+     همان را نگه می‌دارد؛ مجوز و آمار که نفرستادنشان برشان می‌گرداند، همان‌طور که هستند پس می‌روند. */
+  if (live) return { embeddable: true, publicStatsViewable: live.publicStatsViewable !== false, license: String(live.license || 'youtube') };
   return { privacyStatus: privacy, selfDeclaredMadeForKids: false, embeddable: true, publicStatsViewable: true };
 }
 
@@ -11520,6 +11523,8 @@ function ytReplaceList_() {
   /* جایگزینی‌های خودکار (۸.۶۳) — فایلِ گیت‌هاب بر آن‌ها مقدم است. */
   var auto = ytSceneRepairList_();
   for (var ak in auto) if (Object.prototype.hasOwnProperty.call(auto, ak) && !out[ak]) out[ak] = auto[ak];
+  /* ۲۲.۹: «همین‌طور بماند» آخرین حرف است — نه فایلِ گیت‌هاب از رویش رد می‌شود، نه ترمیمِ خودکار. */
+  Object.keys(CFG.YT_KEEP || {}).forEach(function (kk) { delete out[kk]; });
   YT_REPLACE_ = out;
   return out;
 }
@@ -12190,6 +12195,270 @@ function ytReplaceStatus_() {
   return out;
 }
 
+/* ─────────────────── ۱۰-ث) بازکردنِ embed برای ویدئوهای پیشین (۲۲.۹) ───────────────────
+ *
+ * تا ۲۲.۷ هر ویدئویی که موتور عمومی کرد پخشش در سایت‌های دیگر (embed) بسته شد؛ ۲۲.۸ راه را برای تازه‌ها درست کرد و صاحبِ
+ * برنامه همان روز گفت ۳۱۱ ویدئوی پیشین هم «دسته‌ای از راه خود موتور» باز شوند. مرزها در کدند:
+ *   ۱) فقط شناسه‌های `docs/yt-embed.json`. ویدئوهای تازه و ویدئوهای خودِ صاحبِ کانال در آن نیستند.
+ *   ۲) هر دسته درست پیش از کار زنده خوانده می‌شود و فقط «عمومی و بسته» می‌رود. خصوصی و فهرست‌نشده دست نمی‌خورد.
+ *   ۳) درخواست `privacyStatus` ندارد (`ytStatusBody_` با `live`)، پس این کار ویدئویی را عمومی یا خصوصی نمی‌کند.
+ *   ۴) نخستین ویدئو تنها می‌رود و همهٔ وضعیتش پس از کار دوباره خوانده می‌شود؛ چیزی جز embed عوض شده باشد، کار می‌ایستد.
+ *   ۵) سهمیه شمارندهٔ خودش را دارد (`q.embed`): ۳۱۱ × ۵۰ واحد در شمارندهٔ اصلی، انتشارِ همان روز را می‌بست. پس دو روزِ یوتیوب.
+ * «تمام شد» فقط پس از خواندنِ دوباره از یوتیوب نوشته می‌شود. از آن پس روزی یک بار کلِ کانال **شمرده** می‌شود؛ ویدئویی که بعداً
+ * بسته شود تصمیمِ صاحبِ کانال است و دوباره باز نمی‌شود. */
+var YT_EMBED_IDS_ = null;
+function ytEmbedList_() {
+  if (YT_EMBED_IDS_) return YT_EMBED_IDS_;
+  var res = UrlFetchApp.fetch(githubRawUrl_(CFG.YT_EMBED_FILE || 'docs/yt-embed.json'), { muteHttpExceptions: true, followRedirects: true });
+  if (res.getResponseCode() !== 200) throw new Error('فهرست از گیت‌هاب نیامد (' + res.getResponseCode() + ')');
+  var j = JSON.parse(res.getContentText()) || {}, seen = {}, out = [];
+  [].concat(j.episodes || [], j.shorts || []).forEach(function (v) {
+    v = String(v || '').trim();
+    if (/^[\w-]{11}$/.test(v) && !seen[v]) { seen[v] = 1; out.push(v); }
+  });
+  if (!out.length) throw new Error('فهرستِ گیت‌هاب تهی است');
+  YT_EMBED_IDS_ = out;
+  return out;
+}
+function ytEmbedState_() {
+  try { var j = JSON.parse(props_().getProperty(PK.YT_EMBED) || '{}'); return (j && typeof j === 'object') ? j : {}; }
+  catch (e) { return {}; }
+}
+function ytEmbedSave_(s) {
+  var j = JSON.stringify(s);
+  if (j.length > 4000) {                                  // سقفِ هر خانهٔ Properties ۹ کیلوبایت است؛ شمارها می‌مانند، علتِ تک‌تک نه
+    Object.keys(s.fail || {}).forEach(function (v, i) { if (i > 9) s.fail[v].why = ''; });
+    j = JSON.stringify(s);
+  }
+  try { props_().setProperty(PK.YT_EMBED, j); return true; }
+  catch (e) { logLine_('یوتیوب: دفترِ embed ذخیره نشد — ' + e.message); return false; }
+}
+
+/** واحدهایی که این کار امروز هنوز می‌تواند خرج کند. دفتر هر آپلود را ۱۶۰۰ واحد می‌نویسد ولی آپلود سطلِ جدا دارد؛ آن سهم کم می‌شود. */
+function ytEmbedRoom_() {
+  var q = ytQuota_();
+  if (q.embedOff) return 0;
+  var used = Math.max(0, (Number(q.units) || 0) - (Number(q.uploads) || 0) * YT_COST.videosInsert) + (Number(q.embed) || 0);
+  return Math.max(0, (Number(CFG.YT_EMBED_UNITS) || 8500) - used);
+}
+/** پیش از خرج برمی‌دارد، از شمارندهٔ خودش. */
+function ytEmbedTake_(units) {
+  if (ytEmbedRoom_() < units) return false;
+  var q = ytQuota_();
+  q.embed = (Number(q.embed) || 0) + units;
+  ytQuotaSave_(q);
+  return true;
+}
+/** وضعِ زندهٔ چند ویدئو (هر ۵۰ تا یک واحد) ⇒ {شناسه: status}. `null` یعنی سهمیه نماند. */
+function ytEmbedRead_(yt, ids) {
+  var m = {};
+  for (var i = 0; i < ids.length; i += 50) {
+    if (!ytEmbedTake_(YT_COST.videosList)) return null;
+    var vl = yt.Videos.list('status', { id: ids.slice(i, i + 50).join(','), maxResults: 50 });
+    ((vl && vl.items) || []).forEach(function (x) { if (x && x.id) m[String(x.id)] = x.status || {}; });
+  }
+  return m;
+}
+/** شمارها از آخرین خواندن. ⇒ شناسه‌هایی که هنوز باید باز شوند. «باز» فقط `true` است؛ نامعلوم باز شمرده نمی‌شود. */
+function ytEmbedTally_(s, ids, live) {
+  var max = Math.max(1, Number(CFG.YT_EMBED_TRY_MAX) || 3), todo = [];
+  s.open = 0; s.closed = 0; s.other = 0; s.gone = 0;
+  ids.forEach(function (v) {
+    var x = live[v];
+    if (!x) { s.gone++; return; }
+    if (x.privacyStatus !== 'public') { s.other++; return; }
+    if (x.embeddable === true) { s.open++; delete s.fail[v]; return; }
+    s.closed++;
+    if ((Number((s.fail[v] || {}).n) || 0) < max) todo.push(v);
+  });
+  return todo;
+}
+function ytEmbedFail_(s, v, why, final) {
+  var f = s.fail[v] || { n: 0 };
+  f.n = final ? 99 : (Number(f.n) || 0) + 1; f.why = String(why || '').replace(/<[^>]+>/g, '').slice(0, 90);
+  s.fail[v] = f;
+}
+
+/** یوتیوب گاهی فهرستِ خالی یا ناقص می‌دهد؛ «نیامد» با «پاک شده» یکی شمرده می‌شود، پس بیش از یک‌دهم یعنی این خواندن معتبر نیست. */
+function ytEmbedMiss_(s, n) {
+  return s.gone > Math.max(3, n / 10) ? 'یوتیوب وضعِ ' + s.gone + ' از ' + n + ' ویدئو را برنگرداند؛ دورِ بعد دوباره' : '';
+}
+
+/** یک دورِ بازکردن. ⇒ true وقتی همه تمام شد و دوباره از یوتیوب خوانده شد. */
+function ytEmbedRun_(yt, s, out, left) {
+  var per = YT_COST.videosUpdate, keep = 40;              // ۴۰ واحد برای خواندنِ پایانی و شمارشِ کلِ کانال
+  var full = 'سهمِ امروز از سهمیهٔ یوتیوب پر شد؛ پس از ریستِ ۱۲:۰۰ِ دبی ادامه می‌یابد';
+  if (ytEmbedRoom_() < keep + per + 10) { s.why = ytQuota_().embedOff || full; return false; }
+  var ids = ytEmbedList_(), live = ytEmbedRead_(yt, ids);
+  if (!live) { s.why = full; return false; }
+  s.from = s.from || nowStr_(); s.n = ids.length; s.fail = s.fail || {}; s.why = '';
+  var todo = ytEmbedTally_(s, ids, live), had = todo.length, bad = 0, size = Math.max(1, Number(CFG.YT_EMBED_CHUNK) || 10);
+  while (todo.length && !s.stop && !s.why) {
+    if (left() < 15000) { s.why = 'وقتِ این دور تمام شد؛ چند دقیقهٔ دیگر ادامه می‌یابد'; out.more = true; break; }
+    var n = Math.min(s.canary ? size : 1, todo.length, Math.floor((ytEmbedRoom_() - keep - 2) / per));
+    if (n < 1) { s.why = full; break; }
+    var part = s.canary ? todo.splice(0, n) : todo.splice(-1), now = ytEmbedRead_(yt, part);      // نمونهٔ اول: قدیمی‌ترین شورتز، نه تازه‌ترین قسمت
+    if (!now) { s.why = full; break; }
+    part.forEach(function (v) { live[v] = now[v]; });
+    part = part.filter(function (v) {
+      var x = now[v];
+      if (!x || x.privacyStatus !== 'public' || x.embeddable === true) return false;      // همین دقیقه عوض شد
+      if (x.embeddable !== false) { ytEmbedFail_(s, v, 'یوتیوب وضعِ embed را نگفت'); return false; }
+      YT_PRIV_SEEN_[v] = 'public';
+      if (ytHandsOff_(v, 'بازکردنِ embed')) { ytEmbedFail_(s, v, 'در فهرستِ خصوصیِ صاحبِ کانال است', true); return false; }
+      return true;
+    });
+    if (!part.length) continue;
+    if (!ytEmbedTake_(part.length * per)) { s.why = full; break; }
+    var sent = [];
+    for (var i = 0; i < part.length; i++) {
+      try {
+        var r = yt.Videos.update({ id: part[i], status: ytStatusBody_('', now[part[i]]) }, 'status');
+        sent.push({ v: part[i], r: (r && r.status) || {} }); bad = 0;
+      } catch (e) {
+        var m = String((e && e.message) || e);
+        if (/per minute|rateLimit|too many requests|\b429\b/i.test(m)) { s.why = 'یوتیوب گفت آهسته‌تر؛ چند دقیقهٔ دیگر ادامه می‌یابد'; out.more = true; break; }
+        if (/quota|dailyLimit/i.test(m)) {
+          var q = ytQuota_(); q.embedOff = 'یوتیوب خودش گفت سهمیهٔ امروز پر است (۴۰۳)؛ پس از ریستِ ۱۲:۰۰ِ دبی ادامه می‌یابد'; ytQuotaSave_(q);
+          s.why = q.embedOff; break;
+        }
+        ytEmbedFail_(s, part[i], m);
+        if (++bad >= 3) { s.why = 'سه خطای پیاپی: ' + m.replace(/<[^>]+>/g, '').slice(0, 120); break; }
+      }
+    }
+    if (sent.length) {
+      if (!s.canary) Utilities.sleep(1500);
+      var after = ytEmbedRead_(yt, sent.map(function (x) { return x.v; })) || {};
+      sent.forEach(function (x) {
+        var b = now[x.v], a = after[x.v] || x.r;
+        ['privacyStatus', 'license', 'publicStatsViewable', 'madeForKids', 'selfDeclaredMadeForKids'].forEach(function (k) {
+          [a, x.r].forEach(function (z) {
+            if (!s.stop && z[k] !== undefined && b[k] !== undefined && String(z[k]) !== String(b[k])) {
+              s.stop = 'ویدئوی ' + x.v + ': جز embed، «' + k + '» هم از ' + b[k] + ' به ' + z[k] + ' عوض شد';
+            }
+          });
+        });
+        live[x.v] = a;
+        if (a.embeddable !== true && x.r.embeddable !== true) { ytEmbedFail_(s, x.v, 'پس از به‌روزرسانی هنوز بسته دیده شد'); return; }
+        live[x.v] = { privacyStatus: a.privacyStatus, embeddable: true };
+        out.opened++;
+        if (!s.canary && !s.stop) {
+          s.canary = { id: x.v, at: nowStr_() };
+          logLine_('یوتیوب: embed — نمونهٔ اول ' + x.v + '؛ پیش: ' + JSON.stringify(b) + ' · پس: ' + JSON.stringify(a));
+        }
+      });
+    }
+    ytEmbedTally_(s, ids, live); s.at = nowStr_();
+    ytEmbedSave_(s);                                      // هر دسته ثبت می‌شود؛ اجرای کشته‌شده شمار را با خودش نمی‌برد
+  }
+  s.at = nowStr_();
+  out.left = ytEmbedTally_(s, ids, live).length;
+  if (s.stop) {
+    logSelfFinding_(getHub_(), { priority: 'جدی', category: 'یوتیوب', key: 'yt-embed-stop', title: 'بازکردنِ embed ایستاد: ' + s.stop,
+      detail: 'ytEmbedTick_ پس از ' + out.opened + ' ویدئو در این دور ایستاد. انتظار این بود که فقط embed عوض شود. ' +
+              'https://www.youtube.com/watch?v=' + String(s.stop).replace(/^ویدئوی ([\w-]+).*$/, '$1'),
+      instruction: '', owner: ROWNER_CODE });
+    return false;
+  }
+  if (out.left || s.why) return false;
+  if (had) {                                              // «تمام شد» از خواندنِ تازه، نه از شمارشِ خودمان
+    live = ytEmbedRead_(yt, ids);
+    if (!live) { s.why = full; return false; }
+    out.left = ytEmbedTally_(s, ids, live).length;
+    if (out.left) { s.why = out.left + ' ویدئو در خواندنِ دوباره هنوز بسته بود'; out.more = true; return false; }
+  }
+  s.why = ytEmbedMiss_(s, ids.length);
+  if (s.why) return false;
+  s.doneAt = nowStr_();
+  return true;
+}
+
+/** کلِ کانال: چند ویدئوی عمومی باز است و چند تا بسته — از فهرستِ آپلودها، ~۲۷ واحد. فقط شمارش. */
+function ytEmbedCount_(yt) {
+  var ch = ytChannelInfo_(), rp = ch && ch.info && ch.info.contentDetails && ch.info.contentDetails.relatedPlaylists;
+  if (!rp || !rp.uploads) throw new Error((ch && ch.why) || 'فهرستِ آپلودهای کانال خوانده نشد');
+  var ids = [], seen = {}, tok = '', guard = 0;
+  do {
+    if (!ytEmbedTake_(YT_COST.itemsList)) return null;
+    var pr = yt.PlaylistItems.list('contentDetails', tok ? { playlistId: rp.uploads, maxResults: 50, pageToken: tok } : { playlistId: rp.uploads, maxResults: 50 });
+    ((pr && pr.items) || []).forEach(function (x) {
+      var v = String((x && x.contentDetails && x.contentDetails.videoId) || '');
+      if (v && !seen[v]) { seen[v] = 1; ids.push(v); }
+    });
+    tok = (pr && pr.nextPageToken) || '';
+  } while (tok && ++guard < 60);
+  var m = ytEmbedRead_(yt, ids);
+  if (!m) return null;
+  if (Object.keys(m).length < ids.length * 0.9) throw new Error('یوتیوب وضعِ ' + (ids.length - Object.keys(m).length) + ' از ' + ids.length + ' ویدئو را برنگرداند');
+  var c = { at: nowStr_(), pub: 0, open: 0, closed: 0, ids: [] };
+  ids.forEach(function (v) {
+    var x = m[v];
+    if (!x || x.privacyStatus !== 'public') return;
+    c.pub++;
+    if (x.embeddable === true) c.open++;
+    else { c.closed++; if (c.ids.length < 10) c.ids.push(v); }
+  });
+  return c;
+}
+
+/** گامِ `ytTick_`. ⇒ {opened, left, more, why}؛ `more` یعنی چند دقیقهٔ دیگر هم کاری هست. */
+function ytEmbedTick_(budgetMs) {
+  var out = { opened: 0, left: 0, more: false, why: '' };
+  if (CFG.YT_EMBED_OPEN === false) { out.why = 'خاموش'; return out; }
+  var yt = ytSvc_();
+  if (!yt || !yt.Videos || typeof yt.Videos.update !== 'function') { out.why = 'یوتیوب در دسترس نیست'; return out; }
+  var t0 = new Date().getTime(), budget = Math.max(10000, Number(budgetMs) || 60000);
+  var left = function () { return budget - (new Date().getTime() - t0); };
+  var s = ytEmbedState_(), was = JSON.stringify(s), day = String(ytQuota_().day), fin = false, why0 = String(s.why || '');
+  var batch = !s.doneAt && !s.stop;
+  if (batch) {
+    try { fin = ytEmbedRun_(yt, s, out, left); }
+    catch (e) { s.why = 'این دور نشد: ' + String((e && e.message) || e).replace(/<[^>]+>/g, '').slice(0, 140); }
+    out.why = s.why || s.stop || '';
+  }
+  /* شمارشِ کلِ کانال: پایانِ دوری که چیزی باز کرد و ادامه ندارد، و پس از آن روزی یک بار. */
+  if (!out.more && (out.opened || fin || !s.chan || s.chan.day !== day) && left() > 8000 && ytEmbedRoom_() >= 35) {
+    try { var c = ytEmbedCount_(yt); if (c) { c.day = day; s.chan = c; } }
+    catch (eC) { logLine_('یوتیوب: شمارشِ embedِ کلِ کانال نشد — ' + String((eC && eC.message) || eC).slice(0, 120)); }
+  }
+  if (JSON.stringify(s) !== was) ytEmbedSave_(s);
+  if (batch && (out.opened || fin || out.why !== why0)) {
+    logLine_('یوتیوب: embedِ ویدئوهای پیشین — ' + out.opened + ' باز شد؛ ' + (Number(s.open) || 0) + ' از ' + (Number(s.n) || 0) + ' باز، ' +
+             (Number(s.closed) || 0) + ' بسته' + (out.why ? ' — ' + out.why : '') + '.');
+  }
+  if (fin) { try { mailQueue_('yt-embed', 'یوتیوب — پخش در سایت‌های دیگر باز شد', ytEmbedStatus_(s).line); } catch (eM) {} }
+  return out;
+}
+
+/** `_STATUS.youtube.embedOpen` و خطِ ایمیل — از Properties، بی خواندنِ یوتیوب. */
+function ytEmbedStatus_(sIn) {
+  if (CFG.YT_EMBED_OPEN === false) return null;
+  var s = sIn || ytEmbedState_(), f = function (x) { return faDigitsOut_(String(Number(x) || 0)); };
+  var max = Math.max(1, Number(CFG.YT_EMBED_TRY_MAX) || 3), fl = s.fail || {};
+  var dead = Object.keys(fl).filter(function (v) { return (Number(fl[v].n) || 0) >= max; });
+  var deadL = dead.slice(0, 3).map(function (v) { return v + ' (' + fl[v].why + ')'; }).join('، ');
+  var out = { at: s.at || '', n: Number(s.n) || 0, open: Number(s.open) || 0, closed: Number(s.closed) || 0,
+              notPublic: (Number(s.other) || 0) + (Number(s.gone) || 0), from: s.from || '', doneAt: s.doneAt || '', stop: s.stop || '', why: s.why || '',
+              failed: dead.slice(0, 10).map(function (v) { return { id: v, why: fl[v].why }; }), canary: s.canary || null, channel: s.chan || null, line: '', problem: '' };
+  var L;
+  if (s.stop) L = 'ایستاد — ' + s.stop;
+  else if (!s.n) L = 'هنوز شروع نشده' + (s.why ? ' — ' + s.why : '؛ دورِ بعدیِ یوتیوب');
+  else if (s.doneAt) L = f(s.open) + ' از ' + f(s.n) + ' ویدئوی پیشین باز است (تمام: ' + s.doneAt + ')' + (dead.length ? '؛ ' + f(dead.length) + ' باز نشد: ' + deadL : '');
+  else L = f(s.open) + ' از ' + f(s.n) + ' ویدئوی پیشین باز است، ' + f(s.closed) + ' مانده' + (s.why ? ' — ' + s.why : '');
+  if (s.n && out.notPublic) L += '؛ ' + f(out.notPublic) + ' دیگر عمومی نیست و دست نخورد';
+  if (s.chan) {
+    L += '. کلِ کانال: ' + f(s.chan.pub) + ' ویدئوی عمومی، ' + f(s.chan.open) + ' باز و ' + f(s.chan.closed) + ' بسته' +
+         (s.doneAt && s.chan.closed ? ' [' + (s.chan.ids || []).slice(0, 5).join('، ') + ']' : '') + ' (شمارشِ ' + s.chan.at + ')';
+  }
+  out.line = '🔓 پخش در سایت‌های دیگر (embed): ' + L + '.';
+  if (s.stop) out.problem = 'بازکردنِ embedِ ویدئوهای پیشین ایستاد: ' + s.stop;
+  else if (s.doneAt && dead.length) out.problem = 'embedِ ' + f(dead.length) + ' ویدئو باز نشد: ' + deadL;
+  else if (!s.doneAt && s.from && new Date().getTime() - parseWhen_(s.from) > 4 * 86400000) {
+    out.problem = 'بازکردنِ embed از ' + s.from + ' تمام نشده: ' + f(s.closed) + ' مانده' + (s.why ? ' — ' + s.why : '');
+  }
+  return out;
+}
+
 /* ─────────────────── ۱۱) همگام‌سازیِ پلی‌لیست‌ها با رجیستری ───────────────────
  *
  * «هر چیز شماره‌گذاری کردم و یا حتی تغییرش دادم، اینجا هم تو پلی‌لیست اثر
@@ -12690,6 +12959,11 @@ function ytTick_(budgetMs) {
     try { ytTitleSweep_(Math.min(60000, left() - 25000)); }
     catch (eTs) { out.why += (out.why ? ' · ' : '') + 'شمارهٔ عنوان‌ها: ' + String(eTs.message).slice(0, 60); }
   }
+  /* ۲۲.۹: embedِ ویدئوهای پیشین — پس از انتشار و پلی‌لیست‌ها. تمام که شد، روزی یک شمارش (~۲۷ واحد). */
+  if (left() > 45000) {
+    try { if (ytEmbedTick_(left() - 25000).more) out.soon = true; }
+    catch (eEm) { out.why += (out.why ? ' · ' : '') + 'embed: ' + String(eEm.message).slice(0, 60); }
+  }
   /* ══ درِ دومِ ویدئوهای گیرکرده (۸.۵۴) ══
      `ytRedoStuckNightly_` فقط در کارِ شبانه بود، پشتِ `ytLeft()`؛ و کارِ شبانه از
      ۳ اکتبر هر شب پیش از بلوکِ یوتیوب مرد. پس سه ویدئوی قدیمی (`variety:20`،
@@ -13005,6 +13279,8 @@ function ytStatus_() {
   try { out.titleFix = ytTitleSweepStatus_(); } catch (e7b) { out.titleFix = null; }
   try { out.claims = ytClaimWatchLine_(); } catch (e7c) { out.claims = null; }   // ۱۴.۱
   try { out.replace = ytReplaceStatus_(); } catch (e8) { out.replace = null; }
+  try { out.embedOpen = ytEmbedStatus_(); } catch (e8b) { out.embedOpen = null; }   // ۲۲.۹
+  out.keep = Object.keys(CFG.YT_KEEP || {}).map(function (k) { return { key: k, why: String(CFG.YT_KEEP[k]) }; });   // ۲۲.۹: «همین‌طور بماند»
   try { out.kick = ghKickStatus_(); } catch (e9) { out.kick = null; }
   out.line = ytLine_(out);
   return out;
@@ -13078,6 +13354,11 @@ function ytHealth_(problems, notes) {
   if (st.replace && st.replace.line) {
     notes.push(st.replace.line);
     if (st.replace.problem) problems.push(st.replace.problem);
+  }
+  /* ۲۲.۹: تا یک هفته پس از پایان در ایمیل؛ سپس فقط در `_STATUS.youtube.embedOpen`. */
+  if (st.embedOpen && (!st.embedOpen.doneAt || new Date().getTime() - parseWhen_(st.embedOpen.doneAt) < 7 * 86400000)) {
+    notes.push(st.embedOpen.line);
+    if (st.embedOpen.problem) problems.push(st.embedOpen.problem);
   }
   /* راه‌اندازِ رندر (۸.۵۸): هر روز یک جمله، حتی بی توکن — سکوت این‌جا یعنی او
      نمی‌فهمد ویدئو منتظرِ زمان‌بندیِ گیت‌هاب است. */
