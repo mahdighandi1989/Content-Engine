@@ -33,7 +33,7 @@ All three are written in a classic Naskh script with every vowel mark. The Engli
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A border of eight-pointed stars runs round each page, in lapis blue, turquoise and aubergine, with warm white behind the text.
+A border of eight-pointed stars runs round each page, in lapis blue, teal and aubergine, with warm white behind the text.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.
@@ -56,7 +56,7 @@ SOURCES
 Arabic text: Tanzil Project, tanzil.net, Uthmani text 1.1, CC BY 3.0. English: Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print them for your home or as a gift, as often as you like. Please do not resell or share the files.
@@ -68,7 +68,7 @@ Part of the Girih & Kufic Collection: prints that share one frame, one caption l
 
 | # | فایل | متنِ جایگزین (Alt text) |
 |---|---|---|
-| ۱ | `1-framed.jpg` | Three oak frames on a light wall: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders. |
+| ۱ | `1-framed.jpg` | Three oak frames in a row above an oak sideboard: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders. |
 | ۲ | `2-meanings.jpg` | The three prints side by side with their names and meanings: Ayat al-Kursi, Surah al-Ikhlas, Surah ash-Sharh. |
 | ۳ | `3-ratios.jpg` | The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in. |
 | ۴ | `4-details.jpg` | One line from each print, enlarged: Arabic script with every vowel and pause mark, in blue, teal and deep purple. |

@@ -32,7 +32,7 @@ The English is Pickthall’s translation of 1930, with its older wording (“beg
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A border of eight-pointed stars runs round all four sides. Turquoise, sand and saffron, with warm white behind the text.
+A border of eight-pointed stars runs round all four sides. Teal, sand and saffron, with warm white behind the text.
 
 WHAT YOU DOWNLOAD
 One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.
@@ -55,7 +55,7 @@ SOURCES
 Arabic text: Tanzil Project, tanzil.net, Uthmani text 1.1, CC BY 3.0. English: Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print it for your home or as a gift, as often as you like. Please do not resell or share the files.
