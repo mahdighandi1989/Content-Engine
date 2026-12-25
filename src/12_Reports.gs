@@ -338,7 +338,7 @@ function reportRow_(rep, f, idx, fp) {
   }
   var id = rid + '#' + (idx + 1);
   return [id, String(rep.at || nowStr_()), nowStr_(),
-          String(f.priority || 'متوسط'), String(f.category || 'عمومی'),
+          String(f.priority || 'متوسط'), reportCat_(f, owner === ROWNER_CODE),
           String(f.title || '').slice(0, 300), String(f.detail || '').slice(0, 2000),
           String(f.instruction || '').slice(0, 1500), owner, status, done, doneAt,
           rep.episode || '', 1, String(rep.at || nowStr_()), fp, ''];
@@ -567,6 +567,7 @@ function touchExisting_(sh, prev, rep, f) {
   if (f.detail) prev.vals[RC.DETAIL - 1] = String(f.detail).slice(0, 2000);
   if (f.instruction) prev.vals[RC.INSTR - 1] = String(f.instruction).slice(0, 1500);
   if (f.priority) prev.vals[RC.PRI - 1] = String(f.priority);
+  if (f.to) prev.vals[RC.CAT - 1] = reportCat_({ category: prev.vals[RC.CAT - 1], to: f.to }, isCode);   // ۲۳.۵
 
   /* ══ یافتهٔ «جدی»ِ مالِ موتور که تکرار می‌شود، خودبه‌خود حل نمی‌شود ══
    *
@@ -856,16 +857,48 @@ function checkCodeUpdate_(hub) {
  * ۱۱۹ «از همه جا» در درس‌نامهٔ ۱۲۵ تزریق و بسته شد و نویسندهٔ «از همه جا» هرگز ندیدش؛ و برعکس، «مثالِ تازه جزوِ درس
  * نیست» به‌عنوانِ قاعدهٔ سخت به نویسندهٔ «از همه جا» می‌رفت. صاحبِ ایراد از کلیدِ خودِ یافته معلوم است.
  */
-function orderShow_(fp) {
+/* ══ «قاعدهٔ سخت» فقط برای کارِ خودِ نویسنده (۲۳.۵) ══
+ * تا ۲۳.۴ هر ردیفی که مسئولش «کد» نبود به نویسندهٔ قسمت می‌رسید. ۲۵ دسامبر از دوازده «قاعدهٔ سخت»ِ قسمتِ فردا ده تا این‌ها
+ * بودند: «منوی «بازبینیِ بانک» یک بار اجرا شود»، «در Studio بخش Copyright وارسی شود»، «ستونِ Episode_Seq همان تب را ببین».
+ * دو زیان داشت: مهم‌ترین بندِ پرامپت پر از کاری بود که نویسنده نمی‌تواند بکند، و با انتشارِ قسمت همان ردیف «اعمال شد»
+ * می‌خورد — کاری که هیچ‌کس نکرده بود (۲۵۷ ردیف در ۱۶۵ دسته) — و با دیدنِ دوباره «تکرارشده» شمرده می‌شد.
+ *
+ * فهرست مثبت است، نه منفی: ناظر دسته را آزاد می‌نویسد و دستهٔ ناشناس نباید قاعدهٔ سخت شود. سه در دارد: کلیدِ یافتهٔ خودِ
+ * موتور دربارهٔ متن، دستهٔ نگارشی، یا خواستِ صریح (`"to": "نویسنده"` در گزارش، یا دستوری که با «نویسنده:» شروع شود). */
+var ORDER_KEY_RX_ = /^k: (fidelity|truncated episode|narr id leak|audit (variety|special) [fls]+|sp (id leak|over one file|fidelity|enrich undisclosed|verbatim|coverage gap|no coverage|thin episode)) /;
+var ORDER_CAT_RX_ = /^(نگارش|روایت|گزینش|تنوع|محتوا|سنجه محتوا|طول قسمت|پرامپت (روایت|نگارش|گزینش|درس نامه))( |$)|^تکرار( محتوا)?$/;
+var ORDER_NOT_RX_ = /^(فعلا )?(فقط گزارش|اقدامی لازم نیست|ادامه بده|فردا |کاری (از .{1,24} )?لازم نیست)/;
+function orderNorm_(s) { return txNorm(String(s || '')).replace(/[\u0653-\u065F]/g, '').replace(/\u06C0/g, '\u0647').trim(); }
+
+/** کارِ نویسندهٔ متن است؟ `vals` = ردیفِ تب. */
+function orderForWriter_(vals) {
+  var ins = orderNorm_(vals[RC.INSTR - 1]);
+  if (!ins || ORDER_NOT_RX_.test(ins)) return false;       // «فقط گزارش»، «کاری لازم نیست»: دستور نیست
+  if (/^نویسنده( |$)/.test(ins)) return true;
+  if (ORDER_KEY_RX_.test(String(vals[RC.FP - 1] || ''))) return true;
+  return ORDER_CAT_RX_.test(orderNorm_(vals[RC.CAT - 1]));
+}
+
+/** دستهٔ ردیف؛ خواستِ صریحِ ناظر (`to: "نویسنده"`) دسته را نگارشی می‌کند تا همان در بازش کند. */
+function reportCat_(f, isCode) {
+  var c = String((f && f.category) || 'عمومی');
+  if (!isCode && /نویسنده/.test(String((f && f.to) || '')) && !ORDER_CAT_RX_.test(orderNorm_(c))) c = 'نگارش — ' + c;
+  return c;
+}
+
+function orderShow_(fp, title) {
   var k = String(fp || '');
   if (/^k: (sp|special|audit special) /.test(k)) return ENRICH_SHOW_SPECIAL;
   if (/^k: (variety|fidelity|misfiled|narr id leak|truncated episode|audit variety) /.test(k)) return ENRICH_SHOW_VARIETY;
+  /* ۲۳.۵: کلیدِ ناظر آزاد است («content-audit-128»)؛ عنوانی که فقط یکی از دو برنامه را نام می‌برد صاحبش را گفته. */
+  var t = orderNorm_(title), sp = t.indexOf('درس نامه') !== -1, va = t.indexOf('از همه جا') !== -1;
+  if (sp !== va) return sp ? ENRICH_SHOW_SPECIAL : ENRICH_SHOW_VARIETY;
   return '';
 }
 
 /**
- * موارد بازِ مربوط به مدل. خروجی همان چیزی است که به پرامپت تزریق می‌شود.
- * موارد «نیازمند تعویض کد» این‌جا نمی‌آیند — مدل نمی‌تواند کاری‌شان بکند.
+ * موارد بازِ مربوط به نویسنده. خروجی همان چیزی است که به پرامپت تزریق می‌شود.
+ * موارد «نیازمند تعویض کد» این‌جا نمی‌آیند — مدل نمی‌تواند کاری‌شان بکند؛ و از ۲۳.۵ هر چه کارِ متن نیست هم (`orderForWriter_`).
  * `show` که بیاید، دستورِ برنامهٔ دیگر کنار می‌ماند (و باز، تا نوبتِ برنامهٔ خودش).
  */
 function openInstructions_(hub, max, show) {
@@ -878,8 +911,8 @@ function openInstructions_(hub, max, show) {
       if (status !== RST.NEW && status.indexOf('تکرار') === -1) continue;
       if (String(v[RC.OWNER - 1]) === ROWNER_CODE) continue;
       var instr = String(v[RC.INSTR - 1] || '').trim();
-      if (!instr) continue;
-      var whose = orderShow_(v[RC.FP - 1]);
+      if (!instr || !orderForWriter_(v)) continue;
+      var whose = orderShow_(v[RC.FP - 1], v[RC.TITLE - 1]);
       if (show && whose && whose !== show) continue;
       out.push({ row: st.rows[i].row, id: String(v[RC.ID - 1]),
                  pri: String(v[RC.PRI - 1]), cat: String(v[RC.CAT - 1]),
@@ -2247,7 +2280,7 @@ function reportStale_(hub, days) {
 /** خلاصهٔ تب گزارش‌ها برای فایل وضعیت و برای ناظر روزانه. */
 function reportSummary_(hub) {
   var out = { total: 0, open: 0, info: 0, applied: 0, installed: 0, needsCode: 0, repeated: 0,
-              injectable: 0, waiting: 0,
+              openWriter: 0, openOther: 0, repeatedOther: 0, injectable: 0, waiting: 0,
               openItems: [], codeItems: [], lastReportAt: '' };
   try {
     var st = loadReportRows_(hub);
@@ -2296,19 +2329,24 @@ function reportSummary_(hub) {
       // موردی که «دستور برای مدل» ندارد صرفاً اطلاعاتی است؛ کاری برای انجام
       // ندارد، پس نباید در شمارِ «در انتظار اقدام» بیاید.
       if (!String(v[RC.INSTR - 1] || '').trim()) { out.info++; continue; }
+      /* ۲۳.۵: «باز» دو جور است. دستورِ نویسنده تزریق می‌شود و تکرارش یعنی «اقدامِ قبلی جواب نداد». یافتهٔ دیگر (تریگر،
+         موسیقی، یوتیوب، تصمیمِ شما) هرگز به کسی «اعمال» نمی‌شود؛ تکرارش فقط یعنی هنوز هست، و شمردنش در آن حلقه همان
+         هشداری بود که هیچ کاری خاموشش نمی‌کرد. */
+      var forW = orderForWriter_(v);
       out.open++;
-      if (rep2) out.repeated++;
+      if (forW) out.openWriter++; else out.openOther++;
+      if (rep2) { if (forW) out.repeated++; else out.repeatedOther++; }
       out.openItems.push({ id: String(v[RC.ID - 1]), pri: String(v[RC.PRI - 1]),
                            cat: String(v[RC.CAT - 1]), title: String(v[RC.TITLE - 1]),
-                           seen: Number(v[RC.SEEN - 1]) || 1 });
+                           seen: Number(v[RC.SEEN - 1]) || 1, to: forW ? 'نویسنده' : '' });
     }
     /* ══ چند تای این صف واقعاً به قسمتِ بعد می‌رسد ══
        سطرِ سلامت می‌گفت «۶۵ دستورِ باز … که در قسمتِ بعدی اعمال می‌شود» و
        این ساده غلط بود: سقفِ تزریق ۱۲ است. جمله‌ای که کارِ نکرده را
        انجام‌شده نشان دهد، بدتر از نبودنش است — همان قاعدهٔ «دستورهایی که
        از حقیقتشان جا مانده‌اند». */
-    out.injectable = Math.min(out.open, Number(CFG.MAX_OPEN_INSTRUCTIONS) || 12);
-    out.waiting = Math.max(0, out.open - out.injectable);
+    out.injectable = Math.min(out.openWriter, Number(CFG.MAX_OPEN_INSTRUCTIONS) || 12);
+    out.waiting = Math.max(0, out.openWriter - out.injectable);
   } catch (e) {}
   return out;
 }
@@ -2321,7 +2359,8 @@ function runIngestReports() {
   var s = reportSummary_(hub);
   var m = 'گزارش‌های خوانده‌شده: ' + r.files + '\n' +
           'مورد تازه: ' + r.added + ' · تکرار: ' + r.repeated + ' · بازگشایی: ' + r.reopened + '\n\n' +
-          'باز و در انتظار اقدامِ مدل: ' + s.open + '\n' +
+          'باز برای نویسندهٔ قسمت‌ها: ' + s.openWriter + '\n' +
+          'بازِ دیگر (کارِ متن نیست): ' + s.openOther + '\n' +
           'نیازمند تعویض کد: ' + s.needsCode + '\n' +
           'اعمال‌شده تا امروز: ' + s.applied +
           (c ? '\n\n⚠️ نسخهٔ تازهٔ کد آماده است: ' + c.from + ' ← ' + c.to : '');

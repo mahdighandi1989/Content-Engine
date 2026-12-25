@@ -1733,7 +1733,7 @@ function igTick() {
                                     sIdx: nx.sIdx || 0, series: nx.series,
                                     folderId: fo0.getId(), yt: nx.url, phase: igResumePhase_(fo0, nx.part), at: nowStr_(),
                                     recap: nx.recap ? 1 : 0, lesson: nx.lesson || 0, quote: nx.quote ? 1 : 0, qs: nx.quote ? 1 : 0 });
-        else { st.fails = st.fails || {}; st.fails[nUid] = 9; st.lastWhy = 'پوشهٔ قسمتِ ' + nx.ep + ' پیدا نشد'; }
+        else { st.fails = st.fails || {}; st.fails[nUid] = 9; st.lastWhy = 'پوشهٔ قسمتِ ' + nx.ep + ' پیدا نشد'; st.lastWhyAt = nowStr_(); }
       }
     }
     /* ══ اجرای کشته‌شده شاهد دارد (۹.۸۷) ══ «ریلز ۱۹ … بازم جایی گیر کرده»: گامِ صدای مرورِ سه‌دقیقه‌ای (اعراب + گفتارساز)
@@ -1744,6 +1744,7 @@ function igTick() {
       var ku = st.stepAt.u;
       st.killed = st.killed || {}; st.killed[ku] = (Number(st.killed[ku]) || 0) + 1;
       st.lastWhy = 'اجرای پیشین وسطِ گامِ «' + st.stepAt.phase + '» ِ ' + ku + ' کشته شد (سقفِ شش دقیقه) — بارِ ' + st.killed[ku];
+      st.lastWhyAt = nowStr_();
       if (st.killed[ku] >= 3) {
         st.fails = st.fails || {}; st.fails[ku] = (Number(st.fails[ku]) || 0) + 1;
         st.failWhy = st.failWhy || {}; st.failWhy[ku] = 'سه اجرا پیاپی وسطِ گامِ «' + st.stepAt.phase + '» کشته شد (سقفِ شش‌دقیقه‌ایِ Apps Script)';
@@ -1775,7 +1776,7 @@ function igTick() {
       if (res.fail) {
         st.fails = st.fails || {};
         st.fails[u] = (Number(st.fails[u]) || 0) + 1;
-        st.lastWhy = it.key + ': ' + res.fail;
+        st.lastWhy = it.key + ': ' + res.fail; st.lastWhyAt = nowStr_();
         st.failWhy = st.failWhy || {}; st.failWhy[u] = String(res.fail).slice(0, 120);
         /* سقفِ تلاش ⇒ کنار تا `IG_RETRY_H`، بعد همان درس دوباره (۹.۳۰) — رها کردن یعنی جاافتادن. */
         if (st.fails[u] >= Math.max(1, Number(CFG.IG_TRY_MAX) || 3)) {
@@ -1797,7 +1798,7 @@ function igTick() {
       try { igReelPruneMark_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eRp) { st.relPrune = { at: nowStr_(), ms: Date.now(), why: 'خطا: ' + String(eRp.message || eRp).slice(0, 100) }; }
     }
-    if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); } }
+    if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); st.lastWhyAt = nowStr_(); } }
     try { igStuckTell_(st); } catch (eSt) {}
     try { igDayTell_(st); } catch (eDt) {}
     /* گامی که برای وقتِ کم ایستاد، یک دقیقهٔ دیگر در اجرای تازه — نه یک ساعتِ دیگر پشتِ درِ ساعتی (۹.۸۷). سقف در ساعت، تا
@@ -2015,6 +2016,17 @@ function igInsLine_(ins) {
   return '. آمار (' + ins.at + '): ' + L.join('، ');
 }
 
+/**
+ * «آخرین ایراد»، فقط تا وقتی هنوز هست (۲۳.۵). ۲۴ دسامبر داور پیش‌نویسِ ریلزِ ۱۲۹ را رد کرد، تلاشِ بعد پذیرفته و منتشر شد —
+ * ولی این متن می‌ماند و ناظر دو روز نوشت «پابرجاست». ریلزی که پس از ایراد منتشر شد ایرادش حل شده؛ بقیه با ساعتشان.
+ */
+function igLastWhy_(st) {
+  var w = String((st && st.lastWhy) || '');
+  var m = /^ig:[a-z]+:(\d+(?:\.\d+)?): /.exec(w);
+  if (!w || (m && igDoneMap_(st)[m[1]])) return '';
+  return w + (st.lastWhyAt ? ' (' + st.lastWhyAt + ')' : '');
+}
+
 /** برای `_STATUS.json` — فقط Properties. */
 function igStatus_() {
   var st = igState_(), a = igAcct_();
@@ -2024,7 +2036,7 @@ function igStatus_() {
   var out = { on: on, user: a ? a.user : '', done: done, published: Number((st.stats || {}).published) || 0,
               today: (st.stats || {}).day === Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd') ? Number(st.stats.dayN) || 0 : 0,
               inflight: fl.map(function (x) { return { key: x.key, phase: x.phase, why: x.why || '' }; }),
-              lastAt: st.lastAt || '', lastWhy: st.lastWhy || '', ranAt: st.ranAt || '', ins: st.ins || null,
+              lastAt: st.lastAt || '', lastWhy: igLastWhy_(st), ranAt: st.ranAt || '', ins: st.ins || null,
               gaps: st.gaps || [], caught: st.caught || [], book: igBookUrl_(), held: igHeld_(st),
               shortQ: (st.shortQ || []).map(function (x) { return igUid_(x); }), shortWhy: st.shortWhy || '',
               order: igOrderDec_((st.order && st.order.s) || []).map(function (S) {
@@ -2039,8 +2051,12 @@ function igStatus_() {
   var cnt = live ? live + ' پست در صفحه (طبقِ متا، ' + ((st.ins && st.ins.at) || '') + ')' +
                    (out.published > live ? '؛ ' + out.published + ' بار انتشار — ' + (out.published - live) + ' تا پس‌گرفته یا پاک‌شده' : '')
                  : out.published + ' بار انتشار';
+  /* ۲۳.۵: «امروز ۰» در روزی که درسِ تازه‌ای نیست ایراد نیست؛ شمارِ درس‌های دارای ریلز همان‌جا می‌گویدش. */
+  var ordN = 0, ordT = 0;
+  out.order.forEach(function (o) { ordN += Number(o.done) || 0; ordT += Number(o.total) || 0; });
   out.line = !a ? 'اینستاگرام: کلید ثبت نشده (منوی «۴) کلیدِ اینستاگرام (متا)»).'
-    : 'اینستاگرام @' + a.user + ': ' + cnt + '، امروز ' + out.today + '؛ در جریان: ' +
+    : 'اینستاگرام @' + a.user + ': ' + cnt + '، امروز ' + out.today +
+      (ordT ? ' (درس‌های دارای ریلز: ' + ordN + ' از ' + ordT + ')' : '') + '؛ در جریان: ' +
       (fl.length ? fl.map(function (x) { return x.key.split(':').pop() + ' (' + x.phase + (x.why ? ' — ' + x.why : '') + ')'; }).join('، ') : 'هیچ') +
       (out.lastWhy ? '. آخرین ایراد: ' + out.lastWhy : '') +
       igInsLine_(st.ins) +
@@ -2088,7 +2104,7 @@ function igDayLine_(st) {
       var w = (x.key || '').split(':').pop() + ' در گامِ «' + x.phase + '»' + (x.why ? ' — ' + x.why : '');
       if (!seen[w]) { seen[w] = 1; why.push(w); }
     });
-    if (!(st.inflight || []).length) why.push('هیچ ریلزی در جریان نیست' + (st.lastWhy ? ' (آخرین ایراد: ' + st.lastWhy + ')' : ' — صفِ درس‌های منتشرشده برای ریلز خالی است'));
+    if (!(st.inflight || []).length) why.push('هیچ ریلزی در جریان نیست' + (igLastWhy_(st) ? ' (آخرین ایراد: ' + igLastWhy_(st) + ')' : ' — صفِ درس‌های منتشرشده برای ریلز خالی است'));
     igHeld_(st).forEach(function (h) { why.push('درسِ ' + h.ep + ' کنار تا تلاشِ بعد — ' + h.why); });
     if (sh < sCap) why.push('شورتز: ' + ((st.shortQ || []).length ? st.shortQ.length + ' در صف — ' + (st.shortWhy || 'دورِ بعد') : (st.shortWhy || 'شورتزی در صف نیست')));
   }

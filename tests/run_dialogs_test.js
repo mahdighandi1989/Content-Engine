@@ -364,7 +364,7 @@ const MENU_DEBT = [
   'runMusicAuto', 'runMusicScan',   // runMusicRecheck پرداخت شد (۷٫۷۱)
   'runOrganizeFolders', 'runProduceSpecialEnriched', 'runProduceVarietyEnriched',
   'runRecapNow', 'runRejudgeAll', 'runSelfUpdateDiagnose',
-  'runShowSourceVerdict', 'runSyncNow', 'runVoiceAudition',
+  'runShowSourceVerdict', 'runVoiceAudition',   // runSyncNow پرداخت شد (۲۳.۵)
   'runVoiceIntake', 'runYouTubeStats',
   'setApiKey', 'showPersonaBoard',   // showEnrichStatus پرداخت شد (۲۰.۹)
   'testGemini',   // testTelegram پرداخت شد (۸.۸۶)، showStatus (۱۹.۴)

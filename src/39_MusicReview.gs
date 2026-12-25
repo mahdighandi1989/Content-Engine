@@ -1238,6 +1238,7 @@ function mrAckText_(data) {
 function tgPollRun_() {
   if (!mrLease_(true)) return null;
   var st = mrState_(), out = { got: 0, sent: 0 };
+  var whyWas = st.lastWhy || ''; st.lastWhy = '';          // ۲۳.۵: ایرادِ همین دور، جدا از ایرادِ مانده
   try {
     var t0 = Date.now(), hub = null;
     var getHub = function () { return hub || (hub = getHub_()); };
@@ -1313,9 +1314,10 @@ function tgPollRun_() {
     }
     mrNag_(st);
     st.polledAt = Date.now();
+    if (st.lastWhy) st.lastWhyAt = nowStr_(); else st.lastWhy = whyWas;    // همان قبلی، با ساعتِ خودش
     mrSave_(st);
   } catch (e) {
-    st.lastWhy = String(e.message || e).slice(0, 140); mrSave_(st);
+    st.lastWhy = String(e.message || e).slice(0, 140); st.lastWhyAt = nowStr_(); mrSave_(st);
   } finally { mrLease_(false); }
   return out;
 }
@@ -1353,11 +1355,20 @@ function mrRejectStreak_(hub, st) {
 
 /* ───── وضعیت و سلامت ───── */
 
+/**
+ * ایرادِ آخر، با ساعتش و فقط تا یک روز (۲۳.۵). دور هر دقیقه است: ایرادی که هنوز هست هر دقیقه ساعتش تازه می‌شود، و ایرادی که
+ * یک روز دیده نشد تمام شده. متنِ «مجوزِ درایو» از ۱۳ تا ۲۵ دسامبر بی‌تاریخ مانده بود، در حالی که دور هر دقیقه درست می‌چرخید.
+ */
+function mrLastWhy_(st) {
+  var at = parseWhen_(st.lastWhyAt);
+  return (st.lastWhy && !isNaN(at) && Date.now() - at < 24 * 3600000) ? st.lastWhy + ' (' + st.lastWhyAt + ')' : '';
+}
+
 function mrStatus_() {
   var st = mrState_(), out = { on: mrOn_(), day: st.day || '', dayN: st.dayN || 0, offset: st.offset || 0,
                                polledAt: st.polledAt ? Utilities.formatDate(new Date(st.polledAt), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') : '',
                                clickAt: st.clickAt ? Utilities.formatDate(new Date(st.clickAt), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') : '',
-                               sendWhy: st.sendWhy || '', pollWhy: st.pollWhy || '', lastWhy: st.lastWhy || '', notMusic: (st.nm || []).length };
+                               sendWhy: st.sendWhy || '', pollWhy: st.pollWhy || '', lastWhy: mrLastWhy_(st), notMusic: (st.nm || []).length };
   try {
     var n = mrSummary_(null);
     out.ok = n.ok; out.no = n.no; out.wait = n.wait; out.unsent = n.unsent;

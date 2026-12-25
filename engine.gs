@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 23.4
+ *  موتور محتوا و پادکست — نسخهٔ 23.5
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -1051,8 +1051,9 @@ var CFG = {
      * درستش و اینکه فلسفه و علت ایجادش چی بوده … همیشه نظارت داشته باشه؟» — تا ۸.۷۲
      * فقط شمارِ بی‌آزمون‌ها ساخته می‌شد و جست‌وجو «Out of memory» داد بی آنکه کسی جز
      * او ببیند. حالا هر زدن ثبت می‌شود (`_STATUS.json` → `menu`) و این کلید یعنی ناظر
-     * هر روز آن را دید، هر خطا را بازسازی و درمان کرد، و یک گزینهٔ بی‌آزمون را پرداخت. */
-    { key: 'menu', title: 'همهٔ گزینه‌های منو و درهای پنجره دیده شد؛ خطاها درمان و یک بدهی پرداخت شد (§۴٫۱۷)' }
+     * هر روز `fails` و `died` را دید و هر کدام که پر بود یافته شد. ۲۳.۵: آزمونِ گزینهٔ بی‌آزمون کارِ سشنی است که ریپو
+     * دارد (هفته‌ای یکی)؛ تا وقتی همین‌جا خواسته می‌شد، این وارسی پنج روزِ پیاپی «نشد» خورد. */
+    { key: 'menu', title: 'خطاهای گزینه‌های منو و درهای پنجره دیده شد و هر کدام یافته شد (§۴٫۱۷)' }
   ],
   MONITOR_CHECK_DAYS: 2,       // چند روز سکوت تا یافته ساخته شود
   /* دفترِ درخواست‌های صاحبِ برنامه (۸.۹۲): `docs/requests.json` در ریپو. یک درخواست وقتی «انجام و
@@ -2463,7 +2464,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.4',
+  CODE_VERSION: '23.5',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3890,8 +3891,8 @@ var PK = {
  * drift ساختاراً ممکن نیست. `run_wiring_test.js` هم دوباره می‌شمارد و اگر
  * نخوانَد سرخ می‌شود.
  */
-var BUILD_MENU_ = { total: 63, debt: 28 };   /* ⚙ BUILD-MENU */
-var BUILD_MENU_ITEMS_ = [["setApiKey","۱) ثبت کلید Gemini",0,"منو",1],["installTriggers","۲) نصب زمان‌بندی خودکار",1,"منو",1],["setGitHubToken","۳) توکنِ گیت‌هاب — راه‌اندازِ خودکارِ ویدئو",1,"منو",1],["setInstagramToken","۴) کلیدِ اینستاگرام (متا)",1,"منو",1],["runSyncNow","اجرای همگام‌سازی همین حالا",0,"منو",1],["runProduceVariety","فقط «از همه جا از همه رنگ»",1,"منو",1],["runProduceSpecial","فقط «درس‌نامه» (تخصصی)",1,"منو",1],["runProduceBoth","هر دو، پشت سر هم",1,"منو",1],["runProduceVarietyEnriched","🌐 «از همه جا از همه رنگ» با غنی‌سازیِ اینترنتی",0,"منو",1],["runProduceSpecialEnriched","🌐 «درس‌نامه» با غنی‌سازیِ اینترنتی",0,"منو",1],["runContentSearch","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند)",0,"منو",1],["runEmbedBuild","🧠 اثر انگشتِ معنایی — ساخت و ادامه",0,"منو",1],["runEmbedSelfTest","🧪 خودآزمونِ اثر انگشت",0,"منو",1],["runEmbedRebuild","♻️ بازسازیِ کاملِ اثر انگشت‌ها",0,"منو",1],["showSeriesBoard","📊 مجموعه‌های آموزشی و پیشرفت",1,"منو",1],["runScanSeries","اسکن مجموعه‌های آموزشی",1,"منو",1],["runJudgeSeries","داوری و دسته‌بندیِ مجموعه‌ها (از روی محتوا)",0,"منو",1],["runLocalJudgeAll","⚡ مرتب‌سازیِ موقتِ بی‌مدل (غیرقابل‌اتکا)",0,"منو",1],["runRejudgeAll","داوریِ همهٔ مجموعه‌ها از نو (با مدل)",0,"منو",1],["showEnrichStatus","🌐 وضعیتِ غنی‌سازیِ اینترنتی",1,"منو",1],["runMusicAuto","🎵 بانکِ موسیقی — پویش و برچسبِ خودکار",0,"منو",1],["runMusicFetch","⬇️ موسیقی — گشتن در اینترنت و آوردن",1,"منو",1],["runMusicRecheck","🔎 بازبینیِ بانک — «این‌ها واقعاً موسیقی‌اند؟»",1,"منو",1],["runMusicScan","🎵 پویشِ بانکِ موسیقی (بی برچسب‌زنی)",0,"منو",1],["runVoiceAudition","🎙 آزمونِ شنیداریِ گویندگان",0,"منو",1],["runStyleProbe","🎚 نمونهٔ روحِ خواندن (با و بی کارت)",1,"منو",1],["showPersonaBoard","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست",0,"منو",1],["runVoiceBridge","🌉 پلِ رنگِ صدا — تبدیلِ صوتِ قسمت",1,"منو",1],["runVoiceSoulTest","🎨 نمونهٔ بلند با رنگ و روح (قسمتِ تیک‌خورده)",1,"منو",1],["runBlockVoice","کنار گذاشتنِ یک گوینده",0,"منو",1],["runVoiceIntake","🎤 گویندهٔ تازه — وارسیِ پوشه و صف",0,"منو",1],["runHandoutBuild","📘 جزوهٔ مجموعه‌ها — ساخت، به‌روزرسانی و واردکردنِ گذشته",1,"منو",1],["runContentAudit","🔎 سنجهٔ محتوا — متنِ نهایی در برابرِ متنِ خام",0,"منو",1],["runYouTubePublish","▶️ انتشار در یوتیوب — کپشن، کاور، پلی‌لیست",1,"منو",1],["runYouTubeRedo","🖼 بازسازیِ عنوان و کاورِ یوتیوب (یک قسمت)",1,"منو",1],["runLessonVisualsRebuild","🖼 بازسازیِ تصویرهای یک قسمت (درس‌نامه)",1,"منو",1],["runLvGenToggle","🎨 تصویرِ ساخته‌شده: روشن/خاموش",1,"منو",1],["runLvStyleAllAuto","🎨 سبکِ تصویرِ همهٔ مجموعه‌ها: خودکار",1,"منو",1],["runYouTubeChannel","📺 شناسنامهٔ کانالِ یوتیوب — وارسی و تکمیل",1,"منو",1],["runYouTubeStats","📈 بازخوردِ یوتیوب — نمایش، پسند، کامنت",0,"منو",1],["runYouTubeGrowth","📈 رشدِ کانال — آمار و تشخیص",1,"منو",1],["runSourceQuality","🔬 نظارتِ کیفیِ استخراج — پرامپت و مدلِ تحلیلگرها",1,"منو",1],["runRecapNow","📚 قسمتِ مرورِ بزرگ — همهٔ مفاهیمِ یک مجموعه، ساده",0,"منو",1],["runYouTubeFix","🔧 عیب‌یابی و رفعِ دسترسیِ یوتیوب",1,"منو",1],["runBackupNow","🗄️ پشتیبان‌گیری از شیت‌ها همین حالا",1,"منو",1],["runOrganizeFolders","سامان‌دهیِ پوشهٔ قسمت‌ها",0,"منو",1],["runSelfUpdateNow","⬆️ بررسی و نصبِ کدِ تازه (همین حالا)",1,"منو",1],["runSelfUpdateDiagnose","🔎 عیب‌یابیِ نصبِ خودکار",0,"منو",1],["runAuditSourceScripts","🔍 وارسیِ اسکریپت‌های منبع (فقط تشخیص)",0,"منو",1],["runShowSourceUpdates","🔄 کدِ تازهٔ تحلیلگرهای منبع — چه آماده است؟",1,"منو",1],["runInstallSourceUpdates","⬆️ نصبِ کدِ تحلیلگرهای منبع",0,"منو",1],["runSourceCycleNow","▶️ چرخهٔ تحلیلگرها را همین حالا بدوان",1,"منو",1],["runShowSourceVerdict","📊 چرخهٔ کدِ تحلیلگرها — نتیجهٔ نصب‌ها",0,"منو",1],["installCodeRollback","بازگشت به نسخهٔ پشتیبانِ کد",1,"منو",1],["healthCheck","وارسی سلامت",1,"منو",1],["checkSources","وارسی شیت‌های منبع",1,"منو",1],["runIngestReports","خواندن گزارش‌های نظارت",1,"منو",1],["testGemini","آزمون اتصال Gemini",0,"منو",1],["testTelegram","آزمون ربات تلگرام",1,"منو",1],["refreshModels","به‌روزرسانی فهرست مدل‌ها",0,"منو",1],["showStatus","نمایش وضعیت",1,"منو",1],["removeTriggers","حذف زمان‌بندی",1,"منو",1],["fullRebuild","ساخت دوبارهٔ کامل بانک",0,"منو",1],["uiBoardHtml","📊 مجموعه‌های آموزشی و پیشرفت › uiBoardHtml",1,"پنجره",1],["uiHandoutSeries","📊 مجموعه‌های آموزشی و پیشرفت › uiHandoutSeries",1,"پنجره",1],["uiBridgeSave","📊 مجموعه‌های آموزشی و پیشرفت › uiBridgeSave",1,"پنجره",1],["uiRecapQueue","📊 مجموعه‌های آموزشی و پیشرفت › uiRecapQueue",1,"پنجره",1],["uiHandoutAll","📊 مجموعه‌های آموزشی و پیشرفت › uiHandoutAll",1,"پنجره",1],["uiCatLockSave","📊 مجموعه‌های آموزشی و پیشرفت › uiCatLockSave",1,"پنجره",1],["uiCalSave","📊 مجموعه‌های آموزشی و پیشرفت › uiCalSave",1,"پنجره",1],["uiLvMotionSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvMotionSave",1,"پنجره",1],["uiLvTextSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvTextSave",1,"پنجره",1],["uiLvStyleSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvStyleSave",1,"پنجره",1],["uiLvLevelSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvLevelSave",1,"پنجره",1],["uiRecapEverySave","📊 مجموعه‌های آموزشی و پیشرفت › uiRecapEverySave",1,"پنجره",1],["uiPinSeries","📊 مجموعه‌های آموزشی و پیشرفت › uiPinSeries",1,"پنجره",1],["uiPinCategory","📊 مجموعه‌های آموزشی و پیشرفت › uiPinCategory",1,"پنجره",1],["uiSetCourse","📊 مجموعه‌های آموزشی و پیشرفت › uiSetCourse",1,"پنجره",1],["uiSetManual","📊 مجموعه‌های آموزشی و پیشرفت › uiSetManual",1,"پنجره",1],["uiClearManual","📊 مجموعه‌های آموزشی و پیشرفت › uiClearManual",1,"پنجره",1],["uiJudgeNow","📊 مجموعه‌های آموزشی و پیشرفت › uiJudgeNow",1,"پنجره",1],["uiClearPin","📊 مجموعه‌های آموزشی و پیشرفت › uiClearPin",1,"پنجره",1],["uiDestSave","📊 مجموعه‌های آموزشی و پیشرفت › uiDestSave",1,"پنجره",1],["uiParSave","📊 مجموعه‌های آموزشی و پیشرفت › uiParSave",1,"پنجره",1],["uiCatReview","📊 مجموعه‌های آموزشی و پیشرفت › uiCatReview",1,"پنجره",1],["personaEpisodeLists","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaEpisodeLists",1,"پنجره",1],["personaBoardData","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaBoardData",1,"پنجره",1],["personaBoardSave","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaBoardSave",1,"پنجره",1],["srchRun","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchRun",1,"پنجره",1],["srchLexStart","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchLexStart",1,"پنجره",1],["srchLexStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchLexStep",1,"پنجره",1],["srchSemStart","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchSemStart",1,"پنجره",1],["srchSemStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchSemStep",1,"پنجره",1],["srchDigestStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchDigestStep",1,"پنجره",1],["srchDigestFinal","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchDigestFinal",1,"پنجره",1],["srchExport","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchExport",1,"پنجره",1]];   /* ⚙ BUILD-MENU-ITEMS */
+var BUILD_MENU_ = { total: 63, debt: 27 };   /* ⚙ BUILD-MENU */
+var BUILD_MENU_ITEMS_ = [["setApiKey","۱) ثبت کلید Gemini",0,"منو",1],["installTriggers","۲) نصب زمان‌بندی خودکار",1,"منو",1],["setGitHubToken","۳) توکنِ گیت‌هاب — راه‌اندازِ خودکارِ ویدئو",1,"منو",1],["setInstagramToken","۴) کلیدِ اینستاگرام (متا)",1,"منو",1],["runSyncNow","اجرای همگام‌سازی همین حالا",1,"منو",1],["runProduceVariety","فقط «از همه جا از همه رنگ»",1,"منو",1],["runProduceSpecial","فقط «درس‌نامه» (تخصصی)",1,"منو",1],["runProduceBoth","هر دو، پشت سر هم",1,"منو",1],["runProduceVarietyEnriched","🌐 «از همه جا از همه رنگ» با غنی‌سازیِ اینترنتی",0,"منو",1],["runProduceSpecialEnriched","🌐 «درس‌نامه» با غنی‌سازیِ اینترنتی",0,"منو",1],["runContentSearch","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند)",0,"منو",1],["runEmbedBuild","🧠 اثر انگشتِ معنایی — ساخت و ادامه",0,"منو",1],["runEmbedSelfTest","🧪 خودآزمونِ اثر انگشت",0,"منو",1],["runEmbedRebuild","♻️ بازسازیِ کاملِ اثر انگشت‌ها",0,"منو",1],["showSeriesBoard","📊 مجموعه‌های آموزشی و پیشرفت",1,"منو",1],["runScanSeries","اسکن مجموعه‌های آموزشی",1,"منو",1],["runJudgeSeries","داوری و دسته‌بندیِ مجموعه‌ها (از روی محتوا)",0,"منو",1],["runLocalJudgeAll","⚡ مرتب‌سازیِ موقتِ بی‌مدل (غیرقابل‌اتکا)",0,"منو",1],["runRejudgeAll","داوریِ همهٔ مجموعه‌ها از نو (با مدل)",0,"منو",1],["showEnrichStatus","🌐 وضعیتِ غنی‌سازیِ اینترنتی",1,"منو",1],["runMusicAuto","🎵 بانکِ موسیقی — پویش و برچسبِ خودکار",0,"منو",1],["runMusicFetch","⬇️ موسیقی — گشتن در اینترنت و آوردن",1,"منو",1],["runMusicRecheck","🔎 بازبینیِ بانک — «این‌ها واقعاً موسیقی‌اند؟»",1,"منو",1],["runMusicScan","🎵 پویشِ بانکِ موسیقی (بی برچسب‌زنی)",0,"منو",1],["runVoiceAudition","🎙 آزمونِ شنیداریِ گویندگان",0,"منو",1],["runStyleProbe","🎚 نمونهٔ روحِ خواندن (با و بی کارت)",1,"منو",1],["showPersonaBoard","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست",0,"منو",1],["runVoiceBridge","🌉 پلِ رنگِ صدا — تبدیلِ صوتِ قسمت",1,"منو",1],["runVoiceSoulTest","🎨 نمونهٔ بلند با رنگ و روح (قسمتِ تیک‌خورده)",1,"منو",1],["runBlockVoice","کنار گذاشتنِ یک گوینده",0,"منو",1],["runVoiceIntake","🎤 گویندهٔ تازه — وارسیِ پوشه و صف",0,"منو",1],["runHandoutBuild","📘 جزوهٔ مجموعه‌ها — ساخت، به‌روزرسانی و واردکردنِ گذشته",1,"منو",1],["runContentAudit","🔎 سنجهٔ محتوا — متنِ نهایی در برابرِ متنِ خام",0,"منو",1],["runYouTubePublish","▶️ انتشار در یوتیوب — کپشن، کاور، پلی‌لیست",1,"منو",1],["runYouTubeRedo","🖼 بازسازیِ عنوان و کاورِ یوتیوب (یک قسمت)",1,"منو",1],["runLessonVisualsRebuild","🖼 بازسازیِ تصویرهای یک قسمت (درس‌نامه)",1,"منو",1],["runLvGenToggle","🎨 تصویرِ ساخته‌شده: روشن/خاموش",1,"منو",1],["runLvStyleAllAuto","🎨 سبکِ تصویرِ همهٔ مجموعه‌ها: خودکار",1,"منو",1],["runYouTubeChannel","📺 شناسنامهٔ کانالِ یوتیوب — وارسی و تکمیل",1,"منو",1],["runYouTubeStats","📈 بازخوردِ یوتیوب — نمایش، پسند، کامنت",0,"منو",1],["runYouTubeGrowth","📈 رشدِ کانال — آمار و تشخیص",1,"منو",1],["runSourceQuality","🔬 نظارتِ کیفیِ استخراج — پرامپت و مدلِ تحلیلگرها",1,"منو",1],["runRecapNow","📚 قسمتِ مرورِ بزرگ — همهٔ مفاهیمِ یک مجموعه، ساده",0,"منو",1],["runYouTubeFix","🔧 عیب‌یابی و رفعِ دسترسیِ یوتیوب",1,"منو",1],["runBackupNow","🗄️ پشتیبان‌گیری از شیت‌ها همین حالا",1,"منو",1],["runOrganizeFolders","سامان‌دهیِ پوشهٔ قسمت‌ها",0,"منو",1],["runSelfUpdateNow","⬆️ بررسی و نصبِ کدِ تازه (همین حالا)",1,"منو",1],["runSelfUpdateDiagnose","🔎 عیب‌یابیِ نصبِ خودکار",0,"منو",1],["runAuditSourceScripts","🔍 وارسیِ اسکریپت‌های منبع (فقط تشخیص)",0,"منو",1],["runShowSourceUpdates","🔄 کدِ تازهٔ تحلیلگرهای منبع — چه آماده است؟",1,"منو",1],["runInstallSourceUpdates","⬆️ نصبِ کدِ تحلیلگرهای منبع",0,"منو",1],["runSourceCycleNow","▶️ چرخهٔ تحلیلگرها را همین حالا بدوان",1,"منو",1],["runShowSourceVerdict","📊 چرخهٔ کدِ تحلیلگرها — نتیجهٔ نصب‌ها",0,"منو",1],["installCodeRollback","بازگشت به نسخهٔ پشتیبانِ کد",1,"منو",1],["healthCheck","وارسی سلامت",1,"منو",1],["checkSources","وارسی شیت‌های منبع",1,"منو",1],["runIngestReports","خواندن گزارش‌های نظارت",1,"منو",1],["testGemini","آزمون اتصال Gemini",0,"منو",1],["testTelegram","آزمون ربات تلگرام",1,"منو",1],["refreshModels","به‌روزرسانی فهرست مدل‌ها",0,"منو",1],["showStatus","نمایش وضعیت",1,"منو",1],["removeTriggers","حذف زمان‌بندی",1,"منو",1],["fullRebuild","ساخت دوبارهٔ کامل بانک",0,"منو",1],["uiBoardHtml","📊 مجموعه‌های آموزشی و پیشرفت › uiBoardHtml",1,"پنجره",1],["uiHandoutSeries","📊 مجموعه‌های آموزشی و پیشرفت › uiHandoutSeries",1,"پنجره",1],["uiBridgeSave","📊 مجموعه‌های آموزشی و پیشرفت › uiBridgeSave",1,"پنجره",1],["uiRecapQueue","📊 مجموعه‌های آموزشی و پیشرفت › uiRecapQueue",1,"پنجره",1],["uiHandoutAll","📊 مجموعه‌های آموزشی و پیشرفت › uiHandoutAll",1,"پنجره",1],["uiCatLockSave","📊 مجموعه‌های آموزشی و پیشرفت › uiCatLockSave",1,"پنجره",1],["uiCalSave","📊 مجموعه‌های آموزشی و پیشرفت › uiCalSave",1,"پنجره",1],["uiLvMotionSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvMotionSave",1,"پنجره",1],["uiLvTextSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvTextSave",1,"پنجره",1],["uiLvStyleSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvStyleSave",1,"پنجره",1],["uiLvLevelSave","📊 مجموعه‌های آموزشی و پیشرفت › uiLvLevelSave",1,"پنجره",1],["uiRecapEverySave","📊 مجموعه‌های آموزشی و پیشرفت › uiRecapEverySave",1,"پنجره",1],["uiPinSeries","📊 مجموعه‌های آموزشی و پیشرفت › uiPinSeries",1,"پنجره",1],["uiPinCategory","📊 مجموعه‌های آموزشی و پیشرفت › uiPinCategory",1,"پنجره",1],["uiSetCourse","📊 مجموعه‌های آموزشی و پیشرفت › uiSetCourse",1,"پنجره",1],["uiSetManual","📊 مجموعه‌های آموزشی و پیشرفت › uiSetManual",1,"پنجره",1],["uiClearManual","📊 مجموعه‌های آموزشی و پیشرفت › uiClearManual",1,"پنجره",1],["uiJudgeNow","📊 مجموعه‌های آموزشی و پیشرفت › uiJudgeNow",1,"پنجره",1],["uiClearPin","📊 مجموعه‌های آموزشی و پیشرفت › uiClearPin",1,"پنجره",1],["uiDestSave","📊 مجموعه‌های آموزشی و پیشرفت › uiDestSave",1,"پنجره",1],["uiParSave","📊 مجموعه‌های آموزشی و پیشرفت › uiParSave",1,"پنجره",1],["uiCatReview","📊 مجموعه‌های آموزشی و پیشرفت › uiCatReview",1,"پنجره",1],["personaEpisodeLists","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaEpisodeLists",1,"پنجره",1],["personaBoardData","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaBoardData",1,"پنجره",1],["personaBoardSave","🎚 شیوهٔ خواندنِ گویندگان — انتخاب برای پادکست › personaBoardSave",1,"پنجره",1],["srchRun","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchRun",1,"پنجره",1],["srchLexStart","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchLexStart",1,"پنجره",1],["srchLexStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchLexStep",1,"پنجره",1],["srchSemStart","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchSemStart",1,"پنجره",1],["srchSemStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchSemStep",1,"پنجره",1],["srchDigestStep","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchDigestStep",1,"پنجره",1],["srchDigestFinal","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchDigestFinal",1,"پنجره",1],["srchExport","🔎 جست‌وجو در همهٔ محتوا (ساده و هوشمند) › srchExport",1,"پنجره",1]];   /* ⚙ BUILD-MENU-ITEMS */
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -21826,25 +21827,35 @@ function healthCheck() {
         (Number(CFG.CODE_QUIET_DAYS) || 14) + ' روزِ اخیر)' +
         (st.codeQueue && st.codeQueue.task ? ': «' + String(st.codeQueue.task.title || '').slice(0, 90) + '»' : '') + '.');
     }
-    if (rp.open) {
+    if (rp.openWriter) {
       /* ══ جمله‌ای که کارِ نکرده را انجام‌شده نشان می‌داد (۶٫۸۶) ══
          «۶۵ دستورِ باز … که در قسمتِ بعدی اعمال می‌شود» — سقفِ تزریق ۱۲
          است، پس ۵۳تای دیگر در هیچ قسمتی اعمال نمی‌شوند. تا وقتی این جمله
          این را می‌گفت، هیچ‌کس دنبالِ علتِ صف نمی‌گشت؛ جمله می‌گفت صف دارد
          خالی می‌شود. */
-      notes.push(rp.open + ' دستور بازِ بازبینی در تب «' + CFG.REPORT_TAB + '» هست؛ ' +
+      notes.push(rp.openWriter + ' دستورِ باز برای نویسندهٔ قسمت‌ها در تب «' + CFG.REPORT_TAB + '» هست؛ ' +
                  rp.injectable + ' تای اولش در قسمتِ بعد اعمال می‌شود' +
                  (rp.waiting ? ' و ' + rp.waiting + ' تا در نوبت می‌مانند' : '') + '.');
       /* و صفی که چند برابرِ سقفِ تزریق شده، خودش یافته است: با این آهنگ
          هرگز خالی نمی‌شود. یک عدد در یادداشت‌ها ماه‌ها همان‌جا می‌مانَد. */
       var qCap = Math.max(2, Number(CFG.OPEN_QUEUE_ALERT) || 3);
-      if (rp.injectable && rp.open >= rp.injectable * qCap) {
-        problems.push('صفِ دستورهای بازبینی ' + rp.open + ' تاست و هر قسمت ' +
+      if (rp.injectable && rp.openWriter >= rp.injectable * qCap) {
+        problems.push('صفِ دستورهای بازبینی ' + rp.openWriter + ' تاست و هر قسمت ' +
                       rp.injectable + ' تا اعمال می‌شود — با این آهنگ خالی نمی‌شود. ' +
                       'ردیفی که ' + (Number(CFG.REPORT_STALE_DAYS) || 21) +
                       ' روز دیده نشود خودکار بسته می‌شود؛ اگر صف باز هم ماند، ' +
                       'یعنی نشانه‌ها واقعاً تکرار می‌شوند.');
       }
+    }
+    /* ۲۳.۵: یافته‌ای که کارِ متن نیست — به نویسنده نمی‌رسد و با انتشارِ قسمت «اعمال شد» نمی‌خورد. ایراد نیست (هر کدام سطرِ
+       خودش را دارد)، ولی پنهان هم نیست: شمار و پرتکرارترین‌ها. */
+    if (rp.openOther) {
+      var othTop = (rp.openItems || []).filter(function (x) { return !x.to && (Number(x.seen) || 1) > 1; })
+        .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
+        .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
+      notes.push(rp.openOther + ' یافتهٔ بازِ دیگر کارِ متنِ قسمت نیست و به نویسنده نمی‌رسد؛ هر کدام ' +
+                 (Number(CFG.REPORT_STALE_DAYS) || 21) + ' روز دیده نشود خودش بسته می‌شود.' +
+                 (othTop ? ' پرتکرارترین: ' + othTop + '.' : ''));
     }
     if (rp.repeated) {
       /* ══ حلقه‌ای که بسته نمی‌شود (۶٫۱۱) ══
@@ -21854,7 +21865,7 @@ function healthCheck() {
        * تکرار اتفاق است؛ ده تا یعنی سازوکار کار نمی‌کند. */
       var repCap = Math.max(3, Number(CFG.REPEAT_ALERT) || 10);
       /* ۲۳.۴: شمارِ بی‌نام قابلِ اقدام نیست — پرتکرارترین‌ها به نام. */
-      var repTop = (rp.openItems || []).filter(function (x) { return (Number(x.seen) || 1) > 1; })
+      var repTop = (rp.openItems || []).filter(function (x) { return x.to && (Number(x.seen) || 1) > 1; })
         .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
         .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
       if (repTop) repTop = ' پرتکرارترین: ' + repTop + '.';
@@ -24525,7 +24536,7 @@ function reportRow_(rep, f, idx, fp) {
   }
   var id = rid + '#' + (idx + 1);
   return [id, String(rep.at || nowStr_()), nowStr_(),
-          String(f.priority || 'متوسط'), String(f.category || 'عمومی'),
+          String(f.priority || 'متوسط'), reportCat_(f, owner === ROWNER_CODE),
           String(f.title || '').slice(0, 300), String(f.detail || '').slice(0, 2000),
           String(f.instruction || '').slice(0, 1500), owner, status, done, doneAt,
           rep.episode || '', 1, String(rep.at || nowStr_()), fp, ''];
@@ -24754,6 +24765,7 @@ function touchExisting_(sh, prev, rep, f) {
   if (f.detail) prev.vals[RC.DETAIL - 1] = String(f.detail).slice(0, 2000);
   if (f.instruction) prev.vals[RC.INSTR - 1] = String(f.instruction).slice(0, 1500);
   if (f.priority) prev.vals[RC.PRI - 1] = String(f.priority);
+  if (f.to) prev.vals[RC.CAT - 1] = reportCat_({ category: prev.vals[RC.CAT - 1], to: f.to }, isCode);   // ۲۳.۵
 
   /* ══ یافتهٔ «جدی»ِ مالِ موتور که تکرار می‌شود، خودبه‌خود حل نمی‌شود ══
    *
@@ -25043,16 +25055,48 @@ function checkCodeUpdate_(hub) {
  * ۱۱۹ «از همه جا» در درس‌نامهٔ ۱۲۵ تزریق و بسته شد و نویسندهٔ «از همه جا» هرگز ندیدش؛ و برعکس، «مثالِ تازه جزوِ درس
  * نیست» به‌عنوانِ قاعدهٔ سخت به نویسندهٔ «از همه جا» می‌رفت. صاحبِ ایراد از کلیدِ خودِ یافته معلوم است.
  */
-function orderShow_(fp) {
+/* ══ «قاعدهٔ سخت» فقط برای کارِ خودِ نویسنده (۲۳.۵) ══
+ * تا ۲۳.۴ هر ردیفی که مسئولش «کد» نبود به نویسندهٔ قسمت می‌رسید. ۲۵ دسامبر از دوازده «قاعدهٔ سخت»ِ قسمتِ فردا ده تا این‌ها
+ * بودند: «منوی «بازبینیِ بانک» یک بار اجرا شود»، «در Studio بخش Copyright وارسی شود»، «ستونِ Episode_Seq همان تب را ببین».
+ * دو زیان داشت: مهم‌ترین بندِ پرامپت پر از کاری بود که نویسنده نمی‌تواند بکند، و با انتشارِ قسمت همان ردیف «اعمال شد»
+ * می‌خورد — کاری که هیچ‌کس نکرده بود (۲۵۷ ردیف در ۱۶۵ دسته) — و با دیدنِ دوباره «تکرارشده» شمرده می‌شد.
+ *
+ * فهرست مثبت است، نه منفی: ناظر دسته را آزاد می‌نویسد و دستهٔ ناشناس نباید قاعدهٔ سخت شود. سه در دارد: کلیدِ یافتهٔ خودِ
+ * موتور دربارهٔ متن، دستهٔ نگارشی، یا خواستِ صریح (`"to": "نویسنده"` در گزارش، یا دستوری که با «نویسنده:» شروع شود). */
+var ORDER_KEY_RX_ = /^k: (fidelity|truncated episode|narr id leak|audit (variety|special) [fls]+|sp (id leak|over one file|fidelity|enrich undisclosed|verbatim|coverage gap|no coverage|thin episode)) /;
+var ORDER_CAT_RX_ = /^(نگارش|روایت|گزینش|تنوع|محتوا|سنجه محتوا|طول قسمت|پرامپت (روایت|نگارش|گزینش|درس نامه))( |$)|^تکرار( محتوا)?$/;
+var ORDER_NOT_RX_ = /^(فعلا )?(فقط گزارش|اقدامی لازم نیست|ادامه بده|فردا |کاری (از .{1,24} )?لازم نیست)/;
+function orderNorm_(s) { return txNorm(String(s || '')).replace(/[\u0653-\u065F]/g, '').replace(/\u06C0/g, '\u0647').trim(); }
+
+/** کارِ نویسندهٔ متن است؟ `vals` = ردیفِ تب. */
+function orderForWriter_(vals) {
+  var ins = orderNorm_(vals[RC.INSTR - 1]);
+  if (!ins || ORDER_NOT_RX_.test(ins)) return false;       // «فقط گزارش»، «کاری لازم نیست»: دستور نیست
+  if (/^نویسنده( |$)/.test(ins)) return true;
+  if (ORDER_KEY_RX_.test(String(vals[RC.FP - 1] || ''))) return true;
+  return ORDER_CAT_RX_.test(orderNorm_(vals[RC.CAT - 1]));
+}
+
+/** دستهٔ ردیف؛ خواستِ صریحِ ناظر (`to: "نویسنده"`) دسته را نگارشی می‌کند تا همان در بازش کند. */
+function reportCat_(f, isCode) {
+  var c = String((f && f.category) || 'عمومی');
+  if (!isCode && /نویسنده/.test(String((f && f.to) || '')) && !ORDER_CAT_RX_.test(orderNorm_(c))) c = 'نگارش — ' + c;
+  return c;
+}
+
+function orderShow_(fp, title) {
   var k = String(fp || '');
   if (/^k: (sp|special|audit special) /.test(k)) return ENRICH_SHOW_SPECIAL;
   if (/^k: (variety|fidelity|misfiled|narr id leak|truncated episode|audit variety) /.test(k)) return ENRICH_SHOW_VARIETY;
+  /* ۲۳.۵: کلیدِ ناظر آزاد است («content-audit-128»)؛ عنوانی که فقط یکی از دو برنامه را نام می‌برد صاحبش را گفته. */
+  var t = orderNorm_(title), sp = t.indexOf('درس نامه') !== -1, va = t.indexOf('از همه جا') !== -1;
+  if (sp !== va) return sp ? ENRICH_SHOW_SPECIAL : ENRICH_SHOW_VARIETY;
   return '';
 }
 
 /**
- * موارد بازِ مربوط به مدل. خروجی همان چیزی است که به پرامپت تزریق می‌شود.
- * موارد «نیازمند تعویض کد» این‌جا نمی‌آیند — مدل نمی‌تواند کاری‌شان بکند.
+ * موارد بازِ مربوط به نویسنده. خروجی همان چیزی است که به پرامپت تزریق می‌شود.
+ * موارد «نیازمند تعویض کد» این‌جا نمی‌آیند — مدل نمی‌تواند کاری‌شان بکند؛ و از ۲۳.۵ هر چه کارِ متن نیست هم (`orderForWriter_`).
  * `show` که بیاید، دستورِ برنامهٔ دیگر کنار می‌ماند (و باز، تا نوبتِ برنامهٔ خودش).
  */
 function openInstructions_(hub, max, show) {
@@ -25065,8 +25109,8 @@ function openInstructions_(hub, max, show) {
       if (status !== RST.NEW && status.indexOf('تکرار') === -1) continue;
       if (String(v[RC.OWNER - 1]) === ROWNER_CODE) continue;
       var instr = String(v[RC.INSTR - 1] || '').trim();
-      if (!instr) continue;
-      var whose = orderShow_(v[RC.FP - 1]);
+      if (!instr || !orderForWriter_(v)) continue;
+      var whose = orderShow_(v[RC.FP - 1], v[RC.TITLE - 1]);
       if (show && whose && whose !== show) continue;
       out.push({ row: st.rows[i].row, id: String(v[RC.ID - 1]),
                  pri: String(v[RC.PRI - 1]), cat: String(v[RC.CAT - 1]),
@@ -26434,7 +26478,7 @@ function reportStale_(hub, days) {
 /** خلاصهٔ تب گزارش‌ها برای فایل وضعیت و برای ناظر روزانه. */
 function reportSummary_(hub) {
   var out = { total: 0, open: 0, info: 0, applied: 0, installed: 0, needsCode: 0, repeated: 0,
-              injectable: 0, waiting: 0,
+              openWriter: 0, openOther: 0, repeatedOther: 0, injectable: 0, waiting: 0,
               openItems: [], codeItems: [], lastReportAt: '' };
   try {
     var st = loadReportRows_(hub);
@@ -26483,19 +26527,24 @@ function reportSummary_(hub) {
       // موردی که «دستور برای مدل» ندارد صرفاً اطلاعاتی است؛ کاری برای انجام
       // ندارد، پس نباید در شمارِ «در انتظار اقدام» بیاید.
       if (!String(v[RC.INSTR - 1] || '').trim()) { out.info++; continue; }
+      /* ۲۳.۵: «باز» دو جور است. دستورِ نویسنده تزریق می‌شود و تکرارش یعنی «اقدامِ قبلی جواب نداد». یافتهٔ دیگر (تریگر،
+         موسیقی، یوتیوب، تصمیمِ شما) هرگز به کسی «اعمال» نمی‌شود؛ تکرارش فقط یعنی هنوز هست، و شمردنش در آن حلقه همان
+         هشداری بود که هیچ کاری خاموشش نمی‌کرد. */
+      var forW = orderForWriter_(v);
       out.open++;
-      if (rep2) out.repeated++;
+      if (forW) out.openWriter++; else out.openOther++;
+      if (rep2) { if (forW) out.repeated++; else out.repeatedOther++; }
       out.openItems.push({ id: String(v[RC.ID - 1]), pri: String(v[RC.PRI - 1]),
                            cat: String(v[RC.CAT - 1]), title: String(v[RC.TITLE - 1]),
-                           seen: Number(v[RC.SEEN - 1]) || 1 });
+                           seen: Number(v[RC.SEEN - 1]) || 1, to: forW ? 'نویسنده' : '' });
     }
     /* ══ چند تای این صف واقعاً به قسمتِ بعد می‌رسد ══
        سطرِ سلامت می‌گفت «۶۵ دستورِ باز … که در قسمتِ بعدی اعمال می‌شود» و
        این ساده غلط بود: سقفِ تزریق ۱۲ است. جمله‌ای که کارِ نکرده را
        انجام‌شده نشان دهد، بدتر از نبودنش است — همان قاعدهٔ «دستورهایی که
        از حقیقتشان جا مانده‌اند». */
-    out.injectable = Math.min(out.open, Number(CFG.MAX_OPEN_INSTRUCTIONS) || 12);
-    out.waiting = Math.max(0, out.open - out.injectable);
+    out.injectable = Math.min(out.openWriter, Number(CFG.MAX_OPEN_INSTRUCTIONS) || 12);
+    out.waiting = Math.max(0, out.openWriter - out.injectable);
   } catch (e) {}
   return out;
 }
@@ -26508,7 +26557,8 @@ function runIngestReports() {
   var s = reportSummary_(hub);
   var m = 'گزارش‌های خوانده‌شده: ' + r.files + '\n' +
           'مورد تازه: ' + r.added + ' · تکرار: ' + r.repeated + ' · بازگشایی: ' + r.reopened + '\n\n' +
-          'باز و در انتظار اقدامِ مدل: ' + s.open + '\n' +
+          'باز برای نویسندهٔ قسمت‌ها: ' + s.openWriter + '\n' +
+          'بازِ دیگر (کارِ متن نیست): ' + s.openOther + '\n' +
           'نیازمند تعویض کد: ' + s.needsCode + '\n' +
           'اعمال‌شده تا امروز: ' + s.applied +
           (c ? '\n\n⚠️ نسخهٔ تازهٔ کد آماده است: ' + c.from + ' ← ' + c.to : '');
@@ -90859,7 +90909,7 @@ function igTick() {
                                     sIdx: nx.sIdx || 0, series: nx.series,
                                     folderId: fo0.getId(), yt: nx.url, phase: igResumePhase_(fo0, nx.part), at: nowStr_(),
                                     recap: nx.recap ? 1 : 0, lesson: nx.lesson || 0, quote: nx.quote ? 1 : 0, qs: nx.quote ? 1 : 0 });
-        else { st.fails = st.fails || {}; st.fails[nUid] = 9; st.lastWhy = 'پوشهٔ قسمتِ ' + nx.ep + ' پیدا نشد'; }
+        else { st.fails = st.fails || {}; st.fails[nUid] = 9; st.lastWhy = 'پوشهٔ قسمتِ ' + nx.ep + ' پیدا نشد'; st.lastWhyAt = nowStr_(); }
       }
     }
     /* ══ اجرای کشته‌شده شاهد دارد (۹.۸۷) ══ «ریلز ۱۹ … بازم جایی گیر کرده»: گامِ صدای مرورِ سه‌دقیقه‌ای (اعراب + گفتارساز)
@@ -90870,6 +90920,7 @@ function igTick() {
       var ku = st.stepAt.u;
       st.killed = st.killed || {}; st.killed[ku] = (Number(st.killed[ku]) || 0) + 1;
       st.lastWhy = 'اجرای پیشین وسطِ گامِ «' + st.stepAt.phase + '» ِ ' + ku + ' کشته شد (سقفِ شش دقیقه) — بارِ ' + st.killed[ku];
+      st.lastWhyAt = nowStr_();
       if (st.killed[ku] >= 3) {
         st.fails = st.fails || {}; st.fails[ku] = (Number(st.fails[ku]) || 0) + 1;
         st.failWhy = st.failWhy || {}; st.failWhy[ku] = 'سه اجرا پیاپی وسطِ گامِ «' + st.stepAt.phase + '» کشته شد (سقفِ شش‌دقیقه‌ایِ Apps Script)';
@@ -90901,7 +90952,7 @@ function igTick() {
       if (res.fail) {
         st.fails = st.fails || {};
         st.fails[u] = (Number(st.fails[u]) || 0) + 1;
-        st.lastWhy = it.key + ': ' + res.fail;
+        st.lastWhy = it.key + ': ' + res.fail; st.lastWhyAt = nowStr_();
         st.failWhy = st.failWhy || {}; st.failWhy[u] = String(res.fail).slice(0, 120);
         /* سقفِ تلاش ⇒ کنار تا `IG_RETRY_H`، بعد همان درس دوباره (۹.۳۰) — رها کردن یعنی جاافتادن. */
         if (st.fails[u] >= Math.max(1, Number(CFG.IG_TRY_MAX) || 3)) {
@@ -90923,7 +90974,7 @@ function igTick() {
       try { igReelPruneMark_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eRp) { st.relPrune = { at: nowStr_(), ms: Date.now(), why: 'خطا: ' + String(eRp.message || eRp).slice(0, 100) }; }
     }
-    if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); } }
+    if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); st.lastWhyAt = nowStr_(); } }
     try { igStuckTell_(st); } catch (eSt) {}
     try { igDayTell_(st); } catch (eDt) {}
     /* گامی که برای وقتِ کم ایستاد، یک دقیقهٔ دیگر در اجرای تازه — نه یک ساعتِ دیگر پشتِ درِ ساعتی (۹.۸۷). سقف در ساعت، تا
@@ -91141,6 +91192,17 @@ function igInsLine_(ins) {
   return '. آمار (' + ins.at + '): ' + L.join('، ');
 }
 
+/**
+ * «آخرین ایراد»، فقط تا وقتی هنوز هست (۲۳.۵). ۲۴ دسامبر داور پیش‌نویسِ ریلزِ ۱۲۹ را رد کرد، تلاشِ بعد پذیرفته و منتشر شد —
+ * ولی این متن می‌ماند و ناظر دو روز نوشت «پابرجاست». ریلزی که پس از ایراد منتشر شد ایرادش حل شده؛ بقیه با ساعتشان.
+ */
+function igLastWhy_(st) {
+  var w = String((st && st.lastWhy) || '');
+  var m = /^ig:[a-z]+:(\d+(?:\.\d+)?): /.exec(w);
+  if (!w || (m && igDoneMap_(st)[m[1]])) return '';
+  return w + (st.lastWhyAt ? ' (' + st.lastWhyAt + ')' : '');
+}
+
 /** برای `_STATUS.json` — فقط Properties. */
 function igStatus_() {
   var st = igState_(), a = igAcct_();
@@ -91150,7 +91212,7 @@ function igStatus_() {
   var out = { on: on, user: a ? a.user : '', done: done, published: Number((st.stats || {}).published) || 0,
               today: (st.stats || {}).day === Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd') ? Number(st.stats.dayN) || 0 : 0,
               inflight: fl.map(function (x) { return { key: x.key, phase: x.phase, why: x.why || '' }; }),
-              lastAt: st.lastAt || '', lastWhy: st.lastWhy || '', ranAt: st.ranAt || '', ins: st.ins || null,
+              lastAt: st.lastAt || '', lastWhy: igLastWhy_(st), ranAt: st.ranAt || '', ins: st.ins || null,
               gaps: st.gaps || [], caught: st.caught || [], book: igBookUrl_(), held: igHeld_(st),
               shortQ: (st.shortQ || []).map(function (x) { return igUid_(x); }), shortWhy: st.shortWhy || '',
               order: igOrderDec_((st.order && st.order.s) || []).map(function (S) {
@@ -91165,8 +91227,12 @@ function igStatus_() {
   var cnt = live ? live + ' پست در صفحه (طبقِ متا، ' + ((st.ins && st.ins.at) || '') + ')' +
                    (out.published > live ? '؛ ' + out.published + ' بار انتشار — ' + (out.published - live) + ' تا پس‌گرفته یا پاک‌شده' : '')
                  : out.published + ' بار انتشار';
+  /* ۲۳.۵: «امروز ۰» در روزی که درسِ تازه‌ای نیست ایراد نیست؛ شمارِ درس‌های دارای ریلز همان‌جا می‌گویدش. */
+  var ordN = 0, ordT = 0;
+  out.order.forEach(function (o) { ordN += Number(o.done) || 0; ordT += Number(o.total) || 0; });
   out.line = !a ? 'اینستاگرام: کلید ثبت نشده (منوی «۴) کلیدِ اینستاگرام (متا)»).'
-    : 'اینستاگرام @' + a.user + ': ' + cnt + '، امروز ' + out.today + '؛ در جریان: ' +
+    : 'اینستاگرام @' + a.user + ': ' + cnt + '، امروز ' + out.today +
+      (ordT ? ' (درس‌های دارای ریلز: ' + ordN + ' از ' + ordT + ')' : '') + '؛ در جریان: ' +
       (fl.length ? fl.map(function (x) { return x.key.split(':').pop() + ' (' + x.phase + (x.why ? ' — ' + x.why : '') + ')'; }).join('، ') : 'هیچ') +
       (out.lastWhy ? '. آخرین ایراد: ' + out.lastWhy : '') +
       igInsLine_(st.ins) +
@@ -91214,7 +91280,7 @@ function igDayLine_(st) {
       var w = (x.key || '').split(':').pop() + ' در گامِ «' + x.phase + '»' + (x.why ? ' — ' + x.why : '');
       if (!seen[w]) { seen[w] = 1; why.push(w); }
     });
-    if (!(st.inflight || []).length) why.push('هیچ ریلزی در جریان نیست' + (st.lastWhy ? ' (آخرین ایراد: ' + st.lastWhy + ')' : ' — صفِ درس‌های منتشرشده برای ریلز خالی است'));
+    if (!(st.inflight || []).length) why.push('هیچ ریلزی در جریان نیست' + (igLastWhy_(st) ? ' (آخرین ایراد: ' + igLastWhy_(st) + ')' : ' — صفِ درس‌های منتشرشده برای ریلز خالی است'));
     igHeld_(st).forEach(function (h) { why.push('درسِ ' + h.ep + ' کنار تا تلاشِ بعد — ' + h.why); });
     if (sh < sCap) why.push('شورتز: ' + ((st.shortQ || []).length ? st.shortQ.length + ' در صف — ' + (st.shortWhy || 'دورِ بعد') : (st.shortWhy || 'شورتزی در صف نیست')));
   }
@@ -93474,6 +93540,7 @@ function mrAckText_(data) {
 function tgPollRun_() {
   if (!mrLease_(true)) return null;
   var st = mrState_(), out = { got: 0, sent: 0 };
+  var whyWas = st.lastWhy || ''; st.lastWhy = '';          // ۲۳.۵: ایرادِ همین دور، جدا از ایرادِ مانده
   try {
     var t0 = Date.now(), hub = null;
     var getHub = function () { return hub || (hub = getHub_()); };
@@ -93549,9 +93616,10 @@ function tgPollRun_() {
     }
     mrNag_(st);
     st.polledAt = Date.now();
+    if (st.lastWhy) st.lastWhyAt = nowStr_(); else st.lastWhy = whyWas;    // همان قبلی، با ساعتِ خودش
     mrSave_(st);
   } catch (e) {
-    st.lastWhy = String(e.message || e).slice(0, 140); mrSave_(st);
+    st.lastWhy = String(e.message || e).slice(0, 140); st.lastWhyAt = nowStr_(); mrSave_(st);
   } finally { mrLease_(false); }
   return out;
 }
@@ -93589,11 +93657,20 @@ function mrRejectStreak_(hub, st) {
 
 /* ───── وضعیت و سلامت ───── */
 
+/**
+ * ایرادِ آخر، با ساعتش و فقط تا یک روز (۲۳.۵). دور هر دقیقه است: ایرادی که هنوز هست هر دقیقه ساعتش تازه می‌شود، و ایرادی که
+ * یک روز دیده نشد تمام شده. متنِ «مجوزِ درایو» از ۱۳ تا ۲۵ دسامبر بی‌تاریخ مانده بود، در حالی که دور هر دقیقه درست می‌چرخید.
+ */
+function mrLastWhy_(st) {
+  var at = parseWhen_(st.lastWhyAt);
+  return (st.lastWhy && !isNaN(at) && Date.now() - at < 24 * 3600000) ? st.lastWhy + ' (' + st.lastWhyAt + ')' : '';
+}
+
 function mrStatus_() {
   var st = mrState_(), out = { on: mrOn_(), day: st.day || '', dayN: st.dayN || 0, offset: st.offset || 0,
                                polledAt: st.polledAt ? Utilities.formatDate(new Date(st.polledAt), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') : '',
                                clickAt: st.clickAt ? Utilities.formatDate(new Date(st.clickAt), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') : '',
-                               sendWhy: st.sendWhy || '', pollWhy: st.pollWhy || '', lastWhy: st.lastWhy || '', notMusic: (st.nm || []).length };
+                               sendWhy: st.sendWhy || '', pollWhy: st.pollWhy || '', lastWhy: mrLastWhy_(st), notMusic: (st.nm || []).length };
   try {
     var n = mrSummary_(null);
     out.ok = n.ok; out.no = n.no; out.wait = n.wait; out.unsent = n.unsent;

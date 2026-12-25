@@ -600,7 +600,7 @@ console.log('=== ۵) دورِ جدا: از صف تا انجام ===');
     for (let k = 0; k < CFG.IG_TRY_MAX + 1; k++) igTick();
     s = igState_();
     ok('۵.۴ پس از IG_TRY_MAX شکست کنار می‌رود و علت می‌ماند', s.inflight.length === 0 && Number(s.fails['5']) === CFG.IG_TRY_MAX &&
-       /پذیرفته نشد/.test(s.lastWhy), JSON.stringify(s));
+       /پذیرفته نشد/.test(s.lastWhy) && /^20\d\d-/.test(s.lastWhyAt || ''), JSON.stringify(s));
   } finally { global.ytPublished_ = kP; global.ytFolderOf_ = kF; global.igStep_ = kStep; }
   ok('۵.۵ کلید نباشد ⇒ igArm_ هیچ تریگری نمی‌سازد', (() => {
     const t = global.__PROPS[PK.IG_TOKEN]; delete global.__PROPS[PK.IG_TOKEN];

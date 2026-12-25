@@ -208,7 +208,7 @@ console.log('\n=== ۲) پنج ردیفِ پرتکرارِ صفِ کد ===');
 
   /* chronic-7df6bcbc: «تکرارشده» بی ردیف‌های صفِ کد */
   const keepL = global.loadReportRows_, keepS = global.codeRowSatisfied_;
-  const row = (st, seen, instr) => { const v = new Array(REPORT_HEADERS.length).fill(''); v[RC.STATUS - 1] = st; v[RC.SEEN - 1] = seen; v[RC.INSTR - 1] = instr; v[RC.AT - 1] = '2026-10-20'; v[RC.TITLE - 1] = 't'; v[RC.ID - 1] = 'i'; return { vals: v, row: 2 }; };
+  const row = (st, seen, instr) => { const v = new Array(REPORT_HEADERS.length).fill(''); v[RC.STATUS - 1] = st; v[RC.SEEN - 1] = seen; v[RC.INSTR - 1] = instr; v[RC.AT - 1] = '2026-10-20'; v[RC.CAT - 1] = 'پرامپت روایت'; v[RC.TITLE - 1] = 't'; v[RC.ID - 1] = 'i'; return { vals: v, row: 2 }; };
   global.loadReportRows_ = () => ({ rows: [row(RST.NEEDS_CODE, 9, 'x'), row(RST.NEEDS_CODE, 4, 'x'), row(RST.NEW, 3, 'کن'), row(RST.NEW, 1, 'کن')] });
   global.codeRowSatisfied_ = () => false;
   const sm = reportSummary_(null);

@@ -1,16 +1,14 @@
 {
-  "version": "23.4",
+  "version": "23.5",
   "codeFile": "engine.gs",
-  "sha256": "4a834cc40220efbdc66658e0d1719d9ba63d88c212043f8fbd3fc4a2a6e3be0a",
-  "releasedAt": "2026-12-25T20:21:08Z",
-  "summary": "سه هشدارِ مزمنِ ایمیلِ روزانه از خودِ سنجه‌ها بودند: خطاهای لاگ حالا گروه‌شده و با نامِ خودشان می‌آیند، یافتهٔ کد به صفِ کد برمی‌گردد، و موسیقیِ رهاشده جدا از منتظر شمرده می‌شود. سنجشِ کاور ویدئوهای خصوصی را رد می‌کند و پشتیبانِ دو شیتِ بزرگ بی تلاشِ بیهوده کامل گرفته می‌شود.",
+  "sha256": "c8c453109f0702dd2fe0abe7831a7cb38710a4af229cfb9c94437c40dd261a03",
+  "releasedAt": "2026-12-25T20:49:34Z",
+  "summary": "به نویسندهٔ قسمت فقط دستورِ نگارشی می‌رسد. پیش از این هر یافتهٔ بی «کد» (تریگر، موسیقی، یوتیوب) «قاعدهٔ سخت»ِ پرامپت می‌شد و با انتشارِ قسمت «اعمال شد» می‌خورد؛ حالا باز می‌مانَد و جدا شمرده می‌شود. «آخرین ایراد»ِ حل‌شدهٔ اینستاگرام و بازبینیِ موسیقی دیگر در وضعیت نمی‌مانَد.",
   "fixes": [
-    "src/08_Health.gs isErrorLine_، logErrors_، logErrLines_: خطاهای سه روزِ لاگ گروه‌شده، هر خطای تکراری یک ایراد با نامِ خودش؛ `_STATUS.logErrors`",
-    "src/12_Reports.gs logSelfFinding_، reportStale_، reportSummary_: ردیفِ کد با دیدنِ دوباره به صفِ کد برمی‌گردد؛ «کد نصب شد» دیگر «تکرارشده» نیست",
-    "src/23_Music.gs musicStatus_، musicRecheck_، musicRehearNight_: رهاشده جدا از منتظر؛ ردیفِ بیرون از بانک هر شب دوباره شنیده نمی‌شود",
-    "src/27_YouTube.gs ytThumbAudit_: ویدئوی خصوصی کاورِ عمومی ندارد و نوبت نمی‌گیرد",
-    "src/17_Backup.gs backupCopyOf_: تبِ بزرگ‌تر از BACKUP_TAB_MAX_CELLS مستقیم رونوشتِ کامل",
-    "tests/run_v234_test.js"
+    "src/12_Reports.gs orderForWriter_، openInstructions_، reportCat_، orderShow_: فقط دستورِ نگارشی به نویسنده می‌رسد؛ `\"to\": \"نویسنده\"`ِ ناظر؛ برنامه از روی عنوان",
+    "src/12_Reports.gs reportSummary_، src/08_Health.gs: `openWriter`، `openOther`، `repeatedOther`؛ هشدارِ صف فقط برای صفِ نویسنده",
+    "src/38_Instagram.gs igLastWhy_، src/39_MusicReview.gs mrLastWhy_: «آخرین ایراد» با ساعت، و با حل‌شدن خالی",
+    "tests: آزمونِ واقعیِ runSyncNow (بدهیِ منو ۲۸ ⇒ ۲۷)"
   ],
   "sourceReportIds": [],
   "answers": {
@@ -88,7 +86,21 @@
       "chronic-9e9343a8",
       "chronic-004e2e69",
       "chronic-3609a5c6"
+    ],
+    "23.5": [
+      "chronic-862d57fb",
+      "ig-stuck",
+      "RPT-202612251214#5",
+      "RPT-202612241214#7",
+      "RPT-202611231214#2",
+      "RPT-202610121414#4",
+      "RPT-202611061414#3"
     ]
   },
-  "promptImpact": []
+  "promptImpact": [
+    "ناظر: یافتهٔ نگارشی با `to: \"نویسنده\"` علامت می‌خورد؛ `reports.openWriter/openOther`؛ وارسیِ `menu` فقط دیدنِ fails/died (v120)"
+  ],
+  "promptImpactKinds": [
+    "monitor"
+  ]
 }

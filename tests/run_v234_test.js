@@ -110,7 +110,7 @@ setLog(base);
 console.log('=== ۳) ردیفِ کد به صفِ کد برمی‌گردد ===');
 {
   const sh = reportSheet(), when = (d) => Utilities.formatDate(ago(d * D), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm');
-  const F = (key, owner) => ({ priority: 'متوسط', category: 'سامانه', key, title: 'نشانهٔ ' + key, detail: 'شرح', instruction: 'کاری بکن', owner });
+  const F = (key, owner) => ({ priority: 'متوسط', category: owner === ROWNER_CODE ? 'سامانه' : 'پرامپت روایت', key, title: 'نشانهٔ ' + key, detail: 'شرح', instruction: 'کاری بکن', owner });
   const add = (key, owner, status, seen, days) => {
     logSelfFinding_(hub, F(key, owner)); const r = sh.getLastRow();
     sh.getRange(r, RC.STATUS).setValue(status); sh.getRange(r, RC.SEEN).setValue(seen || 1);

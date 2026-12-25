@@ -208,6 +208,9 @@ ok('ستون هشدار تلگرام پر شد',
 
 // ================= C) injected into the prompt ==========================
 console.log('\n=== ج) تزریق دستورها به پرامپت قسمت ===');
+/* ۲۳.۵: یافته‌ای که کارِ متن نیست — «جدی» هم باشد — نه به پرامپت می‌رسد نه با انتشارِ قسمت «اعمال شد» می‌خورد. */
+const OTHER_T = 'آزمونِ یافتهٔ غیرِ نگارشی', OTHER_I = 'در استودیوی یوتیوب بخشِ حقِ نشر وارسی شود';
+logSelfFinding_(hub, { priority: 'جدی', category: 'یوتیوب', key: 'yt-copyright-probe', title: OTHER_T, detail: 'شرح', instruction: OTHER_I, owner: 'موتور' });
 const open1 = openInstructions_(hub);
 console.log('  دستورهای باز:', open1.length, '→', open1.map(o => o.cat).join('، '));
 ok('موردِ نیازمند کد به مدل داده نمی‌شود',
@@ -242,6 +245,14 @@ ok('جلوی هر ردیف نوشته شد چه شد و در کدام قسمت',
                      String(r[RC.DONE_AT-1]).length >= 10 && Number(r[RC.EP-1]) === 1));
 ok('موردِ کد هنوز باز مانده (کار مدل نیست)',
    rows().filter(r => r[RC.STATUS-1] === RST.NEEDS_CODE).length === 1);
+
+{
+  const rep = hub.getSheetByName(CFG.REPORT_TAB), i = rep._d.findIndex(r => String(r[RC.TITLE-1]) === OTHER_T);
+  ok('۲۳.۵ یافتهٔ یوتیوب نه به نویسنده رسید نه به سردبیر، و پس از انتشار هنوز باز است',
+     i > 0 && writerPrompt.indexOf(OTHER_I) === -1 && curatorPrompt.indexOf(OTHER_I) === -1 && String(rep._d[i][RC.STATUS-1]) === RST.NEW,
+     i > 0 && String(rep._d[i][RC.STATUS-1]));
+  rep._d.splice(i, 1);
+}
 
 // ================= E) no repeat work ====================================
 console.log('\n=== ه) کار تکراری انجام نمی‌شود ===');
@@ -528,6 +539,7 @@ console.log('=== درِ خروجِ خودکار برای ردیفِ کهنه (۶
   sh.getRange(rRepC, RC.SEEN).setValue(9);
   const rRepO = mkRow('REPOPEN', 2, ROWNER_ENGINE, 'قاعده', RST.NEW);
   sh.getRange(rRepO, RC.SEEN).setValue(4);
+  sh.getRange(rRepO, RC.CAT).setValue('پرامپت روایت');      // ۲۳.۵: «تکرارشده» فقط دستورِ نویسنده را می‌شمارد
   const sm = reportSummary_(hub);
   ok('۸.۸۷-۴ «تکرارشده» فقط ردیفِ هنوز‌باز را می‌شمرد، نه تاریخچهٔ بسته‌ها',
      sm.repeated - sm0.repeated === 1 && sm.openItems.some(x => x.id === 'REPOPEN'), JSON.stringify({ rep: sm.repeated, before: sm0.repeated }));
@@ -560,9 +572,9 @@ console.log('=== درِ خروجِ خودکار برای ردیفِ کهنه (۶
   /* و جمله‌ای که کارِ نکرده را انجام‌شده نشان می‌داد. */
   const sum = reportSummary_(hub);
   ok('خلاصه می‌گوید چند تا از صف واقعاً تزریق می‌شود',
-     sum.injectable === Math.min(sum.open, CFG.MAX_OPEN_INSTRUCTIONS) &&
-     sum.waiting === Math.max(0, sum.open - sum.injectable),
-     'open=' + sum.open + ' injectable=' + sum.injectable + ' waiting=' + sum.waiting);
+     sum.injectable === Math.min(sum.openWriter, CFG.MAX_OPEN_INSTRUCTIONS) &&
+     sum.waiting === Math.max(0, sum.openWriter - sum.injectable) && sum.openWriter + sum.openOther === sum.open,
+     'open=' + sum.open + ' writer=' + sum.openWriter + ' injectable=' + sum.injectable + ' waiting=' + sum.waiting);
 }
 
 /* ══ وارسی‌ای که انجام شد، و وارسی‌ای که انجام نشد (۶٫۹۵) ══

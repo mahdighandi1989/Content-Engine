@@ -2549,25 +2549,35 @@ function healthCheck() {
         (Number(CFG.CODE_QUIET_DAYS) || 14) + ' روزِ اخیر)' +
         (st.codeQueue && st.codeQueue.task ? ': «' + String(st.codeQueue.task.title || '').slice(0, 90) + '»' : '') + '.');
     }
-    if (rp.open) {
+    if (rp.openWriter) {
       /* ══ جمله‌ای که کارِ نکرده را انجام‌شده نشان می‌داد (۶٫۸۶) ══
          «۶۵ دستورِ باز … که در قسمتِ بعدی اعمال می‌شود» — سقفِ تزریق ۱۲
          است، پس ۵۳تای دیگر در هیچ قسمتی اعمال نمی‌شوند. تا وقتی این جمله
          این را می‌گفت، هیچ‌کس دنبالِ علتِ صف نمی‌گشت؛ جمله می‌گفت صف دارد
          خالی می‌شود. */
-      notes.push(rp.open + ' دستور بازِ بازبینی در تب «' + CFG.REPORT_TAB + '» هست؛ ' +
+      notes.push(rp.openWriter + ' دستورِ باز برای نویسندهٔ قسمت‌ها در تب «' + CFG.REPORT_TAB + '» هست؛ ' +
                  rp.injectable + ' تای اولش در قسمتِ بعد اعمال می‌شود' +
                  (rp.waiting ? ' و ' + rp.waiting + ' تا در نوبت می‌مانند' : '') + '.');
       /* و صفی که چند برابرِ سقفِ تزریق شده، خودش یافته است: با این آهنگ
          هرگز خالی نمی‌شود. یک عدد در یادداشت‌ها ماه‌ها همان‌جا می‌مانَد. */
       var qCap = Math.max(2, Number(CFG.OPEN_QUEUE_ALERT) || 3);
-      if (rp.injectable && rp.open >= rp.injectable * qCap) {
-        problems.push('صفِ دستورهای بازبینی ' + rp.open + ' تاست و هر قسمت ' +
+      if (rp.injectable && rp.openWriter >= rp.injectable * qCap) {
+        problems.push('صفِ دستورهای بازبینی ' + rp.openWriter + ' تاست و هر قسمت ' +
                       rp.injectable + ' تا اعمال می‌شود — با این آهنگ خالی نمی‌شود. ' +
                       'ردیفی که ' + (Number(CFG.REPORT_STALE_DAYS) || 21) +
                       ' روز دیده نشود خودکار بسته می‌شود؛ اگر صف باز هم ماند، ' +
                       'یعنی نشانه‌ها واقعاً تکرار می‌شوند.');
       }
+    }
+    /* ۲۳.۵: یافته‌ای که کارِ متن نیست — به نویسنده نمی‌رسد و با انتشارِ قسمت «اعمال شد» نمی‌خورد. ایراد نیست (هر کدام سطرِ
+       خودش را دارد)، ولی پنهان هم نیست: شمار و پرتکرارترین‌ها. */
+    if (rp.openOther) {
+      var othTop = (rp.openItems || []).filter(function (x) { return !x.to && (Number(x.seen) || 1) > 1; })
+        .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
+        .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
+      notes.push(rp.openOther + ' یافتهٔ بازِ دیگر کارِ متنِ قسمت نیست و به نویسنده نمی‌رسد؛ هر کدام ' +
+                 (Number(CFG.REPORT_STALE_DAYS) || 21) + ' روز دیده نشود خودش بسته می‌شود.' +
+                 (othTop ? ' پرتکرارترین: ' + othTop + '.' : ''));
     }
     if (rp.repeated) {
       /* ══ حلقه‌ای که بسته نمی‌شود (۶٫۱۱) ══
@@ -2577,7 +2587,7 @@ function healthCheck() {
        * تکرار اتفاق است؛ ده تا یعنی سازوکار کار نمی‌کند. */
       var repCap = Math.max(3, Number(CFG.REPEAT_ALERT) || 10);
       /* ۲۳.۴: شمارِ بی‌نام قابلِ اقدام نیست — پرتکرارترین‌ها به نام. */
-      var repTop = (rp.openItems || []).filter(function (x) { return (Number(x.seen) || 1) > 1; })
+      var repTop = (rp.openItems || []).filter(function (x) { return x.to && (Number(x.seen) || 1) > 1; })
         .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
         .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
       if (repTop) repTop = ' پرتکرارترین: ' + repTop + '.';
