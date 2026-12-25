@@ -1,45 +1,41 @@
-"""Finished files -> ZIPs that Etsy accepts.   python pack.py OUT UPLOAD
+"""Finished files -> the ZIP each listing hands to its buyer.   python pack.py OUT LISTINGS
 
-A single holds one design (3 ratios x PDF, SVG, 300 dpi PNG), a set holds three designs.  The five set ZIPs together are the
-full collection, so the big bundle needs no files of its own.  Nothing but design files goes into a ZIP."""
+A single holds one design (three ratios as PDF, SVG and 300 dpi PNG), a set holds three designs.  The bundle hands over the
+five set ZIPs, so it needs no file of its own.  Nothing but design files goes into a ZIP: Etsy bans instructions made with AI."""
 import os, re, sys, zipfile, zlib
-import designs as D
 from build import stem
-import scene as Sc
+import copy_text as T
 
-SETS = {'set-1-subhanallah-alhamdulillah-allahu-akbar': ('01', '02', '03'), 'set-2-sabr-shukr-tawakkul': ('04', '05', '06'),
-        'set-3-bismillah-salam-mashallah': ('07', '08', '09'), 'set-4-quran-verses': ('10', '11', '12'), 'set-5-girih-geometry': ('13', '14', '15')}
-SINGLES = [k for k in D.DESIGNS if k[:2] <= '12']                 # the three pure patterns are sold in their set only
-LIMIT = 20_000_000                                                # Etsy: five files of 20 MB each
+LIMIT = 20_000_000                                                # Etsy: at most five files of 20 MB each
+WHAT = {**{k: (k,) for k in T.SINGLES}, **{s: keys for s, (_, keys) in T.SETS.items()}}
 
 def files(out, key):
-    for r in Sc.RATIOS:
+    for r in T.RATIO:
         for ext in ('.pdf', '.svg', '_300dpi.png'): yield os.path.join(out, key, stem(key, r)+ext)
 
-def write(path, entries):
+def entries(out, name): return [((k+'/' if len(WHAT[name]) > 1 else '')+os.path.basename(f), f) for k in WHAT[name] for f in files(out, k)]
+
+def write(path, items):
     with zipfile.ZipFile(path, 'w') as z:
-        for arc, src in entries:
+        for arc, src in items:
             i = zipfile.ZipInfo(arc, (2026, 12, 25, 0, 0, 0)); i.external_attr = 0o644 << 16; i.compress_type = zipfile.ZIP_STORED if arc.endswith('.png') else zipfile.ZIP_DEFLATED
             with open(src, 'rb') as f: z.writestr(i, f.read(), compresslevel=9)
 
-def verify(path, entries):
+def verify(path, items):
     size = os.path.getsize(path); name = os.path.basename(path)
     assert size <= LIMIT, f'{name} is {size/1e6:.1f} MB'; assert re.fullmatch(r'[A-Za-z0-9._-]{1,70}', name), name
     with zipfile.ZipFile(path) as z:
-        assert z.testzip() is None; assert z.namelist() == [a for a, _ in entries]
-        for a, src in entries:
+        assert z.testzip() is None; assert z.namelist() == [a for a, _ in items]
+        for a, src in items:
             assert re.fullmatch(r'[A-Za-z0-9._/-]+\.(pdf|svg|png)', a), a
             with open(src, 'rb') as f: assert zlib.crc32(f.read()) == z.getinfo(a).CRC, a
     return size
 
-def main(out, up):
+def main(out, listings):
     total = 0
-    for sub, items in (('singles', {k: [k] for k in SINGLES}), ('sets', {s: [k for k in D.DESIGNS if k[:2] in ns] for s, ns in SETS.items()})):
-        os.makedirs(os.path.join(up, sub), exist_ok=True)
-        for name, keys in items.items():
-            assert len(keys) == (1 if sub == 'singles' else 3), name
-            entries = [((k+'/' if sub == 'sets' else '')+os.path.basename(f), f) for k in keys for f in files(out, k)]; p = os.path.join(up, sub, name+'.zip')
-            write(p, entries); n = verify(p, entries); total += n; print(f'{sub}/{name}.zip  {len(entries)} files  {n/1e6:.2f} MB')
-    print(f'total {total/1e6:.1f} MB')
+    for name in WHAT:
+        d = os.path.join(listings, name); os.makedirs(d, exist_ok=True); p = os.path.join(d, name+'.zip'); items = entries(out, name)
+        assert len(items) == 9*len(WHAT[name]); write(p, items); n = verify(p, items); total += n; print(f'{name}.zip  {len(items)} files  {n/1e6:.2f} MB')
+    print(f'{len(WHAT)} ZIPs, {total/1e6:.1f} MB')
 
 if __name__ == '__main__': main(*sys.argv[1:3])
