@@ -55,11 +55,13 @@ def check(root, name):
     return bad, f'title {len(title)}/{len(w)} words, 13 tags, text {len(text)}, {len(disk)} pictures, {sum(os.path.getsize(q) for q in z)/1e6:.1f} MB'
 
 def master(root):
-    """LISTING.md has to name every listing with the price its own page has"""
+    """LISTING.md has to name every listing with the price and the files its own page has"""
     p = os.path.join(root, '..', 'LISTING.md')
     if not os.path.exists(p): return ['LISTING.md is missing']
-    rows = dict(re.findall(r'^\| \[([\w-]+)\]\(listings/\1/listing\.md\) \| .+? \| \$(\d+\.\d\d) \|', open(p, encoding='utf-8').read(), re.M)); own = {}
-    for n in os.listdir(root): m = re.search(r'\*\*\$(\d+\.\d\d)\*\*', open(os.path.join(root, n, 'listing.md'), encoding='utf-8').read()); own[n] = m and m[1]
+    rows = dict(re.findall(r'^\| \[([\w-]+)\]\(listings/\1/listing\.md\) \| .+? \| (\$.+) \|$', open(p, encoding='utf-8').read(), re.M)); own = {}
+    for n in os.listdir(root):
+        page = open(os.path.join(root, n, 'listing.md'), encoding='utf-8').read(); z = [os.path.join(root, n, q) for q in re.findall(r'`([^`]+\.zip)`', page)]; count = sum(len(zipfile.ZipFile(q).namelist()) for q in z)
+        own[n] = re.search(r'\*\*(\$\d+\.\d\d)\*\*', page)[1]+' | '+f'{count} فایل در {len(z)} ZIP، {sum(map(os.path.getsize, z))/1e6:.1f} مگابایت'.translate(str.maketrans('0123456789.', '۰۱۲۳۴۵۶۷۸۹٫'))
     return [f'LISTING.md and the listing disagree: {n} {rows.get(n)} {own.get(n)}' for n in sorted(set(rows) | set(own)) if rows.get(n) != own.get(n)]
 
 def main(root):

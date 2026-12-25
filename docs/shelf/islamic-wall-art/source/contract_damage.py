@@ -113,12 +113,13 @@ def _(p): c, d = np.cos(np.radians(.2)), np.sin(np.radians(.2)); p.zip('04-sabr'
 def _(p):
     def f(i): r = i.convert('RGB'); k = round(r.width*.012); return r.crop((k, k, r.width-k, r.height-k)).resize(r.size)
     p.file('png', lambda b: png(b, f))
-@case(12, 'خطِ دورِ قاب به یک‌سومِ ضخامتش رسید')
-def _(p):
-    def f(q, n):
-        a, b = parts(q); (x0, y0, x1, y1), (u0, v0, u1, v1) = box(a), box(b); k = .3
-        return sew(q, [a, re.sub(r'(-?[\d.]+)[ ,](-?[\d.]+)', lambda m: '%.3f %.3f' % (np.interp(float(m[1]), (u0, u1), (x0+(u0-x0)*k, x1+(u1-x1)*k)), np.interp(float(m[2]), (v0, v1), (y0+(v0-y0)*k, y1+(v1-y1)*k))), b)])
-    p.svg(lambda t: layer(t, 'frame-line', f))
+@case(12, 'خطِ دورِ قاب به یک‌پنجمِ ضخامتش رسید')
+def _(p, k=.2):
+    def f(t):
+        g = []; layer(t, 'ground', lambda q, n: g.append(box(parts(q)[0]))); x0, y0, x1, y1 = g[0]          # this sheet lies on the line's own sheet: what sticks out is the line
+        def h(q, n): u0, v0, u1, v1 = box(parts(q)[0]); return shift(q, lambda x, y: (x0-(x0-u0)*k if x < 500 else x1+(u1-x1)*k, y0-(y0-v0)*k if y < 500 else y1+(v1-y1)*k))
+        return layer(t, 'frame-line', h)
+    p.svg(f)
 @case(13, 'سطرِ زیرِ طرح به ۷۰٪ کوچک شد')
 def _(p): p.svg(lambda t: layer(t, 'caption-[a-z]+', lambda q, n: shift(q, lambda x, y: (500+(x-500)*.7, 1205+(y-1205)*.7))))
 @case(14, 'متنِ آیه‌ها به یک‌چهارم کوچک شد', '12-ash-sharh')
@@ -305,7 +306,7 @@ def main():
     for n, good, caught, why, was, sec in R: print('caught' if good and caught else 'MISSED' if good else 'NO CONTROL', f"{CASES[n]['clause']:3d}", CASES[n]['title'], '|', why if good and caught else (why, was), f'| {sec:.1f} s')
     ok = [n for n, g, c, *_ in R if g and c]; same = prints_of(ROOT) == before; print(f'{len(ok)} of {len(R)} caught, {len({CASES[n]["clause"] for n in ok})} clauses; the pack itself is {"untouched" if same else "CHANGED"}; {time.time()-t:.0f} s')
     if a.save and not a.clause:
-        path = os.path.join(ROOT, 'CONTRACT-TEST.md'); old = T.read(path).split(T.DAMAGE)[0].rstrip('\n'); rows = [f"| {fa(CASES[n]['clause'])} | {CASES[n]['title']} | {'گرفت' if g and c else '**نگرفت**'} |" for n, g, c, *_ in R]
+        path = os.path.join(ROOT, 'CONTRACT-TEST.md'); old = T.read(path).split(T.DAMAGE)[0].rstrip('\n'); rows = [f"| {fa(CASES[n]['clause'])} | {CASES[n]['title']} | {'گرفت' if g and c else '**نگرفت**' if g else '**اجرا نشد**'} |" for n, g, c, *_ in R]
         open(path, 'w', encoding='utf-8').write('\n'.join([old, '', T.DAMAGE, '', f'آزمونی که هیچ‌وقت رد نکند چیزی را ثابت نمی‌کند. پس {fa(len(R))} بار یک چیز را در رونوشتی از پک عمداً خراب کردم و فقط همان بند را اجرا کردم. آزمون **{fa(len(ok))} تا از {fa(len(R))}** را گرفت، و هر بار همان رونوشت پیش از خرابی قبول شده بود.', '', '| بند | خرابکاری | آزمون |', '|---|---|---|', *rows, '']))
     return int(len(ok) < len(R) or not same)
 

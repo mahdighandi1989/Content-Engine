@@ -260,7 +260,9 @@ def pack(root, names, only):
         for L in LS: v, q = max((100*max(difflib.SequenceMatcher(None, L.title.lower(), o.lower(), autojunk=False).ratio(), difflib.SequenceMatcher(None, low(L.title), low(o), autojunk=False).ratio()), o) for o in other); add(39, v, at=L.name)
     if want(40): found = secrets(root); add(40, len(found), at='، '.join(dict.fromkeys(f.split(': ')[0] for f in found[:4])) or 'کلِ پک')      # the file only: a report that quoted the address would hold it too
     if want(41):
-        git = lambda *a: subprocess.run(['git', '-C', root, *a], capture_output=True, text=True, check=True).stdout.split('\n'); base = git('merge-base', 'HEAD', 'origin/main')[0]; new = {l for l in git('diff', '--name-only', base, 'HEAD') if l} | {l[3:] for l in git('status', '--porcelain') if l}; add(41, len([f for f in new if not f.strip('"').startswith('docs/shelf/')]), at='، '.join(sorted(f for f in new if not f.strip('"').startswith('docs/shelf/'))[:3]) or 'کلِ پک')
+        git = lambda *a: subprocess.run(['git', '-C', root, *a], capture_output=True, text=True, check=True).stdout.split('\n')
+        try: base = git('merge-base', 'HEAD', 'origin/main')[0]; new = {l for l in git('diff', '--name-only', base, 'HEAD') if l} | {l[3:] for l in git('status', '--porcelain') if l}; add(41, len([f for f in new if not f.strip('"').startswith('docs/shelf/')]), at='، '.join(sorted(f for f in new if not f.strip('"').startswith('docs/shelf/'))[:3]) or 'کلِ پک')
+        except (OSError, subprocess.CalledProcessError): pass          # a copy without git or without origin/main: not measured, and that is not a pass
     return rows
 
 def secrets(root):

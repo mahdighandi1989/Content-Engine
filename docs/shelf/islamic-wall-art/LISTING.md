@@ -38,15 +38,15 @@
 | [11-al-ikhlas](listings/11-al-ikhlas/listing.md) | تکی | $7.00 | ۹ فایل در ۱ ZIP، ۳٫۰ مگابایت |
 | [12-ash-sharh](listings/12-ash-sharh/listing.md) | تکی | $7.00 | ۹ فایل در ۱ ZIP، ۱٫۴ مگابایت |
 | [set-4-quran-verses](listings/set-4-quran-verses/listing.md) | سه‌تایی | $11.00 | ۲۷ فایل در ۱ ZIP، ۹٫۵ مگابایت |
-| [01-subhanallah](listings/01-subhanallah/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۵٫۱ مگابایت |
+| [01-subhanallah](listings/01-subhanallah/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۵٫۰ مگابایت |
 | [02-alhamdulillah](listings/02-alhamdulillah/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۶٫۳ مگابایت |
 | [03-allahu-akbar](listings/03-allahu-akbar/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۷٫۱ مگابایت |
-| [set-1-dhikr](listings/set-1-dhikr/listing.md) | سه‌تایی | $11.00 | ۲۷ فایل در ۱ ZIP، ۱۸٫۵ مگابایت |
+| [set-1-dhikr](listings/set-1-dhikr/listing.md) | سه‌تایی | $11.00 | ۲۷ فایل در ۱ ZIP، ۱۸٫۴ مگابایت |
 | [07-bismillah](listings/07-bismillah/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۱٫۲ مگابایت |
 | [08-salam](listings/08-salam/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۱٫۲ مگابایت |
 | [09-mashallah](listings/09-mashallah/listing.md) | تکی | $6.50 | ۹ فایل در ۱ ZIP، ۱٫۰ مگابایت |
 | [set-3-bismillah-salam-mashallah](listings/set-3-bismillah-salam-mashallah/listing.md) | سه‌تایی | $11.00 | ۲۷ فایل در ۱ ZIP، ۳٫۴ مگابایت |
-| [bundle-all-12](listings/bundle-all-12/listing.md) | باندل | $24.00 | ۱۰۸ فایل در ۴ ZIP، ۳۷٫۶ مگابایت |
+| [bundle-all-12](listings/bundle-all-12/listing.md) | باندل | $24.00 | ۱۰۸ فایل در ۴ ZIP، ۳۷٫۵ مگابایت |
 
 سه طرحِ گیریحِ بی‌نوشته دیگر آگهی ندارند و در [stopped](stopped) مانده‌اند.
 
