@@ -5,16 +5,16 @@ QURAN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 # key: name, Arabic, meaning, reference or where the words come from, pattern, colour, one plain sentence about the words
 PRINTS = {
  '01-subhanallah':    ('Subhanallah', 'سُبْحَانَ ٱللَّهِ', 'Glory be to Allah', 'Dhikr', 'eight-pointed stars', 'lapis blue', 'Said in tasbih after prayer, and whenever something beautiful stops you.'),
- '02-alhamdulillah':  ('Alhamdulillah', 'ٱلْحَمْدُ لِلَّهِ', 'All praise is for Allah', 'Dhikr', 'ten-pointed stars', 'turquoise', 'The words of thanks said after prayer, after a meal, after good news.'),
+ '02-alhamdulillah':  ('Alhamdulillah', 'ٱلْحَمْدُ لِلَّهِ', 'All praise is for Allah', 'Dhikr', 'ten-pointed stars', 'teal', 'The words of thanks said after prayer, after a meal, after good news.'),
  '03-allahu-akbar':   ('Allahu Akbar', 'ٱللَّهُ أَكْبَرُ', 'Allah is the Greatest', 'Dhikr', 'twelve-pointed stars', 'aubergine', 'The takbir: the words that open every prayer and carry the Eid mornings.'),
  '04-sabr':           ('Sabr', 'صَبْر', 'Patience', 'One word', 'eight-pointed stars', 'lapis blue', 'Steadiness when things are hard.'),
- '05-shukr':          ('Shukr', 'شُكْر', 'Gratitude', 'One word', 'ten-pointed stars', 'turquoise', 'Thankfulness for what is already here.'),
+ '05-shukr':          ('Shukr', 'شُكْر', 'Gratitude', 'One word', 'ten-pointed stars', 'teal', 'Thankfulness for what is already here.'),
  '06-tawakkul':       ('Tawakkul', 'تَوَكُّل', 'Trust in Allah', 'One word', 'twelve-pointed stars', 'aubergine', 'Do your part, then leave the outcome to Allah.'),
  '07-bismillah':      ('Bismillah', QURAN['1:1'], 'In the name of Allah, the Beneficent, the Merciful', 'Opening words of the Quran, 1:1', 'eight-pointed stars', 'lapis blue', 'The words said before starting anything.'),
- '08-salam':          ('As-salamu alaykum', 'ٱلسَّلَامُ عَلَيْكُمْ', 'Peace be upon you', 'Greeting', 'ten-pointed stars', 'turquoise', 'The greeting at the door, made for an entrance or a hallway.'),
+ '08-salam':          ('As-salamu alaykum', 'ٱلسَّلَامُ عَلَيْكُمْ', 'Peace be upon you', 'Greeting', 'ten-pointed stars', 'teal', 'The greeting at the door, made for an entrance or a hallway.'),
  '09-mashallah':      ('Ma sha Allah', 'مَا شَاءَ ٱللَّهُ', 'What Allah has willed', 'Said over a blessing', 'eight-pointed stars', 'brick red', 'Said when you see something good, over a home, a child, good news.'),
  '10-ayat-al-kursi':  ('Ayat al-Kursi', None, 'The Throne Verse', 'Quran 2:255', 'eight-pointed stars', 'lapis blue', 'The whole verse with every vowel mark, and the English translation below it.'),
- '11-al-ikhlas':      ('Surah al-Ikhlas', None, 'The whole surah, with the Bismillah above it', 'Quran 112', 'eight-pointed stars', 'turquoise', 'All four verses, each on its own line, with the English translation below.'),
+ '11-al-ikhlas':      ('Surah al-Ikhlas', None, 'The whole surah, with the Bismillah above it', 'Quran 112', 'eight-pointed stars', 'teal', 'All four verses, each on its own line, with the English translation below.'),
  '12-ash-sharh':      ('Surah ash-Sharh', None, 'With hardship comes ease', 'Quran 94:5\u20136', 'eight-pointed stars', 'aubergine', 'Two short verses that repeat one promise, with the English translation below.'),
 }
 SETS = {

@@ -1,0 +1,88 @@
+{
+ "blind": {
+  "answers": {
+   "01": {
+    "lettering": "a6dda169c98016cf60639c8ece29d4dae9474e023e0075ef1c608c88588372e3",
+    "read": "سبحان الله",
+    "sure": true
+   },
+   "02": {
+    "lettering": "84f2187ee1815b03abeac1a4a9e0a4e4c6674fb9e818bf9f4965352572b80775",
+    "read": "الحمد لله",
+    "remark": "The last letter of الحمد is two equal bars, closed on the right. That is a correct Kufic د, but an old Kufic ك drawn without its arm has the same shape.",
+    "sure": true
+   },
+   "03": {
+    "lettering": "507221104f103fe1aeadcd7d0623f29bc6d1bd3ad13d5fb53631597e07d5e6ee",
+    "read": "الله أكبر",
+    "sure": true
+   },
+   "04": {
+    "lettering": "55b859f3b7852165bbad0f377083bcb53b319f4a383c09bea36c3e0f4dc88269",
+    "read": "صبر",
+    "sure": true
+   },
+   "05": {
+    "lettering": "cbffd595897951047b066b9c86cf852a4fa3506934b1ddd680e21c9c9042dbcd",
+    "read": "شكر",
+    "sure": true
+   },
+   "06": {
+    "lettering": "80bac281886a03ce951024af8d1ac9344c139d65bc5d80b4eb46b72d0105b064",
+    "read": "توكل",
+    "sure": true
+   },
+   "07": {
+    "lettering": "72de2573e972cd550d1d28a4464e8c708fb6e2b890b6d0435f154443f9b7fc1c",
+    "read": "بسم الله الرحمن الرحيم",
+    "sure": true
+   },
+   "08": {
+    "lettering": "a6a5116610bd416e841d25f3a2e871a13afce9f38cc01bd93da820dc2d93d6e2",
+    "read": "السلام عليكم",
+    "sure": true
+   },
+   "09": {
+    "lettering": "e84eeda12f4d95142434fc7f491f10fec59144ebc94a2d170d2fb227bdeb6697",
+    "read": "ما شاء الله",
+    "sure": true
+   }
+  },
+  "date": "2026-12-25",
+  "how": "Another model, not a person, was shown nine unlabelled pictures cut from the 16 x 20 in PNGs in a shuffled order, and was not told what they say. It opened nothing else."
+ },
+ "eyes": {
+  "files": {
+   "01-subhanallah/1-framed.jpg": "dccc3531932ea9b29961642978989df931bb701befb7876460d498a5ed4c3c16",
+   "01-subhanallah/2-meaning.jpg": "e2029cade6ed9330afa47f85323862f581e66821483ecfdeb3fe81c5a6692355",
+   "01-subhanallah/3-ratios.jpg": "4b2052829fff81f6a7aec178dce63d73185bd7964067ac91c7c80d83787ff00b",
+   "01-subhanallah/4-detail.jpg": "4fef0ddd5299a987337a05d707f046c96bcab54bbb74eaf79fb1d3dba018cb45",
+   "01-subhanallah/5-files.jpg": "5c1d58119bd0716ab49ab30762b2a066c7007a3a989e245f548eab49335f5171",
+   "01-subhanallah_2x3_24x36in_300dpi.png": "1805c787784d323bfcf4143f90a3258d4b206f58e9a232aa1035cda663f420d2",
+   "01-subhanallah_3x4_18x24in_300dpi.png": "bf020bdb7259169d15bd336bc1d9214c6e2a014d36ed903c1ce2c329aae5ef38",
+   "01-subhanallah_4x5_16x20in_300dpi.png": "bfe1c216bccc8c00ed3f1007e6f9d1534e58313749e36b61c918f44c4f45cb05",
+   "02-alhamdulillah/1-framed.jpg": "f84093d8ce6880bca4187d1233f93f882909b25c2188cc47b4dbf292127bcd26",
+   "02-alhamdulillah/2-meaning.jpg": "5897abd3e0faf1468ed3af654e7f256510f6f867782638db43f64d6843d0ee1a",
+   "02-alhamdulillah/3-ratios.jpg": "054d570fe03b162ee0ef9c4e2290c1f3fe69ccc2d2397034cc86a4686449cadc",
+   "02-alhamdulillah/4-detail.jpg": "453c60f85415650aacebf46e3bf05061db925d4e6cae8df74781e4124e4fb2a5",
+   "02-alhamdulillah/5-files.jpg": "5c1d58119bd0716ab49ab30762b2a066c7007a3a989e245f548eab49335f5171",
+   "02-alhamdulillah_2x3_24x36in_300dpi.png": "64e28dbac437fbdc89458576e236b66e168d2b5a26faa7307b3ac80a85c0e313",
+   "02-alhamdulillah_3x4_18x24in_300dpi.png": "64fe661cea1a521ab5e67ffb8373982ce82c3b24d7312e8c67fbd91c5f5b2f9f",
+   "02-alhamdulillah_4x5_16x20in_300dpi.png": "d9421af02bd89b9425d312788df883b818584651b358f22c3769e571e716faf6",
+   "03-allahu-akbar/1-framed.jpg": "c254b3d9391838bcf052a18b87dbdaae4059161a88bb5e04fe18e0309519092b",
+   "03-allahu-akbar/2-meaning.jpg": "89b8a5ece527c41007c87fb9b7aa098a57c864202fc3ed931413f288de9b470b",
+   "03-allahu-akbar/3-ratios.jpg": "d683d2ef5db8238579283f4494ec469ff287bcd0a4c33c7185fca8be779c6aad",
+   "03-allahu-akbar/4-detail.jpg": "b0f13b636a2b553bf08196ac884612dc84e321481593644e2b429d37fd7e77e7",
+   "03-allahu-akbar/5-files.jpg": "5c1d58119bd0716ab49ab30762b2a066c7007a3a989e245f548eab49335f5171",
+   "03-allahu-akbar_2x3_24x36in_300dpi.png": "3a5bb1a7350eb35ba953414510141386faf1bec20300da8e9cd0e8dd512c3c1f",
+   "03-allahu-akbar_3x4_18x24in_300dpi.png": "1afcc67e21fe41eaf01a6b2ea08bd1e6578ff729f8e7480bf83abc4a71038311",
+   "03-allahu-akbar_4x5_16x20in_300dpi.png": "3cfd26a4c81694b7296d521f264a29d597bf8fd6644c03aa14089493e8ff827c",
+   "set-1-dhikr/1-framed.jpg": "7a2a2c001dcdce0e53a55add1c7d4ffc821a1a4256600d91d209e3935a11377b",
+   "set-1-dhikr/2-meanings.jpg": "910487c24672a5a455232748464590d3560329be8e2d957617b0b1c9c20b5ffa",
+   "set-1-dhikr/3-ratios.jpg": "4b2052829fff81f6a7aec178dce63d73185bd7964067ac91c7c80d83787ff00b",
+   "set-1-dhikr/4-details.jpg": "477ace5ac50827c0447f14ce11f063db7a03e792b3e3b2ac276a4751b46077f4",
+   "set-1-dhikr/5-files.jpg": "9becd97b4b06f6a06c0ca2adf6eb1a07456683a8ad3a787e9dd92999263b70e6"
+  },
+  "open": []
+ }
+}

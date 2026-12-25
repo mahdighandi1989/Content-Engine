@@ -1,8 +1,8 @@
-"""Finished files -> the ZIP each listing hands to its buyer.   python pack.py OUT LISTINGS
+"""Finished files -> the ZIP each listing hands to its buyer.
 
 A single holds one design (three ratios as PDF, SVG and 300 dpi PNG), a set holds three designs.  The bundle hands over the
 four set ZIPs, so it needs no file of its own.  Nothing but design files goes into a ZIP: Etsy bans instructions made with AI."""
-import os, re, sys, zipfile, zlib
+import os, re, zipfile, zlib
 from build import stem
 import copy_text as T
 
@@ -31,11 +31,7 @@ def verify(path, items):
             with open(src, 'rb') as f: assert zlib.crc32(f.read()) == z.getinfo(a).CRC, a
     return size
 
-def main(out, listings):
-    total = 0
-    for name in WHAT:
+def main(out, listings, pre=('',)):
+    for name in (n for n in WHAT if n.startswith(pre)):
         d = os.path.join(listings, name); os.makedirs(d, exist_ok=True); p = os.path.join(d, name+'.zip'); items = entries(out, name)
-        assert len(items) == 9*len(WHAT[name]); write(p, items); n = verify(p, items); total += n; print(f'{name}.zip  {len(items)} files  {n/1e6:.2f} MB')
-    print(f'{len(WHAT)} ZIPs, {total/1e6:.1f} MB')
-
-if __name__ == '__main__': main(*sys.argv[1:3])
+        assert len(items) == 9*len(WHAT[name]); write(p, items); print(f'{name}.zip  {len(items)} files  {verify(p, items)/1e6:.2f} MB')

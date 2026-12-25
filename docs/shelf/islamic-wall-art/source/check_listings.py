@@ -1,7 +1,7 @@
 """Reads the finished listing folders back from disk and holds them against Etsy's rules.   python check_listings.py LISTINGS
 
 Rules, all from help.etsy.com: title up to 140 characters and fewer than 15 words; 13 tags of up to 20 characters, letters, numbers, spaces, ' and - only;
-the use of AI disclosed in the description; at most 5 files of 20 MB, names of up to 70 plain characters; at most 20 pictures, 2000 px wide; alt text up to 250 characters."""
+the use of AI disclosed in the description; at most 5 files of 20 MB, names of up to 70 plain characters; at most 20 pictures, 4:3 and at least 2000 px on the short side; alt text up to 250 characters."""
 import os, re, sys, unicodedata, zipfile
 from PIL import Image
 import copy_text as T, listing_text as X, designs as D
@@ -42,7 +42,7 @@ def check(root, name):
     # pictures
     alts = dict(re.findall(r'^\| [۰-۹]+ \| `(.+?\.jpg)` \| (.+?) \|$', page, re.M)); disk = {f for f in os.listdir(d) if f.endswith('.jpg')}; need(set(alts) == disk, 'the picture list does not match the folder'); need(0 < len(disk) <= 20, 'number of pictures')
     for f in disk:
-        with Image.open(os.path.join(d, f)) as im: need(im.size == (2000, 1500) and im.format == 'JPEG' and im.mode == 'RGB', f'{f} {im.size}'); im.load()
+        with Image.open(os.path.join(d, f)) as im: need(min(im.size) >= 2000 and im.size[0]*3 == im.size[1]*4 and im.format == 'JPEG' and im.mode == 'RGB', f'{f} {im.size}'); im.load()
         need(20 < len(alts.get(f, '')) <= 230, f'alt text of {f}: {len(alts.get(f, ""))}'); need(os.path.getsize(os.path.join(d, f)) < 1_000_000, f'{f} is heavy')
     need(len(set(alts.values())) == len(alts), 'the same alt text twice')
     # files for sale

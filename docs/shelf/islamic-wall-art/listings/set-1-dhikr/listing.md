@@ -4,7 +4,7 @@
 
 **وضعیت:** در انتظار. تا نتیجهٔ دو آگهیِ آزمایشی نیامده، منتشرش نکنید. دلیلش در [MARKET.md](../../MARKET.md) است.
 
-فایلِ فروش که در «Digital files» بارگذاری می‌شود: `set-1-dhikr.zip` (۱۸٫۵ مگابایت)
+فایلِ فروش که در «Digital files» بارگذاری می‌شود: `set-1-dhikr.zip` (۱۸٫۴ مگابایت)
 
 بقیهٔ خانه‌های فرم در همهٔ آگهی‌ها یکی است و در [LISTING.md](../../LISTING.md) آمده.
 
@@ -33,7 +33,7 @@ The words are spelled in Kufic, one of the oldest Arabic scripts, with the name 
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in turquoise, twelve in aubergine.
+The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in teal, twelve in aubergine.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.
@@ -53,7 +53,7 @@ CREATED WITH THE USE OF AI
 These designs were created with the use of AI. They are vector art drawn by computer code, and the code was written with an AI assistant, to my brief. No picture generator was used.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print them for your home or as a gift, as often as you like. Please do not resell or share the files.
@@ -65,7 +65,7 @@ Part of the Girih & Kufic Collection: prints that share one frame, one caption l
 
 | # | فایل | متنِ جایگزین (Alt text) |
 |---|---|---|
-| ۱ | `1-framed.jpg` | Three oak frames on a light wall: Subhanallah, Alhamdulillah and Allahu Akbar in Kufic, each in a round frame of girih stars, in blue, teal and deep purple. |
+| ۱ | `1-framed.jpg` | Three oak frames in a row above an oak sideboard: Subhanallah, Alhamdulillah and Allahu Akbar in Kufic, each in a round frame of girih stars, in blue, teal and deep purple. |
 | ۲ | `2-meanings.jpg` | The three prints side by side with their names and meanings: Subhanallah, Alhamdulillah, Allahu Akbar. |
 | ۳ | `3-ratios.jpg` | The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in. |
 | ۴ | `4-details.jpg` | Details of the three patterns side by side, in blue, teal and deep purple. Each band passes over one neighbour and under the next. |

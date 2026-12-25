@@ -1,16 +1,16 @@
-"""Listing pictures, 2000 x 1500, drawn from the finished 300 dpi files - no stock photo, no image model.
-
-  python shots.py OUT LISTINGS [listing prefixes]"""
-import glob, io, math, os, subprocess, sys
+"""Listing pictures, 2800 x 2100, drawn from the finished files - no stock photo, no image model."""
+import glob, io, math, os, subprocess
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageCms, ImageFilter
 import cairocffi as cairo
-import lettering as L, system as Y, pattern as P, designs as D, copy_text as T
+import lettering as L, scene as Sc, system as Y, pattern as P, designs as D, copy_text as T
 Image.MAX_IMAGE_PIXELS = None
 
-W, H = 2000, 1500
+W, H, K = 2000, 1500, 1.4                                      # every picture is laid out on 2000 x 1500 and drawn K times larger: Etsy asks for 2000 px on both sides
+px = lambda v: round(v*K)
+PW, PH = px(W), px(H)
 JOST, SERIF = Y.JOST, Y.SERIF
 PAPER, INK, SOFT, GOLD = '#f6f1e6', Y.INK, '#4c5670', Y.SAFF2
 rgb = lambda c: tuple(int(c[i:i+2], 16) for i in (1, 3, 5))
@@ -20,7 +20,12 @@ rgb = lambda c: tuple(int(c[i:i+2], 16) for i in (1, 3, 5))
 def source(out, key, ratio): return Image.open(glob.glob(f'{out}/{key}/*_{ratio}_*_300dpi.png')[0]).convert('RGB')
 
 @lru_cache(maxsize=None)
-def picture(out, key, ratio, w, h): return source(out, key, ratio).resize((w, h), Image.LANCZOS, reducing_gap=3)
+def picture(out, key, ratio, w, h): return source(out, key, ratio).resize((px(w), px(h)), Image.LANCZOS, reducing_gap=3)
+
+def view(out, key, ratio, left, top, wide, w, h):
+    """part of a print, from (left, top) and `wide` thousandths of its width across, drawn from the vector file so that it is sharp at any size"""
+    u = 2*px(w)/wide; q = subprocess.run(['pdftoppm', '-r', f'{u*1000/Sc.RATIOS[ratio][2]:.4f}', '-x', str(round(left*u)), '-y', str(round(top*u)), '-W', str(2*px(w)), '-H', str(2*px(h)), glob.glob(f'{out}/{key}/*_{ratio}_*.pdf')[0]], capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(q)).convert('RGB').resize((px(w), px(h)), Image.LANCZOS)
 
 # ---------------------------------------------------------------- wall, light, frame
 def noise(w, h, beta, seed):
@@ -37,22 +42,22 @@ def blur(a, r):
 @lru_cache(maxsize=1)
 def wall():
     """matt plaster, light from the upper left through a window"""
-    base = np.array([226, 219, 207], np.float32)/255; y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    base = np.array([226, 219, 207], np.float32)/255; y, x = np.mgrid[0:PH, 0:PW].astype(np.float32)/K
     light = 1.045-0.13*((x/W)*0.62+(y/H)*0.55)
-    pane = np.zeros((H, W), np.float32)
+    pane = np.zeros((PH, PW), np.float32)
     for i in range(2):
         for j in range(3):                                       # six panes, sheared as a low sun shears them
             u = x-0.42*y; pane[(u > -120+i*430) & (u < 270+i*430) & (y+0.12*x > 60+j*470) & (y+0.12*x < 485+j*470)] = 1
-    light *= 1+0.052*(blur(pane, 26)-0.35)
-    relief = noise(W, H, 1.15, 5); gy, gx = np.gradient(blur((relief-relief.min())/(relief.max()-relief.min()), 1.2)); e = gx+gy
-    light *= 1+0.010*noise(W, H, 1.7, 3)+np.clip(-e/e.std()*0.0045, -.016, .016)
+    light *= 1+0.052*(blur(pane, 26*K)-0.35)
+    relief = noise(PW, PH, 1.15, 5); gy, gx = np.gradient(blur((relief-relief.min())/(relief.max()-relief.min()), 1.2*K)); e = gx+gy
+    light *= 1+0.010*noise(PW, PH, 1.7, 3)+np.clip(-e/e.std()*0.0045, -.016, .016)
     return base[None, None]*light[..., None]
 
 def shadow(a, box, depth=1.0):
     """soft shadows of a frame hanging on the wall, falling to the lower right"""
     x0, y0, x1, y1 = box
     for r, dx, dy, k in ((5, 3, 5, .30), (22, 13, 20, .26), (60, 30, 46, .20)):
-        m = np.zeros((H, W), np.float32); m[max(0, int(y0+dy*depth)):int(y1+dy*depth), max(0, int(x0+dx*depth)):int(x1+dx*depth)] = 1
+        m = np.zeros((PH, PW), np.float32); m[max(0, int(y0+dy*depth)):int(y1+dy*depth), max(0, int(x0+dx*depth)):int(x1+dx*depth)] = 1
         a *= (1-k*blur(m, r*depth))[..., None]*np.array([1, 1, 1], np.float32)
 
 def timber(w, h, seed):
@@ -64,7 +69,7 @@ def timber(w, h, seed):
 
 def framed(a, img, x, y, f=30, seed=1):
     """print `img` with its picture area at (x, y), in a narrow oak frame of width f"""
-    w, h = img.size; x0, y0, x1, y1 = x-f, y-f, x+w+f, y+h+f; shadow(a, (x0, y0, x1, y1), f/30)
+    x, y, f = px(x), px(y), px(f); w, h = img.size; x0, y0, x1, y1 = x-f, y-f, x+w+f, y+h+f; shadow(a, (x0, y0, x1, y1), f/30)
     p = np.asarray(img, np.float32)/255; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); d = f*0.55
     lip = 1-.30*np.exp(-yy/(d*.55))-.20*np.exp(-xx/(d*.45))-.05*np.exp(-(h-1-yy)/(d*.25))-.05*np.exp(-(w-1-xx)/(d*.25))
     a[y:y+h, x:x+w] = p*np.clip(lip, 0, 1)[..., None]*0.985
@@ -74,28 +79,41 @@ def framed(a, img, x, y, f=30, seed=1):
     for i, (n, (_, k)) in enumerate(sides.items()):
         m = (which == i) & (near < f); r, c = np.nonzero(m); q = near[m]
         tex = hor[0][q, c] if n == 't' else hor[1][q, c] if n == 'b' else ver[0][r, q] if n == 'l' else ver[1][r, q]
-        edge = 1+.10*np.exp(-q/1.6)-.22*np.exp(-(f-1-q)/2.0); o[m] = tex*(k*edge)[:, None]
+        edge = 1+.10*np.exp(-q/1.6/K)-.22*np.exp(-(f-1-q)/2.0/K); o[m] = tex*(k*edge)[:, None]
     m = near < f; a[y0:y1, x0:x1][m] = o[m]
+
+def sideboard(a, x0, x1, y0, doors=4):
+    """an oak sideboard under the prints, seen from the front: it gives them their scale"""
+    x0, x1, y0, t, i = px(x0), px(x1), px(y0), px(20), px(10); shadow(a, (x0, y0, x1, PH+400), 1.4)
+    a[y0:y0+t, x0:x1] = timber(x1-x0, t, 71)*1.06; a[y0:y0+px(2), x0:x1] *= 1.10                                            # top, lit along its edge
+    w, h = x1-x0-2*i, PH-y0-t; front = timber(w, h, 81)*(.90-.42*np.exp(-np.arange(h, dtype=np.float32)/(9*K)))[:, None, None]
+    for d in range(1, doors): c = round(w*d/doors); front[:, c-px(1.6):c+px(1.6)] *= .34; front[:, c+px(1.6):c+px(2.6)] *= 1.12
+    a[y0+t:, x0+i:x1-i] = front
 
 def to_image(a, seed=9):
     g = np.random.default_rng(seed).normal(0, .0042, a.shape[:2]).astype(np.float32); return Image.fromarray((np.clip(a+g[..., None], 0, 1)*255+.5).astype(np.uint8))
 
-def save(img, path, q=88):
-    os.makedirs(os.path.dirname(path), exist_ok=True); img.save(path, quality=q, optimize=True, progressive=True, subsampling=0 if q > 90 else 2, dpi=(144, 144), icc_profile=SRGB); return os.path.getsize(path)
+def save(img, path, most=960_000):
+    """the best quality that stays under the 1 MB Etsy recommends"""
+    for q, sub in ((92, 0), (90, 2), (86, 2), (82, 2), (78, 2), (74, 2), (70, 2)):
+        b = io.BytesIO(); img.save(b, 'JPEG', quality=q, optimize=True, progressive=True, subsampling=sub, dpi=(144, 144), icc_profile=SRGB)
+        if b.tell() <= most: break
+    else: raise ValueError(f'{path}: {b.tell()} bytes')
+    os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(b.getvalue()); return f'{b.tell()//1000}K q{q}'
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 
 
 # ---------------------------------------------------------------- type and flat panels
 class Panel:
     """a cream sheet: prints are pasted into the picture, then all type is drawn on top as outlines"""
-    def __init__(self, bg=PAPER): self.img = Image.new('RGB', (W, H), bg); self.s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); self.c = cairo.Context(self.s)
+    def __init__(self, bg=PAPER): self.img = Image.new('RGB', (PW, PH), bg); self.s = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH); self.c = cairo.Context(self.s); self.c.scale(K, K)
     def paste(self, im, x, y, lift=1.0):
         """a print lying on the sheet with a thin shadow"""
-        x, y = round(x), round(y)
+        x, y = px(x), px(y)
         if lift:
-            p = 70; m = Image.new('L', (im.width+2*p, im.height+2*p), 0); m.paste(255, (p, p, p+im.width, p+im.height))
+            p = px(70); m = Image.new('L', (im.width+2*p, im.height+2*p), 0); m.paste(255, (p, p, p+im.width, p+im.height))
             for r, dx, dy, k in ((2, 0, 1, .30), (18, 6, 14, .20)):
-                q = m.filter(ImageFilter.GaussianBlur(r)).point(lambda v, k=k*lift: int(v*k)); self.img.paste(Image.new('RGB', q.size, '#2a2118'), (x-p+dx, y-p+dy), q)
+                q = m.filter(ImageFilter.GaussianBlur(r*K)).point(lambda v, k=k*lift: int(v*k)); self.img.paste(Image.new('RGB', q.size, '#2a2118'), (x-p+px(dx), y-p+px(dy)), q)
         self.img.paste(im, (x, y))
     def _fill(self, ops, color):
         c = self.c; c.set_source_rgb(*(v/255 for v in rgb(color)))
@@ -118,7 +136,7 @@ class Panel:
     def foot(self, left='Girih & Kufic Collection', right='Digital download, nothing is shipped'):
         self.rule(100, W-100, 1404); self.text(left.upper(), 100, 1448, 21, track=.16, color=SOFT); self.text(right.upper(), W-100, 1448, 21, track=.16, color=SOFT, align='r'); self.star(W/2, 1441, 11)
     def done(self):
-        self.s.flush(); a = np.frombuffer(self.s.get_data(), np.uint8).reshape(H, self.s.get_stride()//4, 4)[:, :W].astype(np.float32); base = np.asarray(self.img, np.float32)
+        self.s.flush(); a = np.frombuffer(self.s.get_data(), np.uint8).reshape(PH, self.s.get_stride()//4, 4)[:, :PW].astype(np.float32); base = np.asarray(self.img, np.float32)
         al = a[..., 3:]/255; return Image.fromarray((a[..., 2::-1]+base*(1-al)+.5).clip(0, 255).astype(np.uint8))
 
 AMIRI = os.path.join(Y.FONTS, 'Amiri-Regular.ttf')
@@ -134,11 +152,12 @@ def wrapped(s, size, width, font=JOST):
 
 # ---------------------------------------------------------------- the pictures
 def hero_single(out, key):
-    a = wall().copy(); h = 1290; w = round(h*4/5); framed(a, picture(out, key, '4x5', w, h), (W-w)//2, (H-h)//2-6, 32, int(key[:2])); return to_image(a)
+    a = wall().copy(); h = 1290; w = round(h*4/5); framed(a, picture(out, key, '4x5', w, h), (W-w)/2, (H-h)/2-6, 32, int(key[:2])); return to_image(a)
 
 def hero_three(out, keys):
-    a = wall().copy(); w = 528; h = 792; g = 96; x = (W-3*w-2*g)//2
-    for i, k in enumerate(keys): framed(a, picture(out, k, '2x3', w, h), x+i*(w+g), (H-h)//2-10, 24, int(k[:2]))
+    """three 24 x 36 in prints in a row; all three stay whole when Etsy crops the picture to a square"""
+    a = wall().copy(); sideboard(a, 300, 1700, 1190); w, h, f = 430, 645, 17; g = 40+2*f; x = (W-3*w-2*g)/2
+    for i, k in enumerate(keys): framed(a, picture(out, k, '2x3', w, h), x+i*(w+g), 250, f, int(k[:2]))
     return to_image(a)
 
 def ratios(out, key, plural=False):
@@ -152,7 +171,7 @@ def ratios(out, key, plural=False):
     p.foot(); return p.done()
 
 CROP = {'dome': ('2x3', .478, .60), 'niche': ('2x3', .555, .70), 'frieze': ('4x5', .473, .84), '10': ('2x3', .33, .80), '11': ('2x3', .347, .90), '12': ('2x3', .402, .90)}      # ratio, middle, width; no verse line is cut
-def kind(key): n = int(key[:2]); return ('dome', 'niche', 'frieze', 'verse', 'wall')[(n-1)//3]
+def kind(key): return ('dome', 'niche', 'frieze', 'verse')[(int(key[:2])-1)//3]
 
 def facts(key):
     """what the buyer gets with this print; it names no other print, because the others may not be on sale yet"""
@@ -160,7 +179,7 @@ def facts(key):
 
 def meaning(out, key):
     name, ar, mean, ref, _, _, note = T.PRINTS[key]; p = Panel(); s = 1130; x0, y0 = 100, 134; kd = kind(key); r, cy, span = CROP.get(key[:2]) or CROP[kd]; src = source(out, key, r)
-    e = span*src.width; bx = (.5*src.width-e/2, cy*src.height-e/2); im = src.crop((round(bx[0]), round(bx[1]), round(bx[0]+e), round(bx[1]+e))).resize((s, s), Image.LANCZOS, reducing_gap=3); p.paste(im, x0, y0, .7)
+    e = span*src.width; bx = (.5*src.width-e/2, cy*src.height-e/2); im = src.crop((round(bx[0]), round(bx[1]), round(bx[0]+e), round(bx[1]+e))).resize((px(s), px(s)), Image.LANCZOS, reducing_gap=3); p.paste(im, x0, y0, .7)
     x = x0+s+84; w = W-100-x; y = y0+20
     if ref.startswith('Quran'): p.text(ref, x, y+10, 31, color=GOLD); y += 106
     else: y += 48
@@ -181,35 +200,29 @@ def meaning(out, key):
     for a, b in facts(key): p.text(a.upper(), x, q-16, 20, track=.14, color=GOLD); p.wrap(b, x+176, q-15, 25, w-176); q += 62
     p.foot(); return p.done()
 
-SPOT = {'dome': (.30, .21, 1), 'niche': (.22, .16, 1), 'wall': (.34, .34, 1)}                    # left, top, how much to shrink
-VERSE = {'10': (.533, .140, 470), '11': (.544, .272, 470), '12': (.572, .310, 528)}          # reading sample: top; one-line strip: top, height in the picture
-def crop(out, key, w, h, spot):
-    src = source(out, key, '2x3'); fx, fy, z = spot; cw, ch = round(w*z), round(h*z); x, y = min(round(fx*src.width), src.width-cw), round(fy*src.height)
-    im = src.crop((x, y, x+cw, y+ch)); return im if z == 1 else im.resize((w, h), Image.LANCZOS)
-
+SPOT = {'dome': (300, 315), 'niche': (220, 240)}                                          # left and top on the 2:3 page
+VERSE = {'10': (800, 210, 470), '11': (816, 408, 470), '12': (858, 465, 528)}          # reading sample: top; one-line strip: top, height in the picture
 def frieze(out, key, w, h, air):
-    """the upper frieze of an inscription print, rendered from the vector file so that it can be shown larger than 300 dpi"""
-    d = D.DESIGNS[key]; _, _, (x0, y0, x1, _) = D.start('2x3', d); px, py = P.PATTERNS[d['pattern']][3]; f = (x1-x0)/D.per(d, 'frieze', '2x3')*py/px
-    top, high = y0-8-air*f, f*(1+2*air)+26; wide = high*w/h; dpi = 2*h/(high*24/1000); u = dpi*24/1000
-    q = subprocess.run(['pdftoppm', '-r', f'{dpi:.3f}', '-x', str(round((500-wide/2)*u)), '-y', str(round(top*u)), '-W', str(2*w), '-H', str(2*h), glob.glob(f'{out}/{key}/*_2x3_*.pdf')[0]], capture_output=True, check=True).stdout
-    return Image.open(io.BytesIO(q)).convert('RGB').resize((w, h), Image.LANCZOS)
+    """the upper frieze of an inscription print"""
+    d = D.DESIGNS[key]; _, _, (x0, y0, x1, _) = D.start('2x3', d); px_, py_ = P.PATTERNS[d['pattern']][3]; f = (x1-x0)/D.per(d, 'frieze', '2x3')*py_/px_
+    high = f*(1+2*air)+26; wide = high*w/h; return view(out, key, '2x3', 500-wide/2, y0-8-air*f, wide, w, h)
 
 def tag(img, text):
     p = Panel(); p.img = img; w = Y.latin(text, 28).adv+72; p.c.set_source_rgb(*(v/255 for v in rgb(PAPER))); p.c.rectangle(0, H-150, w, 84); p.c.fill(); p.text(text, 36, H-98, 28); return p.done()
 
 WOVEN, MARKS = 'Each band passes over, then under.', 'Every vowel and pause mark is there.'
 def detail(out, key):
-    k = kind(key); n = key[:2]
-    if k == 'verse': return tag(crop(out, key, W, H, (.19, VERSE[n][0], .62*7200/W)), 'Detail from the 24 × 36 in file. '+MARKS)
-    return tag(frieze(out, key, W, H, .06) if k == 'frieze' else crop(out, key, W, H, SPOT[k]), 'Detail from the 24 × 36 in file. '+WOVEN)
+    k = kind(key); wide = W/7.2                                                            # 1 : 1 with the 24 x 36 in file
+    if k == 'verse': return tag(view(out, key, '2x3', 190, VERSE[key[:2]][0], 620, W, H), 'Detail from the 24 × 36 in file. '+MARKS)
+    return tag(frieze(out, key, W, H, .06) if k == 'frieze' else view(out, key, '2x3', *SPOT[k], wide, W, H), 'Detail from the 24 × 36 in file. '+WOVEN)
 
 def detail_three(out, keys):
     """three upright crops, or three strips one above the other where a crop would cut through words"""
-    im = Image.new('RGB', (W, H), PAPER); k = kind(keys[0]); g = 16; w, h = (W-2*g)//3, (H-2*g)//3
+    im = Image.new('RGB', (PW, PH), PAPER); k = kind(keys[0]); g = 16; w, h = (W-2*g)/3, (H-2*g)/3
     for i, q in enumerate(keys):
-        if k == 'frieze': im.paste(frieze(out, q, W, h+1, .02), (0, i*(h+g)))
-        elif k == 'verse': _, top, hi = VERSE[q[:2]]; im.paste(crop(out, q, W, hi, (.18, top, .64*7200/W)), (0, i*(470+g)))
-        else: im.paste(crop(out, q, w+1, H, SPOT[k][:2]+(2.2 if k == 'wall' else 1,)), (i*(w+g), 0))
+        if k == 'frieze': im.paste(frieze(out, q, W, h, .02), (0, px(i*(h+g))))
+        elif k == 'verse': _, top, hi = VERSE[q[:2]]; im.paste(view(out, q, '2x3', 180, top, 640, W, hi), (0, px(i*(470+g))))
+        else: im.paste(view(out, q, '2x3', *SPOT[k], w/7.2, w, H), (px(i*(w+g)), 0))
     return im if k == 'verse' else tag(im, 'Details from the 24 × 36 in files. '+WOVEN)
 
 def three(out, keys):
@@ -240,14 +253,15 @@ def files(out, keys):
     for i, (h, xx) in enumerate((('Ratio', 100), ('File size', 300), ('Other inch sizes', 700), ('Other centimetre sizes', 1420))): p.text(h.upper(), xx, y+8, 21, track=.14, color=GOLD)
     y += 76
     for r in T.RATIO.values(): p.text(r[0], 100, y, 44, SERIF); p.text(r[1], 300, y-2, 29); p.text(', '.join(r[3]), 700, y-2, 29); p.text(', '.join((r[2].replace(' cm', '').replace(' ', ''), *r[4])), 1420, y-2, 29); p.rule(100, W-100, y+28); y += 82
-    y += 36; lines = (('No parcel is sent.', 'You get digital files to print at home, online or at a print shop. The frame in the pictures is not included.'),
+    y += 36; lines = (('No parcel is sent.', 'You get digital files to print at home, online or at a print shop. Frames and furniture are not included.'),
                       ('Other frames.', 'Use the 2:3 file for A4, A3, A2 and 50 × 70 cm, the 4:5 file for 11 × 14 in, with “fit to page”.'),
                       ('Best from 8 × 10 in up.', 'The small lettering stays easy to read at 8 × 10 in (20 × 25 cm) and larger.'), ('Created with the use of AI.', 'Drawn as vector art by computer code written with AI. More in the description.'))
     for a, b in lines: p.star(110, y-11, 10); w = p.text(a, 140, y, 30); assert 140+w+16+p.text(b, 140+w+16, y, 30, color=SOFT) < W-100; y += 60
     p.foot(); return p.done()
 
 def grid(out):
-    p = Panel('#ece4d3'); w = 356; h = 445; g = 28; x0 = (W-4*w-3*g)/2; y0 = (H-3*h-2*g)/2
+    """all twelve, whole also in a square crop"""
+    p = Panel('#ece4d3'); w, h, g = 350, 437.5, 22; x0 = (W-4*w-3*g)/2; y0 = (H-3*h-2*g)/2
     for i, (_, ks) in enumerate(T.SETS.values()):
         for j, k in enumerate(ks): p.paste(picture(out, k, '4x5', w, h), x0+i*(w+g), y0+j*(h+g), .8)
     return p.done()
@@ -271,14 +285,9 @@ def plan(listing):
     return [('1-all-twelve', grid)]+sets+[('6-list', index), ('7-ratios', lambda o: ratios(o, '01-subhanallah')), ('8-files', lambda o: files(o, list(T.PRINTS)))]
 
 def one(a):
-    out, dst, listing, only = a; r = []
-    for name, f in plan(listing):
-        if only and only not in name: continue
-        r.append(f'{name} {save(f(out), f"{dst}/{listing}/{name}.jpg", 86)//1000}K')
+    out, dst, listing = a; r = [f'{name} {save(f(out), f"{dst}/{listing}/{name}.jpg")}' for name, f in plan(listing)]
     source.cache_clear(); picture.cache_clear(); return listing+': '+', '.join(r)
 
-if __name__ == '__main__':
-    out, dst = sys.argv[1:3]; pre = tuple(sys.argv[3].split(',')) if len(sys.argv) > 3 else ('',); only = sys.argv[4] if len(sys.argv) > 4 else ''
-    jobs = [(out, dst, l, only) for l in (*T.SINGLES, *T.SETS, T.BUNDLE) if l.startswith(pre)]
-    with ProcessPoolExecutor(4) as ex:
-        for m in ex.map(one, jobs): print(m, flush=True)
+def main(out, dst, pre=('',)):
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        for m in ex.map(one, [(out, dst, l) for l in (*T.SINGLES, *T.SETS, T.BUNDLE) if l.startswith(pre)]): print(m, flush=True)

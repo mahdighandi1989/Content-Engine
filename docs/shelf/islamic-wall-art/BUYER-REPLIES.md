@@ -15,7 +15,7 @@ Thank you for your order. Download the ZIP and open it: double-click it on a com
 ### چیزی پست می‌شود؟ قاب هم دارد؟
 
 ```text
-Nothing is sent by post. This is a digital download: you get the files, print them at home, online or at a print shop, and use any frame you like. The frames in the pictures are not included.
+Nothing is sent by post. This is a digital download: you get the files, print them at home, online or at a print shop, and use any frame you like. The frames and furniture in the pictures are not included.
 ```
 
 ### قابِ من A4، A3، ۱۱×۱۴ یا ۵۰×۷۰ است

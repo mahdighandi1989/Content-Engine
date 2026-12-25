@@ -5,18 +5,15 @@ import json, os
 from shapely.geometry import box, Point
 from shapely.ops import unary_union
 import system as Y, pattern as P, naskh as N
-from system import INK, LAPIS, TURQ, TURQ2, TIN, SAFF, SAFF2, BRICK, AUB, AUB2, SAND, lerp
+from system import INK, LAPIS, TURQ, TURQ2, DEEP, TIN, SAFF, SAFF2, BRICK, AUB, AUB2, SAND
 
 QURAN = json.load(open(os.path.join(Y.HERE, 'text', 'quran.json'), encoding='utf-8'))
-PINE, UMBER, PLUM = '#0f2f33', '#3a1a10', '#24142a'          # outline inks that go with turquoise, brick, aubergine
-CREAM = '#f6f0e2'
+PINE, PLUM = '#0f2f33', '#24142a'          # outline inks that go with turquoise and with aubergine, as INK goes with lapis
+CREAM, ROSE = '#f6f0e2', '#c9a9b4'
 
 def V(table, default=INK):
-    """colour chooser keyed on a tile's number of corners, or on (area, corners) where two shapes share it"""
-    def f(k, *a):
-        v = table.get(k, table.get(k[1], default)); return v(*a) if callable(v) else v
-    return f
-def G(a, b): return lambda t, *r: lerp(a, b, t)              # glaze that deepens from the oculus outwards
+    """glaze of a tile, by its number of corners, or by (area, corners) where two shapes share it"""
+    return lambda k: table.get(k, table.get(k[1], default))
 
 def start(ratio, d):
     sc = Y.new_page(ratio, d['title']); r = Y.panel(sc); inner = Y.frame(sc, r, *d.get('edge', (d['line'], d['strap'])))
@@ -55,8 +52,9 @@ def frieze_print(ratio, d):
     n = per(d, 'frieze', ratio)
     px, py = P.PATTERNS[d['pattern']][3]; period = w/n if not d.get('swap') else w/n*px/py
     f = period if d.get('swap') else w/n*py/px                       # one full period tall: every edge on a mirror line
+    sc.poly(box(*inner), d['line'], 'ground')
     for k, (y0, y1) in enumerate(((inner[1], inner[1]+f), (inner[3]-f, inner[3]))):
-        reg = box(inner[0], y0, inner[2], y1); sc.poly(reg, d['line'], 'ground')
+        reg = box(inner[0], y0, inner[2], y1)
         sx = cx if (n % 2 or d.get('centre')) else cx+w/n/2
         Y.field(sc, d['pattern'], reg, (sx, (y0+y1)/2), period, d['color'], d['strap'], d['line'], sw=d.get('sw', 9.5), gp=2.6, swap=d.get('swap', False))
     y0, y1 = inner[1]+f, inner[3]-f
@@ -135,23 +133,22 @@ def wall_print(ratio, d):
     Y.field(sc, d['pattern'], reg, (cx, cy), w/per(d, 'across', ratio), d['color'], d['strap'], d['line'], sw=d.get('sw', 12.5), gp=2.9, swap=per(d, 'swap', ratio, False))
     return sc
 
-GOLD = G('#e7bb66', '#d0962f')
 DESIGNS = {
  # ---- I  looking up into a dome
  '01-subhanallah': dict(fn=dome_print, title='Subhanallah', caption=('Subhanallah', 'Glory be to Allah'), rows=['سبحان', 'الله'], stroke=13.5, lead=12.9,
     pattern='khatam8', N=16, strap=TIN, line=INK, oculus=TIN, ink=LAPIS, mark=SAFF2,
-    color=V({16: GOLD, 6: G('#4a7eb3', '#1c3764'), 4: G('#7cc0b4', '#2a7f82'), 8: BRICK})),
+    color=V({16: SAFF, 6: LAPIS, 4: TURQ2, 8: BRICK})),
  '02-alhamdulillah': dict(fn=dome_print, title='Alhamdulillah', caption=('Alhamdulillah', 'All praise is for Allah'), rows=['الحمد', 'لله'], stroke=13.5, lead=12.6,
-    pattern='dah10', N=10, strap=TIN, line=PINE, oculus=TIN, ink='#17565a', mark=BRICK,
-    color=V({20: GOLD, (1.28, 6): G('#c2603f', '#94402a'), (0.92, 6): G('#5fa9a3', '#175a5e'), 4: G('#f0e2bd', '#dcc48e'), 5: TIN})),
+    pattern='dah10', N=10, strap=TIN, line=PINE, oculus=TIN, ink=DEEP, mark=BRICK,
+    color=V({20: SAFF, (1.28, 6): BRICK, (0.92, 6): TURQ, 4: SAND, 5: PINE})),
  '03-allahu-akbar': dict(fn=dome_print, title='Allahu Akbar', caption=('Allahu Akbar', 'Allah is the Greatest'), rows=['الله', 'أكبر'], stroke=13.5, lead=12.7,
     pattern='davaz12', N=12, strap=TIN, line=PLUM, oculus=TIN, ink=AUB, mark=SAFF2,
-    color=V({24: GOLD, 6: G('#8d6488', '#3b2540'), 12: '#b5533a', 4: G('#cfa8b4', '#8a5a78'), 8: TIN})),
+    color=V({24: SAFF, 6: AUB, 12: BRICK, 4: ROSE, 8: TIN})),
  # ---- II  one word in a niche
  '04-sabr': dict(fn=niche_print, title='Sabr', caption=('Sabr', 'Patience'), rows=['صبر'], stroke=25.5, stretch={0: {0: 0.6, 1: 1.9}},
     pattern='khatam8', side=1, first=122.2, edge=(LAPIS, TIN), strap=LAPIS, line=TIN, niche=LAPIS, ink=TIN, mark=SAFF, color=V({16: SAFF, 6: '#efe3c8', 4: TURQ2, 8: BRICK})),
  '05-shukr': dict(fn=niche_print, title='Shukr', caption=('Shukr', 'Gratitude'), rows=['شكر'], stroke=25.5, stretch={0: {1: 1.1}},
-    pattern='dah10', first=88.8, edge=(TURQ, TIN), strap=TURQ, line=TIN, niche=TURQ, ink=TIN, mark=SAFF, color=V({20: SAFF, (1.28, 6): BRICK, (0.92, 6): '#efe3c8', 4: '#a9cfc4', 5: TURQ})),
+    pattern='dah10', first=88.8, edge=(DEEP, TIN), strap=DEEP, line=TIN, niche=DEEP, ink=TIN, mark=SAFF, color=V({20: SAFF, (1.28, 6): BRICK, (0.92, 6): '#efe3c8', 4: TURQ2, 5: DEEP})),
  '06-tawakkul': dict(fn=niche_print, title='Tawakkul', caption=('Tawakkul', 'Trust in Allah'), rows=['توكل'], stroke=25.5,
     pattern='davaz12', first=88, edge=(AUB, TIN), strap=AUB, line=TIN, niche=AUB, ink=TIN, mark=SAFF, color=V({24: SAFF, 6: '#efe3c8', 12: BRICK, 4: '#cbb3bd', 8: AUB})),
  # ---- III  inscription
@@ -163,7 +160,7 @@ DESIGNS = {
     pattern='dah10m', frieze={'2x3': 4, '3x4': 5, '4x5': 5}, sw=8.4, strap=TIN, line=PINE, band=CREAM, ink=TURQ, mark=BRICK, color=V({20: TURQ, 8: SAFF, 5: SAND, 4: BRICK})),
  '09-mashallah': dict(fn=frieze_print, title='Ma sha Allah', caption=('Ma sha Allah', 'What Allah has willed'), rows=['ما شاء', 'الله'],
     units=20.4, wg=2.2, width={'2x3': 672, '3x4': 600, '4x5': 552}, kashida=[{(1, 0): 1}, {(0, 2): 1}],
-    pattern='star8', frieze={'2x3': 6, '3x4': 7, '4x5': 7}, strap=TIN, line=UMBER, band=CREAM, ink=BRICK, mark=TURQ, color=V({16: BRICK, 6: SAND, 8: TURQ})),
+    pattern='star8', frieze={'2x3': 6, '3x4': 7, '4x5': 7}, strap=TIN, line=PLUM, band=CREAM, ink=BRICK, mark=TURQ, color=V({16: BRICK, 6: SAND, 8: TURQ})),
  # ---- IV  verses
  '10-ayat-al-kursi': dict(fn=verse_print, body=kursi, title='Ayat al-Kursi', caption=('Ayat al-Kursi', 'Quran 2:255'),
     english=['Allah! There is no God save Him, the Alive, the Eternal. Neither slumber nor sleep overtaketh Him. Unto Him belongeth whatsoever is in the heavens and whatsoever is in the earth. Who is he that intercedeth with Him save by His leave? He knoweth that which is in front of them and that which is behind them, while they encompass nothing of His knowledge save what He will. His throne includeth the heavens and the earth, and He is never weary of preserving them. He is the Sublime, the Tremendous.'],
@@ -176,7 +173,7 @@ DESIGNS = {
  '12-ash-sharh': dict(fn=verse_print, body=sharh, title='With hardship comes ease', caption=('Surah ash-Sharh', 'Quran 94:5\u20136'),
     english=['But lo! with hardship goeth ease,', 'Lo! with hardship goeth ease.'],
     en={'2x3': 29, '3x4': 27, '4x5': 25},
-    pattern='square8', strap=TIN, line=PLUM, paper=CREAM, ink=AUB, soft='#5b4460', mark=SAFF2, color=V({16: AUB, 4: SAFF, 5: '#c9a9b4'})),
+    pattern='square8', strap=TIN, line=PLUM, paper=CREAM, ink=AUB, soft='#5b4460', mark=SAFF2, color=V({16: AUB, 4: SAFF, 5: ROSE})),
  # ---- V  geometry alone
  '13-eightfold': dict(fn=wall_print, title='Eightfold', caption=('Eightfold', 'Girih of the eight-pointed star'), pattern='khatam8', across={'2x3': 2, '3x4': 3, '4x5': 2}, strap=TIN, line=INK, mark=SAFF2,
     color=V({16: SAFF, 6: LAPIS, 4: TURQ2, 8: BRICK})),

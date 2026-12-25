@@ -1,7 +1,7 @@
 """The shared design system: page, margins, glazes, caption, frame."""
 import math, os
 from shapely.geometry import box, Polygon, Point
-from shapely.ops import unary_union
+from shapely.ops import unary_union, clip_by_rect
 from shapely.affinity import translate, affine_transform
 import scene as Sc, kufic as Q, lettering as L, pattern as P
 
@@ -14,9 +14,10 @@ INK    = '#16233f'   # outline ink, almost black lapis
 LAPIS  = '#1f3d6d'
 TURQ   = '#23787b'
 TURQ2  = '#69b2a8'   # light turquoise
+DEEP   = '#17565a'   # deep turquoise
 TIN    = '#f3ecdc'   # tin-white glaze
 SAFF   = '#d9a441'
-SAFF2  = '#b97f26'
+SAFF2  = '#af7620'   # the same saffron, dark enough for dots on the cream grounds
 BRICK  = '#a5472d'
 AUB    = '#3b2540'   # manganese aubergine
 AUB2   = '#7a4f73'
@@ -24,10 +25,6 @@ SAND   = '#dccaa3'
 WHITE  = '#ffffff'
 
 M, MB = 60, 106      # side/top margin and bottom margin on a 1000-unit wide page
-
-def lerp(a, b, t):
-    t = max(0, min(1, t)); A = [int(a[i:i+2], 16) for i in (1, 3, 5)]; B = [int(b[i:i+2], 16) for i in (1, 3, 5)]
-    return '#%02x%02x%02x' % tuple(round(x+(y-x)*t) for x, y in zip(A, B))
 
 FR = 12.2            # total thickness of the finishing bands, see frame()
 
@@ -63,13 +60,11 @@ def caption(sc, left, right, rect, ink=INK, accent=SAFF2, size=13.6):
     sc.poly(star8(sc.W/2, y-size*0.36, size*0.52), accent, 'star')
 
 def frame(sc, rect, outer, inner, a=4.2, b=5.2):
-    """finishing bands on the panel edge; returns the rect left inside"""
-    x0, y0, x1, y1 = rect
-    sc.poly(box(*rect).difference(box(x0+a, y0+a, x1-a, y1-a)), outer, 'frame-outer')
-    sc.poly(box(x0+a, y0+a, x1-a, y1-a).difference(box(x0+a+b, y0+a+b, x1-a-b, y1-a-b)), inner, 'frame-inner')
-    sc.poly(box(x0+a+b, y0+a+b, x1-a-b, y1-a-b).difference(box(x0+2*a+b-1.4, y0+2*a+b-1.4, x1-2*a-b+1.4, y1-2*a-b+1.4)), outer, 'frame-line')
-    k = 2*a+b-1.4
-    return (x0+k, y0+k, x1-k, y1-k)
+    """finishing bands on the panel edge; returns the rect left inside.  Each band is a full sheet with the next one lying
+    on it, so no white paper shines through a joint"""
+    into = lambda k: (rect[0]+k, rect[1]+k, rect[2]-k, rect[3]-k)
+    for k, c, tag in ((0, outer, 'frame-outer'), (a, inner, 'frame-inner'), (a+b, outer, 'frame-line')): sc.poly(box(*into(k)), c, tag)
+    return into(2*a+b-1.4)
 
 # lettering blocks -------------------------------------------------------------------------------
 def kufic_row(phrase, wg=1.6, stretch=None):
@@ -117,10 +112,17 @@ def block(sc, rows, cx, cy, radius, fill, mark, stroke=None, lead=13.0, stretch=
     sc.poly([affine_transform(k, mt) for _, ms in parts for k in ms], mark, 'kufic-dots'); return radius*fillr/rr
 
 # pattern fields ---------------------------------------------------------------------------------
-def trim(g, clip, half, crumb=0):
-    """cut g to clip and drop what the cut leaves behind: slivers thinner than 2*half, crumbs smaller than `crumb`"""
+THIN = 1.2           # page units, 0.7 pt on a print 8 in wide: nothing tapers off narrower than this
+
+def trim(g, clip, half, crumb=0, over=None):
+    """cut g to clip and drop what the cut leaves behind: slivers thinner than 2*half, crumbs smaller than `crumb`, and
+    the long tail of a piece that meets the edge at a low angle, in the part of it that the shape `over` leaves in sight"""
     r = g.intersection(clip)
     if r.is_empty or r.area > 0.999*g.area: return r
+    see = r.difference(clip_by_rect(over, *r.bounds)) if over else r
+    core = see.buffer(-THIN/2, join_style=2, mitre_limit=2).buffer(THIN*.51, join_style=2, mitre_limit=2)
+    tail = [q for q in Sc.polys(see.difference(core)) if q.length > 8*THIN]
+    if tail: r = r.difference(unary_union(tail))
     keep = [q for q in Sc.polys(r) if q.area > crumb and not q.buffer(-half).is_empty]; return unary_union(keep) if keep else Polygon()
 
 def field(sc, name, clip, star, period, color, strap, line, sw=10.5, gp=2.7, swap=False, crumb=0, tag='girih'):
@@ -134,8 +136,8 @@ def field(sc, name, clip, star, period, color, strap, line, sw=10.5, gp=2.7, swa
     mt = [0, u, u, 0, sx, sy] if swap else [u, 0, 0, u, sx, sy]
     by = {}
     for g, k in pt.faces:
-        t = affine_transform(g, mt); r = trim(t, clip, 2.1)
-        if not r.is_empty: by.setdefault(color(k, t.centroid), []).append(r)
+        r = trim(affine_transform(g, mt), clip, 2.1)
+        if not r.is_empty: by.setdefault(color(k), []).append(r)
     for c, gs in by.items(): sc.poly(gs, c, tag+'-faces')
     sc.poly(unary_union([affine_transform(g, mt) for g in pt.shadow]).intersection(clip), line, tag+'-line')
     sc.poly([trim(affine_transform(g, mt), clip, 1.1, crumb) for g in pt.straps], strap, tag+'-straps')
@@ -157,21 +159,21 @@ def dome(sc, name, N, r0, cx, cy, region, color, strap, line, w=0.13, gap=0.033,
     keep = lambda g: 0.5*px-e <= g.centroid.x < 1.5*px-e
     def f(p):
         r = r0*math.exp(k*(p[1]-y0)); a = k*p[0]; return (cx+r*math.sin(a), cy-r*math.cos(a))
-    def rep(g, half=1.9):
+    def rep(g, half, over=None):
         ext = _dense(g.exterior, step); holes = [_dense(r, step) for r in g.interiors]
         for i in range(N):
             d = i*px; q = Polygon([f((x+d, y)) for x, y in ext], [[f((x+d, y)) for x, y in h] for h in holes])
             if not q.is_valid: q = q.buffer(0)
-            q = trim(q, ann, half)
+            q = trim(q, ann, half, over=over)
             if not q.is_empty: yield q
-    by = {}
-    for g, c in pt.faces:
-        if keep(g): by.setdefault(color(c, (g.centroid.y-y0)/ymax, round((g.centroid.y-y0)/(py/2), 2)), []).extend(rep(g))
-    for c, gs in by.items(): sc.poly(gs, c, 'dome-faces')
-    sh, st = [], []
+    by, sh, st = {}, [], []
     for a, b in zip(pt.shadow, pt.straps):
         if keep(b): sh += list(rep(a, 0.4)); st += list(rep(b, 0.9))
-    sc.poly(unary_union(sh), line, 'dome-line'); sc.poly(st, strap, 'dome-straps')
+    sh = unary_union(sh)
+    for g, c in pt.faces:
+        if keep(g): by.setdefault(color(c), []).extend(rep(g, 1.9, sh))
+    for c, gs in by.items(): sc.poly(gs, c, 'dome-faces')
+    sc.poly(sh, line, 'dome-line'); sc.poly(st, strap, 'dome-straps')
 
 # niche ------------------------------------------------------------------------------------------
 def niche(cx, foot, half, spring, r1=0.56, th=57, r2=10.0, n=70):

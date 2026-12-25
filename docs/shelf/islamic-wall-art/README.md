@@ -82,14 +82,14 @@
 pip install -r docs/shelf/islamic-wall-art/source/requirements.txt
 ```
 
-طرح‌ها را از نو می‌کشد و وارسی می‌کند:
+طرح‌ها، عکس‌ها، ZIPها و متنِ آگهی‌ها را از نو می‌سازد و سرِ جایشان می‌گذارد. متن‌هایی را که دستی در `listing.md` عوض کرده باشید بازنویسی می‌کند:
 
 ```bash
-cd docs/shelf/islamic-wall-art/source && python build.py /tmp/prints && python check_text.py
+cd docs/shelf/islamic-wall-art/source && OUT=$(mktemp -d) && python build.py "$OUT" && python check_text.py && python release.py "$OUT" && python check_listings.py ../listings
 ```
 
-عکس‌ها، ZIPها و متنِ آگهی‌ها را می‌سازد و وارسی می‌کند. متن‌هایی را که دستی در `listing.md` عوض کرده باشید بازنویسی می‌کند:
+فایل‌های نهایی را از داخلِ ZIPها باز می‌کند و با [CONTRACT.md](CONTRACT.md) می‌آزماید:
 
 ```bash
-cd docs/shelf/islamic-wall-art/source && python shots.py /tmp/prints ../listings && python pack.py /tmp/prints ../listings && python listing_text.py ../listings && python check_listings.py ../listings
+cd docs/shelf/islamic-wall-art/source && python contract_test.py
 ```
