@@ -37,10 +37,11 @@ def niche_print(ratio, d):
     sc, r, inner = start(ratio, d); cx = sc.W/2; w = inner[2]-inner[0]; h = inner[3]-inner[1]; foot = inner[3]
     half = w*(0.5-1/7)-26; rise = Y.niche(cx, foot, half, 0)[1]; spring = inner[1]+h*0.152+rise
     body = Y.niche(cx, foot+90, half, spring)[0]; floor = box(*inner)
-    arch = lambda e: (body.buffer(e, join_style=2, mitre_limit=2.6) if e else body).intersection(floor)
+    under = floor.buffer(1.2, join_style=2)                         # straps and niche have the colour of the frame line and run on over it
+    arch = lambda e, c=None: (body.buffer(e, join_style=2, mitre_limit=2.6) if e else body).intersection(under if c == d['strap'] else floor)
     sc.poly(floor, d['line'], 'ground')
-    Y.field(sc, d['pattern'], floor.difference(arch(17)), (cx+d.get('side', 0)*w/7, inner[1]+d['first']), 2*w/7, d['color'], d['strap'], d['line'], sw=d.get('sw', 9.5), gp=2.6, crumb=46)
-    for e, c in ((26, d['line']), (22.5, d['strap']), (9, d['line']), (5.5, d['mark']), (0, d['niche'])): sc.poly(arch(e), c, 'niche')
+    Y.field(sc, d['pattern'], floor.difference(arch(17)), (cx+d.get('side', 0)*w/7, inner[1]+d['first']), 2*w/7, d['color'], d['strap'], d['line'], sw=d.get('sw', 9.5), gp=2.6, crumb=46, lap=under.difference(floor))
+    for e, c in ((26, d['line']), (22.5, d['strap']), (9, d['line']), (5.5, d['mark']), (0, d['niche'])): sc.poly(arch(e, c), c, 'niche')
     st = d['stroke']; n = arch(0); mid = n.centroid.y-0.012*h
     b, ms, _ = Y.kufic_row(d['rows'][0], stretch=d.get('stretch')); ink = unary_union([b]+ms).bounds
     Y.put_row(sc, d['rows'][0], cx+d.get('dx', 0)*st, mid+(ink[1]+ink[3])/2*st, st, d['ink'], d['mark'], stretch=d.get('stretch'))

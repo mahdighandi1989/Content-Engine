@@ -53,7 +53,7 @@ CREATED WITH THE USE OF AI
 This design was created with the use of AI. It is vector art drawn by computer code, and the code was written with an AI assistant, to my brief. No picture generator was used.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print it for your home or as a gift, as often as you like. Please do not resell or share the files.

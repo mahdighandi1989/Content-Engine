@@ -125,9 +125,10 @@ def trim(g, clip, half, crumb=0, over=None):
     if tail: r = r.difference(unary_union(tail))
     keep = [q for q in Sc.polys(r) if q.area > crumb and not q.buffer(-half).is_empty]; return unary_union(keep) if keep else Polygon()
 
-def field(sc, name, clip, star, period, color, strap, line, sw=10.5, gp=2.7, swap=False, crumb=0, tag='girih'):
+def field(sc, name, clip, star, period, color, strap, line, sw=10.5, gp=2.7, swap=False, crumb=0, lap=None, tag='girih'):
     """flat pattern inside clip.  star = page position of one star centre, period = page length of the
-    pattern's first period, sw/gp = strap and outline thickness in page units (the same on every print)"""
+    pattern's first period, sw/gp = strap and outline thickness in page units (the same on every print).  lap = where a
+    strap that is cut at the edge runs on over a frame line of its own colour, so nothing lighter shows between the two"""
     px, py = P.PATTERNS[name][3]; u = period/px; x0, y0, x1, y1 = clip.bounds; sx, sy = star
     lo = ((x0-sx)/u, (y0-sy)/u); hi = ((x1-sx)/u, (y1-sy)/u)
     if swap: lo, hi = lo[::-1], hi[::-1]
@@ -140,7 +141,9 @@ def field(sc, name, clip, star, period, color, strap, line, sw=10.5, gp=2.7, swa
         if not r.is_empty: by.setdefault(color(k), []).append(r)
     for c, gs in by.items(): sc.poly(gs, c, tag+'-faces')
     sc.poly(unary_union([affine_transform(g, mt) for g in pt.shadow]).intersection(clip), line, tag+'-line')
-    sc.poly([trim(affine_transform(g, mt), clip, 1.1, crumb) for g in pt.straps], strap, tag+'-straps')
+    def run_on(g):
+        r = trim(g, clip, 1.1, crumb); return unary_union([r]+[q for q in Sc.polys(g.intersection(lap)) if q.intersection(r).length > .5]) if lap and not r.is_empty else r
+    sc.poly([run_on(affine_transform(g, mt)) for g in pt.straps], strap, tag+'-straps')
 
 # dome -------------------------------------------------------------------------------------------
 def _dense(ring, step):

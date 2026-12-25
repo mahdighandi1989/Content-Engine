@@ -33,7 +33,7 @@ The print spells it in Kufic, one of the oldest Arabic scripts. The name and the
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A pointed arch, like the mihrab of a mosque, stands in a field of ten-pointed stars. Turquoise, saffron, cream and brick red.
+A pointed arch, like the mihrab of a mosque, stands in a field of ten-pointed stars. Teal, light turquoise, saffron, cream and brick red.
 
 WHAT YOU DOWNLOAD
 One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.
@@ -53,7 +53,7 @@ CREATED WITH THE USE OF AI
 This design was created with the use of AI. It is vector art drawn by computer code, and the code was written with an AI assistant, to my brief. No picture generator was used.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print it for your home or as a gift, as often as you like. Please do not resell or share the files.

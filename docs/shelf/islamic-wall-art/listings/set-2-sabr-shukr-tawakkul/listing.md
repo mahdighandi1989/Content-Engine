@@ -33,7 +33,7 @@ The words are spelled in Kufic, one of the oldest Arabic scripts, with the name 
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-Each word stands in a pointed arch, like the mihrab of a mosque, set in a field of stars. Eight points in lapis blue, ten in turquoise, twelve in aubergine.
+Each word stands in a pointed arch, like the mihrab of a mosque, set in a field of stars. Eight points in lapis blue, ten in teal, twelve in aubergine.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.
@@ -53,7 +53,7 @@ CREATED WITH THE USE OF AI
 These designs were created with the use of AI. They are vector art drawn by computer code, and the code was written with an AI assistant, to my brief. No picture generator was used.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print them for your home or as a gift, as often as you like. Please do not resell or share the files.
@@ -65,7 +65,7 @@ Part of the Girih & Kufic Collection: prints that share one frame, one caption l
 
 | # | فایل | متنِ جایگزین (Alt text) |
 |---|---|---|
-| ۱ | `1-framed.jpg` | Three oak frames on a light wall: Sabr, Shukr and Tawakkul in white Kufic letters inside blue, teal and deep purple mihrab arches. |
+| ۱ | `1-framed.jpg` | Three oak frames in a row above an oak sideboard: Sabr, Shukr and Tawakkul in white Kufic letters inside blue, teal and deep purple mihrab arches. |
 | ۲ | `2-meanings.jpg` | The three prints side by side with their names and meanings: Sabr, Shukr, Tawakkul. |
 | ۳ | `3-ratios.jpg` | The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in. |
 | ۴ | `4-details.jpg` | Details of the three patterns side by side, in blue, teal and deep purple. Each band passes over one neighbour and under the next. |
