@@ -28,6 +28,7 @@ LATIN = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "0123456789012
 E = lambda s: html.escape(str(s), quote=False)
 num = lambda n, lang: str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if lang == "fa" else str(n)
 norm = lambda s: re.sub(r"[\s‌]+", " ", s)
+whole = lambda s: s.replace(",", "\\,")      # ووکامرس ویژگی، دسته و برچسب را سر ویرگول لاتین دو تکه می‌کند: «10,000» می‌شد ۱۰ و ۰۰۰
 nums = lambda s: set(re.findall(r"\d+(?:[.:/]\d+)?", re.sub(r"(?<=\d)[٬,](?=\d{3})", "", s.translate(LATIN)).replace("٫", ".")))
 
 
@@ -117,11 +118,11 @@ def write_csv(o, path, update=False):
             r = dict.fromkeys(head, "")
             r.update({"Type": "simple", "SKU": p["sku"], "Name": (o["label"] + ": " if update and o.get("label") else "") + p["name"], "Published": "-1", "Visibility in catalog": "visible", "In stock?": "1",
                       "Short description": "<ul>" + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + "</ul>", "Description": page_html(p, t),
-                      "Categories": (o["label"] + " > " if o.get("label") else "") + p["cat"], "Tags": ", ".join(p["tags"])})
+                      "Categories": (o["label"] + " > " if o.get("label") else "") + whole(p["cat"]), "Tags": ", ".join(map(whole, p["tags"]))})
             for a, b in (("_yoast_wpseo_title", "seo_title"), ("rank_math_title", "seo_title"), ("_yoast_wpseo_metadesc", "meta"), ("rank_math_description", "meta"), ("_yoast_wpseo_focuskw", "kw"), ("rank_math_focus_keyword", "kw")):
                 r["Meta: " + a] = p[b]
             for i, (k, v) in enumerate([] if update and p.get("exists") else p["attrs"], 1):         # ویژگی محصولی که مشتری خودش ساخته دست نمی‌خورد
-                r[f"Attribute {i} name"], r[f"Attribute {i} value(s)"], r[f"Attribute {i} visible"], r[f"Attribute {i} global"] = k, v, "1", "0"
+                r[f"Attribute {i} name"], r[f"Attribute {i} value(s)"], r[f"Attribute {i} visible"], r[f"Attribute {i} global"] = k, whole(v), "1", "0"
             w.writerow(r)
 
 
