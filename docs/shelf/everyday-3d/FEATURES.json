@@ -1,11 +1,11 @@
 {
  "rule": "Entries are append-only. After an entry is committed, the only edit allowed is passes: false -> true, and only after its check was run and seen to pass. tools/check.py enforces this from git history.",
  "features": [
-  {"id": "M01", "area": "market", "description": "MARKET.md lists at least 10 real top-selling printable-object listings from Cults3D or Etsy, each with link, seller, price, sales evidence and the date it was read", "check": "tools/check.py M01", "passes": false},
-  {"id": "M02", "area": "market", "description": "Every number in the MARKET.md listing tables comes from a row of market/evidence.json that has a source link; anything not seen says 'not seen'", "check": "tools/check.py M02", "passes": false},
-  {"id": "M03", "area": "market", "description": "All five candidate categories (desk organizers, cable management, planters, kitchen and bath helpers, gaming and controller stands) are judged by the criteria committed before the second evidence round, and every weak one is dropped", "check": "tools/check.py M03", "passes": false},
-  {"id": "M04", "area": "market", "description": "The two chosen categories are the ones tools/verdict.py picks from the evidence", "check": "tools/check.py M04", "passes": false},
-  {"id": "M05", "area": "market", "description": "MARKET.md states the strongest reasons why the chosen categories may still not sell for us, with numbers", "check": "tools/check.py M05", "passes": false},
+  {"id": "M01", "area": "market", "description": "MARKET.md lists at least 10 real top-selling printable-object listings from Cults3D or Etsy, each with link, seller, price, sales evidence and the date it was read", "check": "tools/check.py M01", "passes": true},
+  {"id": "M02", "area": "market", "description": "Every number in the MARKET.md listing tables comes from a row of market/evidence.json that has a source link; anything not seen says 'not seen'", "check": "tools/check.py M02", "passes": true},
+  {"id": "M03", "area": "market", "description": "All five candidate categories (desk organizers, cable management, planters, kitchen and bath helpers, gaming and controller stands) are judged by the criteria committed before the second evidence round, and every weak one is dropped", "check": "tools/check.py M03", "passes": true},
+  {"id": "M04", "area": "market", "description": "The two chosen categories are the ones tools/verdict.py picks from the evidence", "check": "tools/check.py M04", "passes": true},
+  {"id": "M05", "area": "market", "description": "MARKET.md states the strongest reasons why the chosen categories may still not sell for us, with numbers", "check": "tools/check.py M05", "passes": true},
   {"id": "M06", "area": "market", "description": "The key listings are re-read on the live Cults3D and Etsy pages and any difference from the search index is recorded", "check": "read MARKET.md, section 'Live check'", "passes": false},
   {"id": "T01", "area": "tools", "description": "One command builds every STL and 3MF from the OpenSCAD sources", "check": "tools/build.py", "passes": false},
   {"id": "T02", "area": "tools", "description": "A rebuild gives the same geometry as the committed files", "check": "tools/check.py T02", "passes": false},
