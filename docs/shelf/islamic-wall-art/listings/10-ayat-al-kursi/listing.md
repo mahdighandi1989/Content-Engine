@@ -32,7 +32,7 @@ The English is Pickthall’s translation of 1930, with its older wording (“bel
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A border of eight-pointed stars runs round all four sides. Lapis blue, turquoise, saffron and brick red, with warm white behind the text.
+A border of eight-pointed stars runs round all four sides. Lapis blue, turquoise, saffron and terracotta, with warm white behind the text.
 
 WHAT YOU DOWNLOAD
 One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.

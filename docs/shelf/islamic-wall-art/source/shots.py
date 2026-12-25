@@ -261,7 +261,7 @@ def files(out, keys):
 
 def grid(out):
     """all twelve, whole also in a square crop"""
-    p = Panel('#ece4d3'); w, h, g = 350, 437.5, 22; x0 = (W-4*w-3*g)/2; y0 = (H-3*h-2*g)/2
+    p = Panel('#ece4d3'); w, h, g = 336, 420, 22; x0 = (W-4*w-3*g)/2; y0 = (H-3*h-2*g)/2
     for i, (_, ks) in enumerate(T.SETS.values()):
         for j, k in enumerate(ks): p.paste(picture(out, k, '4x5', w, h), x0+i*(w+g), y0+j*(h+g), .8)
     return p.done()

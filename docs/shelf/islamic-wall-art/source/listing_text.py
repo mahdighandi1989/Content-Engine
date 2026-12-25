@@ -52,23 +52,23 @@ ARCH = 'A pointed arch, like the mihrab of a mosque, stands in a field of {} sta
 BAND = 'A band of {} stars runs above and below the words. {}, with warm white behind the letters.'
 EDGE = 'A border of {} stars runs round all four sides. {}, with warm white behind the text.'
 LOOK = {
- '01-subhanallah':   DOME.format('Eight-pointed', 'Lapis blue, turquoise, saffron and brick red'),
- '02-alhamdulillah': DOME.format('Ten-pointed', 'Teal, saffron, sand and brick red'),
- '03-allahu-akbar':  DOME.format('Twelve-pointed', 'Aubergine, mauve, saffron and brick red'),
- '04-sabr':          ARCH.format('eight-pointed', 'Lapis blue, light turquoise, saffron, cream and brick red'),
- '05-shukr':         ARCH.format('ten-pointed', 'Teal, light turquoise, saffron, cream and brick red'),
- '06-tawakkul':      ARCH.format('twelve-pointed', 'Aubergine, mauve, saffron, cream and brick red'),
- '07-bismillah':     BAND.format('eight-pointed', 'Lapis blue, turquoise, saffron and brick red'),
- '08-salam':         BAND.format('ten-pointed', 'Teal, saffron, sand and brick red'),
- '09-mashallah':     BAND.format('eight-pointed', 'Brick red, sand and teal'),
- '10-ayat-al-kursi': EDGE.format('eight-pointed', 'Lapis blue, turquoise, saffron and brick red'),
+ '01-subhanallah':   DOME.format('Eight-pointed', 'Lapis blue, turquoise, saffron and terracotta'),
+ '02-alhamdulillah': DOME.format('Ten-pointed', 'Teal, saffron, sand and terracotta'),
+ '03-allahu-akbar':  DOME.format('Twelve-pointed', 'Deep purple, mauve, saffron and terracotta'),
+ '04-sabr':          ARCH.format('eight-pointed', 'Lapis blue, light turquoise, saffron, cream and terracotta'),
+ '05-shukr':         ARCH.format('ten-pointed', 'Teal, light turquoise, saffron, cream and terracotta'),
+ '06-tawakkul':      ARCH.format('twelve-pointed', 'Deep purple, mauve, saffron, cream and terracotta'),
+ '07-bismillah':     BAND.format('eight-pointed', 'Lapis blue, turquoise, saffron and terracotta'),
+ '08-salam':         BAND.format('ten-pointed', 'Teal, saffron, sand and terracotta'),
+ '09-mashallah':     BAND.format('eight-pointed', 'Terracotta, sand and teal'),
+ '10-ayat-al-kursi': EDGE.format('eight-pointed', 'Lapis blue, turquoise, saffron and terracotta'),
  '11-al-ikhlas':     EDGE.format('eight-pointed', 'Teal, sand and saffron'),
- '12-ash-sharh':     EDGE.format('eight-pointed', 'Aubergine, mauve and saffron'),
- 'set-1-dhikr':                     'The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in teal, twelve in aubergine.',
- 'set-2-sabr-shukr-tawakkul':       'Each word stands in a pointed arch, like the mihrab of a mosque, set in a field of stars. Eight points in lapis blue, ten in teal, twelve in aubergine.',
- 'set-3-bismillah-salam-mashallah': 'A band of girih runs above and below the words, in lapis blue, teal and brick red, with warm white behind the letters.',
- 'set-4-quran-verses':              'A border of eight-pointed stars runs round each page, in lapis blue, teal and aubergine, with warm white behind the text.',
- 'bundle-all-12':                   'Eight, ten and twelve-pointed stars in lapis blue, teal and aubergine, with saffron, brick red and warm white. All twelve prints share one frame, one caption line and one set of colours, so any of them can hang side by side.',
+ '12-ash-sharh':     EDGE.format('eight-pointed', 'Deep purple, mauve and saffron'),
+ 'set-1-dhikr':                     'The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in teal, twelve in deep purple.',
+ 'set-2-sabr-shukr-tawakkul':       'Each word stands in a pointed arch, like the mihrab of a mosque, set in a field of stars. Eight points in lapis blue, ten in teal, twelve in deep purple.',
+ 'set-3-bismillah-salam-mashallah': 'A band of girih runs above and below the words, in lapis blue, teal and terracotta, with warm white behind the letters.',
+ 'set-4-quran-verses':              'A border of eight-pointed stars runs round each page, in lapis blue, teal and deep purple, with warm white behind the text.',
+ 'bundle-all-12':                   'Eight, ten and twelve-pointed stars in lapis blue, teal and deep purple, with saffron, terracotta and warm white. All twelve prints share one frame, one caption line and one set of colours, so any of them can hang side by side.',
 }
 GIRIH = 'Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.'
 
@@ -128,7 +128,7 @@ def evidence(tag):
     if tag in OWN: return 'own', ''
     raise ValueError('a tag without a source: '+tag)
 
-COLOUR = {'lapis blue': ('Blue', 'Gold'), 'teal': ('Turquoise، و اگر در فهرست نبود Green', 'Gold'), 'aubergine': ('Purple', 'Gold'), 'brick red': ('Red', 'Beige')}
+COLOUR = {'lapis blue': ('Blue', 'Gold'), 'teal': ('Turquoise، و اگر در فهرست نبود Green', 'Gold'), 'deep purple': ('Purple', 'Gold'), 'terracotta': ('Red', 'Beige')}
 SECTION = {'dhikr': 'Dhikr', 'word': 'One word', 'hello': 'Welcome', 'verse': 'Quran verses', 'sets': 'Sets and bundle'}
 
 # ---------------------------------------------------------------- the description
@@ -186,12 +186,12 @@ def description(listing):
     return '\n\n'.join(p for p in (OPEN[listing], words(listing), 'THE GEOMETRY\n'+GIRIH+'\n'+LOOK[listing], download(listing), sizes(), made(listing), source(listing), know(listing), family(listing)) if p)
 
 # ---------------------------------------------------------------- the pictures in words, for people who cannot see them
-HUE = {'lapis blue': 'blue', 'teal': 'teal', 'aubergine': 'deep purple', 'brick red': 'terracotta'}
+def hue(k): return T.PRINTS[k][5].removeprefix('lapis ')
 def place(k):
-    n = (int(k[:2])-1)//3; c = HUE[T.PRINTS[k][5]]
+    n = (int(k[:2])-1)//3; c = hue(k)
     return (f'in {c} Kufic letters inside a round frame of {c} girih stars', f'in white Kufic letters inside a {c} mihrab arch', f'in large {c} Kufic letters between two bands of girih', f'in Arabic with its English translation inside a {c} girih border')[n]
 
-TILES = {'01': 'blue, gold and red', '02': 'teal, gold and red', '03': 'purple, gold and red', '07': 'blue, gold and turquoise', '08': 'teal, gold and sand-coloured', '09': 'brick red and sand-coloured'}
+TILES = {'01': 'blue, gold and terracotta', '02': 'teal, gold and terracotta', '03': 'purple, gold and terracotta', '07': 'blue, gold and turquoise', '08': 'teal, gold and sand-coloured', '09': 'terracotta and sand-coloured'}
 
 def alt(listing, pic):
     p = pic.split('-', 1)[1]; ks = keys(listing); nm = [T.PRINTS[k][0] for k in ks]; ratio = 'The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in.'
@@ -202,7 +202,7 @@ def alt(listing, pic):
     if p == 'meaning': return f'Close view of the {nm[0]} print. Beside it the name, '+(f'the words with vowel marks and the meaning: {T.PRINTS[ks[0]][2]}.' if T.PRINTS[ks[0]][1] else f'the reference {T.PRINTS[ks[0]][3]} and the sources of the Arabic and English text.')
     if p == 'meanings': return 'The three prints side by side with their names and meanings: '+', '.join(nm)+'.'
     if p in ('ratios',): return ratio
-    if p == 'detail': k = ks[0]; return ('Detail of the last Arabic line with its vowel marks, and the English translation below it.' if verse(k) else f'Detail of the woven pattern: light bands pass over and under each other between {TILES[k[:2]]} tiles.' if k[:2] not in ('04', '05', '06') else f'Detail of the edge of the arch: {HUE[T.PRINTS[k][5]]} bands pass over and under each other beside a thin gold line.')
+    if p == 'detail': k = ks[0]; return ('Detail of the last Arabic line with its vowel marks, and the English translation below it.' if verse(k) else f'Detail of the woven pattern: light bands pass over and under each other between {TILES[k[:2]]} tiles.' if k[:2] not in ('04', '05', '06') else f'Detail of the edge of the arch: {hue(k)} bands pass over and under each other beside a thin gold line.')
     if p == 'details': return {'3': 'The girih bands of the three prints one above the other, in blue, teal and terracotta. Each strap passes over one neighbour and under the next.', '4': 'One line from each print, enlarged: Arabic script with every vowel and pause mark, in blue, teal and deep purple.'}.get(listing[4], 'Details of the three patterns side by side, in blue, teal and deep purple. Each band passes over one neighbour and under the next.')
     if p == 'files': return 'What is in the download: PDF, PNG and SVG files, a table of print sizes for the three ratios, and a note that the art was created with the use of AI.'
     if p == 'all-twelve': return 'All twelve prints in a grid: nine in Kufic lettering and three Quran prints, in blue, teal, purple and terracotta.'
@@ -304,5 +304,5 @@ def tag_page():
 def main(dst, pre=('',)):
     for l in (l for l in PRICE if l.startswith(pre)):
         d = os.path.join(dst, l)
-        with open(os.path.join(d, 'listing.md'), 'w', encoding='utf-8') as f: f.write(page(l, d))
+        text = page(l, d); open(os.path.join(d, 'listing.md'), 'w', encoding='utf-8').write(text)      # written only when the whole page came out right
     with open(os.path.join(dst, '..', 'TAGS.md'), 'w', encoding='utf-8') as f: f.write(tag_page())

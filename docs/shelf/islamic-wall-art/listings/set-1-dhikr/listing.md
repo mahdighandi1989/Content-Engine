@@ -33,7 +33,7 @@ The words are spelled in Kufic, one of the oldest Arabic scripts, with the name 
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in teal, twelve in aubergine.
+The stars start small around each word and grow towards the edges, like the inside of a tiled dome. Eight points in lapis blue, ten in teal, twelve in deep purple.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.

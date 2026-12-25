@@ -33,7 +33,7 @@ The words are spelled in Kufic, one of the oldest Arabic scripts, with the name 
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A band of girih runs above and below the words, in lapis blue, teal and brick red, with warm white behind the letters.
+A band of girih runs above and below the words, in lapis blue, teal and terracotta, with warm white behind the letters.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.

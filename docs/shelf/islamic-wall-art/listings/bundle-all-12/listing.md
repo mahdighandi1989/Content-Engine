@@ -4,7 +4,7 @@
 
 **وضعیت:** در انتظار. تا نتیجهٔ دو آگهیِ آزمایشی نیامده، منتشرش نکنید. دلیلش در [MARKET.md](../../MARKET.md) است.
 
-فایلِ فروش که در «Digital files» بارگذاری می‌شود: `../set-1-dhikr/set-1-dhikr.zip` (۱۸٫۵ مگابایت)، `../set-2-sabr-shukr-tawakkul/set-2-sabr-shukr-tawakkul.zip` (۶٫۲ مگابایت)، `../set-3-bismillah-salam-mashallah/set-3-bismillah-salam-mashallah.zip` (۳٫۴ مگابایت)، `../set-4-quran-verses/set-4-quran-verses.zip` (۹٫۵ مگابایت)
+فایلِ فروش که در «Digital files» بارگذاری می‌شود: `../set-1-dhikr/set-1-dhikr.zip` (۱۸٫۴ مگابایت)، `../set-2-sabr-shukr-tawakkul/set-2-sabr-shukr-tawakkul.zip` (۶٫۲ مگابایت)، `../set-3-bismillah-salam-mashallah/set-3-bismillah-salam-mashallah.zip` (۳٫۴ مگابایت)، `../set-4-quran-verses/set-4-quran-verses.zip` (۹٫۵ مگابایت)
 
 بقیهٔ خانه‌های فرم در همهٔ آگهی‌ها یکی است و در [LISTING.md](../../LISTING.md) آمده.
 
@@ -43,7 +43,7 @@ The verses are written in a classic Naskh script with every vowel mark. The Engl
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-Eight, ten and twelve-pointed stars in lapis blue, turquoise and aubergine, with saffron, brick red and warm white. All twelve prints share one frame, one caption line and one set of colours, so any of them can hang side by side.
+Eight, ten and twelve-pointed stars in lapis blue, teal and deep purple, with saffron, terracotta and warm white. All twelve prints share one frame, one caption line and one set of colours, so any of them can hang side by side.
 
 WHAT YOU DOWNLOAD
 Four ZIPs, one for each set of three, 108 files in all: every design in three ratios, as PDF, PNG and SVG.
@@ -66,7 +66,7 @@ SOURCES
 Arabic text: Tanzil Project, tanzil.net, Uthmani text 1.1, CC BY 3.0. English: Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print them for your home or as a gift, as often as you like. Please do not resell or share the files.
@@ -77,10 +77,10 @@ GOOD TO KNOW
 | # | فایل | متنِ جایگزین (Alt text) |
 |---|---|---|
 | ۱ | `1-all-twelve.jpg` | All twelve prints in a grid: nine in Kufic lettering and three Quran prints, in blue, teal, purple and terracotta. |
-| ۲ | `2-set-1-dhikr.jpg` | Three oak frames on a light wall: Subhanallah, Alhamdulillah and Allahu Akbar in Kufic, each in a round frame of girih stars, in blue, teal and deep purple. |
-| ۳ | `3-set-2-sabr-shukr-tawakkul.jpg` | Three oak frames on a light wall: Sabr, Shukr and Tawakkul in white Kufic letters inside blue, teal and deep purple mihrab arches. |
-| ۴ | `4-set-3-bismillah-salam-mashallah.jpg` | Three oak frames on a light wall: Bismillah in blue, As-salamu alaykum in teal and Ma sha Allah in terracotta Kufic, between bands of girih. |
-| ۵ | `5-set-4-quran-verses.jpg` | Three oak frames on a light wall: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders. |
+| ۲ | `2-set-1-dhikr.jpg` | Three oak frames in a row above an oak sideboard: Subhanallah, Alhamdulillah and Allahu Akbar in Kufic, each in a round frame of girih stars, in blue, teal and deep purple. |
+| ۳ | `3-set-2-sabr-shukr-tawakkul.jpg` | Three oak frames in a row above an oak sideboard: Sabr, Shukr and Tawakkul in white Kufic letters inside blue, teal and deep purple mihrab arches. |
+| ۴ | `4-set-3-bismillah-salam-mashallah.jpg` | Three oak frames in a row above an oak sideboard: Bismillah in blue, As-salamu alaykum in teal and Ma sha Allah in terracotta Kufic, between bands of girih. |
+| ۵ | `5-set-4-quran-verses.jpg` | Three oak frames in a row above an oak sideboard: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders. |
 | ۶ | `6-list.jpg` | A list of the twelve prints in four groups, Dhikr, One word, Welcome and Verses, each with a small picture, its name and its meaning. |
 | ۷ | `7-ratios.jpg` | The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in. |
 | ۸ | `8-files.jpg` | What is in the download: PDF, PNG and SVG files, a table of print sizes for the three ratios, and a note that the art was created with the use of AI. |

@@ -33,7 +33,7 @@ The print spells it in Kufic, one of the oldest Arabic scripts. The name and the
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A band of eight-pointed stars runs above and below the words. Brick red, sand and teal, with warm white behind the letters.
+A band of eight-pointed stars runs above and below the words. Terracotta, sand and teal, with warm white behind the letters.
 
 WHAT YOU DOWNLOAD
 One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.
@@ -68,7 +68,7 @@ Part of the Girih & Kufic Collection: prints that share one frame, one caption l
 | ۱ | `1-framed.jpg` | Ma sha Allah in large terracotta Kufic letters between two bands of girih, shown in an oak frame on a light plaster wall. |
 | ۲ | `2-meaning.jpg` | Close view of the Ma sha Allah print. Beside it the name, the words with vowel marks and the meaning: What Allah has willed. |
 | ۳ | `3-ratios.jpg` | The same print redrawn in three shapes: 2:3 at 24 × 36 in, 3:4 at 18 × 24 in and 4:5 at 16 × 20 in. |
-| ۴ | `4-detail.jpg` | Detail of the woven pattern: light bands pass over and under each other between brick red and sand-coloured tiles. |
+| ۴ | `4-detail.jpg` | Detail of the woven pattern: light bands pass over and under each other between terracotta and sand-coloured tiles. |
 | ۵ | `5-files.jpg` | What is in the download: PDF, PNG and SVG files, a table of print sizes for the three ratios, and a note that the art was created with the use of AI. |
 
 ## خانه‌هایی که در هر آگهی فرق دارد

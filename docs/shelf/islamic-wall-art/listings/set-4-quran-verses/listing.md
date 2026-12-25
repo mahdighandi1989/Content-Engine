@@ -33,7 +33,7 @@ All three are written in a classic Naskh script with every vowel mark. The Engli
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A border of eight-pointed stars runs round each page, in lapis blue, teal and aubergine, with warm white behind the text.
+A border of eight-pointed stars runs round each page, in lapis blue, teal and deep purple, with warm white behind the text.
 
 WHAT YOU DOWNLOAD
 One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.
