@@ -1,5 +1,5 @@
 {
- "rev": 131,
+ "rev": 132,
  "items": {
   "special:49": {
    "urls": [
@@ -36984,8 +36984,289 @@
     "capHz": 127.1,
     "overPct": 43.0
    }
+  },
+  "special:130": {
+   "urls": [
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-130-08a1c5d9-1of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-130-08a1c5d9-2of3.wav",
+    "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-130-08a1c5d9-3of3.wav"
+   ],
+   "pieceBytes": [
+    41922638,
+    41918542,
+    13745014
+   ],
+   "bytes": 97586194,
+   "seconds": 1219.8,
+   "minutes": 29.4,
+   "parts": 2,
+   "pieces": 3,
+   "speaker": "razavi",
+   "at": "2026-12-25T07:57:47Z",
+   "mp3": {
+    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/voice-bridge/special-130-08a1c5d9.mp3",
+    "bytes": 19518318
+   },
+   "pitch": "-4",
+   "loud": {
+    "rawLufs": -19.2,
+    "rawTp": 0.1,
+    "gainDb": 3.24,
+    "limited": true,
+    "lufs": -16.7,
+    "tp": -1.7
+   },
+   "pitchAuto": {
+    "srcHz": 133.3,
+    "targetHz": 106.9,
+    "pitch": -4,
+    "groups": [
+     {
+      "hz": 133.3,
+      "pitch": -4,
+      "secs": 1145.8
+     }
+    ],
+    "by": "speech-only"
+   },
+   "mix": {
+    "speechSec": 1145.8,
+    "keptSec": 74.0,
+    "lagSec": [
+     -2.23
+    ],
+    "lagCorr": [
+     0.61
+    ],
+    "alignCorr": 0.84
+   },
+   "quality": {
+    "sec": 1214.7,
+    "voicedPct": 55.3,
+    "cracks": [
+     {
+      "t": 48.25,
+      "fromHz": 242.4,
+      "toHz": 470.6,
+      "ms": 80
+     },
+     {
+      "t": 49.43,
+      "fromHz": 71.4,
+      "toHz": 470.6,
+      "ms": 60
+     },
+     {
+      "t": 50.07,
+      "fromHz": 250.0,
+      "toHz": 500.0,
+      "ms": 120
+     },
+     {
+      "t": 147.19,
+      "fromHz": 88.9,
+      "toHz": 170.2,
+      "ms": 100
+     },
+     {
+      "t": 162.99,
+      "fromHz": 112.7,
+      "toHz": 181.8,
+      "ms": 60
+     },
+     {
+      "t": 196.03,
+      "fromHz": 96.4,
+      "toHz": 400.0,
+      "ms": 60
+     },
+     {
+      "t": 205.89,
+      "fromHz": 92.0,
+      "toHz": 181.8,
+      "ms": 160
+     },
+     {
+      "t": 238.59,
+      "fromHz": 72.1,
+      "toHz": 200.0,
+      "ms": 60
+     },
+     {
+      "t": 239.33,
+      "fromHz": 98.8,
+      "toHz": 145.5,
+      "ms": 140
+     },
+     {
+      "t": 244.29,
+      "fromHz": 76.9,
+      "toHz": 470.6,
+      "ms": 100
+     },
+     {
+      "t": 277.25,
+      "fromHz": 105.3,
+      "toHz": 210.5,
+      "ms": 80
+     },
+     {
+      "t": 293.57,
+      "fromHz": 121.2,
+      "toHz": 235.3,
+      "ms": 60
+     },
+     {
+      "t": 399.21,
+      "fromHz": 89.9,
+      "toHz": 200.0,
+      "ms": 60
+     },
+     {
+      "t": 418.35,
+      "fromHz": 93.0,
+      "toHz": 320.0,
+      "ms": 120
+     },
+     {
+      "t": 441.95,
+      "fromHz": 62.5,
+      "toHz": 347.8,
+      "ms": 60
+     },
+     {
+      "t": 456.85,
+      "fromHz": 210.5,
+      "toHz": 421.1,
+      "ms": 120
+     },
+     {
+      "t": 478.55,
+      "fromHz": 67.8,
+      "toHz": 181.8,
+      "ms": 60
+     },
+     {
+      "t": 507.11,
+      "fromHz": 186.0,
+      "toHz": 347.8,
+      "ms": 60
+     },
+     {
+      "t": 575.45,
+      "fromHz": 96.4,
+      "toHz": 381.0,
+      "ms": 60
+     },
+     {
+      "t": 576.35,
+      "fromHz": 76.9,
+      "toHz": 285.7,
+      "ms": 100
+     },
+     {
+      "t": 675.99,
+      "fromHz": 81.6,
+      "toHz": 242.4,
+      "ms": 100
+     },
+     {
+      "t": 683.87,
+      "fromHz": 84.2,
+      "toHz": 160.0,
+      "ms": 100
+     },
+     {
+      "t": 714.55,
+      "fromHz": 108.1,
+      "toHz": 181.8,
+      "ms": 80
+     },
+     {
+      "t": 762.05,
+      "fromHz": 42.1,
+      "toHz": 173.9,
+      "ms": 80
+     },
+     {
+      "t": 921.35,
+      "fromHz": 98.8,
+      "toHz": 320.0,
+      "ms": 80
+     },
+     {
+      "t": 927.47,
+      "fromHz": 109.6,
+      "toHz": 381.0,
+      "ms": 60
+     },
+     {
+      "t": 944.69,
+      "fromHz": 85.1,
+      "toHz": 347.8,
+      "ms": 80
+     },
+     {
+      "t": 964.87,
+      "fromHz": 73.4,
+      "toHz": 470.6,
+      "ms": 80
+     },
+     {
+      "t": 978.67,
+      "fromHz": 222.2,
+      "toHz": 444.4,
+      "ms": 100
+     },
+     {
+      "t": 984.23,
+      "fromHz": 74.1,
+      "toHz": 160.0,
+      "ms": 200
+     },
+     {
+      "t": 1040.81,
+      "fromHz": 82.5,
+      "toHz": 400.0,
+      "ms": 60
+     },
+     {
+      "t": 1186.37,
+      "fromHz": 145.5,
+      "toHz": 615.4,
+      "ms": 60
+     },
+     {
+      "t": 1204.69,
+      "fromHz": 59.7,
+      "toHz": 296.3,
+      "ms": 80
+     },
+     {
+      "t": 1207.37,
+      "fromHz": 79.2,
+      "toHz": 145.5,
+      "ms": 60
+     }
+    ],
+    "crackPerMin": 1.68,
+    "jitterSt": 0.106,
+    "shimmerDb": 2.28,
+    "bounds": [],
+    "medianHz": 114.3,
+    "bad": ""
+   },
+   "f0Out": {
+    "medianHz": 112.7,
+    "lowPct": 9,
+    "frames": 1753,
+    "p95Hz": 242.4,
+    "highPct": 36.0,
+    "capHz": 127.1,
+    "overPct": 41.4
+   }
   }
  },
- "at": "2026-12-23T06:47:28Z",
+ "at": "2026-12-25T07:57:47Z",
  "note": "خروجیِ پلِ رنگِ صدا. گردش‌کارِ voice-bridge می‌نویسد و موتور (بخشِ ۳۶) از gitHub raw می‌خوانَد. دست‌نویس نکنید."
 }
