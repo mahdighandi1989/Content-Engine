@@ -198,7 +198,7 @@ def main():
 
 این فایل خودکار از `tools/listings.py` ساخته شده و عددهایش از فایل‌های واقعی اندازه‌گیری شده است. متن انگلیسی را همان‌طور که هست کپی کن.
 
-Files to upload: the 13 files in [`stl/`](./stl/) one by one (Cults shows single STL files in its 3D viewer), then a zip with [`guide/girih-tile-guide.pdf`](./guide/girih-tile-guide.pdf).
+Files to upload: the 13 files in [`stl/`](./stl/) one by one (Cults shows single STL files in its 3D viewer), then [`guide/girih-tile-guide.zip`](./guide/girih-tile-guide.zip) (the layout guide as PDF).
 
 ## Version 1: personal use, ${BUNDLE_PRICE}
 

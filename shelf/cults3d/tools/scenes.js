@@ -37,10 +37,10 @@ module.exports = (files, layouts) => {
   S['09-close'] = close('09', C.ochre, null, { bg: C.navy, exposure: 1.15 });
   S['10-medallion'] = flat('10', C.ivory, null, { bg: C.teal, items: [it('10', C.ivory, [0, 7, 0])] });
   S['10-close'] = close('10', C.ivory, null, { bg: C.teal });
-  S['11-coaster'] = { ...four, cam: [0, 250, 300], look: [2, 0, -4], fov: 25, span: 170,
-    items: [it('11', C.navy, [-58, 0, 24], { two: [3.01, C.ochre], spin: 9 }), it('11', C.clay, [48, 0, 34], { two: [3.01, C.ivory], spin: 0 }), ...[0, 1, 2, 3].map(i => it('11', [C.teal, C.ivory, C.teal, C.ivory][i], [12, i * 4.25, -76], { two: [3.01, i % 2 ? C.teal : C.ivory], spin: 7 * i }))] };
-  S['12-ornament'] = { ...four, cam: [0, 330, 170], look: [0, 0, 2], fov: 25, span: 150,
-    items: [it('12', C.clay, [-62, 0, 8], { spin: 14 }), it('12', C.ivory, [18, 0, 26], { spin: -9 }), it('12', C.ochre, [66, 0, -34], { spin: 21 }), it('12', C.teal, [-18, 0, -52], { spin: -20 })] };
+  S['11-coaster'] = { ...four, cam: [0, 250, 300], look: [0, 0, -8], fov: 27, span: 170,
+    items: [it('11', C.navy, [-53, 0, 24], { two: [3.01, C.ochre], spin: 9 }), it('11', C.clay, [53, 0, 34], { two: [3.01, C.ivory], spin: 0 }), ...[0, 1, 2, 3].map(i => it('11', [C.teal, C.ivory, C.teal, C.ivory][i], [8, i * 4.25, -76], { two: [3.01, i % 2 ? C.teal : C.ivory], spin: 7 * i }))] };
+  S['12-ornament'] = { ...four, cam: [0, 330, 170], look: [0, 0, -4], fov: 29, span: 170,
+    items: [it('12', C.clay, [-70, 0, 32], { spin: 14 }), it('12', C.ivory, [18, 0, 46], { spin: -9 }), it('12', C.ochre, [74, 0, -34], { spin: 21 }), it('12', C.teal, [-24, 0, -50], { spin: -20 })] };
   S['13-lantern-night'] = { ...four, bg: '#6f665c', back: '#1b1a1d', cam: [150, 190, 400], look: [0, 36, 0], fov: 26, span: 260, sunI: 0.06, skyI: 0.3, exposure: 1.3, items: [it('13', C.ivory, [0, 0, 0], { spin: 13 })], glow: [[0, 24, 0, 8200]] };
   S['13-lantern-day'] = { ...four, cam: [120, 210, 380], look: [6, 40, 0], fov: 21, span: 190, items: [it('13', C.teal, [0, 0, 0], { spin: 13 })] };
 
