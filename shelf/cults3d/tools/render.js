@@ -20,11 +20,11 @@ const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const add = quad('gl_FragColor = vec4(texture2D(t, u).rgb * k, 1.);', true);
 const show = quad('vec3 c = texture2D(t, u).rgb * k; c = min(c, 0.7) + max(c - 0.7, 0.) / (1. + max(c - 0.7, 0.) * 2.2); c = mix(12.92 * c, 1.055 * pow(max(c, 0.), vec3(1./2.4)) - 0.055, step(0.0031308, c)); gl_FragColor = vec4(c, 1.);', false);
 const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
-// scene: { w,h,bg,back, cam,look,fov, span, sun:[x,y,z], sunI, skyI, exposure, n, items:[{ f,color,pos,rot,spin,two:[z,color],clear,lit,rough,edges }], nofloor, glow:[[x,y,z,power]] }
+// scene: { w,h,bg,back, cam,look,fov, span, sun:[x,y,z], sunI, skyI, exposure, n, items:[{ f,color,pos,rot,spin,two:[z,color],clear,lit,rough,edges }], nofloor, fog:[near,far], glow:[[x,y,z,power]] }
 window.shot = async s => {
   R.setSize(s.w, s.h);
   const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, one = new T.WebGLRenderTarget(s.w, s.h, o), sum = new T.WebGLRenderTarget(s.w, s.h, o);
-  const S = new T.Scene(); S.background = new T.Color(s.back || s.bg);
+  const S = new T.Scene(); S.background = new T.Color(s.back || s.bg); if (s.fog) S.fog = new T.Fog(s.back, ...s.fog);
   const e = s.span || 260, light = (c, i) => { const l = new T.DirectionalLight(c, i); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.18;
     Object.assign(l.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 10, far: 2600 }); l.target.position.set(...(s.look || [0, 0, 0])); S.add(l, l.target); return l; };
   const sun = light('#fff0da', s.sunI ?? 2.3), sky = light('#e8f0ff', s.skyI ?? 2.6), c0 = new T.Vector3(...(s.look || [0, 0, 0]));
