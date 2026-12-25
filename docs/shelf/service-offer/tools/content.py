@@ -18,11 +18,11 @@ BAN = {"fa": ["بهترین", "بی‌نظیر", "بی نظیر", "فوق‌ال
        "ar": ["الأفضل", "أفضل", "مذهل", "معجزة", "مضمون", "نضمن", "علاج", "الأرخص", "100%", "خرافي"]}
 T = {"fa": {"faq": "پرسش‌های پرتکرار", "google": "آنچه در گوگل دیده می‌شود", "short": "توضیح کوتاه", "desc": "توضیح کامل", "attrs": "ویژگی‌ها", "alts": "متن جایگزین تصویرها",
             "cat": "متن دسته", "guide": "راهنمای خرید", "caps": "کپشن‌ها", "stories": "استوری‌ها", "cattag": "دسته و برچسب‌ها", "facts": "سرچشمهٔ عددها", "claim": "عدد یا ادعا", "src": "از کجا آمده",
-            "sheet": "محصولات", "posts": "پست‌ها", "sep": "، ", "from": "آنچه موتور نوشته است", "given": "آنچه فروشگاه داده است",
+            "sheet": "محصولات", "posts": "پست‌ها", "shop": "محتوای فروشگاه", "texts": "متن دسته و راهنما", "tcols": ["نوع", "نام", "عنوان گوگل", "توضیح گوگل", "متن", "همان متن با HTML، برای خانه‌ای که کد می‌پذیرد"], "sep": "، ", "from": "آنچه موتور نوشته است", "given": "آنچه فروشگاه داده است",
             "cols": ["کد", "نام محصول", "عنوان گوگل", "توضیح گوگل", "نامک (slug)", "کلمهٔ کلیدی", "توضیح کوتاه", "توضیح کامل", "پرسش‌ها", "ویژگی‌ها", "دسته", "برچسب‌ها", "متن تصویر ۱", "متن تصویر ۲", "متن تصویر ۳", "قیمت (خودتان پر کنید)"]},
      "ar": {"faq": "أسئلة شائعة", "google": "كما يظهر في جوجل", "short": "وصف مختصر", "desc": "الوصف الكامل", "attrs": "المواصفات", "alts": "النص البديل للصور",
             "cat": "وصف القسم", "guide": "دليل الشراء", "caps": "المنشورات", "stories": "القصص", "cattag": "القسم والوسوم", "facts": "مصدر الأرقام", "claim": "الرقم أو المعلومة", "src": "المصدر",
-            "sheet": "المنتجات", "posts": "المنشورات", "sep": "، ", "from": "ما كتبه المحرك", "given": "ما قدّمه المتجر",
+            "sheet": "المنتجات", "posts": "المنشورات", "shop": "محتوى المتجر", "texts": "وصف الأقسام والدليل", "tcols": ["النوع", "الاسم", "عنوان جوجل", "وصف جوجل", "النص", "النص نفسه بصيغة HTML، للحقول التي تقبلها"], "sep": "، ", "from": "ما كتبه المحرك", "given": "ما قدّمه المتجر",
             "cols": ["الرمز", "اسم المنتج", "عنوان جوجل", "وصف جوجل", "الرابط المختصر", "الكلمة المفتاحية", "وصف مختصر", "الوصف الكامل", "الأسئلة", "المواصفات", "القسم", "الوسوم", "نص الصورة 1", "نص الصورة 2", "نص الصورة 3", "السعر (تضيفه أنت)"]}}
 LATIN = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 E = lambda s: html.escape(str(s), quote=False)
@@ -50,8 +50,12 @@ page_html = lambda p, t: blocks(p["desc"]) + f"<h3>{t['faq']}</h3>" + faq_html(p
 def check(o):
     lang, L, t, bad = o["lang"], LIM[o["lang"]], T[o["lang"]], []
     seen = {}
+    count = {k: [p[k].strip() for p in o.get("products", [])] for k in ("sku", "seo_title")}
     for p in o.get("products", []):
-        err = []
+        err = [] if p["sku"].strip() else ["شناسه (SKU) ندارد"]
+        for k, name in (("sku", "شناسه (SKU)"), ("seo_title", "عنوان گوگل")):                        # با شناسهٔ تکراری، ووکامرس یک محصول را روی دیگری می‌نویسد
+            if p[k].strip() and count[k].count(p[k].strip()) > 1: err.append(f"{name} تکراری است: {p[k]}")
+        if len({k.strip() for k, _ in p["attrs"]}) < len(p["attrs"]): err.append("نام دو ویژگی یکی است؛ ووکامرس فقط یکی را نگه می‌دارد")
         body = text_of(page_html(p, t))
         full = " ".join([p["name"], p["seo_title"], p["meta"], body, *p["short"], *(f"{k} {v}" for k, v in p["attrs"]), *p["alts"], *p["tags"]])
         n = len(" ".join([body, *p["short"], *(f"{k} {v}" for k, v in p["attrs"])]).split())
@@ -136,16 +140,20 @@ def write_xlsx(o, path):
         for row in ws.iter_rows(min_row=h):
             for c in row: c.alignment = Alignment(wrap_text=True, vertical="top", horizontal="right", readingOrder=2)
         ws.freeze_panes = ws.cell(h + 1, 3)
-    def flat(p):
+    def flat(bs):
         L = []
-        for b in p["desc"]: L += [b[1]] if b[0] in ("p", "h3") else ["• " + x for x in b[1]] if b[0] != "table" else [" | ".join(r) for r in [b[1]] + b[2]]
+        for b in bs: L += [b[1]] if b[0] in ("p", "h3") else ["• " + x for x in b[1]] if b[0] != "table" else [" | ".join(r) for r in [b[1]] + b[2]]
         return "\n".join(L)
     if o.get("products"):
-        sheet(wb.active, t["sheet"], t["cols"], [[p["sku"], p["name"], p["seo_title"], p["meta"], p["slug"], p["kw"], "\n".join(p["short"]), flat(p), "\n".join(f"{q}\n{a}" for q, a in p["faq"]),
+        sheet(wb.active, t["sheet"], t["cols"], [[p["sku"], p["name"], p["seo_title"], p["meta"], p["slug"], p["kw"], "\n".join(p["short"]), flat(p["desc"]), "\n".join(f"{q}\n{a}" for q, a in p["faq"]),
               "\n".join(f"{k}: {v}" for k, v in p["attrs"]), p["cat"], t["sep"].join(p["tags"]), *p["alts"], ""] for p in o["products"]], [10, 30, 34, 44, 28, 22, 34, 70, 55, 40, 24, 30, 30, 30, 30, 18])
     if o.get("captions"):
         ws = wb.create_sheet() if o.get("products") else wb.active
         sheet(ws, t["posts"], ["#", t["caps"], "#"], [[i, c["text"], " ".join("#" + x for x in c["tags"])] for i, c in enumerate(o["captions"], 1)], [6, 90, 50])
+    texts = [(t["cat"], c) for c in o.get("categories", [])] + ([(t["guide"], o["guide"])] if o.get("guide") else [])
+    if texts:                                                                                        # از PDF نمی‌شود فارسی را درست کپی کرد؛ متن دسته و راهنما هم باید در اکسل باشد
+        ws = wb.create_sheet() if o.get("products") or o.get("captions") else wb.active
+        sheet(ws, t["texts"], t["tcols"], [[k, c["name"], c.get("seo_title", ""), c.get("meta", ""), flat(c["text"]), blocks(c["text"])] for k, c in texts], [16, 30, 34, 44, 90, 60])
     wb.save(path)
 
 
@@ -159,7 +167,7 @@ def head(o, title):
 
 
 def products_html(o, ps):
-    t, s = T[o["lang"]], head(o, o["title"])
+    t, s = T[o["lang"]], head(o, o.get("title") or T[o["lang"]]["sheet"])
     for i, p in enumerate(ps):
         s += (f'<section class="{"product" if i and o["lang"] == "fa" else ""}"><h2>{E(p["name"])}</h2>{img(o, p, "hero")}<div class="google"><div class="meta">{t["google"]}</div><div class="u">example.com/product/{E(p["slug"])}</div>'
               f'<div class="t">{E(p["seo_title"])}</div><div class="m">{E(p["meta"])}</div></div>'
@@ -180,7 +188,7 @@ def post(c, k="", img=""):
 
 
 def shop_html(o):
-    t, s = T[o["lang"]], head(o, o["shop_title"])
+    t, s = T[o["lang"]], head(o, o.get("shop_title") or T[o["lang"]]["shop"])
     for i, e in enumerate(o.get("engine", [])):
         s += (f'<h2>{t["from"]}</h2><p>{E(o["engine_note"])}</p>' if not i else "") + post(e, e.get("k", ""), img(o, e, "th"))
     if o.get("given"): s += f'<section class="{"break" if o.get("engine") else ""}"><h2>{t["given"]}</h2><table>' + "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in o["given"]) + "</table></section>"
@@ -214,7 +222,7 @@ def main(d, first=0):
     if o.get("products"):
         write_csv(o, out / "products.csv"); write_csv(o, out / "products-update.csv", True); pdf(products_html(o, o["products"]), out / "products.pdf")
         write_xlsx(o, out / "products.xlsx")
-    if o.get("shop_title"):
+    if any(o.get(k) for k in ("categories", "guide", "captions", "stories", "faq", "engine")):
         pdf(shop_html(o), out / "shop-content.pdf")
         if not o.get("products"): write_xlsx(o, out / "posts.xlsx")
     print("ساخته شد: " + ", ".join(sorted(x.name for x in out.iterdir()))); return 0

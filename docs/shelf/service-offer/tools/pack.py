@@ -23,10 +23,10 @@ WORD = {"products": "محصول", "categories": "متن دسته", "captions": "
 AR = {"products": ("منتج واحد", "منتجان", "منتجات", "منتجًا"), "categories": ("وصف قسم واحد", "وصف قسمين", "أوصاف أقسام", "وصف قسم"), "captions": ("منشور واحد", "منشوران", "منشورات", "منشورًا"),
       "guides": ("دليل شراء", "دليلان", "أدلة شراء", "دليل شراء"), "reels": ("مقطع واحد", "مقطعان", "مقاطع", "مقطعًا"), "wide": ("نسخة أفقية", "نسختان أفقيتان", "نسخ أفقية", "نسخة أفقية")}      # یک، دو، ۳ تا ۱۰، ۱۱ به بالا
 ABOUT = {"fa": {"products.csv": "محصول‌های تازه، برای «درون‌ریزی» ووکامرس. پیش‌نویس وارد می‌شوند.", "products-update.csv": "محصول‌هایی که در سایت دارید. فقط متنشان عوض می‌شود.",
-                "products.xlsx": "همهٔ متن‌ها در اکسل", "products.pdf": "همهٔ متن‌ها برای خواندن", "shop-content.pdf": "متن دسته، کپشن و راهنمای خرید", "posts.xlsx": "کپشن‌ها در اکسل", "import-guide.pdf": "راهنمای یک‌صفحه‌ای وارد کردن فایل",
+                "products.xlsx": "همهٔ متن‌ها در اکسل", "products.pdf": "همهٔ متن‌ها برای خواندن", "shop-content.pdf": "متن دسته، کپشن و راهنمای خرید", "posts.xlsx": "کپشن‌ها و متن‌ها در اکسل", "import-guide.pdf": "راهنمای یک‌صفحه‌ای وارد کردن فایل",
                 "reel.mp4": "ویدئوی عمودی", "reel-16x9.mp4": "نسخهٔ افقی", "cover.jpg": "کاور", "reel.srt": "زیرنویس جدا", "caption.txt": "کپشن و برچسب‌ها", "shot-plan.pdf": "متن و نقشهٔ نماها"},
          "ar": {"products.csv": "المنتجات الجديدة، للاستيراد في ووكومرس. تدخل مسودةً.", "products-update.csv": "المنتجات الموجودة في متجرك. يتغيّر نصها فقط.",
-                "products.xlsx": "النصوص كلها في Excel", "products.pdf": "النصوص كلها للقراءة", "shop-content.pdf": "وصف الأقسام والمنشورات", "posts.xlsx": "المنشورات في Excel", "import-guide.pdf": "دليل الاستيراد في صفحة واحدة",
+                "products.xlsx": "النصوص كلها في Excel", "products.pdf": "النصوص كلها للقراءة", "shop-content.pdf": "وصف الأقسام والمنشورات", "posts.xlsx": "المنشورات والنصوص في Excel", "import-guide.pdf": "دليل الاستيراد في صفحة واحدة",
                 "reel.mp4": "الفيديو العمودي", "reel-16x9.mp4": "النسخة الأفقية", "cover.jpg": "الغلاف", "reel.srt": "ملف الترجمة", "caption.txt": "نص المنشور والوسوم", "shot-plan.pdf": "النص وخطة المشاهد"}}
 EMPTY_NAME = ("نام فروشگاه شما", "نشانی سایت یا پیج شما", "اسم متجرك هنا", "ومعه رابط")
 many = lambda lang, k, n: f"{fa(n)} {WORD[k]}" if lang == "fa" else AR[k][n - 1] if n < 3 else f"{n} {AR[k][2 if n <= 10 else 3]}"
@@ -71,6 +71,7 @@ def content(d, job, bad):
         if n.endswith(".csv"):
             rows = list(csv.DictReader(open(f, encoding="utf-8-sig")))
             if any(not r["SKU"] or not r["Name"] or not r["Description"] for r in rows): bad.append(n + ": ردیف ناقص")
+    if any(have[k] for k in ("categories", "captions", "guides")) and "shop-content.pdf" not in dict(files): bad.append("shop-content.pdf ساخته نشده؛ متن دسته، کپشن یا راهنما به مشتری نمی‌رسد")
     if ps: files.append(("import-guide.pdf", HERE.parent / "client-guide" / f"import-{o['lang']}.pdf"))
     return have, files, o["lang"]
 
