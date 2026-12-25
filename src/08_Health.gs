@@ -702,6 +702,7 @@ function writeStatus_(hub, note) {
     ttsModel: (function () { try { return ttsModelStatus_(); } catch (e) { return null; } })(),
     /* حالت‌ها و نشانه‌های لحنِ قسمت‌ها: کجا نشست و چطور (۸.۴۰) — فقط Properties */
     speakMoods: (function () { try { return speakMoodStatus_(); } catch (e) { return null; } })(),
+    speakLevel: (function () { try { return speakLevelStatus_(); } catch (e) { return null; } })(),   // ۲۳.۲ — فقط Properties
     auditQueue: (function () { try { return auditQueueStatus_(null); } catch (e) { return null; } })(),
     seriesOrder: (function () { try { return seriesOrderStatus_(null); } catch (e) { return null; } })(),
     speechCalib: (function () { try { return speechCalibStatus_(); } catch (e) { return null; } })(),
@@ -2651,6 +2652,12 @@ function healthCheck() {
     if (smS && smS.line) { if (smS.ok) notes.push(smS.line); else problems.push(smS.line); }
     try { speakMoodGates_(hub, smS); } catch (eMg) {}
   } catch (eSm) {}
+  /* بلندیِ یکنواختِ گفتار (۲۳.۲): پرشِ صدا سرِ مرزِ تکه‌ها، پیش از اصلاح و پس از آن — از خودِ صدای ساخته‌شده. */
+  try {
+    var slS = speakLevelStatus_();
+    if (slS && slS.line) { if (slS.ok) notes.push(slS.line); else problems.push(slS.line); }
+    try { speakLevelGates_(hub, slS); } catch (eLg) {}
+  } catch (eSl) {}
   /* صفِ داوریِ محتوا. این یکی عمداً *اینجا*ست و نه در خودِ auditRun_: وقتی
      بودجهٔ شبانه تمام شود، auditRun_ اصلاً اجرا نمی‌شود و هر هشداری که
      داخلش باشد هم اجرا نمی‌شود. سه شب صفِ روبه‌رشد، و تنها کسی که فهمید

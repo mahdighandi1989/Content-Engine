@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 23.1
+ *  موتور محتوا و پادکست — نسخهٔ 23.2
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -1105,6 +1105,7 @@ var CFG = {
     { key: 'speak-cover', name: 'پوششِ واژه‌ایِ اعراب و ترمیمش', at: 'speakSkip', pk: 'SPEAK_SKIP' },
     { key: 'speak-moods', name: 'حالت‌ها و نشانه‌های لحن در هر قسمت', at: 'speakMoods',
       sw: 'SPEAK_SPANS_EP', pk: 'SPEAK_MOODS' },
+    { key: 'speak-level', name: 'بلندیِ یکنواختِ گفتار', at: 'speakLevel', sw: 'SPEAK_LEVEL' },
     { key: 'tts-cue', name: 'دستورِ لحنِ گوینده', at: 'ttsCue' },
     { key: 'tts-model', name: 'آزمون و انتخابِ مدلِ صوتی', at: 'ttsModel' },
     { key: 'music', name: 'موسیقیِ پس‌زمینه', at: 'music', sw: 'MUSIC_AUTO' },
@@ -1794,6 +1795,17 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   SPEAK_STYLE_GAPS: true,
   SPEAK_STYLE_GAP_CAP: 0.25,  // سقفِ سکوتِ افزوده در هر تکه، نسبت به طولِ آن
   SPEAK_STYLE_GAP_MIN_F: 12,  // کوتاه‌ترین سکوتی که «مکث» شمرده می‌شود (×۱۰ میلی‌ثانیه)
+  /* ══ ۲۳.۲: بلندیِ یکنواختِ گفتار ══ گفتارساز تکه‌های بلند را آرام‌آرام ضعیف می‌کند و تکهٔ بعد از بلندیِ کامل شروع
+     می‌شود. هر تکه یک خطِ گینِ آهسته می‌گیرد تا گفتار به مبنا برسد (`speakLevel_`). عددها از ۷۹۸ تکهٔ ۲۸ قسمت آمده‌اند:
+     میانهٔ بلندیِ امروز ‎−۱۸٫۶ است، پس مبنا بلندیِ کلی را عوض نمی‌کند. */
+  SPEAK_LEVEL: true,
+  SPEAK_LEVEL_DB: -19,          // مبنای بلندیِ گفتار (RMSِ قاب‌های گفتار، دسی‌بل)
+  SPEAK_LEVEL_MIN_DB: 0.5,      // تکه‌ای که همه‌جایش از این نزدیک‌تر است دست نمی‌خورد
+  SPEAK_LEVEL_UP_DB: 9,         // بیشترین بلندکردن
+  SPEAK_LEVEL_DOWN_DB: 6,       // بیشترین آرام‌کردن
+  SPEAK_LEVEL_WIN_SEC: 5,       // پنجرهٔ سنجش
+  SPEAK_LEVEL_LINE_MIN: 6,      // شیب فقط با دستِ‌کم این تعداد پنجره (۳۰ ثانیه)؛ کوتاه‌تر فقط یک عدد
+  SPEAK_LEVEL_JUMP_DB: 4,       // پرشی که پس از اصلاح هنوز ایراد است (در آن ۲۸ قسمت هیچ‌کدام نماند؛ بیشترین ۳٫۱)
   SPEAK_SPAN_MAX: 10,        // بیشترین حالت در یک متن (مکث هم یکی است)
   SPEAK_SPAN_SENT_MAX: 3,    // یک حالت حداکثر چند جملهٔ پشتِ‌هم
   SPEAK_SPAN_SENTS: 160,     // متنِ بلندتر از این، فقط تا همین‌جا حالت می‌گیرد
@@ -2443,7 +2455,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.1',
+  CODE_VERSION: '23.2',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3516,6 +3528,7 @@ var PK = {
   SPEAK_REV: 'SPEAK_REVIEW_LOG',
   SPEAK_SKIP: 'SPEAK_SKIP_LOG',   // چند بخش از هر قسمت بی‌اعراب خوانده شد
   SPEAK_MOODS: 'SPEAK_MOODS_LOG', // حالت‌های هر قسمت: چند برنامه‌ریزی شد، کجا و چطور نشست (۸.۴۰)
+  SPEAK_LV: 'SPEAK_LEVEL_LOG',    // بلندیِ تکه‌های گفتار پیش و پس از هم‌سطح‌شدن (۲۳.۲)
   NIGHT_STARVE: 'NIGHT_STARVE',   // کدام کارِ شبانه چند شب پیاپی نوبت نگرفت
   SPEECH_CAL: 'SPEECH_CALIBRATION', // بایتِ صدا به ازای هر نویسهٔ متن — اندازه‌گیری‌شده
   EXPLAIN: 'EXPLAIN_LOG',         // کارنامهٔ عصری‌سازیِ درس‌نامه
@@ -8768,6 +8781,251 @@ function speakGapEdge_(prevB64, b64, target) {
   return need >= 0.03 ? Math.round(Math.min(need, t) * 100) / 100 : 0;
 }
 
+/* ═══════════ بلندیِ یکنواختِ گفتار (۲۳.۲) ═══════════
+ *
+ * ۴ اکتبر او گفت «صدا یهو کم شد و بعد زیاد شد»، و ۸.۳۶ ضریبِ بلندیِ حالت‌ها را برداشت. ولی درِ دیگری باز بود که هیچ
+ * سنجه‌ای نمی‌دید: **خودِ گفتارساز**. ۲۵ دسامبر ۷۹۸ تکهٔ گفتار از ۲۸ قسمتِ اخیر سنجیده شد: هر تکه با قلهٔ خودش تنظیم شده،
+ * نه با بلندیِ گفتار، و هرچه تکه بلندتر، ته‌اش ضعیف‌تر — در تکه‌های بالای ۸۰ ثانیه میانهٔ افت ۲٫۸ دسی‌بل —
+ * و تکهٔ بعد دوباره از بلندیِ کامل شروع می‌شود. ۸۰ مرز از ۶۶۰ پرشِ ۴ دسی‌بل به بالا داشت و ۱۳ قسمت از ۲۸ دستِ‌کم یک پرشِ
+ * ۶ به بالا (درسِ ۱۲۹ سرِ ۴:۲۳: ۱۱٫۷). در ویدئوی منتشرشدهٔ ۱۳۰ هم همین است؛ پس مالِ پلِ صدا نیست.
+ *
+ * درمان **یک خط** برای هر تکه است، نه لولرِ پویا («گینِ ثابت، نه پویا»، ۸.۳۶): بلندیِ گفتار در پنجره‌های پنج‌ثانیه‌ای
+ * سنجیده می‌شود، یک خطِ راست رویش می‌نشیند، و وارونهٔ همان خط روی تکه زده می‌شود تا گفتار همه‌جا به یک مبنا برسد
+ * (`SPEAK_LEVEL_DB`). روی همان ۲۸ قسمت: پرشِ ۴ به بالا ۸۰ ⇒ ۰، بدترین افتِ درونِ تکه ۷٫۶ ⇒ ۲٫۲، و تندترین تغییرِ گین
+ * ۰٫۱۶ دسی‌بل در ثانیه — شنیدنی نیست. بلند و آرامِ خودِ جمله‌ها می‌مانَد، چون خط آن‌ها را نمی‌بیند. تکه‌ای که همه‌جایش
+ * کنارِ مبناست بیت‌به‌بیت دست نمی‌خورد.
+ *
+ * مبنا **ثابت** است، نه نسبت به تکهٔ پیشین: هر اجرا به‌تنهایی به همان جواب می‌رسد و ازسرگیری پله نمی‌سازد. و هر خطا
+ * یعنی تکه همان تکهٔ گفتارساز می‌مانَد. شاهد کنارِ پیشرفتِ قسمت (`st.times`) نوشته نمی‌شود — آن ویژگی سقفِ ۹ کیلوبایت
+ * دارد و پرشدنش تولید را می‌ایستانَد — بلکه در `PK.SPEAK_LV`.
+ */
+
+/** بلندیِ گفتار (دسی‌بل) در قاب‌های a تا b، فقط از قاب‌های بالای آستانهٔ سکوت. کمتر از `min` قاب ⇒ null. */
+function speakLevDb_(rms, a, b, thr, min) {
+  var s = 0, n = 0;
+  for (var f = Math.max(0, a); f < b && f < rms.length; f++) {
+    if (rms[f] >= thr) { s += rms[f] * rms[f]; n++; }
+  }
+  return (n >= (Number(min) || 1) && s > 0) ? 10 * Math.log(s / n) / Math.LN10 : null;
+}
+
+/** خطِ بلندیِ یک تکه: در جای x (۰ تا ۱) بلندی `c0 + c1·x` است. تکهٔ کوتاه شیب نمی‌گیرد؛ فقط یک عدد. */
+function speakLevelLine_(rms, thr) {
+  var nf = rms.length, whole = speakLevDb_(rms, 0, nf, thr, 50);
+  if (whole === null) return null;
+  var W = Math.max(1, Number(CFG.SPEAK_LEVEL_WIN_SEC) || 5) * 100;
+  var need = Math.max(3, Number(CFG.SPEAK_LEVEL_LINE_MIN) || 6);
+  var K = Math.round(nf / W), m = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (var i = 0; K >= need && i < K; i++) {
+    var a = Math.floor(i * nf / K), b = Math.floor((i + 1) * nf / K);
+    var l = speakLevDb_(rms, a, b, thr, 60);
+    if (l === null) continue;                         // پنجره‌ای که بیشترش مکث است چیزی از بلندی نمی‌گوید
+    var x = (a + b) / 2 / nf;
+    m++; sx += x; sy += l; sxx += x * x; sxy += x * l;
+  }
+  var den = m * sxx - sx * sx;
+  if (m < need || !(den > 1e-9)) return { c0: whole, c1: 0 };
+  var c1 = (m * sxy - sx * sy) / den;
+  return { c0: (sy - c1 * sx) / m, c1: c1 };
+}
+
+/**
+ * یک تکهٔ گفتار (base64ِ PCM) ⇒ همان، هم‌سطح با مبنا.
+ * {b64, ch, ov, lv:[سر پیش، ته پیش، سر پس، ته پس]} — `ch` صفر یعنی همان ورودی، دست‌نخورده. `null` یعنی سنجیدنی نبود.
+ */
+function speakLevel_(b64) {
+  var src = alignB64_(b64), sr = Number(CFG.SAMPLE_RATE) || 24000, F = Math.max(1, Math.round(sr / 100));
+  var n = src.length / 8 * 3, nf = Math.floor(n / F);   // هر ۸ نویسه = ۶ بایت = ۳ نمونه
+  if (nf < 100) return null;
+  /* ده ثانیه ده ثانیه: بایت‌های یک تکهٔ صدثانیه‌ای پنج میلیون عدد است؛ این‌طور هر بار فقط یک‌دهمش آرایه است. */
+  var SL = Math.max(1, Math.floor(sr * 10 / 3)) * 8;
+  var x = new Int16Array(n), w = 0, p, j;
+  for (p = 0; p < src.length; p += SL) {
+    var by = Utilities.base64Decode(src.substring(p, p + SL));
+    /* بایت در Apps Script علامت‌دار است: بایتِ پایین **ماسک** می‌شود؛ علامت را `Int16Array` خودش می‌سازد. */
+    for (j = 0; j + 1 < by.length; j += 2) x[w++] = ((by[j + 1] & 255) << 8) | (by[j] & 255);
+  }
+  if (w !== n) return null;
+  var envOf = function () {
+    var r = new Float32Array(nf);
+    for (var g = 0; g < nf; g++) {
+      var s = 0, o = g * F;
+      for (var q = 0; q < F; q++) s += x[o + q] * x[o + q];
+      r[g] = Math.sqrt(s / F) / 32768;
+    }
+    return r;
+  };
+  var E = Math.min(nf, 1200);                            // «سر» و «ته»: دوازده ثانیه
+  var ends = function (r, t) { return [speakLevDb_(r, 0, E, t, 30), speakLevDb_(r, nf - E, nf, t, 30)]; };
+  var rms = envOf(), thr = speakSilThr_(rms), ln = speakLevelLine_(rms, thr);
+  if (!ln) return null;
+  var T = Number(CFG.SPEAK_LEVEL_DB);
+  if (!(T >= -40 && T <= -6)) T = -19;
+  var up = Math.max(0, Number(CFG.SPEAK_LEVEL_UP_DB) || 9), dn = Math.max(0, Number(CFG.SPEAK_LEVEL_DOWN_DB) || 6);
+  var gain = function (fr) { return Math.max(-dn, Math.min(up, T - (ln.c0 + ln.c1 * (fr + 0.5) / nf))); };
+  var b0 = ends(rms, thr);
+  var out = { b64: src, ch: 0, ov: 0, lv: [b0[0], b0[1], b0[0], b0[1]] };
+  /* گینِ خطی بیشترینش را در یکی از دو سر دارد. */
+  if (Math.max(Math.abs(gain(0)), Math.abs(gain(nf - 1))) < (Number(CFG.SPEAK_LEVEL_MIN_DB) || 0.5)) return out;
+  var knee = Number(CFG.MUSIC_LIMIT_KNEE) || 28000, step = SL / 8 * 3, parts = [];
+  for (p = 0; p < n; p += step) {
+    var e = Math.min(n, p + step), o2 = new Array((e - p) * 2), k = 0;
+    for (j = p; j < e;) {
+      /* گین در هر قابِ ۱۰ میلی‌ثانیه‌ای ثابت است: پلهٔ میانِ دو قاب کمتر از ۰٫۰۰۵ دسی‌بل. */
+      var fr = Math.min(nf - 1, Math.floor(j / F)), mul = Math.pow(10, gain(fr) / 20);
+      var je = fr === nf - 1 ? e : Math.min(e, (fr + 1) * F);
+      for (; j < je; j++) {
+        var v = x[j] * mul;
+        if (v > knee || v < -knee) { v = pcmSoft_(v); out.ov++; } else v = Math.round(v);
+        x[j] = v;
+        var lo = v & 255, hi = (v >> 8) & 255;
+        o2[k++] = lo > 127 ? lo - 256 : lo;
+        o2[k++] = hi > 127 ? hi - 256 : hi;
+      }
+    }
+    parts.push(Utilities.base64Encode(o2));
+  }
+  var res = parts.join('');
+  if (res.length !== src.length) return null;            // طول عوض شد ⇒ چیزی غلط است؛ تکهٔ خام می‌مانَد
+  var r2 = envOf(), b1 = ends(r2, speakSilThr_(r2));     // از خودِ خروجی، نه از نقشهٔ گین
+  out.b64 = res; out.ch = 1; out.lv = [b0[0], b0[1], b1[0], b1[1]];
+  return out;
+}
+
+function speakLevelNote_() { return { m: {}, late: 0, none: 0, err: 0, ms: 0, ov: 0, why: '' }; }
+
+/**
+ * همان، برای تکهٔ `i`ِ قسمت، با شمارش. هرگز صداسازی را نمی‌شکند: خطا، تکهٔ ناسنجیدنی یا وقتِ تمام‌شده یعنی همان تکهٔ
+ * خام — و شمرده می‌شود، تا «روشن است» با «کار کرد» یکی گرفته نشود.
+ */
+function speakLevelChunk_(b64, i, note, deadline) {
+  if (!b64 || CFG.SPEAK_LEVEL === false) return b64;
+  var t0 = new Date().getTime();
+  /* مهلت گذشته ⇒ نه: پس از این تکه هنوز نوشتنِ یک یا دو فایلِ ۱۰ مگابایتی مانده و سقفِ شش دقیقه سخت است. */
+  if (deadline && t0 > Number(deadline)) { note.late++; return b64; }
+  try {
+    runStage_('صدا: هم‌سطح‌کردنِ بلندیِ تکه');
+    var r = speakLevel_(b64);
+    note.ms += new Date().getTime() - t0;
+    if (!r) {                                            // زیرِ دو ثانیه شاید نیم ثانیه گفتار هم نداشته باشد: ایراد نیست
+      if (b64Sec_(alignB64_(b64).length) >= 2) note.none++;
+      return b64;
+    }
+    note.ov += r.ov;
+    note.m[i] = r.lv.map(function (v) { return v === null ? null : Math.round(v * 10); }).concat([r.ch]);
+    return r.b64;
+  } catch (e) {
+    note.err++; note.why = String((e && e.message) || e).slice(0, 80);
+    return b64;
+  }
+}
+
+function speakLevelLoad_() {
+  var o = null;
+  try { o = JSON.parse(props_().getProperty(PK.SPEAK_LV) || 'null'); } catch (e) { o = null; }
+  if (!o || typeof o !== 'object') o = {};
+  if (!(o.log instanceof Array)) o.log = [];
+  if (!(o.cur instanceof Array)) o.cur = [];
+  return o;
+}
+
+/** با هر بخشی که در درایو نشست: تکه‌های تازه کنارِ قبلی‌های همین قسمت؛ قسمت که تمام شد، یک ردیفِ کارنامه. */
+function speakLevelSave_(base, note, first, done) {
+  try {
+    if (CFG.SPEAK_LEVEL === false) return null;
+    var o = speakLevelLoad_(), b = String(base), c = null, rec = null;
+    /* دو برنامه هم‌زمان در راه‌اند («از همه جا» ادامه دارد و درس‌نامه شروع شده): هر قسمت دفترِ خودش را دارد. */
+    o.cur = o.cur.filter(function (q) { if (q && q.b === b) { c = q; return false; } return !!q; });
+    if (first || !c) { c = speakLevelNote_(); c.b = b; }
+    for (var k in note.m) if (Object.prototype.hasOwnProperty.call(note.m, k)) c.m[k] = note.m[k];
+    c.late += note.late; c.none += note.none; c.err += note.err; c.ms += note.ms; c.ov += note.ov;
+    if (note.why) c.why = note.why;
+    if (done) {
+      rec = speakLevelSum_(c);
+      o.log = o.log.filter(function (r) { return r && r.l !== rec.l; }).concat([rec]).slice(-8);
+    } else o.cur = o.cur.concat([c]).slice(-2);
+    var s = JSON.stringify(o);
+    /* سقفِ هر ویژگی ۹ کیلوبایت است و هر نویسهٔ فارسی دو بایت: ردیف‌های کهنه کم می‌شوند، نه قسمتِ در راه. */
+    while (o.log.length > 1 && s.length + (s.match(/[^\x00-\x7f]/g) || []).length > 8500) { o.log.shift(); s = JSON.stringify(o); }
+    props_().setProperty(PK.SPEAK_LV, s);
+    return rec;
+  } catch (e) { return null; }
+}
+
+/** جمعِ یک قسمت: چند تکه، چند اصلاح، بدترین افتِ درونِ تکه و بدترین پرشِ مرزِ دو گفتار — پیش از اصلاح و پس از آن. */
+function speakLevelSum_(c) {
+  var K = Object.keys(c.m).map(Number).sort(function (a, b) { return a - b; });
+  var lab = String(c.b || ''), mm = lab.match(/^[\s\S]*?قسمت\s*[0-9۰-۹]+/);
+  var r = { at: nowStr_(), s: lab.split(' — ')[0].slice(0, 40), l: (mm ? mm[0] : lab).slice(0, 90), n: K.length, c: 0,
+            f0: 0, f1: 0, j0: 0, j1: 0, b: 0, b4: 0, a4: 0,
+            late: c.late, none: c.none, err: c.err, sec: Math.round(c.ms / 1000), ov: c.ov, why: String(c.why || '') };
+  var ab = function (p, q) { return (typeof p === 'number' && typeof q === 'number') ? Math.abs(p - q) / 10 : 0; };
+  for (var i = 0; i < K.length; i++) {
+    var a = c.m[K[i]], z = c.m[K[i] + 1];
+    if (a[4]) r.c++;
+    r.f0 = Math.max(r.f0, ab(a[0], a[1])); r.f1 = Math.max(r.f1, ab(a[2], a[3]));
+    if (!z) continue;                                    // پس از این تکه موسیقی است، یا پایانِ قسمت
+    var d0 = ab(a[1], z[0]), d1 = ab(a[3], z[2]);
+    r.b++; r.j0 = Math.max(r.j0, d0); r.j1 = Math.max(r.j1, d1);
+    if (d0 >= 4) r.b4++;
+    if (d1 >= 4) r.a4++;
+  }
+  var miss = r.late + r.none + r.err;
+  r.fault = ((!r.n && miss) || miss > Math.max(2, r.n / 3) || r.j1 >= (Number(CFG.SPEAK_LEVEL_JUMP_DB) || 4)) ? 1 : 0;
+  return r;
+}
+
+/** خطِ روزانهٔ بلندیِ گفتار: همهٔ قسمت‌های آخرین روزِ تولید، هر روز، حتی وقتی سالم است (۵٫۹۰). فقط Script Properties. */
+function speakLevelStatus_() {
+  var on = CFG.SPEAK_LEVEL !== false, L = speakLevelLoad_().log, last = L.length ? L[L.length - 1] : null;
+  var out = { ok: true, on: on, last: last, eps: L.length, faults: 0, line: '' };
+  var fa = function (n) { try { return faDigitsOut_(String(n)).replace('.', '٫'); } catch (x) { return String(n); } };
+  for (var i = 0; i < L.length; i++) if (L[i].fault) out.faults++;
+  if (!on) { out.line = 'بلندیِ یکنواختِ گفتار: خاموش (تصمیم)'; return out; }
+  if (!last) { out.line = 'بلندیِ یکنواختِ گفتار: روشن — هنوز هیچ قسمتی با آن ساخته نشده'; return out; }
+  var day = L.filter(function (r) { return String(r.at).slice(0, 10) === String(last.at).slice(0, 10); });
+  out.line = 'بلندیِ گفتار: ' + day.map(function (r) {
+    var miss = [];
+    if (r.late) miss.push(fa(r.late) + ' تکه بی‌وقت');
+    if (r.none) miss.push(fa(r.none) + ' تکه ناسنجیدنی');
+    if (r.err) miss.push(fa(r.err) + ' خطا' + (r.why ? ' («' + r.why + '»)' : ''));
+    if (r.fault) out.ok = false;
+    return '«' + r.l + '» ' + fa(r.c) + ' از ' + fa(r.n) + ' تکه هم‌سطح شد، بیشترین پرش سرِ مرزِ دو تکه ' + fa(r.j0) + ' ⇒ ' +
+      fa(r.j1) + ' دسی‌بل، بیشترین افتِ درونِ تکه ' + fa(r.f0) + ' ⇒ ' + fa(r.f1) + ' (' + fa(r.sec) + ' ثانیه کار)' +
+      (miss.length ? '، دست‌نخورده ماند: ' + miss.join('، ') : '') + (r.fault ? ' — یکنواخت نشد' : '');
+  }).join(' · ');
+  if (!out.ok) out.line = '⚠️ ' + out.line;
+  return out;
+}
+
+/** دو قسمتِ پیاپیِ **یک برنامه** با ایراد ⇒ یافتهٔ کد؛ یک شبِ بد، شبِ بد می‌مانَد (۷٫۴۰). */
+function speakLevelGates_(hub, st) {
+  var n = 0;
+  try {
+    if (!st || !st.on) return 0;
+    var by = {};
+    speakLevelLoad_().log.forEach(function (r) { (by[r.s] = by[r.s] || []).push(r); });
+    Object.keys(by).forEach(function (s) {
+      var two = by[s].slice(-2);
+      if (two.length < 2 || !two[0].fault || !two[1].fault) return;
+      logSelfFinding_(hub || null, {
+        priority: 'جدی', category: 'گفتارسازی', key: 'speak-level-fault:' + s,
+        title: 'بلندیِ گفتارِ «' + s + '» در دو قسمتِ پیاپی یکنواخت نشد',
+        detail: two.map(function (r) {
+          return '«' + r.l + '»: ' + r.c + ' از ' + r.n + ' تکه، پرش ' + r.j0 + ' ⇒ ' + r.j1 + ' دسی‌بل، بی‌وقت ' + r.late +
+                 '، ناسنجیدنی ' + r.none + '، خطا ' + r.err + (r.why ? ' («' + r.why + '»)' : '');
+        }).join(' · '),
+        instruction: '`speakLevel_` در src/03. بی‌وقت زیاد است ⇒ `sec` در `_STATUS.speakLevel.last` را ببین: این گام چند ' +
+                     'ثانیه می‌بَرد؟ خطا ⇒ `why`. پرشِ «پس از» بالای ۴ ⇒ فایلِ صوتیِ همان قسمت را بردار و پوشِ بلندیِ دو ' +
+                     'تکهٔ دو سوی مرز را بسنج؛ شاید افت دیگر خطی نیست (مدلِ صوتیِ تازه؟).',
+        owner: ROWNER_CODE
+      });
+      n++;
+    });
+  } catch (e) {}
+  return n;
+}
+
 /** «آرام ۰:۴۲ · بلند ۱:۱۰ …» — جای هر حالت در فایل، تا گوش بداند کجا را بسنجد. */
 /**
  * «آرام ۰:۴۲ · بلند ۱:۱۰ …» — جای هر حالت در فایل، تا گوش بداند کجا را بسنجد.
@@ -11663,6 +11921,14 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
   var tAcc = Number(t0) || 0;
   var times = [];
   TTS_LB_DEADLINE_ = Number(deadline) || 0;   // ۸.۸۲: شنیدنِ دوباره فقط در ساختِ قسمت
+  /* ۲۳.۲: بلندیِ هر تکه. همراهِ هر بخش ذخیره می‌شود تا اجرای کشته‌شده کارنامه را نصفه نگذارد. فقط برای قسمت — «نمونه
+     صدا»ی آزمونِ اتصال `onPart` ندارد. */
+  var lvNote = speakLevelNote_(), lvFirst = startChunk === 0;
+  var lvFlush = function (done) {
+    if (!onPart) return;
+    speakLevelSave_(baseName, lvNote, lvFirst, done);
+    lvNote = speakLevelNote_(); lvFirst = false;
+  };
   for (; i < chunks.length; i++) {
     // همیشه دست‌کم یک تکه در هر اجرا ساخته می‌شود، وگرنه اگر اجرا با وقتِ تمام‌شده
     // شروع شود، بی‌آنکه پیشرفتی بکند دوباره خودش را زمان‌بندی می‌کند و گیر می‌افتد.
@@ -11679,6 +11945,8 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
       runStage_('صدا: تکهٔ ' + (i + 1) + ' از ' + chunks.length);      // ۸.۸۵: کجا مُرد
       var withCue = ttsCueWanted_(chunks, i);
       b64 = alignB64_(ttsChunk_(chunks[i].text, chunks[i].style, chunks[i].voice, withCue));
+      /* بلندیِ یکنواخت (۲۳.۲) — روی خامِ گفتارساز، پیش از هر سکوت و سرعتی که پایین‌تر افزوده می‌شود. */
+      b64 = speakLevelChunk_(b64, i, lvNote, deadline);
       /* ══ حالتِ این تکه رسید یا نه — از رویدادِ همین تکه (۸.۲۷، در قسمت از ۸.۴۰) ══
          دستور فقط وقتی رسیده که همراهِ همین تکه رفته و دور انداخته نشده باشد.
          تکهٔ دومِ یک حالت دستور نمی‌گیرد (`ttsCueWanted_`)، پس آن هم «نرسید» است.
@@ -11761,6 +12029,7 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
         // پیشرفت را همین‌جا ذخیره کن. اگر اجرا وسط تکهٔ بعدی کشته شود، فقط همان
         // یک تکه از دست می‌رود، نه همهٔ بخش‌هایی که تا اینجا ساخته شده‌اند.
         if (onPart) onPart(files, i, partNo);
+        lvFlush(false);
         carryDrop();
       }
       buf = []; bufChars = 0;
@@ -11791,6 +12060,7 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
     var g = writeWavPart_(buf, baseName, partNo, folder);
     if (g) { files.push(g); partNo++; if (onPart) onPart(files, i, partNo); carryDrop(); }
   }
+  lvFlush(i >= chunks.length);
   TTS_LB_DEADLINE_ = 0;
   return { done: i >= chunks.length, chunkIdx: i, partNo: partNo, files: files,
            times: times, secs: Math.round(tAcc * 100) / 100 };
@@ -19687,6 +19957,7 @@ function writeStatus_(hub, note) {
     ttsModel: (function () { try { return ttsModelStatus_(); } catch (e) { return null; } })(),
     /* حالت‌ها و نشانه‌های لحنِ قسمت‌ها: کجا نشست و چطور (۸.۴۰) — فقط Properties */
     speakMoods: (function () { try { return speakMoodStatus_(); } catch (e) { return null; } })(),
+    speakLevel: (function () { try { return speakLevelStatus_(); } catch (e) { return null; } })(),   // ۲۳.۲ — فقط Properties
     auditQueue: (function () { try { return auditQueueStatus_(null); } catch (e) { return null; } })(),
     seriesOrder: (function () { try { return seriesOrderStatus_(null); } catch (e) { return null; } })(),
     speechCalib: (function () { try { return speechCalibStatus_(); } catch (e) { return null; } })(),
@@ -21636,6 +21907,12 @@ function healthCheck() {
     if (smS && smS.line) { if (smS.ok) notes.push(smS.line); else problems.push(smS.line); }
     try { speakMoodGates_(hub, smS); } catch (eMg) {}
   } catch (eSm) {}
+  /* بلندیِ یکنواختِ گفتار (۲۳.۲): پرشِ صدا سرِ مرزِ تکه‌ها، پیش از اصلاح و پس از آن — از خودِ صدای ساخته‌شده. */
+  try {
+    var slS = speakLevelStatus_();
+    if (slS && slS.line) { if (slS.ok) notes.push(slS.line); else problems.push(slS.line); }
+    try { speakLevelGates_(hub, slS); } catch (eLg) {}
+  } catch (eSl) {}
   /* صفِ داوریِ محتوا. این یکی عمداً *اینجا*ست و نه در خودِ auditRun_: وقتی
      بودجهٔ شبانه تمام شود، auditRun_ اصلاً اجرا نمی‌شود و هر هشداری که
      داخلش باشد هم اجرا نمی‌شود. سه شب صفِ روبه‌رشد، و تنها کسی که فهمید

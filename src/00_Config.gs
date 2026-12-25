@@ -1086,6 +1086,7 @@ var CFG = {
     { key: 'speak-cover', name: 'پوششِ واژه‌ایِ اعراب و ترمیمش', at: 'speakSkip', pk: 'SPEAK_SKIP' },
     { key: 'speak-moods', name: 'حالت‌ها و نشانه‌های لحن در هر قسمت', at: 'speakMoods',
       sw: 'SPEAK_SPANS_EP', pk: 'SPEAK_MOODS' },
+    { key: 'speak-level', name: 'بلندیِ یکنواختِ گفتار', at: 'speakLevel', sw: 'SPEAK_LEVEL' },
     { key: 'tts-cue', name: 'دستورِ لحنِ گوینده', at: 'ttsCue' },
     { key: 'tts-model', name: 'آزمون و انتخابِ مدلِ صوتی', at: 'ttsModel' },
     { key: 'music', name: 'موسیقیِ پس‌زمینه', at: 'music', sw: 'MUSIC_AUTO' },
@@ -1775,6 +1776,17 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   SPEAK_STYLE_GAPS: true,
   SPEAK_STYLE_GAP_CAP: 0.25,  // سقفِ سکوتِ افزوده در هر تکه، نسبت به طولِ آن
   SPEAK_STYLE_GAP_MIN_F: 12,  // کوتاه‌ترین سکوتی که «مکث» شمرده می‌شود (×۱۰ میلی‌ثانیه)
+  /* ══ ۲۳.۲: بلندیِ یکنواختِ گفتار ══ گفتارساز تکه‌های بلند را آرام‌آرام ضعیف می‌کند و تکهٔ بعد از بلندیِ کامل شروع
+     می‌شود. هر تکه یک خطِ گینِ آهسته می‌گیرد تا گفتار به مبنا برسد (`speakLevel_`). عددها از ۷۹۸ تکهٔ ۲۸ قسمت آمده‌اند:
+     میانهٔ بلندیِ امروز ‎−۱۸٫۶ است، پس مبنا بلندیِ کلی را عوض نمی‌کند. */
+  SPEAK_LEVEL: true,
+  SPEAK_LEVEL_DB: -19,          // مبنای بلندیِ گفتار (RMSِ قاب‌های گفتار، دسی‌بل)
+  SPEAK_LEVEL_MIN_DB: 0.5,      // تکه‌ای که همه‌جایش از این نزدیک‌تر است دست نمی‌خورد
+  SPEAK_LEVEL_UP_DB: 9,         // بیشترین بلندکردن
+  SPEAK_LEVEL_DOWN_DB: 6,       // بیشترین آرام‌کردن
+  SPEAK_LEVEL_WIN_SEC: 5,       // پنجرهٔ سنجش
+  SPEAK_LEVEL_LINE_MIN: 6,      // شیب فقط با دستِ‌کم این تعداد پنجره (۳۰ ثانیه)؛ کوتاه‌تر فقط یک عدد
+  SPEAK_LEVEL_JUMP_DB: 4,       // پرشی که پس از اصلاح هنوز ایراد است (در آن ۲۸ قسمت هیچ‌کدام نماند؛ بیشترین ۳٫۱)
   SPEAK_SPAN_MAX: 10,        // بیشترین حالت در یک متن (مکث هم یکی است)
   SPEAK_SPAN_SENT_MAX: 3,    // یک حالت حداکثر چند جملهٔ پشتِ‌هم
   SPEAK_SPAN_SENTS: 160,     // متنِ بلندتر از این، فقط تا همین‌جا حالت می‌گیرد
@@ -2424,7 +2436,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.1',
+  CODE_VERSION: '23.2',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3497,6 +3509,7 @@ var PK = {
   SPEAK_REV: 'SPEAK_REVIEW_LOG',
   SPEAK_SKIP: 'SPEAK_SKIP_LOG',   // چند بخش از هر قسمت بی‌اعراب خوانده شد
   SPEAK_MOODS: 'SPEAK_MOODS_LOG', // حالت‌های هر قسمت: چند برنامه‌ریزی شد، کجا و چطور نشست (۸.۴۰)
+  SPEAK_LV: 'SPEAK_LEVEL_LOG',    // بلندیِ تکه‌های گفتار پیش و پس از هم‌سطح‌شدن (۲۳.۲)
   NIGHT_STARVE: 'NIGHT_STARVE',   // کدام کارِ شبانه چند شب پیاپی نوبت نگرفت
   SPEECH_CAL: 'SPEECH_CALIBRATION', // بایتِ صدا به ازای هر نویسهٔ متن — اندازه‌گیری‌شده
   EXPLAIN: 'EXPLAIN_LOG',         // کارنامهٔ عصری‌سازیِ درس‌نامه
