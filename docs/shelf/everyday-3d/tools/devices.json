@@ -1,0 +1,21 @@
+{
+ "note": "Published outer sizes in mm (width x height x thickness) and weights in grams, read 2026-12-25. The checks build plain test bodies from them. They are not scans, so the curves of the real devices are not covered.",
+ "laptop_16in": {"size": [355.7, 248.1, 16.8], "grams": 2150, "source": "https://support.apple.com/en-tj/121554"},
+ "laptop_13in": {"size": [304.1, 215.0, 11.3], "grams": 1230, "source": "https://www.apple.com/bw/macbook-air/specs/"},
+ "phone_large": {"size": [78.0, 163.4, 8.75], "grams": 233, "source": "https://www.phonearena.com/phones/compare/Apple-iPhone-17-Pro-Max,Samsung-Galaxy-S25-Ultra/phones/12496,12343"},
+ "sticky_notes": {"size": [76.0, 76.0, 10.0], "grams": 40, "source": "https://3m.com/3M/en_US/p/d/v101143034", "assumed": "pad height and weight"},
+ "gamepads": [
+  {"name": "PS5 DualSense", "size": [160, 106, 66], "grams": 280, "source": "https://hd-report.com/playstation-5-wireless-controller-specifications"},
+  {"name": "Xbox Wireless Controller", "size": [152.9, 101.9, 61], "grams": 280, "source": "https://shop.ee.co.uk/add-to-plan/xbox-wireless-controller", "source_grams": "https://techpowerup.com/review/microsoft-xbox-wireless-controller-2020"},
+  {"name": "Nintendo Switch Pro Controller", "size": [152, 106, 60], "grams": 246, "source": "https://www.nintendo.com/sg/hardware/switch/accessories/procon.html"},
+  {"name": "8BitDo Pro 2", "size": [153.6, 100.6, 64.5], "grams": 228, "source": "https://shop.holoride.com/products/8bitdo-pro2-gamepad"}
+ ],
+ "handhelds": [
+  {"name": "Nintendo Switch OLED", "size": [242, 102, 13.9], "grams": 420, "source": "https://www.nintendo.com/my/hardware/switch/modal/specs/body_oled.html"},
+  {"name": "Nintendo Switch 2", "size": [272, 116, 13.9], "grams": 534, "source": "https://www.nintendo.com/sg/hardware/switch2/specs/index.html"},
+  {"name": "Steam Deck", "size": [298, 117, 49], "grams": 669, "source": "https://cdn.steamstatic.com/steamdeck/images/press/techspecs/steamdeck_techspecs.pdf"},
+  {"name": "Legion Go", "size": [298.8, 131, 40.7], "grams": 854, "source": "https://www.windowscentral.com/gaming/heres-what-the-legion-go-looks-like-next-to-the-top-gaming-handhelds"},
+  {"name": "ROG Xbox Ally X", "size": [290, 121, 50.9], "grams": 715, "source": "https://laptopmedia.com/?p=1809846"}
+ ],
+ "headset": {"band_width": 45, "drop": 195, "cup": [95, 95, 45], "grams": 400, "source": "design load, heavier than the 345 g headset listed at https://www.tomshardware.com/peripherals/gaming-headsets", "assumed": "all values"}
+}
