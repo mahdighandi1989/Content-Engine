@@ -26,7 +26,7 @@ MODELS = {
             "Two easy patterns: one decagon with ten pentagons makes a round rosette; decagons with one bow tie each make a field you can extend as far as you like.",
             "A round recess underneath takes one 6 x 2 mm disc magnet."], TILE + ["decagon"]),
     "02": ("Girih Pentagon Tile (Pange) – Five-Point Star, Modular Islamic Tile with Magnet Recess", 2, "Home", ["02-pentagon", "tiles-rosette", "tiles-star"],
-           "A small tile with a five-point star. In Persian it is called Pange. Ten of them close a perfect ring around one girih decagon, and the straps run on from tile to tile without a break.",
+           "A small tile with a five-point star. In Persian it is called Pange. Ten of them close a full ring around one girih decagon, and the straps run on from tile to tile without a break.",
            ["Every edge is 30 mm, the same as the other four girih tiles, so any two tiles match along any edge.",
             "For the ring you need ten pentagons, about 42 g of PLA, plus one decagon (sold separately, or in the bundle).",
             "A round recess underneath takes one 6 x 2 mm disc magnet."], TILE + ["pentagon"]),
@@ -83,7 +83,14 @@ MODELS = {
 BUNDLE_TITLE = "Girih & Islamic Star Patterns – 13 STL Bundle: Tiles, Panels, Medallions, Lantern"
 BUNDLE_TAGS = PLAIN + ["mashrabiya", "moroccan", "tile", "tessellation", "star pattern", "wall art", "wall decor", "lattice", "lantern", "coaster", "ramadan", "stl bundle", "no supports"]
 BUNDLE_PICS = ["bundle-cover", "bundle-contents", "tiles-star", "13-lantern-night", "09-medallion", "07-wall", "10-medallion", "08-cluster", "06-close", "11-coaster", "tiles-field"]
-HONEST = "The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints."
+MADE = {many: f"""HOW {'THESE MODELS WERE' if many else 'IT WAS'} MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file{'s' if many else ''}. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file{'s' if many else ''}, not photos of {'prints' if many else 'a print'}.""" for many in (True, False)}
+RISK = """## ریسک فیلتر «No AI»: پیش از انتشار بخوان
+
+1. فیلتر «No AI» در کل Cults **پیش‌فرض روشن** است. آگهی با تیک «Made with AI» در جستجو و صفحه‌های دیگر سایت دیده نمی‌شود، مگر بازدیدکننده خودش فیلتر را خاموش کند ([صفحهٔ رسمی](https://cults3d.com/en/pages/filtering-ai-generated-designs)).
+2. متن Cults روشن نکرده که کد پارامتریک نوشته‌شده با کمک AI هم این تیک را لازم دارد یا نه. تیک زدن پیشنهاد محتاطانهٔ این پک است: اگر لازم باشد و نزنی، ممکن است طرح حذف یا حساب معلق شود.
+3. پس با تیک، روی جستجوی داخلی Cults حساب نکن؛ خریدار باید از لینک بیرونی بیاید. پیش از انتشار [سؤال آماده](./04-ai-flag.md) را برای پشتیبانی بفرست. اگر بگویند تیک لازم نیست، این ریسک برداشته می‌شود.
+"""
 
 
 def clock(minutes):
@@ -115,7 +122,7 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-{HONEST}"""
+{MADE[False]}"""
 
 
 def bundle(commercial):
@@ -125,10 +132,13 @@ def bundle(commercial):
     grams = sum(s["pla_g"] for s in SPECS.values())
     licence = ("COMMERCIAL LICENCE\nThis version is under CULTS CU: you may sell the prints you make, in any quantity, with credit to the designer. The STL files themselves may not be shared, resold or given away."
                if commercial else "LICENCE\nPersonal use (CULTS PU). If you want to sell prints, choose the version of this bundle with the commercial licence.")
-    return f"""Thirteen printable models built on girih, the star and strap patterns of Persian and Islamic architecture: five tiles that combine into endless patterns, three screen panels, two wall medallions, a coaster, a hanging star and a lantern.
+    return f"""A girih construction set with 13 printable models. Girih is the star and strap pattern of Persian and Islamic architecture. Five tiles share one edge length and one strap angle, so any two of them join and the line runs on, and a PDF layout guide tells you how many of each to print. Three screen panels, two wall medallions, a coaster, a hanging star and a lantern complete the set.
 
 THE FIVE GIRIH TILES
-Decagon, pentagon, hexagon, bow tie and rhombus share one 30 mm edge, and the straps cross every edge at the same point and angle. Put any two tiles together and the line runs on. The layout guide (PDF) shows three patterns with piece counts, from an 11-piece rosette to a 46-piece star.
+Decagon, pentagon, hexagon, bow tie and rhombus all have 30 mm edges, and the straps cross every edge at its middle, at the same angle. The guide shows three patterns with piece counts: an 11-piece rosette, a field you can extend in every direction, and a 46-piece star.
+
+THE THREE SCREEN PANELS
+Each panel carries its pattern on into the next copy of itself, so a few prints make a larger screen.
 
 WHAT IS INSIDE
 {rows}
@@ -137,7 +147,7 @@ PRINTING
 - No supports for any of the 13 models, checked in PrusaSlicer 2.7.2 at 0.2 mm layers
 - Everything fits a 180 x 180 mm bed
 - One of each takes about {round(grams, -1):.0f} g of PLA
-- Two-colour look with one filament change; the height is given for each model in the guide
+- Two-colour look with one filament change on 12 of the 13 models; the guide gives the height for each
 - The tiles have a recess for 6 x 2 mm disc magnets
 
 FILES
@@ -146,7 +156,8 @@ FILES
 {licence}
 
 The lantern is for LED lights only.
-{HONEST}"""
+
+{MADE[True]}"""
 
 
 def check(name, title, text, tags):
@@ -157,7 +168,7 @@ def check(name, title, text, tags):
         bad.append(f"text has only {len(text)} characters")
     if not 10 <= len(tags) <= 20 or len(set(tags)) != len(tags):
         bad.append(f"{len(tags)} tags, {len(set(tags))} different")
-    if re.search(r"\b(authentic|guarantee\w*|best|perfectly|test(ed)? print\w*|handmade|historic\w*)\b", text + title, re.I):
+    if re.search(r"\b(authentic|guarantee\w*|best|perfect\w*|test(ed)? print\w*|handmade|historic\w*)\b", text + title, re.I):
         bad.append("claims something we cannot show")
     return [f"{name}: {b}" for b in bad]
 
@@ -175,7 +186,7 @@ def block(title, text, tags, price, cat, licence, pics):
 ```text
 {', '.join(tags)}
 ```
-Price: **${price:.2f}** · Category: **{cat}** · Licence: **{licence}** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **${price:.2f}** · Category: **{cat}** · Licence: **{licence}** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: {', '.join(f'[`{p}`](./images/{p}.jpg)' for p in pics)}
 """
@@ -198,7 +209,10 @@ def main():
 
 این فایل خودکار از `tools/listings.py` ساخته شده و عددهایش از فایل‌های واقعی اندازه‌گیری شده است. متن انگلیسی را همان‌طور که هست کپی کن.
 
-Files to upload: the 13 files in [`stl/`](./stl/) one by one (Cults shows single STL files in its 3D viewer), then [`guide/girih-tile-guide.zip`](./guide/girih-tile-guide.zip) (the layout guide as PDF).
+{RISK}
+## Files to upload
+
+The 13 files in [`stl/`](./stl/) one by one (Cults shows single STL files in its 3D viewer), then [`guide/girih-tile-guide.zip`](./guide/girih-tile-guide.zip) (the layout guide as PDF).
 
 ## Version 1: personal use, ${BUNDLE_PRICE}
 
@@ -214,6 +228,7 @@ Bought one by one the 13 models cost ${total:.2f}, so the bundle saves {round(10
 
 این فایل خودکار از `tools/listings.py` ساخته شده و عددهایش از فایل‌های واقعی اندازه‌گیری شده است. متن انگلیسی را همان‌طور که هست کپی کن.
 
+{RISK}
 Sum of the single prices: ${total:.2f}. Bundle price: ${BUNDLE_PRICE}.
 
 """ + "\n---\n\n".join(parts), encoding="utf-8")

@@ -2,6 +2,12 @@
 
 این فایل خودکار از `tools/listings.py` ساخته شده و عددهایش از فایل‌های واقعی اندازه‌گیری شده است. متن انگلیسی را همان‌طور که هست کپی کن.
 
+## ریسک فیلتر «No AI»: پیش از انتشار بخوان
+
+1. فیلتر «No AI» در کل Cults **پیش‌فرض روشن** است. آگهی با تیک «Made with AI» در جستجو و صفحه‌های دیگر سایت دیده نمی‌شود، مگر بازدیدکننده خودش فیلتر را خاموش کند ([صفحهٔ رسمی](https://cults3d.com/en/pages/filtering-ai-generated-designs)).
+2. متن Cults روشن نکرده که کد پارامتریک نوشته‌شده با کمک AI هم این تیک را لازم دارد یا نه. تیک زدن پیشنهاد محتاطانهٔ این پک است: اگر لازم باشد و نزنی، ممکن است طرح حذف یا حساب معلق شود.
+3. پس با تیک، روی جستجوی داخلی Cults حساب نکن؛ خریدار باید از لینک بیرونی بیاید. پیش از انتشار [سؤال آماده](./04-ai-flag.md) را برای پشتیبانی بفرست. اگر بگویند تیک لازم نیست، این ریسک برداشته می‌شود.
+
 Sum of the single prices: $41.50. Bundle price: $24.
 
 ## 01 · 01-girih-decagon-tile.stl
@@ -30,13 +36,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, tile, modular, tessellation, magnet, star pattern, wall art, no supports, decagon
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`01-decagon`](./images/01-decagon.jpg), [`tiles-rosette`](./images/tiles-rosette.jpg), [`tiles-star`](./images/tiles-star.jpg), [`tiles-field`](./images/tiles-field.jpg)
 
@@ -50,7 +57,7 @@ Girih Pentagon Tile (Pange) – Five-Point Star, Modular Islamic Tile with Magne
 ```
 **Description**
 ```text
-A small tile with a five-point star. In Persian it is called Pange. Ten of them close a perfect ring around one girih decagon, and the straps run on from tile to tile without a break.
+A small tile with a five-point star. In Persian it is called Pange. Ten of them close a full ring around one girih decagon, and the straps run on from tile to tile without a break.
 
 - Every edge is 30 mm, the same as the other four girih tiles, so any two tiles match along any edge.
 - For the ring you need ten pentagons, about 42 g of PLA, plus one decagon (sold separately, or in the bundle).
@@ -68,13 +75,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, tile, modular, tessellation, magnet, star pattern, wall art, no supports, pentagon
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`02-pentagon`](./images/02-pentagon.jpg), [`tiles-rosette`](./images/tiles-rosette.jpg), [`tiles-star`](./images/tiles-star.jpg)
 
@@ -106,13 +114,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, tile, modular, tessellation, magnet, star pattern, wall art, no supports, hexagon
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`03-hexagon`](./images/03-hexagon.jpg), [`tiles-star`](./images/tiles-star.jpg)
 
@@ -144,13 +153,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, tile, modular, tessellation, magnet, star pattern, wall art, no supports, bow tie tile
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`04-bowtie`](./images/04-bowtie.jpg), [`tiles-field`](./images/tiles-field.jpg), [`tiles-star`](./images/tiles-star.jpg)
 
@@ -182,13 +192,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, tile, modular, tessellation, magnet, star pattern, wall art, no supports, rhombus
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`05-rhombus`](./images/05-rhombus.jpg), [`tiles-star`](./images/tiles-star.jpg)
 
@@ -219,13 +230,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, mashrabiya, moroccan, lattice, wall decor, wall art, no supports, home decor, screen panel
 ```
-Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`06-panel`](./images/06-panel.jpg), [`06-close`](./images/06-close.jpg)
 
@@ -256,13 +268,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, mashrabiya, moroccan, lattice, wall decor, wall art, no supports, home decor, screen panel, khatam
 ```
-Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`07-panel`](./images/07-panel.jpg), [`07-close`](./images/07-close.jpg), [`07-wall`](./images/07-wall.jpg)
 
@@ -293,13 +306,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, mashrabiya, moroccan, lattice, wall decor, wall art, no supports, home decor, hexagon, honeycomb
 ```
-Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`08-panel`](./images/08-panel.jpg), [`08-cluster`](./images/08-cluster.jpg)
 
@@ -330,13 +344,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, mashrabiya, moroccan, lattice, wall decor, wall art, no supports, home decor, rosette, medallion
 ```
-Price: **$5.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$5.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`09-medallion`](./images/09-medallion.jpg), [`09-close`](./images/09-close.jpg)
 
@@ -367,13 +382,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, mashrabiya, moroccan, lattice, wall decor, wall art, no supports, home decor, rosette, medallion
 ```
-Price: **$5.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$5.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`10-medallion`](./images/10-medallion.jpg), [`10-close`](./images/10-close.jpg)
 
@@ -404,13 +420,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, coaster, drink coaster, star pattern, kitchen, home decor, gift, no supports
 ```
-Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$2.00** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`11-coaster`](./images/11-coaster.jpg)
 
@@ -441,13 +458,14 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, ramadan, eid, ornament, hanging decoration, gift tag, star, no supports
 ```
-Price: **$1.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$1.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`12-ornament`](./images/12-ornament.jpg)
 
@@ -478,12 +496,13 @@ FILE
 Part of the "Girih & Islamic Star Patterns" bundle with 13 models: see my profile.
 Personal use. If you want to sell prints, choose the bundle with the commercial licence.
 
-The models were made with parametric code written with the help of an AI assistant. The pictures are renders of the actual STL files, not photos of prints.
+HOW IT WAS MADE
+Parametric design in code: a Python program computes the geometry and writes the STL file. The program was written with an AI assistant. No image generator or text-to-3D tool was used. The pictures are renders of the actual STL file, not photos of a print.
 ```
 **Tags**
 ```text
 girih, islamic art, islamic pattern, islamic geometry, geometric pattern, arabesque, persian, lantern, tea light, ramadan, eid, mashrabiya, lamp, table decor, no supports
 ```
-Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes** ([why](./04-ai-flag.md))
+Price: **$4.50** · Category: **Home** · Licence: **CULTS PU (Private Use)** · "Made with AI": **yes, as a precaution** ([why](./04-ai-flag.md))
 
 Pictures, in this order: [`13-lantern-night`](./images/13-lantern-night.jpg), [`13-lantern-day`](./images/13-lantern-day.jpg)
