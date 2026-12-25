@@ -1,0 +1,205 @@
+{
+ "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files.",
+ "features": [
+  {
+   "id": "E1",
+   "what": "Buyer evidence for Ramadan decor STL is in BUYERS.md with links, numbers, date and a strict verdict",
+   "check": "read section ب-۲",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "E2",
+   "what": "CONTRACT.md and this list are committed before any model file exists",
+   "check": "git log order",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M01",
+   "family": "lantern",
+   "file": "stl/01-fanous-lantern-crescent-finial.stl",
+   "what": "Fanous lantern: dome, arched windows, crescent on top, open base over an LED tea light",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M02",
+   "family": "lantern",
+   "file": "stl/02-ogee-lattice-lantern.stl",
+   "what": "Curved lantern with a Moroccan ogee lattice, open top, ring for an LED tea light",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M03",
+   "family": "lantern",
+   "file": "stl/03-crescent-moon-lantern.stl",
+   "what": "Standing crescent moon with a star lattice face, open back, shelf for an LED tea light",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M04",
+   "family": "lantern",
+   "file": "stl/04-twisted-star-lantern.stl",
+   "what": "Twisted lantern on an eight-point star footprint, pointed openings",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M05",
+   "family": "tray",
+   "file": "stl/05-crescent-date-tray.stl",
+   "what": "Crescent tray with an arcade on the rim and raised strapwork on the floor",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M06",
+   "family": "tray",
+   "file": "stl/06-moon-and-star-platter.stl",
+   "what": "Round platter with crescent, star and side compartments",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M07",
+   "family": "tray",
+   "file": "stl/07-iftar-tray-dates-and-glass.stl",
+   "what": "Crescent dish for dates wrapped around a seat for a drinking glass",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M08",
+   "family": "tray",
+   "file": "stl/08-crescent-lattice-basket.stl",
+   "what": "Crescent basket with openwork arches for wrapped sweets",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M09",
+   "family": "candleholder",
+   "file": "stl/09-crescent-centerpiece-five-lights.stl",
+   "what": "Crescent centrepiece with cups for five LED tea lights",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M10",
+   "family": "candleholder",
+   "file": "stl/10-eight-arch-crown-tea-light.stl",
+   "what": "Eight leaning pointed arches around one LED tea light",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M11",
+   "family": "candleholder",
+   "file": "stl/11-minaret-candlestick-led-taper.stl",
+   "what": "Minaret-shaped candlestick for an LED taper candle",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M12",
+   "family": "candleholder",
+   "file": "stl/12-mihrab-niche-tea-light.stl",
+   "what": "Standing pointed-arch lattice with a platform for an LED tea light",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M13",
+   "family": "wall panel",
+   "file": "stl/13-crescent-girih-panel.stl",
+   "what": "Crescent wall panel filled with a girih lattice",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M14",
+   "family": "wall panel",
+   "file": "stl/14-mihrab-arch-panel.stl",
+   "what": "Pointed-arch wall panel with a twelve-point star",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M15",
+   "family": "wall panel",
+   "file": "stl/15-moon-over-stars-panel.stl",
+   "what": "Round panel: raised crescent over an open star lattice",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "M16",
+   "family": "wall panel",
+   "file": "stl/16-fanous-window-panel.stl",
+   "what": "Flat lantern-shaped panel with a hanging loop",
+   "check": "STL conditions 1-7; full Cults text; full Etsy text; three pictures, looked at by eye",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "B1",
+   "what": "Bundle of all 16: Cults personal, Cults commercial and Etsy listing, with a contents picture",
+   "check": "conditions 10, 12, 18",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "R1",
+   "what": "No AI filter risk (Cults) and AI rule risk (Etsy) at the top of the listing files, with ready questions for support",
+   "check": "condition 17",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "P1",
+   "what": "All prices are written as proposals, with the reasoning and platform fees",
+   "check": "condition 18",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "C1",
+   "what": "tools/check.py opens the files and measures conditions 1-19 from scratch",
+   "check": "run it; exit code 0",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "C2",
+   "what": "Separate self-check after production: every picture seen, every text read against its model",
+   "check": "conditions 20-21",
+   "passes": false,
+   "evidence": ""
+  },
+  {
+   "id": "D1",
+   "what": "README, shelf index and FEATURES.md point to the pack; pushed to production-sprint-20261225",
+   "check": "condition 22",
+   "passes": false,
+   "evidence": ""
+  }
+ ]
+}
