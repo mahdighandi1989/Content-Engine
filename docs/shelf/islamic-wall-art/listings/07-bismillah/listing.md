@@ -33,7 +33,7 @@ The print spells it in Kufic, one of the oldest Arabic scripts. The name and the
 
 THE GEOMETRY
 Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.
-A band of eight-pointed stars runs above and below the words. Lapis blue, turquoise and saffron, with warm white behind the letters.
+A band of eight-pointed stars runs above and below the words. Lapis blue, turquoise, saffron and brick red, with warm white behind the letters.
 
 WHAT YOU DOWNLOAD
 One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.
@@ -56,7 +56,7 @@ SOURCES
 The Bismillah is Quran 1:1. Arabic with vowel marks: Tanzil Project, tanzil.net, Uthmani text 1.1, CC BY 3.0. English: Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930.
 
 GOOD TO KNOW
-• This is a digital download. No parcel is sent, and the frames in the pictures are not included.
+• This is a digital download. No parcel is sent, and the frames and furniture in the pictures are not included.
 • The pictures are computer renderings made from the files you download.
 • Colours can look a little different on a screen, on matt paper and on glossy paper.
 • For personal use: print it for your home or as a gift, as often as you like. Please do not resell or share the files.

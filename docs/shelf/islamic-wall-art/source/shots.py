@@ -1,5 +1,5 @@
 """Listing pictures, 2800 x 2100, drawn from the finished files - no stock photo, no image model."""
-import glob, io, math, os, subprocess
+import glob, io, math, os, struct, subprocess
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -100,7 +100,7 @@ def save(img, path, most=960_000):
         if b.tell() <= most: break
     else: raise ValueError(f'{path}: {b.tell()} bytes')
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(b.getvalue()); return f'{b.tell()//1000}K q{q}'
-SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes(); SRGB = SRGB[:24]+struct.pack('>6H', 2026, 12, 25, 0, 0, 0)+SRGB[36:]      # a fixed date, so the same picture is the same file
 
 
 # ---------------------------------------------------------------- type and flat panels
@@ -170,7 +170,7 @@ def ratios(out, key, plural=False):
         x += w+gap
     p.foot(); return p.done()
 
-CROP = {'dome': ('2x3', .478, .60), 'niche': ('2x3', .555, .70), 'frieze': ('4x5', .473, .84), '10': ('2x3', .33, .80), '11': ('2x3', .347, .90), '12': ('2x3', .402, .90)}      # ratio, middle, width; no verse line is cut
+CROP = {'dome': ('2x3', .478, .60), 'niche': ('2x3', .555, .70), 'frieze': ('4x5', 0, 0), '10': ('2x3', .33, .80), '11': ('2x3', .347, .90), '12': ('2x3', .402, .90)}      # ratio, middle, width (0: the whole panel); no line of a verse is cut
 def kind(key): return ('dome', 'niche', 'frieze', 'verse')[(int(key[:2])-1)//3]
 
 def facts(key):
@@ -178,9 +178,9 @@ def facts(key):
     *_, pat, col, _ = T.PRINTS[key]; return (('Colour', col.capitalize()), ('Pattern', pat.capitalize()), ('Files', 'PDF, PNG and SVG in three ratios'))
 
 def meaning(out, key):
-    name, ar, mean, ref, _, _, note = T.PRINTS[key]; p = Panel(); s = 1130; x0, y0 = 100, 134; kd = kind(key); r, cy, span = CROP.get(key[:2]) or CROP[kd]; src = source(out, key, r)
-    e = span*src.width; bx = (.5*src.width-e/2, cy*src.height-e/2); im = src.crop((round(bx[0]), round(bx[1]), round(bx[0]+e), round(bx[1]+e))).resize((px(s), px(s)), Image.LANCZOS, reducing_gap=3); p.paste(im, x0, y0, .7)
-    x = x0+s+84; w = W-100-x; y = y0+20
+    name, ar, mean, ref, _, _, note = T.PRINTS[key]; p = Panel(); s = 1130; x0, y0 = 100, 134; kd = kind(key); r, cy, span = CROP.get(key[:2]) or CROP[kd]; src = source(out, key, r); e = 500*span; cy *= 1000*src.height/src.width
+    a, b, c, d = (500-e, cy-e, 500+e, cy+e) if span else Y.panel(Y.new_page(r, '')); wide = s if span else s*(c-a)/(d-b); im = src.crop([round(q*src.width/1000) for q in (a, b, c, d)]).resize((px(wide), px(s)), Image.LANCZOS, reducing_gap=3); p.paste(im, x0, y0, .7)
+    x = x0+wide+84; w = W-100-x; y = y0+20
     if ref.startswith('Quran'): p.text(ref, x, y+10, 31, color=GOLD); y += 106
     else: y += 48
     size = 96
@@ -190,7 +190,7 @@ def meaning(out, key):
         t = ar.split(' '); z = {1: 150, 2: 124}.get(len(t), 104); rows = [ar] if len(t) < 3 or naskh(ar, z).adv <= w else [' '.join(t[:2]), ' '.join(t[2:])]
         while max(naskh(l, z).adv for l in rows) > w: z -= 2
         for l in rows: p.arabic(l, x, y+z*1.12, z, '#1b3157', 'l'); y += z*1.55
-        y += 66+22*(len(rows) > 1)
+        y += 66+22*(len(t) > 3)                                    # the low vowel marks of the long phrase need more air below
     else: y += 50
     y = p.wrap(mean, x, y, 50, w, SERIF, lead=1.14)+18; y = p.wrap(note, x, y, 30, w, color=SOFT, lead=1.42)
     small = ['The print spells it in Kufic, one of the oldest Arabic scripts. The same words are written above with vowel marks.'] if ar else ['Arabic: letter for letter from the Tanzil Project\u2019s Uthmani text.', 'English: Pickthall, The Meaning of the Glorious Koran, 1930.']
