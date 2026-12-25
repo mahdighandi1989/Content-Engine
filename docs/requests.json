@@ -1957,8 +1957,8 @@
     {
       "id": "R-20261225-02",
       "ask": "embed برای هر ۳۱۱ ویدیوی عمومیِ قبلی که بسته است باز شود — دسته‌ای از راهِ خودِ موتور/YouTube API، نه دستی؛ ویدیوهای تازه دست نخورند؛ بعد از اجرا شمارِ بازها راستی‌آزمایی و در _STATUS یا گزارش ثبت شود",
-      "done": "_STATUS.youtube.embedOpen: n = 311، doneAt پر، closed = 0 و failed تهی؛ channel.closed = 0 در شمارشِ زندهٔ کلِ کانال؛ شمارِ ویدئوهای عمومی کم یا زیاد نشده جز با انتشارِ تازه",
-      "how": "_STATUS.youtube.embedOpen (line، doneAt، channel) · _گزارش («embedِ ویدئوهای پیشین») · docs/yt-embed.json · oEmbedِ بی‌ورود برای چند ویدئو · tests/run_v229_test.js",
+      "done": "_STATUS.youtube.embedOpen: n = 311، doneAt پر، closed = 0 و failed تهی؛ channel.closed = 0 در شمارشِ زندهٔ کلِ کانال و channel.pub کمتر از channel.total (شمارِ خودِ یوتیوب) نباشد؛ شمارِ ویدئوهای عمومی کم یا زیاد نشده جز با انتشارِ تازه",
+      "how": "_STATUS.youtube.embedOpen (line، doneAt، channel) · _گزارش («embedِ ویدئوهای پیشین») · docs/yt-embed.json · oEmbedِ بی‌ورود برای چند ویدئو · tests/run_v229_test.js · tests/run_v231_test.js",
       "ver": "22.9"
     },
     {

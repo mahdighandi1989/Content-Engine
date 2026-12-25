@@ -86,7 +86,7 @@ ok('۲.۲ ویدئویی که میانِ دو خواندن خصوصی شد هم 
 ok('۲.۳ فقط دو ویدئوی عمومی و بسته باز شدند', touched.slice().sort().join() === [idOf(0), idOf(4)].join() && isOpen(idOf(0)) && isOpen(idOf(4)), touched.join(' '));
 ok('۲.۴ هیچ درخواستی وضعِ عمومی/خصوصی یا «برای کودکان» را نمی‌فرستد', UP.every(x => x.part === 'status' && !('privacyStatus' in x.b.status) && !('selfDeclaredMadeForKids' in x.b.status) && Object.keys(x.b).sort().join() === 'id,status'), JSON.stringify(UP[0]));
 ok('۲.۵ مجوز و آمارِ هر ویدئو همان ماند', V[idOf(4)].status.license === 'creativeCommon' && V[idOf(4)].status.publicStatsViewable === true && V[idOf(0)].status.publicStatsViewable === false);
-ok('۲.۶ شمارِ «دیگر عمومی نیست» در خط هست، و ردیفِ فهرستِ مالک با علت', st.notPublic === 4 && /۴ دیگر عمومی نیست/.test(st.line) && st.failed.length === 1 && st.failed[0].id === idOf(6) && /خصوصیِ صاحبِ کانال/.test(st.failed[0].why), JSON.stringify(st).slice(0, 500));
+ok('۲.۶ «دیگر عمومی نیست» و «یوتیوب برنگرداند» جدا در خط‌اند، و ردیفِ فهرستِ مالک با علت', st.notPublic === 3 && /۳ دیگر عمومی نیست/.test(st.line) && st.gone === 1 && st.line.indexOf('۱ را یوتیوب برنگرداند (پاک‌شده؟): ' + idOf(5)) !== -1 && st.failed.length === 1 && st.failed[0].id === idOf(6) && /خصوصیِ صاحبِ کانال/.test(st.failed[0].why), JSON.stringify(st).slice(0, 500));
 CFG.YT_OWNER_PRIVATE = own0;
 
 console.log('=== ۳) نمونهٔ اول چیزِ دیگری را عوض کند ⇒ همه‌چیز می‌ایستد ===');
