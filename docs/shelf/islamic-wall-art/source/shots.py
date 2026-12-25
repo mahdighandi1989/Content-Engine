@@ -155,9 +155,8 @@ CROP = {'dome': ('2x3', .478, .60), 'niche': ('2x3', .555, .70), 'frieze': ('4x5
 def kind(key): n = int(key[:2]); return ('dome', 'niche', 'frieze', 'verse', 'wall')[(n-1)//3]
 
 def facts(key):
-    """what goes with this print: colour, pattern, its two companions"""
-    *_, pat, col, _ = T.PRINTS[key]; mates = next([T.PRINTS[k][0] for k in ks if k != key] for _, ks in T.SETS.values() if key in ks)
-    return (('Colour', col.capitalize()), ('Pattern', pat.capitalize()), ('Hangs with', ' and '.join(mates)))
+    """what the buyer gets with this print; it names no other print, because the others may not be on sale yet"""
+    *_, pat, col, _ = T.PRINTS[key]; return (('Colour', col.capitalize()), ('Pattern', pat.capitalize()), ('Files', 'PDF, PNG and SVG in three ratios'))
 
 def meaning(out, key):
     name, ar, mean, ref, _, _, note = T.PRINTS[key]; p = Panel(); s = 1130; x0, y0 = 100, 134; kd = kind(key); r, cy, span = CROP.get(key[:2]) or CROP[kd]; src = source(out, key, r)
@@ -233,7 +232,7 @@ def _three(out, keys, y):
 
 def files(out, keys):
     n = len(keys); p = Panel(); p.text('What you download', 100, 206, 108, SERIF)
-    what = {1: '1 design, 3 ratios, 3 formats: 9 files in one ZIP', 3: '3 designs, 3 ratios, 3 formats: 27 files in one ZIP', 15: '15 designs, 3 ratios, 3 formats: 135 files in five ZIPs'}[n]
+    what = {1: '1 design, 3 ratios, 3 formats: 9 files in one ZIP', 3: '3 designs, 3 ratios, 3 formats: 27 files in one ZIP', 12: '12 designs, 3 ratios, 3 formats: 108 files in four ZIPs'}[n]
     p.text(what, 102, 276, 35, color=SOFT); y = 398; cw = 560
     for i, (f, a, b) in enumerate((('PDF', 'Vector, true size', 'Best for a print shop. Sharp at any size.'), ('PNG', '300 dpi, sRGB', 'For photo counters and online labs that ask for a picture file.'), ('SVG', 'Vector, named layers', 'For design software.'))):
         x = 100+i*(cw+60); p.rule(x, x+cw, y-44, GOLD, 3); p.text(f, x, y+34, 74, SERIF); p.text(a, x, y+90, 30); p.wrap(b, x, y+136, 27, cw-30, color=SOFT)
@@ -248,20 +247,20 @@ def files(out, keys):
     p.foot(); return p.done()
 
 def grid(out):
-    p = Panel('#ece4d3'); w = 356; h = 445; g = 28; x0 = (W-5*w-4*g)/2; y0 = (H-3*h-2*g)/2
+    p = Panel('#ece4d3'); w = 356; h = 445; g = 28; x0 = (W-4*w-3*g)/2; y0 = (H-3*h-2*g)/2
     for i, (_, ks) in enumerate(T.SETS.values()):
         for j, k in enumerate(ks): p.paste(picture(out, k, '4x5', w, h), x0+i*(w+g), y0+j*(h+g), .8)
     return p.done()
 
 def index(out):
-    p = Panel(); p.text('Fifteen prints, five sets of three', 100, 178, 88, SERIF); y = 262
-    for t, (_, ks) in zip(('Dhikr', 'One word', 'Welcome', 'Verses', 'Pattern'), T.SETS.values()):
+    p = Panel(); p.text('Twelve prints, four sets of three', 100, 178, 88, SERIF); y = 270
+    for t, (_, ks) in zip(('Dhikr', 'One word', 'Welcome', 'Verses'), T.SETS.values()):
         p.rule(100, W-100, y-18); p.text(t.upper(), 100, y+34, 22, track=.14, color=GOLD)
         for i, k in enumerate(ks):
-            name, ar, mean, ref, *_ = T.PRINTS[k]; x = 330+i*530; p.paste(picture(out, k, '4x5', 128, 160), x, y+16, .5); p.wrap(name, x+148, y+50, 34, 360, SERIF, lead=1.0); two = len(wrapped(name, 34, 360, SERIF)) > 1
-            q = mean if k != '11-al-ikhlas' else 'The whole surah'; yy = p.wrap(q, x+148, y+(122 if two else 90), 22, 356, color=SOFT, lead=1.3)
-            if ref.startswith('Quran'): p.text(ref, x+148, yy+4, 22, color=GOLD)
-        y += 222
+            name, ar, mean, ref, *_ = T.PRINTS[k]; x = 330+i*530; p.paste(picture(out, k, '4x5', 180, 225), x, y+10, .5); p.wrap(name, x+206, y+66, 38, 310, SERIF, lead=1.0); two = len(wrapped(name, 38, 310, SERIF)) > 1
+            q = mean if k != '11-al-ikhlas' else 'The whole surah'; yy = p.wrap(q, x+206, y+(148 if two else 110), 24, 310, color=SOFT, lead=1.3)
+            if ref.startswith('Quran'): p.text(ref, x+206, yy+4, 24, color=GOLD)
+        y += 277
     p.foot(); return p.done()
 
 def plan(listing):
@@ -269,7 +268,7 @@ def plan(listing):
     if listing in T.PRINTS: k = listing; return [('1-framed', lambda o: hero_single(o, k)), ('2-meaning', lambda o: meaning(o, k)), ('3-ratios', lambda o: ratios(o, k)), ('4-detail', lambda o: detail(o, k)), ('5-files', lambda o: files(o, [k]))]
     if listing in T.SETS: ks = T.SETS[listing][1]; return [('1-framed', lambda o: hero_three(o, ks)), ('2-meanings', lambda o: three(o, ks)), ('3-ratios', lambda o: ratios(o, ks[0])), ('4-details', lambda o: detail_three(o, ks)), ('5-files', lambda o: files(o, ks))]
     sets = [(f'{i+2}-{s}', lambda o, ks=ks: hero_three(o, ks)) for i, (s, (_, ks)) in enumerate(T.SETS.items())]
-    return [('1-all-fifteen', grid)]+sets+[('7-list', index), ('8-ratios', lambda o: ratios(o, '01-subhanallah')), ('9-files', lambda o: files(o, list(T.PRINTS)))]
+    return [('1-all-twelve', grid)]+sets+[('6-list', index), ('7-ratios', lambda o: ratios(o, '01-subhanallah')), ('8-files', lambda o: files(o, list(T.PRINTS)))]
 
 def one(a):
     out, dst, listing, only = a; r = []

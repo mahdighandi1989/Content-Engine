@@ -4,12 +4,14 @@ Writes LISTINGS/<listing>/listing.md.  Names, meanings and references come from 
 import glob, os, re, sys
 import copy_text as T
 
-PRICE = {**{k: 7.00 if k[:2] in ('10', '11', '12') else 6.50 for k in T.SINGLES}, **{s: 11.00 for s in T.SETS}, T.BUNDLE: 29.00}
+PRICE = {**{k: 7.00 if k[:2] in ('10', '11', '12') else 6.50 for k in T.SINGLES}, **{s: 11.00 for s in T.SETS}, T.BUNDLE: 24.00}
+TRIAL = ('set-2-sabr-shukr-tawakkul', '10-ayat-al-kursi')                 # MARKET.md: at most two listings until the shop has numbers of its own; all others wait
+STATE = {True: 'آزمایشی. یکی از دو آگهی‌ای که اول می‌گذارید.', False: 'در انتظار. تا نتیجهٔ دو آگهیِ آزمایشی نیامده، منتشرش نکنید.'}
 
 TITLE = {
- '01-subhanallah':   'Subhanallah Islamic Wall Art Printable, Kufic Calligraphy, Girih Star Pattern, Blue, Digital Download',
- '02-alhamdulillah': 'Alhamdulillah Islamic Wall Art Printable, Kufic Calligraphy, Girih Star Pattern, Teal, Digital Download',
- '03-allahu-akbar':  'Allahu Akbar Islamic Wall Art Printable, Kufic Calligraphy, Girih Star Pattern, Purple, Digital Download',
+ '01-subhanallah':   'Subhanallah Islamic Wall Art Printable, Kufic Calligraphy, Girih Geometric Print, Blue, Digital Download',
+ '02-alhamdulillah': 'Alhamdulillah Islamic Wall Art Printable, Kufic Calligraphy, Girih Geometric Print, Teal, Digital Download',
+ '03-allahu-akbar':  'Allahu Akbar Islamic Wall Art Printable, Kufic Calligraphy, Girih Geometric Print, Purple, Digital Download',
  '04-sabr':          'Sabr Islamic Wall Art Printable, Patience in Arabic, Kufic Calligraphy, Navy Blue, Digital Download',
  '05-shukr':         'Shukr Islamic Wall Art Printable, Gratitude in Arabic, Kufic Calligraphy, Teal, Digital Download',
  '06-tawakkul':      'Tawakkul Islamic Wall Art Printable, Trust in Allah, Kufic Calligraphy, Purple, Digital Download',
@@ -23,15 +25,14 @@ TITLE = {
  'set-2-sabr-shukr-tawakkul':       'Set of 3 Islamic Wall Art Printable, Sabr Shukr Tawakkul, Kufic Calligraphy, Digital Download',
  'set-3-bismillah-salam-mashallah': 'Set of 3 Islamic Wall Art Printable, Bismillah, Salam, Mashallah, Arabic Kufic Calligraphy Prints',
  'set-4-quran-verses':              'Set of 3 Islamic Wall Art Printable, Ayatul Kursi, Surah Ikhlas, Quran Verse Prints',
- 'set-5-girih-geometry':            'Set of 3 Islamic Geometric Wall Art Printable, Girih Star Patterns, Blue Teal Purple',
- 'bundle-all-15':                   'Islamic Wall Art Bundle, 15 Printable Kufic and Girih Prints, Quran Verses, Digital Download',
+ 'bundle-all-12':                   'Islamic Wall Art Bundle, 12 Printable Kufic and Girih Prints, Quran Verses, Digital Download',
 }
 
 # the first sentence says what the thing is; Google shows it under the title
 OPEN = {
- '01-subhanallah':   'Printable Islamic wall art: Subhanallah, “Glory be to Allah”, in bold Kufic letters at the centre of a blue girih star pattern.',
- '02-alhamdulillah': 'Printable Islamic wall art: Alhamdulillah, “All praise is for Allah”, in bold Kufic letters at the centre of a teal girih star pattern.',
- '03-allahu-akbar':  'Printable Islamic wall art: Allahu Akbar, “Allah is the Greatest”, in bold Kufic letters at the centre of a deep purple girih star pattern.',
+ '01-subhanallah':   'Printable Islamic wall art: Subhanallah, “Glory be to Allah”, in bold Kufic letters at the centre of a blue girih star design.',
+ '02-alhamdulillah': 'Printable Islamic wall art: Alhamdulillah, “All praise is for Allah”, in bold Kufic letters at the centre of a teal girih star design.',
+ '03-allahu-akbar':  'Printable Islamic wall art: Allahu Akbar, “Allah is the Greatest”, in bold Kufic letters at the centre of a deep purple girih star design.',
  '04-sabr':          'Printable Islamic wall art: the word Sabr, patience, in bold Kufic letters inside a deep blue mihrab arch.',
  '05-shukr':         'Printable Islamic wall art: the word Shukr, gratitude, in bold Kufic letters inside a teal mihrab arch.',
  '06-tawakkul':      'Printable Islamic wall art: the word Tawakkul, trust in Allah, in bold Kufic letters inside a deep purple mihrab arch.',
@@ -41,12 +42,11 @@ OPEN = {
  '10-ayat-al-kursi': 'Printable Quran wall art: the whole of Ayat al-Kursi, Quran 2:255, in Arabic with every vowel mark and the English translation below, inside a blue girih border.',
  '11-al-ikhlas':     'Printable Quran wall art: Surah al-Ikhlas, Quran 112, all four verses in Arabic with the English translation below, inside a teal girih border.',
  '12-ash-sharh':     'Printable Quran wall art: “With hardship comes ease”, Quran 94:5–6, in large Arabic script with the English translation below, inside a purple girih border.',
- 'set-1-dhikr':                     'Set of 3 printable Islamic wall art: Subhanallah, Alhamdulillah and Allahu Akbar in bold Kufic letters, each at the centre of its own girih star pattern, in blue, teal and purple.',
+ 'set-1-dhikr':                     'Set of 3 printable Islamic wall art: Subhanallah, Alhamdulillah and Allahu Akbar in bold Kufic letters, each at the centre of its own girih star design, in blue, teal and purple.',
  'set-2-sabr-shukr-tawakkul':       'Set of 3 printable Islamic wall art: Sabr, Shukr and Tawakkul (patience, gratitude, trust in Allah) in bold Kufic letters, each inside a mihrab arch, in blue, teal and purple.',
  'set-3-bismillah-salam-mashallah': 'Set of 3 printable Islamic wall art for an entryway or a living room: Bismillah, As-salamu alaykum and Ma sha Allah in large Kufic letters between bands of girih.',
  'set-4-quran-verses':              'Set of 3 printable Quran wall art: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh 94:5–6 in Arabic with every vowel mark and the English translation, in matching girih borders.',
- 'set-5-girih-geometry':            'Set of 3 printable Islamic geometric wall art: woven girih patterns of eight, ten and twelve-pointed stars, in blue, teal and purple. Pattern only, no lettering.',
- 'bundle-all-15':                   'The whole Girih & Kufic Collection in one download: 15 printable Islamic wall art designs, twelve with Arabic lettering and three of pure pattern, made to hang together.',
+ 'bundle-all-12':                   'The whole Girih & Kufic Collection in one download: 12 printable Islamic wall art designs, nine in Kufic lettering and three Quran prints, made to hang together.',
 }
 
 DOME = '{} stars start small around the centre and grow towards the edges, like the inside of a tiled dome. {} between warm white bands.'
@@ -70,8 +70,7 @@ LOOK = {
  'set-2-sabr-shukr-tawakkul':       'Each word stands in a pointed arch, like the mihrab of a mosque, set in a field of stars. Eight points in lapis blue, ten in turquoise, twelve in aubergine.',
  'set-3-bismillah-salam-mashallah': 'A band of girih runs above and below the words, in lapis blue, turquoise and brick red, with warm white behind the letters.',
  'set-4-quran-verses':              'A border of eight-pointed stars runs round each page, in lapis blue, turquoise and aubergine, with warm white behind the text.',
- 'set-5-girih-geometry':            'Eight points in lapis blue, ten in turquoise, twelve in aubergine, with saffron stars and brick red accents between warm white bands.',
- 'bundle-all-15':                   'Eight, ten and twelve-pointed stars in lapis blue, turquoise and aubergine, with saffron, brick red and warm white. All fifteen prints share one frame, one caption line and one set of colours, so any of them can hang side by side.',
+ 'bundle-all-12':                   'Eight, ten and twelve-pointed stars in lapis blue, turquoise and aubergine, with saffron, brick red and warm white. All twelve prints share one frame, one caption line and one set of colours, so any of them can hang side by side.',
 }
 GIRIH = 'Girih is the star-and-strap geometry of Islamic architecture. Here the bands are interlaced: each one passes over one neighbour and under the next.'
 
@@ -92,8 +91,7 @@ TAGS = {
  'set-2-sabr-shukr-tawakkul':       'set of 3 islamic art, sabr shukr tawakkul, sabr shukr, patience gratitude, islamic wall art, kufic calligraphy, arabic calligraphy, islamic printable, gallery wall art set, islamic home decor, islamic gift set, muslim wall art, eid gift',
  'set-3-bismillah-salam-mashallah': 'set of 3 islamic art, bismillah print, mashallah print, assalamualaikum, entryway art, islamic wall art, kufic art print, arabic calligraphy, islamic printable, gallery wall art set, housewarming gift, muslim house gift, nikah gift',
  'set-4-quran-verses':              'set of 3 islamic art, ayatul kursi, surah al ikhlas, hardship comes ease, quran wall art, quran verse print, islamic wall art, arabic calligraphy, gallery wall art set, muslim home decor, islamic gift set, nikah gift, ramadan print',
- 'set-5-girih-geometry':            'islamic geometry art, girih, geometric art print, arabic tile pattern, islamic pattern, star pattern art, set of 3 prints, gallery wall art set, islamic wall art, islamic digital art, islamic printable, islamic home decor, islamic gift set',
- 'bundle-all-15':                   'islamic art bundle, islamic wall art, gallery wall art set, kufic calligraphy, arabic calligraphy, quran wall art, ayatul kursi, sabr shukr tawakkul, islamic geometry art, islamic printable, muslim home decor, islamic gift set, ramadan print',
+ 'bundle-all-12':                   'islamic art bundle, islamic wall art, gallery wall art set, kufic calligraphy, arabic calligraphy, quran wall art, ayatul kursi, sabr shukr tawakkul, islamic geometry art, islamic printable, muslim home decor, islamic gift set, ramadan print',
 }
 
 # where the tags come from -----------------------------------------------------------------------
@@ -120,9 +118,8 @@ TITLES = {
  4300619531: 'Surah Ikhlas, Islamic Wall Art, 4 Kuls Print, Islamic Home Decor, Islamic Gifts, Arabic Calligraphy, A4 Prints, Muslim Gift, Quran Surah',
  1653999187: 'Arabic Tile Pattern Gallery Wall Art Set (digital Download)',
  4352666710: 'Islamic Geometric Art Print: Arabic Mandala, Moroccan Mosaic (digital Printable Art)',
- 1721140519: 'Alhambra Mosaic Tile Printable Wall Art, Islamic Geometric Pattern Granada Spain, Andalusian Decor, Muslim Home - Digital Download',
 }
-OWN = ('thankful wall art', 'takbir', 'mihrab', 'terracotta wall art', 'ayat al kursi', 'surah inshirah', 'star pattern art', 'islamic art bundle')      # my own choice, no evidence seen
+OWN = ('thankful wall art', 'takbir', 'mihrab', 'terracotta wall art', 'ayat al kursi', 'surah inshirah', 'islamic art bundle')      # my own choice, no evidence seen
 def bag(s): return {w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w for w in re.findall('[a-z0-9]+', s.lower())}-{'of', 'in', 'the', 'for'}
 def evidence(tag):
     """('page', url) a search page of Etsy, ('title', url) a real listing whose title holds every word of the tag, ('own', '')"""
@@ -150,7 +147,7 @@ def words(listing):
         if ar: out = ['THE WORDS', ar, f'{name}: {mean}.', note, 'The print spells it in Kufic, one of the oldest Arabic scripts. The name and the meaning are printed small under the picture.']
         else: out = ['THE WORDS', f'{name}, {ref}. {mean}.', note]+(['The surah is also known as al-Inshirah.'] if ks[0][:2] == '12' else [])+[pickthall(ks)]
     else:
-        out = ['THE THREE PRINTS' if len(ks) == 3 else 'THE FIFTEEN PRINTS']
+        out = ['THE THREE PRINTS' if len(ks) == 3 else 'THE TWELVE PRINTS']
         for k in ks:
             name, ar, mean, ref, pat, col, _ = T.PRINTS[k]
             out.append('• '+(f'{name}: {mean}' if ar else f'{name}, {ref}: {mean[0].lower()+mean[1:] if mean.startswith("The whole") else mean}' if verse(k) else f'{name}: {pat}, {col}'))
@@ -159,13 +156,13 @@ def words(listing):
     return '\n'.join(out)
 
 def download(listing):
-    n = len(keys(listing)); what = {1: 'One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.', 3: 'One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.', 15: 'Five ZIPs, one for each set of three, 135 files in all: every design in three ratios, as PDF, PNG and SVG.'}[n]
+    n = len(keys(listing)); what = {1: 'One ZIP with 9 files: this design in three ratios, each as PDF, PNG and SVG.', 3: 'One ZIP with 27 files: each of the three designs in three ratios, as PDF, PNG and SVG.', 12: 'Four ZIPs, one for each set of three, 108 files in all: every design in three ratios, as PDF, PNG and SVG.'}[n]
     return '\n'.join(['WHAT YOU DOWNLOAD', what, '• PDF: vector, at its true size. Best for a print shop.', '• PNG: 300 dpi, sRGB. For photo counters and online labs that ask for a picture file.', '• SVG: vector, in named layers. For design software.'])
 
 def sizes():
     out = ['SIZES']
     for r, inch, cm, more, cms in T.RATIO.values(): out.append(f'• {r} ratio: the file is {inch}. Also prints at {", ".join(more)} in and {", ".join((*cms, cm.replace(" cm", "").replace(" ", "")))} cm.')
-    return '\n'.join(out+['The pattern is laid out again for each ratio, so nothing is stretched or cut off.',
+    return '\n'.join(out+['The design is laid out again for each ratio, so nothing is stretched or cut off.',
         'Other frames: for A4, A3, A2 and 50×70 cm use the 2:3 file, for 11×14 in use the 4:5 file, and print with “fit to page”. The border is white, so it only gets a little wider.', 'The small lettering reads best at 8 × 10 in (20 × 25 cm) and larger.'])
 
 def made(listing):
@@ -185,18 +182,16 @@ def know(listing):
 
 def family(listing):
     if listing == T.BUNDLE: return None
-    q = 'Part of the Girih & Kufic Collection: fifteen prints in five sets of three, all with the same frame, caption and colours.'
-    if listing in T.PRINTS: mates = next([T.PRINTS[k][0] for k in ks if k != listing] for _, ks in T.SETS.values() if listing in ks); q += f' This one is made to hang with {mates[0]} and {mates[1]}.'
-    return q
+    return 'Part of the Girih & Kufic Collection: prints that share one frame, one caption line and one set of colours.'      # no numbers and no names: the others may not be on sale yet
 
 def description(listing):
-    return '\n\n'.join(p for p in (OPEN[listing], words(listing), 'THE PATTERN\n'+GIRIH+'\n'+LOOK[listing], download(listing), sizes(), made(listing), source(listing), know(listing), family(listing)) if p)
+    return '\n\n'.join(p for p in (OPEN[listing], words(listing), 'THE GEOMETRY\n'+GIRIH+'\n'+LOOK[listing], download(listing), sizes(), made(listing), source(listing), know(listing), family(listing)) if p)
 
 # ---------------------------------------------------------------- the pictures in words, for people who cannot see them
 HUE = {'lapis blue': 'blue', 'turquoise': 'teal', 'aubergine': 'deep purple', 'brick red': 'terracotta'}
 def place(k):
     n = (int(k[:2])-1)//3; c = HUE[T.PRINTS[k][5]]
-    return (f'in {c} Kufic letters inside a round frame of {c} girih stars', f'in white Kufic letters inside a {c} mihrab arch', f'in large {c} Kufic letters between two bands of girih', f'in Arabic with its English translation inside a {c} girih border', f'as a woven {c} star pattern')[n]
+    return (f'in {c} Kufic letters inside a round frame of {c} girih stars', f'in white Kufic letters inside a {c} mihrab arch', f'in large {c} Kufic letters between two bands of girih', f'in Arabic with its English translation inside a {c} girih border')[n]
 
 TILES = {'01': 'blue, gold and red', '02': 'teal, gold and red', '03': 'purple, gold and red', '07': 'blue, gold and turquoise', '08': 'teal, gold and sand-coloured', '09': 'brick red and sand-coloured'}
 
@@ -205,16 +200,16 @@ def alt(listing, pic):
     if p == 'framed' and len(ks) == 1: return f'{nm[0]} {place(ks[0])}, shown in an oak frame on a light plaster wall.'
     if p == 'framed': return {'1': 'Three oak frames on a light wall: Subhanallah, Alhamdulillah and Allahu Akbar in Kufic, each in a round frame of girih stars, in blue, teal and deep purple.',
         '2': 'Three oak frames on a light wall: Sabr, Shukr and Tawakkul in white Kufic letters inside blue, teal and deep purple mihrab arches.', '3': 'Three oak frames on a light wall: Bismillah in blue, As-salamu alaykum in teal and Ma sha Allah in terracotta Kufic, between bands of girih.',
-        '4': 'Three oak frames on a light wall: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders.', '5': 'Three oak frames on a light wall: woven eight, ten and twelve-pointed star patterns in blue, teal and deep purple.'}[listing[4]]
+        '4': 'Three oak frames on a light wall: Ayat al-Kursi, Surah al-Ikhlas and Surah ash-Sharh in Arabic with English, in blue, teal and purple girih borders.'}[listing[4]]
     if p == 'meaning': return f'Close view of the {nm[0]} print. Beside it the name, '+(f'the words with vowel marks and the meaning: {T.PRINTS[ks[0]][2]}.' if T.PRINTS[ks[0]][1] else f'the reference {T.PRINTS[ks[0]][3]} and the sources of the Arabic and English text.')
-    if p == 'meanings': return 'The three prints side by side with their names and '+('meanings: ' if lettered(ks[0]) else 'patterns: ')+', '.join(nm)+'.'
+    if p == 'meanings': return 'The three prints side by side with their names and meanings: '+', '.join(nm)+'.'
     if p in ('ratios',): return ratio
     if p == 'detail': k = ks[0]; return ('Detail of the last Arabic line with its vowel marks, and the English translation below it.' if verse(k) else f'Detail of the woven pattern: light bands pass over and under each other between {TILES[k[:2]]} tiles.' if k[:2] not in ('04', '05', '06') else f'Detail of the edge of the arch: {HUE[T.PRINTS[k][5]]} bands pass over and under each other beside a thin gold line.')
     if p == 'details': return {'3': 'The girih bands of the three prints one above the other, in blue, teal and terracotta. Each strap passes over one neighbour and under the next.', '4': 'One line from each print, enlarged: Arabic script with every vowel and pause mark, in blue, teal and deep purple.'}.get(listing[4], 'Details of the three patterns side by side, in blue, teal and deep purple. Each band passes over one neighbour and under the next.')
     if p == 'files': return 'What is in the download: PDF, PNG and SVG files, a table of print sizes for the three ratios, and a note that the art was created with the use of AI.'
-    if p == 'all-fifteen': return 'All fifteen prints in a grid: twelve with Arabic lettering and three of pure pattern, in blue, teal, purple and terracotta.'
-    if p == 'list': return 'A list of the fifteen prints in five groups, Dhikr, One word, Welcome, Verses and Pattern, each with a small picture, its name and its meaning.'
-    return alt(p, '1-framed')                                       # the five sets inside the bundle
+    if p == 'all-twelve': return 'All twelve prints in a grid: nine in Kufic lettering and three Quran prints, in blue, teal, purple and terracotta.'
+    if p == 'list': return 'A list of the twelve prints in four groups, Dhikr, One word, Welcome and Verses, each with a small picture, its name and its meaning.'
+    return alt(p, '1-framed')                                       # the four sets inside the bundle
 
 def attributes(listing):
     ks = keys(listing); c = COLOUR[T.PRINTS[ks[0]][5]] if len(ks) == 1 else ('Blue', 'Turquoise، و اگر در فهرست نبود Green'); n = (int(ks[0][:2])-1)//3
@@ -230,6 +225,8 @@ def page(listing, folder):
     return f'''# {listing}
 
 آگهیِ {kind} · قیمتِ پیشنهادی **${PRICE[listing]:.2f}**
+
+**وضعیت:** {STATE[listing in TRIAL]} دلیلش در [MARKET.md](../../MARKET.md) است.
 
 فایلِ فروش که در «Digital files» بارگذاری می‌شود: {"، ".join(zips)}
 
@@ -279,7 +276,7 @@ def tag_page():
     n = {k: fa(len(v)) for k, v in rows.items()}; line = lambda t, c, u: f'| {t} | {fa(c)} | '+(f'[{u.split("/")[-1]}]({u}) |' if u else '|')
     return f'''# شاهدِ برچسب‌ها
 
-در ۱۸ آگهی {fa(len(use))} برچسبِ متفاوت به کار رفته است. برچسبِ آگهی‌های دیگران در داده دیده نمی‌شد، پس شاهدها این‌ها هستند:
+در {fa(len(TAGS))} آگهی {fa(len(use))} برچسبِ متفاوت به کار رفته است. برچسبِ آگهی‌های دیگران در داده دیده نمی‌شد، پس شاهدها این‌ها هستند:
 
 - **{n["page"]} برچسب:** Etsy برای همین عبارت (یا عبارتی که همهٔ واژه‌هایش را دارد) صفحهٔ جست‌وجوی جدا ساخته است.
 - **{n["title"]} برچسب:** همهٔ واژه‌هایش در عنوانِ یک آگهیِ واقعی هست.

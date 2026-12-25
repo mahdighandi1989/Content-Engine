@@ -1,7 +1,7 @@
 """Finished files -> the ZIP each listing hands to its buyer.   python pack.py OUT LISTINGS
 
 A single holds one design (three ratios as PDF, SVG and 300 dpi PNG), a set holds three designs.  The bundle hands over the
-five set ZIPs, so it needs no file of its own.  Nothing but design files goes into a ZIP: Etsy bans instructions made with AI."""
+four set ZIPs, so it needs no file of its own.  Nothing but design files goes into a ZIP: Etsy bans instructions made with AI."""
 import os, re, sys, zipfile, zlib
 from build import stem
 import copy_text as T

@@ -6,6 +6,7 @@ import os, re, sys, unicodedata, zipfile
 from PIL import Image
 import copy_text as T, listing_text as X, designs as D
 
+CRAFT = r'\b(patterns?|templates?|instructions?|guides?|tutorials?|cut files?)\b'          # Etsy bans craft patterns and instructions made with AI; this is finished wall art
 SOFT = 'beautiful stunning perfect amazing unique best-selling gorgeous exclusive luxury handmade handcrafted hand-drawn hand-painted free cheap'.split()
 bare = lambda s: ''.join(c for c in unicodedata.normalize('NFC', s.replace('ٱ', 'ا').replace('ـ', '')) if unicodedata.category(c) != 'Mn' and c != ' ')
 
@@ -13,9 +14,11 @@ def blocks(t): return re.findall(r'^## (.+?)\n\n```text\n(.*?)\n```', t, re.S | 
 
 def check(root, name):
     bad = []; need = lambda ok, msg: None if ok else bad.append(msg); d = os.path.join(root, name); page = open(os.path.join(d, 'listing.md'), encoding='utf-8').read(); b = dict(blocks(page)); title, tags, text = b['عنوان'], b['برچسب‌ها'].split(', '), b['توضیح']
+    need(('**وضعیت:** '+X.STATE[name in X.TRIAL]) in page, 'status')
     # title
     w = [q for q in re.findall(r"[\w:]+", title)]; need(len(title) <= 140, f'title {len(title)} characters'); need(len(w) < 15, f'title {len(w)} words'); need(not re.search(r'[%&+$^`]', title), 'title sign')
     rep = {q.lower() for q in w if len(q) > 2 and [z.lower() for z in w].count(q.lower()) > 1}; need(not rep, f'title repeats {rep}'); need('Printable' in title, 'title does not say printable')
+    need(not re.search(CRAFT, title+' '+' '.join(tags), re.I), 'title or tag sounds like a craft pattern')
     # tags
     need(len(tags) == 13, f'{len(tags)} tags'); need(len(set(tags)) == len(tags), 'tag twice')
     for t in tags:
@@ -33,7 +36,6 @@ def check(root, name):
             need(f'{nm}: {mean}' in text, f'meaning of {nm}'); need(bare(ar) == bare(''.join(D.DESIGNS[k]['rows'])), f'the listing spells {nm} differently from the print')
             if len(ks) == 1: need(ar in text, 'Arabic is missing')
         elif ref.startswith('Quran'): need(f'{nm}, {ref}' in text, f'reference of {nm}')
-        else: need('no lettering' in text or 'pure pattern' in text, 'pattern only')
     ref = {T.PRINTS[k][3][6:] for k in ks if X.verse(k)} | ({'1:1'} if '07-bismillah' in ks else set()); said = set(re.findall(r'Quran (\d+(?::\d+(?:–\d+)?)?)', page))
     need(said <= ref | {q.split(':')[0] for q in ref}, f'verse numbers {said} but the prints hold {ref}')
     if any(X.verse(k) for k in ks): need('tanzil.net' in text and 'CC BY 3.0' in text and 'Pickthall' in text, 'sources of the Quran text')

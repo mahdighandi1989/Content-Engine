@@ -32,7 +32,7 @@ def lerp(a, b, t):
 FR = 12.2            # total thickness of the finishing bands, see frame()
 
 def panel(sc):
-    """the same panel for all fifteen prints of a ratio: its inside has exactly the proportions of the page"""
+    """the same panel for all prints of a ratio: its inside has exactly the proportions of the page"""
     iw = sc.W-2*M-2*FR; ih = iw*sc.H/sc.W; rest = sc.H-ih-2*FR-M          # white left under the panel
     top = M+0.25*max(0, rest-96); return (M, top, sc.W-M, top+ih+2*FR)
 

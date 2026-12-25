@@ -6,7 +6,7 @@
 3. on the verse pages no word touches its neighbour and no vowel or pause sign touches the line above or below"""
 import itertools, sys
 from concurrent.futures import ProcessPoolExecutor
-import designs as D, naskh as N, kufic as K, scene as Sc, ink as I
+import copy_text as T, designs as D, naskh as N, kufic as K, scene as Sc, ink as I
 
 VERSES = {'10-ayat-al-kursi': ('2:255',), '11-al-ikhlas': ('1:1', '112:1', '112:2', '112:3', '112:4'), '12-ash-sharh': ('94:5', '94:6')}
 PHRASES = {'01': 'سبحان الله', '02': 'الحمد لله', '03': 'الله أكبر', '04': 'صبر', '05': 'شكر', '06': 'توكل',
@@ -50,7 +50,7 @@ def one(a):
     except ValueError as e: return f'{key} {ratio}', [str(e)]       # lettering.shape raises on a missing glyph
 
 if __name__ == '__main__':
-    jobs = [(k, r) for k in D.DESIGNS if k[:2] <= '12' for r in Sc.RATIOS]; wrong = 0
+    jobs = [(k, r) for k in T.PRINTS for r in Sc.RATIOS]; wrong = 0
     with ProcessPoolExecutor(4) as ex:
         for name, bad in ex.map(one, jobs): wrong += bool(bad); print('BAD ' if bad else 'ok  ', name, '; '.join(bad))
     print(f'{len(jobs)-wrong} of {len(jobs)} lettered prints passed'); sys.exit(bool(wrong))

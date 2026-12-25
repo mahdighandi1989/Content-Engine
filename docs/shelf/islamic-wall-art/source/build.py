@@ -6,7 +6,7 @@ Every print is drawn once as flat shapes and written three times from the same n
 300 dpi PNG made from that PDF."""
 import os, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import designs as D, scene as Sc, raster as R
+import copy_text as T, designs as D, scene as Sc, raster as R
 
 def stem(key, ratio): _, _, w, h = Sc.RATIOS[ratio]; return f'{key}_{ratio}_{w}x{h}in'
 
@@ -19,6 +19,6 @@ def one(a):
 
 if __name__ == '__main__':
     out = sys.argv[1]; ratios = sys.argv[2].split(',') if len(sys.argv) > 2 else list(Sc.RATIOS); pre = tuple(sys.argv[3].split(',')) if len(sys.argv) > 3 else ('',)
-    jobs = [(out, k, r) for r in ratios for k in D.DESIGNS if k.startswith(pre)]
+    jobs = [(out, k, r) for r in ratios for k in T.PRINTS if k.startswith(pre)]       # designs.py also holds three stopped prints
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
         for m in ex.map(one, jobs): print(m, flush=True)

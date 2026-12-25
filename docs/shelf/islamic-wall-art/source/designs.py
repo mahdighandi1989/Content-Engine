@@ -1,4 +1,6 @@
-"""Fifteen prints, five compositions of three.  Each function draws one print at one ratio."""
+"""Five compositions of three prints.  Each function draws one print at one ratio.
+
+The last three, geometry without lettering, are stopped: MARKET.md found no buyers for them, so copy_text.py leaves them out."""
 import json, os
 from shapely.geometry import box, Point
 from shapely.ops import unary_union

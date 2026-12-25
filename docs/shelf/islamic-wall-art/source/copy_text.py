@@ -16,19 +16,15 @@ PRINTS = {
  '10-ayat-al-kursi':  ('Ayat al-Kursi', None, 'The Throne Verse', 'Quran 2:255', 'eight-pointed stars', 'lapis blue', 'The whole verse with every vowel mark, and the English translation below it.'),
  '11-al-ikhlas':      ('Surah al-Ikhlas', None, 'The whole surah, with the Bismillah above it', 'Quran 112', 'eight-pointed stars', 'turquoise', 'All four verses, each on its own line, with the English translation below.'),
  '12-ash-sharh':      ('Surah ash-Sharh', None, 'With hardship comes ease', 'Quran 94:5\u20136', 'eight-pointed stars', 'aubergine', 'Two short verses that repeat one promise, with the English translation below.'),
- '13-eightfold':      ('Eightfold', None, 'Girih of the eight-pointed star', 'Pattern only, no lettering', 'eight-pointed stars', 'lapis blue', ''),
- '14-tenfold':        ('Tenfold', None, 'Girih of the ten-pointed star', 'Pattern only, no lettering', 'ten-pointed stars', 'turquoise', ''),
- '15-twelvefold':     ('Twelvefold', None, 'Girih of the twelve-pointed star', 'Pattern only, no lettering', 'twelve-pointed stars', 'aubergine', ''),
 }
 SETS = {
  'set-1-dhikr':                   ('Subhanallah, Alhamdulillah, Allahu Akbar', ('01-subhanallah', '02-alhamdulillah', '03-allahu-akbar')),
  'set-2-sabr-shukr-tawakkul':     ('Sabr, Shukr, Tawakkul', ('04-sabr', '05-shukr', '06-tawakkul')),
  'set-3-bismillah-salam-mashallah': ('Bismillah, As-salamu alaykum, Ma sha Allah', ('07-bismillah', '08-salam', '09-mashallah')),
  'set-4-quran-verses':            ('Ayat al-Kursi, Surah al-Ikhlas, Surah ash-Sharh 94:5\u20136', ('10-ayat-al-kursi', '11-al-ikhlas', '12-ash-sharh')),
- 'set-5-girih-geometry':          ('Eightfold, Tenfold, Twelvefold', ('13-eightfold', '14-tenfold', '15-twelvefold')),
 }
-SINGLES = [k for k in PRINTS if k[:2] <= '12']
-BUNDLE = 'bundle-all-15'
+SINGLES = list(PRINTS)
+BUNDLE = 'bundle-all-12'
 
 # ratio: ratio as printed, inches of the file, centimetres of the file, other sizes it fits without cropping
 RATIO = {'2x3': ('2:3', '24 × 36 in', '60 × 90 cm', ['4×6', '8×12', '12×18', '16×24', '20×30'], ['20×30', '40×60']),
