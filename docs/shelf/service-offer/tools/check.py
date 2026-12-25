@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; PACK = HERE.parent; ROOT = PACK.parents[2]
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
 import content as C
+from pack import probe
 
 OFFER = json.loads((PACK / "offer.json").read_text(encoding="utf-8"))
 FA, EN = "۰۱۲۳۴۵۶۷۸۹", "0123456789"
@@ -35,12 +36,6 @@ def boxes(p):
         if x.group(1): h = x.group(1).strip(); d.setdefault(h, [])
         else: d.setdefault(h, []).append(x.group(2))
     return d
-
-
-def probe(f):
-    j = json.loads(sh("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)).stdout or "{}")
-    v = next((s for s in j.get("streams", []) if s["codec_type"] == "video"), {})
-    return v.get("width", 0), v.get("height", 0), float(j.get("format", {}).get("duration", 0) or 0), any(s["codec_type"] == "audio" for s in j.get("streams", []))
 
 
 def words_in(f):
@@ -71,6 +66,9 @@ def s01():
     row("S01", bad, f"{n} ردیف قیمت و همهٔ قانون‌ها لینک دارند؛ {len(set(urls))} لینک، هیچ‌کدام بریده نیست")
 
 
+CONTACT = r"https?://\S+|www\.\S+|\S*@\S*|\b[\w-]+\.(?:com|ir|me|net|org|io|shop|link)\b\S*|\+?\d(?:[ -]?\d){7,}|تلگرام|واتساپ|ایتا|روبیکا|واتس ?اب|ت[يل]+[يغج]+رام"      # هیچ راه تماسی در آگهی و پیام نباید باشد
+
+
 def s03_06():
     need = ["عنوان", "دسته", "بودجهٔ پایه", "توضیح", "تحویلی‌ها", "چیزهایی که کارفرما باید بدهد", "افزودنی‌ها", "پرسش‌های پرتکرار"]
     b3, b4, b5, b6, faqs = [], [], [], [], []
@@ -97,7 +95,7 @@ def s03_06():
         if len(q) < 8: b5.append(f"{p}: {len(q)} پرسش")
         for h, L in B.items():
             for x in L:
-                w = re.findall(r"\S*[يك]\S*|https?://\S+|\S*@\S*|\b0?9\d{9}\b|[۰-۹]{8,}|تلگرام|واتساپ|ایتا|از همه جا|درس‌نامه", x)
+                w = re.findall(r"\S*[يك]\S*|از همه جا|درس‌نامه|" + CONTACT, x)
                 w += [k for k in ("بی‌نظیر", "بهترین", "تضمینی", "صددرصد", "سال سابقه", "سال تجربه", "مشتری راضی", "پروژهٔ موفق", "حرفه‌ای‌ترین", "رتبهٔ یک") if k in x]
                 if w: b6.append(f"{p} «{h}»: {w[:3]}")
         if "هوش مصنوعی" not in d: b6.append(f"{p}: کمک هوش مصنوعی گفته نشده")
@@ -148,7 +146,7 @@ def s08_10():
         b10 += [f"{p}: «{h}» جعبه ندارد" for h in need if not B.get(h)]
         for h, L in B.items():
             for x in L:
-                w = re.findall(r"\S*[یکگچپژۀ۰-۹]\S*|https?://\S+|\S*@\S*|واتساب|تيليجرام|تلغرام", x)
+                w = re.findall(r"\S*[یکگچپژۀ۰-۹]\S*|" + CONTACT, x)
                 if w: b10.append(f"{p} «{h}»: {w[:3]}")
         if "الذكاء الاصطناعي" not in B["وصف الخدمة"][0]: b10.append(f"{p}: کمک هوش مصنوعی گفته نشده")
     row("S08", b8, "هشدار، لینک شاهد و پرسش عربی بالای هر دو فایل است و هر دو «هنوز آمادهٔ ثبت نیست»اند")
@@ -187,11 +185,12 @@ def s12_14():
     row("S13", bad, f"{len(src)} نوشتهٔ موتور در نسخهٔ فارسی کلمه‌به‌کلمه همان engine-posts.json است؛ هر دو نسخه فروشگاه را فرضی خوانده‌اند")
     bad, secs = [], []
     for d in [PACK / "samples/3-ai-reel/fa"] + sorted((PACK / "samples/3-ai-reel/ar").iterdir()):
-        w, h, s, a = probe(d / "reel.mp4"); secs.append(f"{s:.0f}")
-        if (w, h) != (1080, 1920) or not a or s > 60.5: bad.append(f"{d.name}: {w}×{h}, {s:.0f} ث، صدا {a}")
+        gone = [x for x in ("reel.mp4", "cover.jpg", "reel.srt", "caption.txt", "reel.json", "shot-plan.pdf", "storyboard.jpg") if not (d / x).exists()]
+        if gone: bad.append(f"{d.name}: {'، '.join(gone)} نیست"); continue
+        w, h, s, a, whole = probe(d / "reel.mp4"); secs.append(f"{s:.0f}")
+        if (w, h) != (1080, 1920) or not a or not whole or s > 60.5: bad.append(f"{d.name}: {w}×{h}, {s:.0f} ث، صدا {a}")
         t = " ".join(words_in(d / x) for x in ("shot-plan.pdf", "reel.srt", "caption.txt", "reel.json"))
         if re.search(r"درس‌?نامه|از همه جا|@\w+", t): bad.append(d.name + ": نام یا نشان کانال")
-        if not (d / "shot-plan.pdf").exists() or not (d / "storyboard.jpg").exists(): bad.append(d.name + ": نقشهٔ نماها")
     row("S14", bad, "ریلزها " + "، ".join(secs) + " ثانیه، ۱۰۸۰×۱۹۲۰ با صدا؛ متن، نقشهٔ نماها و استوری‌برد کنار هر کدام؛ نام کانال در هیچ متنی نیست")
 
 
@@ -211,7 +210,7 @@ def s15_16():
             if len(r) != 3 or not {"SKU", "Name", "Description"} <= set(r[0]) or any(not x["Description"].strip() for x in r): bad.append(f.name)
         elif f.suffix == ".xlsx": n += 1; words_in(f) or bad.append(f.name)
         elif f.suffix == ".pdf": n += 1; "Pages:" in sh("pdfinfo", str(f)).stdout or bad.append(f.name)
-        elif f.suffix == ".mp4": n += 1; probe(f)[2] > 5 or bad.append(f.name)
+        elif f.suffix == ".mp4": n += 1; probe(f)[4] or bad.append(f"{f.parent.name}/{f.name} ناقص است")
         elif f.suffix == ".srt":
             n += 1; x = [[sum(float(a) * b for a, b in zip(re.split("[:,]", y), (3600, 60, 1, .001))) for y in z] for z in re.findall(r"(\d\d:\d\d:\d\d,\d{3}) --> (\d\d:\d\d:\d\d,\d{3})", f.read_text(encoding="utf-8"))]
             if len(x) < 3 or any(a >= b for a, b in x) or any(p[1] > q[0] + .01 for p, q in zip(x, x[1:])): bad.append(f"{f.parent.name}/{f.name}: ترتیب زمان")
@@ -237,12 +236,12 @@ def s17_20():
     m, bad = read("messages.md"), []
     for p in ("karlancer", "khamsat"):
         for s in ("content", "reels"):
-            for k in ("start", "approve", "deliver", "revised", "extra") + (("missing",) if s == "content" else ()):
+            for k in ("start", "approve", "deliver", "revised", "extra") + (("missing",) if s == "content" else ()) + (("proposal",) if p == "karlancer" else ()):
                 x = re.search(rf"<!-- {p}/{s}/{k} -->\s*```text\n(.*?)\n```", m, re.S)
                 if not x: bad.append(f"پیام {p}/{s}/{k} نیست"); continue
-                w = re.findall(r"[يك]" if p == "karlancer" else r"[یکگچپژۀ۰-۹]", x.group(1))
-                if w: bad.append(f"پیام {p}/{s}/{k}: نویسهٔ زبان دیگر")
-    row("پیام‌ها", bad, "۲۲ پیام آماده، هر کدام به زبان همان پلتفرم")
+                w = re.findall((r"[يك]|" if p == "karlancer" else r"[یکگچپژۀ۰-۹]|") + CONTACT, x.group(1).replace("example.com", ""))
+                if w: bad.append(f"پیام {p}/{s}/{k}: نویسهٔ زبان دیگر یا راه تماس: {w[:3]}")
+    row("پیام‌ها", bad, "۲۲ پیام و دو پیشنهاد، هر کدام به زبان همان پلتفرم و بی راه تماس")
 
 
 def s22_24():

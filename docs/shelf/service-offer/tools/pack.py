@@ -54,9 +54,11 @@ def promise(job):
 
 
 def probe(f):
-    j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)
-    v = next(s for s in j["streams"] if s["codec_type"] == "video")
-    return v["width"], v["height"], float(j["format"]["duration"]), any(s["codec_type"] == "audio" for s in j["streams"])
+    """پهنا، بلندی، ثانیه، صدا دارد، کامل است. سرآیند ویدئوی بریده هم طول کامل را می‌گوید؛ پس بسته‌ها شمرده می‌شوند."""
+    j = json.loads(subprocess.run(["ffprobe", "-v", "quiet", "-count_packets", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True).stdout or "{}")
+    S = j.get("streams") or []; v = next((s for s in S if s["codec_type"] == "video"), {})
+    whole = bool(S) and all(s.get("nb_frames") == s.get("nb_read_packets") for s in S)
+    return v.get("width", 0), v.get("height", 0), float(j.get("format", {}).get("duration") or 0), any(s["codec_type"] == "audio" for s in S), whole
 
 
 def content(d, job, bad):
@@ -87,7 +89,8 @@ def reels(d, job, bad):
         if s.get("src") != hashlib.sha1((r / "reel.json").read_bytes()).hexdigest():
             bad.append(f"{r.name}: ویدئو از reel.json عقب است؛ node tools/reel.js {r}"); continue
         subprocess.run(["node", str(HERE / "plan.js"), str(r)], check=True, stdout=subprocess.DEVNULL)
-        w, h, sec, snd = probe(out / "reel.mp4")
+        w, h, sec, snd, whole = probe(out / "reel.mp4")
+        if not whole or ((out / "reel-16x9.mp4").exists() and not probe(out / "reel-16x9.mp4")[4]): e.append("فایل ویدئو ناقص است؛ دوباره بساز")
         if (w, h) != (1080, 1920) or not snd: e.append(f"ویدئو {w}×{h} است یا صدا ندارد")
         if sec > 60.5: e.append(f"{sec:.0f} ثانیه است، باید تا ۶۰")
         if len(s["shots"]) < (4 if job["platform"] == "karlancer" else 2): e.append(f"فقط {len(s['shots'])} نما دارد")
