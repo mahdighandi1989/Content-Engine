@@ -1,0 +1,12 @@
+{
+  "question": "Which of the owner's existing built assets can become a product that people already demonstrably pay for?",
+  "bar_fixed_on": "2026-12-25",
+  "bar": {
+    "paid": "at least 5 independent sellers or buyers with visible paid transactions for the same outcome, on at least 2 marketplaces",
+    "live": "at least 3 sources dated within 90 days, or open on the day read",
+    "price_usd": {"per_order_min": 20, "per_month_min": 10},
+    "have": "the asset as it exists today produces the outcome, in the right language and format, with the right to sell it",
+    "solo": "one person can deliver it online, without a team, a regulator's licence or an audience first"
+  },
+  "rows": []
+}
