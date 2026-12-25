@@ -1,14 +1,14 @@
 {
-  "version": "22.7",
+  "version": "22.8",
   "codeFile": "engine.gs",
-  "sha256": "7523edb1201379d531998784512f732cda8f0790e42c95b4edcbb051c4f31c63",
-  "releasedAt": "2026-12-25T08:45:00Z",
-  "summary": "صوتِ قسمتی که پلِ صدا هنوز لازمش دارد با رسیدنِ ویدئو خصوصی نمی‌شود، و اگر بسته شده باشد همان ساعت باز و رانرِ پل راه‌اندازی می‌شود (فایلِ جانبیِ ۱۲۲ برای همین مانده بود).",
+  "sha256": "71f6dbe9ccd80b11b195b38947d3530522cb504c57d3d7ede5638c046c60e670",
+  "releasedAt": "2026-12-25T09:02:00Z",
+  "summary": "عمومی‌کردنِ ویدئو دیگر پخش در سایت‌های دیگر را نمی‌بندد و بازنویسیِ عنوان زبانِ صدا را انگلیسی نمی‌کند (یوتیوب هرچه در به‌روزرسانی نیاید را برمی‌گرداند).",
   "fixes": [
-    "src/27_YouTube.gs ytRenderCollect_: ytShareKeep_ پیش از پس‌گرفتنِ اشتراک",
-    "src/36_VoiceBridge.gs vbrCollectHourly: vbrShareHeal_ ساعتی، مستقل از خطای برداشت",
-    "src/36_VoiceBridge.gs vbrShareHeal_: ghKick_ رانرِ پل",
-    "tests/run_v227_test.js"
+    "src/27_YouTube.gs ytStatusBody_: بدنهٔ کاملِ status (embeddable و publicStatsViewable) در هر ده به‌روزرسانی",
+    "src/27_YouTube.gs ytRedoOne_: defaultAudioLanguage",
+    "src/38_Instagram.gs igShortPub_ و دو خصوصی‌کردن: همان بدنه",
+    "tests/run_v228_test.js، run_instagram_test.js ۴-ب.۲-ب"
   ],
   "sourceReportIds": [],
   "answers": {

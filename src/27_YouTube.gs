@@ -33,6 +33,15 @@ function ytSvc_() {
 
 function ytOn_() { return CFG.YT_ENABLED !== false && !!ytSvc_(); }
 
+/* ══ هرچه در `status` نفرستیم، یوتیوب می‌بندد (۲۲.۸) ══
+ * مستندِ `videos.update`: وقتی `status` فرستاده شود و `embeddable` و `publicStatsViewable` در آن نباشند، هر دو `false` می‌شوند.
+ * موتور فقط `privacyStatus` می‌فرستاد، پس هر ویدئویی که عمومی کرد پخشش در سایت‌های دیگر بسته شد: ۲۵ دسامبر، از ۵۳۴ ویدئوی
+ * عمومیِ کانال همهٔ ۳۱۱ تای موتور بسته بودند و همهٔ ۲۲۳ تای خودِ صاحبِ کانال باز. یک تعریف برای همهٔ درها؛ `run_v228_test.js` §۴
+ * هر به‌روزرسانیِ `status`ِ دست‌نوشته را رد می‌کند. */
+function ytStatusBody_(privacy) {
+  return { privacyStatus: privacy, selfDeclaredMadeForKids: false, embeddable: true, publicStatsViewable: true };
+}
+
 /** چرا خاموش است — یک جملهٔ خواندنی، چون «کار نمی‌کند» جواب نیست. */
 function ytOffWhy_() {
   if (CFG.YT_ENABLED === false) return 'در تنظیمات خاموش است (YT_ENABLED)';
@@ -11131,9 +11140,7 @@ function ytUploadOne_(item, hub, pub) {
     logLine_('یوتیوب ' + item.key + ': از همهٔ سدها گذشت ولی سهمیهٔ عمومی‌کردن نماند؛ Unlisted ماند و در صفِ عمومی‌کردن نشست — ' + url);
   } else if (gate.ok) {
     try {
-      yt.Videos.update({ id: vid, status: {
-        privacyStatus: CFG.YT_PRIVACY_FINAL || 'public',
-        selfDeclaredMadeForKids: false } }, 'status');
+      yt.Videos.update({ id: vid, status: ytStatusBody_(CFG.YT_PRIVACY_FINAL || 'public') }, 'status');
       privacy = CFG.YT_PRIVACY_FINAL || 'public';
       if (rme && /^(scenes|media)$/.test(String(rme.mode || ''))) ytScenesOkAdd_(rme.mode);
     } catch (eV) {
@@ -11637,12 +11644,11 @@ function ytRetireTick_(budgetMs, hubIn) {
       }
       for (var gi = 0; gi < gone.length; gi++) {
         if (!ytQuotaTake_(YT_COST.videosUpdate, false)) throw new Error('سهمیهٔ امروز');
-        yt.Videos.update({ id: gone[gi], status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+        yt.Videos.update({ id: gone[gi], status: ytStatusBody_('private') }, 'status');
       }
       if (keepVid) {
         if (!ytHandsOff_(keepVid, 'عمومی‌کردنِ ماندنی') && ytQuotaTake_(YT_COST.videosUpdate, false)) {
-          try { yt.Videos.update({ id: keepVid, status: { privacyStatus: CFG.YT_PRIVACY_FINAL || 'public',
-                                                          selfDeclaredMadeForKids: false } }, 'status'); } catch (eK) {}
+          try { yt.Videos.update({ id: keepVid, status: ytStatusBody_(CFG.YT_PRIVACY_FINAL || 'public') }, 'status'); } catch (eK) {}
         }
         if (String(rec.videoId || '') !== keepVid) {
           ytLog_(hubIn || getHub_(), { show: showK === ENRICH_SHOW_SPECIAL ? CFG.SPECIAL_SHOW_NAME : CFG.SHOW_NAME,
@@ -11960,13 +11966,13 @@ function ytReplaceTick_(budgetMs, hubIn) {
         }
         if (!oldOff) {
           if (!ytQuotaTake_(YT_COST.videosUpdate, false)) { cur.why = 'سهمیهٔ امروز برای خصوصی‌کردنِ قبلی نماند'; st[key] = cur; changed = true; continue; }
-          yt.Videos.update({ id: cur.oldVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+          yt.Videos.update({ id: cur.oldVid, status: ytStatusBody_('private') }, 'status');
         }
         cur.oldOwner = oldOff;
         /* ۲۰.۳: تازهٔ ردشدهٔ دورِ پیش (هرگز عمومی نشد) هم خصوصی — نه پاک. سهمیه نماند ⇒ فقط گفته می‌شود؛ Unlisted است و دیده نمی‌شود. */
         if (cur.staleVid) {
           if (ytQuotaTake_(YT_COST.videosUpdate, false)) {
-            try { yt.Videos.update({ id: cur.staleVid, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status'); cur.staleDone = true; }
+            try { yt.Videos.update({ id: cur.staleVid, status: ytStatusBody_('private') }, 'status'); cur.staleDone = true; }
             catch (eSv) { cur.staleWhy = String(eSv.message).slice(0, 100); }
           } else cur.staleWhy = 'سهمیه نماند';
         }
@@ -14388,7 +14394,8 @@ function ytRedoOne_(show, ep, opt) {
       yt.Videos.update({ id: rec.videoId, snippet: {
         title: plan.title, description: descOut, tags: plan.tags,
         categoryId: isSpecial ? (CFG.YT_CATEGORY_SPECIAL || '27') : (CFG.YT_CATEGORY_VARIETY || '22'),
-        defaultLanguage: CFG.YT_LANG || 'fa' } }, 'snippet');
+        defaultLanguage: CFG.YT_LANG || 'fa',
+        defaultAudioLanguage: CFG.YT_LANG || 'fa' } }, 'snippet');   // ۲۲.۸: نفرستادنش زبانِ صدا را «en-US» می‌کند
       out.changed.push('عنوان و کپشن');
       if (keptLive) out.changed.push('توضیحِ زنده دست نخورد');
       else ytDescMineSet_(rec.videoId, descOut);
@@ -14448,9 +14455,7 @@ function ytRedoOne_(show, ep, opt) {
   if (gateR.ok && textLanded && String(rec.privacy || '') !== (CFG.YT_PRIVACY_FINAL || 'public') &&
       ytQuotaTake_(YT_COST.videosUpdate, false, true)) {
     try {
-      yt.Videos.update({ id: rec.videoId,
-                         status: { privacyStatus: CFG.YT_PRIVACY_FINAL || 'public',
-                                   selfDeclaredMadeForKids: false } }, 'status');
+      yt.Videos.update({ id: rec.videoId, status: ytStatusBody_(CFG.YT_PRIVACY_FINAL || 'public') }, 'status');
       out.changed.push('عمومی شد');
       if (rmeR && /^(scenes|media)$/.test(String(rmeR.mode || ''))) ytScenesOkAdd_(rmeR.mode);
     } catch (eP) { out.why = (out.why ? out.why + ' · ' : '') + 'عمومی‌کردن نشد: ' + String(eP.message).slice(0, 120); }
@@ -14534,7 +14539,7 @@ function ytFlipDirect_(hub, show, ep, rec) {
   var yt = ytSvc_();
   if (!yt) return { ok: false, retry: false, why: 'سرویسِ یوتیوب در دسترس نیست' };
   try {
-    yt.Videos.update({ id: vid, status: { privacyStatus: want, selfDeclaredMadeForKids: false } }, 'status');
+    yt.Videos.update({ id: vid, status: ytStatusBody_(want) }, 'status');
   } catch (eV) { return { ok: false, retry: false, why: 'عمومی‌کردن نشد: ' + String(eV.message).slice(0, 120) }; }
   if (rme && /^(scenes|media)$/.test(String(rme.mode || ''))) { try { ytScenesOkAdd_(rme.mode); } catch (eS) {} }
   ytFlipDueDel_(key);

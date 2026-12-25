@@ -24,7 +24,7 @@ console.log('\n=== ۲) سیم‌کشی ===');
   ok('۲.۱ آپلود: محافظِ «خصوصی» برای جایگزینیِ دستوری کنار است', /prevRec\.videoId && !ytReplaceExplicit_\(item\) && ytHandsOff_\(prevRec\.videoId, 'آپلودِ دوباره'\)/.test(s));
   ok('۲.۲ آغازِ جایگزینی: فقط خودکار پشتِ محافظ است', /\(list\[key\]\.auto && ytHandsOff_\(rec\.videoId, 'جایگزینی'\)\)/.test(s));
   ok('۲.۳ قدیمی پاک نمی‌شود: پایان فقط خصوصی می‌کند', !/Videos\.remove\(|Videos\['delete'\]|\.Videos\.delete/.test(s) &&
-     /yt\.Videos\.update\(\{ id: cur\.oldVid, status: \{ privacyStatus: 'private'/.test(s));
+     /yt\.Videos\.update\(\{ id: cur\.oldVid, status: ytStatusBody_\('private'\) \}/.test(s) && ytStatusBody_('private').privacyStatus === 'private');   // ۲۲.۸: بدنه از یک تابع
 }
 
 console.log('\n=== ۳) حالتِ ۸۲: تلاش‌های سوخته از نو ===');

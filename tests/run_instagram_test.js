@@ -498,6 +498,7 @@ console.log('=== ۴-ب) شورتزِ یوتیوب: بی پلی‌لیست، دو
      /«معرفت‌شناسی»/.test(d) && !/[\uD800-\uDFFF]/.test(d), d && d.replace(/\n/g, ' ¶ '));
   ok('۴-ب.۲ اول unlisted، و پس از وارسیِ نشتی عمومی', ins[0].res.status.privacyStatus === 'unlisted' && upd.length === 1 &&
      upd[0].status.privacyStatus === 'public' && sp.shortPublic === true && sp.shortUrl === 'https://www.youtube.com/shorts/SH1');
+  ok('۴-ب.۲-ب (۲۲.۸) عمومی‌کردنِ شورتز پخش در سایت‌های دیگر را نمی‌بندد', upd[0].status.embeddable === true && upd[0].status.publicStatsViewable === true, JSON.stringify(upd[0].status));
   ok('۴-ب.۳ به هیچ پلی‌لیستی افزوده نمی‌شود', plAdds.length === 0 && !/PlaylistItems|ytPlPlace_/.test(String(igShortPub_)));
   /* نشتی ⇒ unlisted می‌مانَد */
   ins.length = 0; upd.length = 0;

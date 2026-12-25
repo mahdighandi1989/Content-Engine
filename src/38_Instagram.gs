@@ -1436,7 +1436,7 @@ function igShortPub_(it, plan) {
   if (leaks.length) { plan.shortWhy = 'نشتیِ خصوصی در متن — unlisted ماند'; return { ok: true }; }
   try {
     if (ytQuotaTake_(YT_COST.videosUpdate, false)) {
-      yt.Videos.update({ id: plan.shortId, status: { privacyStatus: 'public', selfDeclaredMadeForKids: false } }, 'status');
+      yt.Videos.update({ id: plan.shortId, status: ytStatusBody_('public') }, 'status');
       plan.shortPublic = true;
     } else plan.shortWhy = 'سهمیهٔ به‌روزرسانی — unlisted ماند';
   } catch (eV) { plan.shortWhy = 'عمومی نشد: ' + String(eV.message || eV).slice(0, 120); }
@@ -1849,7 +1849,7 @@ function igRedoEps_(st, eps, arch) {
       if (plan.shortId) {
         var yt = ytSvc_();
         if (yt && ytQuotaTake_(YT_COST.videosUpdate, false)) {
-          yt.Videos.update({ id: plan.shortId, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+          yt.Videos.update({ id: plan.shortId, status: ytStatusBody_('private') }, 'status');
           plan.shortHidden = plan.shortId;
         }
       }
@@ -1885,7 +1885,7 @@ function igRedo961_(st) {
       if (plan.shortId) {
         var yt = ytSvc_();
         if (yt && ytQuotaTake_(YT_COST.videosUpdate, false)) {
-          yt.Videos.update({ id: plan.shortId, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } }, 'status');
+          yt.Videos.update({ id: plan.shortId, status: ytStatusBody_('private') }, 'status');
           plan.shortHidden = plan.shortId;
         }
       }
