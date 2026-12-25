@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/* یک ریلز از روی فایل سفارش.
+ *
+ *   node tools/reel.js <پوشهٔ سفارش>      پوشه باید reel.json داشته باشد؛ خروجی در <پوشه>/out
+ *
+ * رندر را همان ماژول موتور می‌سازد (tools/reelkit.js در ریشهٔ ریپو): چیزی دانلود یا آپلود نمی‌کند و به صف رندر،
+ * کانال‌ها و ریلیز عمومی کاری ندارد. اگر reel.json فایل صدا نداشته باشد، ai.py آن را می‌سازد.
+ *
+ * reel.json: { lang:"fa"|"ar", hook, kicker, coverTitle, emph:[], images:["a.jpg"],
+ *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, tail?, logo?, label?, wide?, crf? }
+ *   img   شمارهٔ عکس در images، از صفر                 say  همان جمله با اعراب، فقط برای خواندن گفتارساز
+ *   tail  چند ثانیه کارت پایانی بی‌صدا پس از حرف (۳٫۲)   end  نام و نشانی فروشگاه روی همان کارت
+ *   label فقط برای نمونه‌کار: «نمونه» یا «نموذج»         wide نسخهٔ افقی ۱۹۲۰×۱۰۸۰ هم ساخته شود
+ */
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '../../../..');
+const RK = require(path.join(ROOT, 'tools/reelkit.js'));
+const SK = require(path.join(ROOT, 'tools/scenekit.js'));
+const CK = require(path.join(ROOT, 'tools/cardkit/index.js'));
+const PY = process.env.PYTHON || 'python3';
+
+const ff = a => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error'].concat(a), { stdio: ['ignore', 'ignore', 'inherit'] });
+const probe = f => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', f], { encoding: 'utf8' }));
+const py = a => execFileSync(PY, [path.join(__dirname, 'ai.py')].concat(a), { encoding: 'utf8', maxBuffer: 1 << 24 });
+const stamp = t => { const ms = Math.max(0, Math.round(t * 1000)), p = (n, l) => String(n).padStart(l, '0');
+  return p(Math.floor(ms / 3600000), 2) + ':' + p(Math.floor(ms / 60000) % 60, 2) + ':' + p(Math.floor(ms / 1000) % 60, 2) + ',' + p(ms % 1000, 3); };
+
+/** زیرنویس جدا: واژه‌ها با زمان خودشان؛ هر جمله به ردیف‌های هم‌اندازه (حداکثر ~۴۲ نویسه) بخش می‌شود تا واژه‌ای تنها نماند. */
+function srt(lines, wt, until) {
+  const rows = []; let w = 0;
+  for (const l of lines) {
+    const ws = l.text.split(/\s+/).filter(Boolean), n = Math.ceil(l.text.length / 42), goal = l.text.length / n; let cur = null, k = 1;
+    ws.forEach((x, i) => {
+      const [a, b] = wt[w++] || [l.t0, l.t1];
+      const done = ws.slice(0, i).join(' ').length;
+      if (cur && k < n && done + x.length / 2 >= goal * k) { rows.push(cur); cur = null; k++; }
+      if (!cur) cur = { s: x, a: a, b: b }; else { cur.s += ' ' + x; cur.b = b; }
+    });
+    if (cur) rows.push(cur);
+  }
+  return rows.map((r, i) => (i + 1) + '\n' + stamp(r.a) + ' --> ' + stamp(Math.min(until, i + 1 < rows.length ? Math.max(r.b, Math.min(r.a + 0.8, rows[i + 1].a)) : r.b + 0.2)) + '\n' + r.s + '\n').join('\n');
+}
+
+function main(dir) {
+  const t00 = Date.now(), R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8'));
+  const out = path.join(dir, 'out'); fs.mkdirSync(out, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
+  try {
+    /* صدا؛ سپس چند ثانیه سکوت برای کارت پایانی */
+    const raw = R.voice && R.voice.file ? path.resolve(dir, R.voice.file) : path.join(dir, 'voice.wav');
+    if (!fs.existsSync(raw)) py(['say', path.join(dir, 'reel.json'), raw]);
+    const spoken = Math.min(Number(probe(raw).format.duration), Number(R.voice && R.voice.trim) || 1e9), tail = R.tail === undefined ? 3.2 : Number(R.tail);
+    const wav = path.join(tmp, 'voice.wav');
+    ff(['-t', String(spoken), '-i', raw, '-af', 'afade=t=out:st=' + (spoken - 0.12).toFixed(2) + ':d=0.12,apad=pad_dur=' + tail, '-ac', '1', wav]);
+    const dur = Number(probe(wav).format.duration);
+    if (Math.abs(dur - spoken - tail) > 0.3) throw new Error('طول صدا درست نیست: ' + dur + ' به‌جای ' + (spoken + tail));
+    /* زمان واژه‌ها از خود صدا */
+    const words = [].concat.apply([], R.lines.map(l => l.text.split(/\s+/).filter(Boolean)));
+    fs.writeFileSync(path.join(tmp, 'req.json'), JSON.stringify({ words: words, t0: 0.1, t1: spoken - 0.1 }));
+    const al = JSON.parse(py(['align', wav, path.join(tmp, 'req.json'), R.lang]).trim().split('\n').pop());
+    let w = 0;
+    const lines = R.lines.map(l => { const n = l.text.split(/\s+/).filter(Boolean).length, a = al.times[w][0], b = al.times[w + n - 1][1]; w += n;
+      return Object.assign({}, l, { t0: a, t1: b }); });
+    const said = lines.slice();
+    if (tail > 0) lines.push({ text: (R.end && R.end.l1) || '…', img: lines[lines.length - 1].img, cta: true, t0: spoken, t1: dur });
+    const imgs = R.images.map(f => { const p = path.resolve(dir, f), s = probe(p).streams[0]; return { file: p, w: s.width, h: s.height }; });
+    /* رندر با ماژول موتور. خط کارت پایانی باید متن داشته باشد؛ reelkit خط بی‌متن را دور می‌ریزد و کارت روی جملهٔ آخر می‌افتد */
+    const reel = { lines: lines, hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: R.emph || [], end: R.end || {}, short: false };
+    const logo = R.logo ? 'data:image/png;base64,' + fs.readFileSync(path.resolve(dir, R.logo)).toString('base64') : '';
+    const exe = CK.chromeExe();
+    const res = RK.build(reel, { wav: wav, dur: dur, imgs: imgs, mark: { logo: logo }, dir: tmp, ff: ff, wordTimes: al.times,
+      shoot: (html, png, W, H) => SK.shoot(exe, html, png, W, H, ff) }, path.join(tmp, 'full.mp4'));
+    const src = res.file, len = Number(probe(src).format.duration);
+    /* برچسب نمونه‌کار (فقط وقتی label هست) و خروجی نهایی */
+    const mp4 = path.join(out, 'reel.mp4');
+    if (R.label) {
+      const css = '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:transparent}body{direction:rtl;font-family:Vazirmatn,"Noto Sans Arabic",sans-serif}</style>';
+      const lab = SK.shoot(exe, css + '<div style="position:absolute;top:44px;right:40px;background:rgba(8,14,24,.72);color:#fff;font-weight:700;font-size:34px;padding:8px 26px;border-radius:12px">' + R.label + '</div>', path.join(tmp, 'label.png'), 1080, 1920, ff);
+      ff(['-i', src, '-i', lab, '-filter_complex', '[0:v][1:v]overlay=0:0,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', String(R.crf || 27), '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', mp4]);
+      ff(['-i', res.cover, '-i', lab, '-filter_complex', '[0:v][1:v]overlay=0:0', '-q:v', '3', path.join(out, 'cover.jpg')]);
+    } else { fs.copyFileSync(src, mp4); fs.copyFileSync(res.cover, path.join(out, 'cover.jpg')); }
+    let sub = srt(said, al.times, spoken);
+    if (R.label && tail > 0.5) sub += '\n' + (sub.split('\n\n').length + 1) + '\n' + stamp(spoken + 0.2) + ' --> ' + stamp(dur) + '\n' + R.label + '\n';   // نمونه‌کار: زیرنویس هم برچسب دارد
+    fs.writeFileSync(path.join(out, 'reel.srt'), sub);
+    if (R.wide) ff(['-i', mp4, '-filter_complex', '[0:v]split[a][b];[a]scale=480:-2,crop=480:270,gblur=sigma=12,eq=brightness=-0.12,scale=1920:1080,setsar=1[bg];[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0,format=yuv420p',
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', String(R.crf || 27), '-c:a', 'copy', '-movflags', '+faststart', path.join(out, 'reel-16x9.mp4')]);
+    /* نماها با ثانیهٔ واقعی، برای نقشهٔ نماها */
+    const segs = RK.segmentsOf(RK.retime(lines, al.times, dur), dur).filter(s => s.t0 < len - 0.05);
+    const shots = segs.map((s, k) => {
+      const at = Math.min(len - 0.3, (s.t0 + Math.min(s.t1, len)) / 2), f = 'shot' + (k + 1) + '.jpg';
+      ff(['-ss', at.toFixed(2), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', path.join(out, f)]);
+      return { n: k + 1, t0: +s.t0.toFixed(1), t1: +Math.min(s.t1, len).toFixed(1), image: s.img >= 0 ? path.basename(R.images[s.img]) : '', move: k % 3 === 0 ? 'in' : 'out',
+               trans: k + 1 < segs.length ? RK.TRANS[k % RK.TRANS.length] : '', frame: f, text: said.filter(l => l.t0 >= s.t0 - 0.6 && l.t0 < s.t1 - 0.6).map(l => l.text) };
+    });
+    const p = probe(mp4), v = p.streams.find(s => s.codec_type === 'video');
+    const rep = { seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
+    fs.writeFileSync(path.join(out, 'shots.json'), JSON.stringify(rep, null, 1));
+    console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+if (!process.argv[2]) { console.error('node tools/reel.js <پوشهٔ سفارش>'); process.exit(2); }
+main(path.resolve(process.argv[2]));

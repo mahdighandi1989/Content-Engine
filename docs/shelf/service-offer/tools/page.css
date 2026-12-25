@@ -1,0 +1,34 @@
+@page { size: A4; margin: 13mm 14mm; }
+* { box-sizing: border-box; }
+body { direction: rtl; font-family: Vazirmatn, "Noto Sans Arabic", sans-serif; font-size: 10.8pt; line-height: 1.85; color: #1c2430; margin: 0; }
+h1 { font-size: 21pt; line-height: 1.5; margin: 0 0 4pt; }
+h2 { font-size: 15pt; line-height: 1.6; margin: 20pt 0 6pt; color: #134e5e; break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 13pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-inline-start: 18pt; }
+:lang(fa) ol { list-style-type: persian; }
+.hero { float: left; width: 43mm; height: 60mm; object-fit: cover; object-position: top; border: 1px solid #cfd8de; border-radius: 8pt; margin: 8pt 12pt 8pt 0; }
+.th { float: left; width: 27mm; height: 48mm; object-fit: cover; border-radius: 5pt; margin-inline-end: 0; margin-right: 10pt; }
+li { margin-bottom: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 10.5pt; break-inside: avoid; }
+th, td { border: 1px solid #cfd8de; padding: 2.5pt 7pt; text-align: start; vertical-align: top; line-height: 1.75; }
+th { background: #eef4f6; font-weight: 700; }
+.label { display: inline-block; background: #134e5e; color: #fff; border-radius: 6pt; padding: 1pt 11pt; font-size: 10.5pt; font-weight: 700; }
+.note { background: #f6f3ea; border-inline-start: 3pt solid #c79a3a; padding: 6pt 10pt; font-size: 10.5pt; margin: 8pt 0 12pt; }
+.product, .break { break-before: page; }
+.google { border: 1px solid #dadce0; border-radius: 8pt; padding: 8pt 12pt; margin: 8pt 0 10pt; break-inside: avoid; display: flow-root; }
+.google .u { font-size: 9pt; color: #4d5156; direction: ltr; text-align: end; }
+.google .t { font-size: 13pt; color: #1a0dab; line-height: 1.6; }
+.google .m { font-size: 10pt; color: #4d5156; line-height: 1.75; }
+.meta { font-size: 10pt; color: #46525e; }
+.keep { break-inside: avoid; }
+.post { display: flow-root; border: 1px solid #cfd8de; border-radius: 8pt; padding: 8pt 12pt; margin: 0 0 9pt; break-inside: avoid; }
+.post .k { font-size: 9.5pt; color: #46525e; }
+.post p { margin: 0 0 3pt; }
+.tags { color: #1f6f8b; font-size: 10pt; }
+.shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7pt; margin: 8pt 0; }
+.shots img { width: 100%; border-radius: 6pt; display: block; }
+.shots .c { font-size: 9pt; text-align: center; color: #46525e; }
+.long { break-inside: auto; }
+.long tr { break-inside: avoid; }
+.n { white-space: nowrap; }
