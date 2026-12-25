@@ -1,0 +1,180 @@
+{
+  "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files.",
+  "features": [
+    {
+      "id": "S01",
+      "what": "Evidence is linked and dated",
+      "check": "evidence.md: every market price and platform rule carries a link and the date seen; owner-research figures not seen by me are listed separately",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S02",
+      "what": "Price steps are anchored",
+      "check": "each price step in the listings names the live job or listing it leans on, and the evidence against it is written too",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S03",
+      "what": "Two Karlancer listings, all form fields",
+      "check": "check.py: both files have a copy box for title, category, base budget, description, deliverables, client input, add-ons, FAQ",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S04",
+      "what": "Three tiers match offer.json",
+      "check": "check.py: names, item counts, toman prices, days and revision counts in both Karlancer listings equal offer.json",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S05",
+      "what": "FAQ of eight or more",
+      "check": "check.py: at least 8 question and answer pairs in each Karlancer listing",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S06",
+      "what": "Clean Persian copy boxes",
+      "check": "check.py: Persian only, no contact details, no channel name, no banned claims; AI help is disclosed; read once in full",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S07",
+      "what": "Karlancer banner and portfolio",
+      "check": "check.py: 320x200 banner and 3 to 5 labelled portfolio files per listing; each image opened and looked at",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08",
+      "what": "Khamsat policy risk on top",
+      "check": "both Khamsat files open with the AI-portfolio rule, its link and a ready Arabic support question; status says not ready to submit before the answer",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S09",
+      "what": "Khamsat pricing fits seller limits",
+      "check": "check.py: base $5, at most 5 upgrades, each at most $100, total at most $255, monthly $150 equals the $50 and $100 upgrades",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S10",
+      "what": "Clean Arabic copy boxes",
+      "check": "check.py: copy box per field, Arabic only, no Persian letters, no contact details",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S11",
+      "what": "Khamsat images and videos",
+      "check": "check.py: text-free cover at least 1700x970, at least 4 gallery images of 800x460 or more per service, 3 landscape videos for reels; each opened and looked at",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S12",
+      "what": "Sample 1: product descriptions",
+      "check": "three real digital products of the engine as full product pages in Persian and Arabic; every number traced in a source table",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S13",
+      "what": "Sample 2: shop content",
+      "check": "engine-written posts word for word, then the same material as shop content for a shop marked as fictional; Persian and Arabic",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S14",
+      "what": "Sample 3: AI reel script and shot plan",
+      "check": "script and shot plan with real seconds plus the video rendered with the engine's own renderer, no channel brand; Persian and Arabic; frames looked at",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S15",
+      "what": "Samples are labelled and sourced",
+      "check": "every sample file shows the word sample in its language; each sample folder says what is engine output and what was changed",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S16",
+      "what": "Client files open",
+      "check": "check.py: WooCommerce CSV, XLSX, PDF, MP4 and SRT of the samples open and have the expected shape",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S17",
+      "what": "One-page workflow",
+      "check": "check.py: workflow PDF has exactly one page; intake, production, delivery and revision limits are there; owner's manual steps are counted",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S18",
+      "what": "Honest and private production",
+      "check": "workflow says what the engine does today and what it does not; orders folder is git-ignored; client work never enters the public repo, render queue or the owner's channels",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S19",
+      "what": "Rehearsed end to end",
+      "check": "one content order and one reel order built from intake to delivery zip with the documented commands; real timings written down",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S20",
+      "what": "Every promise has a step",
+      "check": "table that maps each promise in the listings to a workflow step; read against all four listings",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S21",
+      "what": "Booklet verdict",
+      "check": "shelf/BUYERS.md re-read as a strict judge; verdict recorded; no booklet written without buyer evidence",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S22",
+      "what": "No private data",
+      "check": "check.py: no name, email, phone, Drive link or id, or personal facts of the owner in the pack",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S23",
+      "what": "Links work",
+      "check": "check.py: every relative link in the pack points to an existing file",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S24",
+      "what": "Shelf index is right",
+      "check": "shelf/README.md and shelf/FEATURES.md: wave two stopped and unfinished, printables cancelled, old Karlancer listing superseded, link to this pack",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "S25",
+      "what": "Separate self-check",
+      "check": "SELFCHECK.md written after production with real check output, including what failed first and was fixed",
+      "passes": false,
+      "evidence": ""
+    }
+  ]
+}
