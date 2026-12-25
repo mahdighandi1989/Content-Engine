@@ -1,12 +1,2245 @@
 {
-  "question": "Which of the owner's existing built assets can become a product that people already demonstrably pay for?",
-  "bar_fixed_on": "2026-12-25",
-  "bar": {
-    "paid": "at least 5 independent sellers or buyers with visible paid transactions for the same outcome, on at least 2 marketplaces",
-    "live": "at least 3 sources dated within 90 days, or open on the day read",
-    "price_usd": {"per_order_min": 20, "per_month_min": 10},
-    "have": "the asset as it exists today produces the outcome, in the right language and format, with the right to sell it",
-    "solo": "one person can deliver it online, without a team, a regulator's licence or an audience first"
+ "question": "Which of the owner's existing built assets can become a product that people already demonstrably pay for?",
+ "bar_fixed_on": "2026-12-25",
+ "bar": {
+  "paid": "at least 5 independent sellers or buyers with visible paid transactions for the same outcome, on at least 2 marketplaces",
+  "live": "at least 3 sources dated within 90 days, or open on the day read",
+  "price_usd": {
+   "per_order_min": 20,
+   "per_month_min": 10
   },
-  "rows": []
+  "have": "the asset as it exists today produces the outcome, in the right language and format, with the right to sell it",
+  "solo": "one person can deliver it online, without a team, a regulator's licence or an audience first"
+ },
+ "read_on": "2026-12-25",
+ "how": {
+  "page title": "the number stands in the page's own title",
+  "search text": "the search tool's text about the page; the page itself could not be opened from here",
+  "other branch": "taken from shelf/BUYERS.md on the branch production-sprint-20261225 of this repository",
+  "own data": "our own channel, docs/market_research.md"
+ },
+ "kinds": {
+  "paid": "counted: orders, jobs, projects, ratings or reviews of one seller",
+  "paid example": "the seller is counted, the number of orders is not known",
+  "platform total": "number of a whole site, not counted",
+  "open job": "a posted budget, not a payment, not counted",
+  "every other kind": "context, not counted"
+ },
+ "verdicts": [
+  {
+   "asset": 1,
+   "verdict": "PEOPLE PAY, BUT NOT FOR THIS",
+   "points": {
+    "paid": true,
+    "live": true,
+    "price": true,
+    "have": false,
+    "solo": true
+   },
+   "counted": {
+    "sellers": 9,
+    "marketplaces": [
+     "Fiverr",
+     "Upwork"
+    ],
+    "transactions": 2543,
+    "live_sources": 3
+   },
+   "usual_price_usd": [
+    50,
+    200
+   ],
+   "reasons": {
+    "price": "price tags beside reviews of finished English videos; the same work in Persian mostly pays US$1.50 to 6",
+    "have": "the engine makes Persian videos inside our own accounts; the paid work is English videos or automations in the client's accounts",
+    "solo": "files are delivered online"
+   }
+  },
+  {
+   "asset": 2,
+   "verdict": "NO REAL PAYING DEMAND FOUND",
+   "points": {
+    "paid": false,
+    "live": false,
+    "price": false,
+    "have": null,
+    "solo": true
+   },
+   "counted": {
+    "sellers": 1,
+    "marketplaces": [
+     "Etsy"
+    ],
+    "transactions": 0,
+    "live_sources": 1
+   },
+   "usual_price_usd": [
+    2,
+    8
+   ],
+   "reasons": {
+    "price": "English packs on Etsy; Persian design templates cost far less",
+    "have": "not judged: there is no paid outcome to compare with",
+    "solo": "a download"
+   }
+  },
+  {
+   "asset": 3,
+   "verdict": "PEOPLE PAY, BUT NOT FOR THIS",
+   "points": {
+    "paid": true,
+    "live": true,
+    "price": true,
+    "have": false,
+    "solo": true
+   },
+   "counted": {
+    "sellers": 9,
+    "marketplaces": [
+     "Fiverr",
+     "Upwork"
+    ],
+    "transactions": 1226,
+    "live_sources": 6
+   },
+   "usual_price_usd": [
+    50,
+    600
+   ],
+   "reasons": {
+    "price": "price tags beside reviews of question sets, courses and study guides made to order",
+    "have": "the output seen in this repository is Persian, there is no English sample, and text from commercial books cannot be resold",
+    "solo": "files are delivered online"
+   }
+  },
+  {
+   "asset": 4,
+   "verdict": "PROVEN",
+   "points": {
+    "paid": true,
+    "live": true,
+    "price": true,
+    "have": true,
+    "solo": true
+   },
+   "counted": {
+    "sellers": 10,
+    "marketplaces": [
+     "Fiverr",
+     "MQL5 Freelance",
+     "Upwork"
+    ],
+    "transactions": 6079,
+    "live_sources": 4
+   },
+   "usual_price_usd": [
+    30,
+    600
+   ],
+   "reasons": {
+    "price": "from the site minimum up to the usual price tags on Fiverr; the average finished MQL5 project is about US$70",
+    "have": "narrow pass: every order is new code, but nothing has to be built before the first order",
+    "solo": "source file, settings and test report are delivered online; writing a client's own rules is programming, not advice"
+   }
+  },
+  {
+   "asset": 5,
+   "verdict": "PEOPLE PAY, BUT NOT FOR THIS",
+   "points": {
+    "paid": true,
+    "live": true,
+    "price": true,
+    "have": false,
+    "solo": true
+   },
+   "counted": {
+    "sellers": 7,
+    "marketplaces": [
+     "Unity Asset Store",
+     "Unreal Marketplace"
+    ],
+    "transactions": 425,
+    "live_sources": 5
+   },
+   "usual_price_usd": [
+    20,
+    300
+   ],
+   "reasons": {
+    "price": "list prices of city packages in the two big stores",
+    "have": "buyers pay for a package that opens in Unity or Unreal; ours is described as an engine of its own",
+    "solo": "a package is sold as a download"
+   }
+  }
+ ],
+ "strongest": {
+  "asset": 4,
+  "shape": "service: the customer's own rules written and tested as a MetaTrader 5 robot",
+  "counted": {
+   "sellers": 10,
+   "marketplaces": [
+    "Fiverr",
+    "MQL5 Freelance",
+    "Upwork"
+   ],
+   "transactions": 6079,
+   "live_sources": 4
+  }
+ },
+ "runner_up": {
+  "what": "Google Apps Script automation to order; a skill used in asset 1, not one of the five assets",
+  "counted": {
+   "sellers": 9,
+   "marketplaces": [
+    "Fiverr",
+    "Upwork"
+   ],
+   "transactions": 4187,
+   "fiverr_orders": 2654,
+   "upwork_jobs": 1533
+  }
+ },
+ "posted_budgets_usd": {
+  "n": 22,
+  "median": 47.5,
+  "lo": 30,
+  "hi": 400,
+  "at30": 10,
+  "ge100": 10,
+  "top": 800,
+  "first": 243383,
+  "last": 252977
+ },
+ "rows": [
+  {
+   "id": "A4-01",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Official figure for the whole service since 2010",
+   "url": "https://www.mql5.com/en/articles/1019",
+   "quote": "as of June 2024, the service has over 100,000 projects completed to date, totaling $7 million in value",
+   "how": "search text",
+   "paid_count": 100000,
+   "total_usd": 7000000,
+   "dated": "2024-06",
+   "by": "MetaQuotes, the company that runs the site"
+  },
+  {
+   "id": "A4-02",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Press release of 14 February 2022; higher than the later figure, so the lower one is used",
+   "url": "https://www.metaquotes.net/en/company/news/5314",
+   "quote": "Hundreds of MQL5.com freelancers have already completed more than 120,000 orders in seven languages.",
+   "how": "search text",
+   "paid_count": 120000,
+   "dated": "2022-02-14",
+   "by": "MetaQuotes"
+  },
+  {
+   "id": "A4-03",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Counter on the page of all orders",
+   "url": "https://www.mql5.com/en/job/all?tab=do",
+   "quote": "New 230, In progress 197, Closed 91K, Outdated 38K on the in-progress tab",
+   "how": "search text",
+   "paid_count": 91000,
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A4-04",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Counter for trading robots (Expert Advisors) alone",
+   "url": "https://www.mql5.com/en/job/expert/page101?tab=close",
+   "quote": "shows Closed 71K orders in its header",
+   "how": "search text",
+   "paid_count": 71000,
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A4-05",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Shows what the \"Closed\" counter means: the page of script orders uses \"Closed\" and \"completed jobs\" side by side",
+   "url": "https://www.mql5.com/en/job/script?tab=close",
+   "quote": "The page shows New 2, In progress 4, Closed 2.1K, and Outdated 1.8K. It reports 3168 completed jobs in all languages.",
+   "how": "search text",
+   "paid_count": 3168
+  },
+  {
+   "id": "A4-06",
+   "asset": 4,
+   "kind": "paid",
+   "market": "MQL5 Freelance",
+   "what": "Developer who answered order 165454",
+   "url": "https://www.mql5.com/en/job/165454",
+   "quote": "One developer with 2,942 projects is listed with a 65% figure",
+   "how": "search text",
+   "seller": "MQL5 developer in order 165454",
+   "paid_count": 2942,
+   "unit": "projects"
+  },
+  {
+   "id": "A4-07",
+   "asset": 4,
+   "kind": "paid",
+   "market": "MQL5 Freelance",
+   "what": "Developer who answered order 229285; about one dispute in ten projects",
+   "url": "https://www.mql5.com/en/job/229285",
+   "quote": "One developer with 553 projects has 57 arbitration cases",
+   "how": "search text",
+   "seller": "MQL5 developer in order 229285",
+   "paid_count": 553,
+   "unit": "projects"
+  },
+  {
+   "id": "A4-08",
+   "asset": 4,
+   "kind": "paid",
+   "market": "MQL5 Freelance",
+   "what": "Developer who answered order 252189, a backtest job for US$200 to 400",
+   "url": "https://www.mql5.com/en/job/252189",
+   "quote": "Developer 1 has a rating of 184 and 198 projects",
+   "how": "search text",
+   "seller": "MQL5 developer in order 252189",
+   "paid_count": 198,
+   "unit": "projects",
+   "price_usd": [
+    200,
+    400
+   ],
+   "price_is": "posted budget of this order"
+  },
+  {
+   "id": "A4-09",
+   "asset": 4,
+   "kind": "paid example",
+   "market": "MQL5 Freelance",
+   "what": "Finished robot orders with a budget, a run time and feedback from both sides",
+   "url": "https://www.mql5.com/en/job/161397",
+   "quote": "Reported times run from 3 hours to 39 days, with several in the 1 to 2 day range.",
+   "how": "search text",
+   "price_usd": [
+    30,
+    300
+   ],
+   "price_is": "posted budgets",
+   "note": "older orders; other pages in the same search: 167683, 162757, 175864, 158141, 108748, 148951, 115313, 86664"
+  },
+  {
+   "id": "A4-10",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Robot from the buyer's own strategy; starts at US$500",
+   "url": "https://www.fiverr.com/mubinbhaiya/create-your-forex-expert-advisor-for-mt4-or-mt5-based-on-your-strategy",
+   "quote": "The main gig shows a 5.0 rating from 128 reviews, with 212 orders completed.",
+   "how": "search text",
+   "seller": "mubinbhaiya",
+   "paid_count": 212,
+   "unit": "orders",
+   "price_usd": 500,
+   "price_is": "starting price, stands in the page title",
+   "order_prices": [
+    "50-100",
+    "200-400",
+    "400-600",
+    "1000-1500"
+   ]
+  },
+  {
+   "id": "A4-11",
+   "asset": 4,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "A dated order of the same seller",
+   "url": "https://www.fiverr.com/mubinbhaiya/create-your-forex-expert-advisor-for-mt4-or-mt5-based-on-your-strategy",
+   "quote": "An Italian reviewer rated a $400-$600 job from 3 weeks ago",
+   "how": "search text",
+   "seller": "mubinbhaiya",
+   "price_usd": [
+    400,
+    600
+   ],
+   "price_is": "price tag beside a buyer review"
+  },
+  {
+   "id": "A4-12",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Robot or indicator, new or changed; starts at US$120",
+   "url": "https://www.fiverr.com/amilasbandara/create-or-modify-mt4-indicator-or-expert-advisor",
+   "quote": "The MT4/MT5 EA gig shows a 5.0 rating across 562 reviews for this Gig. Reviewers' order prices include $200-$400 Price 7 days Duration and $400-$600 Price 4 days Duration.",
+   "how": "search text",
+   "seller": "amilasbandara",
+   "paid_count": 562,
+   "unit": "reviews",
+   "price_usd": 120,
+   "price_is": "starting price, stands in the page title",
+   "order_prices": [
+    "200-400",
+    "400-600"
+   ]
+  },
+  {
+   "id": "A4-13",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Robot programming with backtest and settings; starts at US$70",
+   "url": "https://www.fiverr.com/fariamuzffar/program-metatrader-expert-advisor-mt4-mt5-ea-in-mql4-mql5",
+   "quote": "The listing shows 146 orders completed and a 4.9 rating and over 90 reviews. Reviews include price tags such as $50-$100 and $100-$200",
+   "how": "search text",
+   "seller": "fariamuzffar",
+   "paid_count": 146,
+   "unit": "orders",
+   "price_usd": 70,
+   "price_is": "starting price, stands in the page title",
+   "order_prices": [
+    "50-100",
+    "100-200"
+   ]
+  },
+  {
+   "id": "A4-14",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "MQL programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$30/hr, 4.9 rating from 398 reviews, 545 jobs, and $100K+ total earnings.",
+   "how": "search text",
+   "seller": "Abdelmaseh A.",
+   "paid_count": 545,
+   "unit": "jobs",
+   "price_usd": 30,
+   "price_is": "per hour",
+   "earned_usd_min": 100000,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-15",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "MQL programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$56/hr, 4.9 rating from 365 reviews, 521 jobs, and $200K+ total earnings.",
+   "how": "search text",
+   "seller": "Niyi B.",
+   "paid_count": 521,
+   "unit": "jobs",
+   "price_usd": 56,
+   "price_is": "per hour",
+   "earned_usd_min": 200000,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-16",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "MQL programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$45/hr, 5.0 rating from 235 reviews, 311 jobs, and $100K+ total earnings.",
+   "how": "search text",
+   "seller": "Andrii M.",
+   "paid_count": 311,
+   "unit": "jobs",
+   "price_usd": 45,
+   "price_is": "per hour",
+   "earned_usd_min": 100000,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-17",
+   "asset": 4,
+   "kind": "context",
+   "market": "Upwork",
+   "what": "Broader profile (fund technology, AI agents), so not counted",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$45/hr, 4.7 rating from 37 reviews, 113 jobs, and $200K+ total earnings.",
+   "how": "search text",
+   "seller": "Andrei G.",
+   "paid_count": 113,
+   "unit": "jobs",
+   "price_usd": 45,
+   "price_is": "per hour",
+   "earned_usd_min": 200000,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-18",
+   "asset": 4,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "MQL programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$30/hr, 5.0 rating from 51 reviews, 89 jobs, and $50K+ total earnings.",
+   "how": "search text",
+   "seller": "Moamen G.",
+   "paid_count": 89,
+   "unit": "jobs",
+   "price_usd": 30,
+   "price_is": "per hour",
+   "earned_usd_min": 50000,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-19",
+   "asset": 4,
+   "kind": "guide price",
+   "market": "Upwork",
+   "what": "Upwork's own price guide",
+   "url": "https://www.upwork.com/hire/mql-5-freelancers/",
+   "quote": "$500-$2,000 per project for an Expert Advisor and $2,000-$10,000+ per project for a multi-strategy trading system",
+   "how": "search text",
+   "price_usd": [
+    500,
+    2000
+   ],
+   "price_is": "per project, guide",
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-20",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "Freelancer.com",
+   "what": "All reviews of the people listed there, not only for MQL5 work",
+   "url": "https://www.freelancer.com/hire/mql5",
+   "quote": "clients rate its MQL5 Developers 4.91 out of 5 from 6,562 reviews",
+   "how": "search text",
+   "paid_count": 6562,
+   "dated": "2026-12"
+  },
+  {
+   "id": "A4-21",
+   "asset": 4,
+   "kind": "open job",
+   "market": "MQL5 Freelance",
+   "what": "Posted budgets of the 22 most recent orders I could read (order number 243000 and up, about October 2025 to December 2026). One page left out: 252285 is a seller's own offer. Not a random sample.",
+   "url": "https://www.mql5.com/en/job/252977",
+   "quote": "MT5 Expert Advisor Development: EUR/USD Multi-Timeframe FVG + EMA Confluence Engine with Institutional Risk & Scaling Controls (v3.1)",
+   "how": "page title",
+   "budgets": [
+    {
+     "order": 252977,
+     "min": 320,
+     "max": 390
+    },
+    {
+     "order": 252640,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 252411,
+     "min": 150,
+     "max": null
+    },
+    {
+     "order": 252189,
+     "min": 200,
+     "max": 400
+    },
+    {
+     "order": 252096,
+     "min": 100,
+     "max": null
+    },
+    {
+     "order": 251769,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 251755,
+     "min": 30,
+     "max": 150
+    },
+    {
+     "order": 250683,
+     "min": 100,
+     "max": null
+    },
+    {
+     "order": 250651,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 249816,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 249631,
+     "min": 45,
+     "max": 50
+    },
+    {
+     "order": 249626,
+     "min": 50,
+     "max": null
+    },
+    {
+     "order": 249530,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 248518,
+     "min": 100,
+     "max": 300
+    },
+    {
+     "order": 248379,
+     "min": 150,
+     "max": 250
+    },
+    {
+     "order": 247582,
+     "min": 30,
+     "max": 100
+    },
+    {
+     "order": 247319,
+     "min": 30,
+     "max": 100
+    },
+    {
+     "order": 247229,
+     "min": 400,
+     "max": 500
+    },
+    {
+     "order": 246494,
+     "min": 30,
+     "max": 800
+    },
+    {
+     "order": 245901,
+     "min": 100,
+     "max": 150
+    },
+    {
+     "order": 243676,
+     "min": 30,
+     "max": null
+    },
+    {
+     "order": 243383,
+     "min": 100,
+     "max": 500
+    }
+   ]
+  },
+  {
+   "id": "A4-22",
+   "asset": 4,
+   "kind": "open job",
+   "market": "MQL5 Freelance",
+   "what": "The order of 252977: US$320 to 390, source code and compiled file wanted",
+   "url": "https://www.mql5.com/en/job/252977",
+   "quote": "The brief asks for a start on 24 November with completion by 1 December.",
+   "how": "search text",
+   "price_usd": [
+    320,
+    390
+   ],
+   "price_is": "posted budget",
+   "dated": "2026-11-24"
+  },
+  {
+   "id": "A4-23",
+   "asset": 4,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "Open jobs on the MQL5 page; examples at US$50 and US$300",
+   "url": "https://www.upwork.com/freelance-jobs/mql-5/",
+   "quote": "Browse 63 open jobs in the snapshot. Examples include a $50 fixed-price Gold trading bot role posted 19 days ago, a $300 fixed-price MQL5 reversal indicator job posted 16 days ago",
+   "how": "search text",
+   "price_usd": [
+    50,
+    300
+   ],
+   "price_is": "posted budgets",
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A4-24",
+   "asset": 4,
+   "kind": "what buyers ask",
+   "market": "MQL5 blog",
+   "what": "One developer sorted 3,225 requests from 2,102 traders since 2012; self-reported",
+   "url": "https://www.mql5.com/en/blogs/post/778571",
+   "quote": "automating their own strategy (657 traders), an existing indicator's signals (283), changing a program (265) and alerts (214)",
+   "how": "search text"
+  },
+  {
+   "id": "A4-25",
+   "asset": 4,
+   "kind": "rule",
+   "market": "MQL5 Freelance",
+   "what": "Commission and hold",
+   "url": "https://www.mql5.com/en/job/rules",
+   "quote": "The payment for a completed work transferred to the account of the Developer shall be frozen for 2 weeks for approval.",
+   "how": "search text",
+   "note": "the same rules take a 10% commission, also when a dispute is lost"
+  },
+  {
+   "id": "A4-26",
+   "asset": 4,
+   "kind": "rule",
+   "market": "MQL5 Freelance",
+   "what": "Lowest price allowed",
+   "url": "https://www.mql5.com/en/forum/204680",
+   "quote": "From July 15th 2017, the minimum price for a product offered through the Market, a Signal subscription or a Freelance job will be raised to 30 USD.",
+   "how": "search text",
+   "price_usd": 30,
+   "price_is": "platform minimum",
+   "dated": "2017-07-15"
+  },
+  {
+   "id": "A4-27",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "What the best developers earned in all their years there",
+   "url": "https://www.mql5.com/en/articles/1019",
+   "quote": "the most successful Freelance developers have earned between $60,000 and $220,000",
+   "how": "search text",
+   "price_usd": [
+    60000,
+    220000
+   ],
+   "price_is": "earned in total, not per year",
+   "dated": "2024-06",
+   "by": "MetaQuotes"
+  },
+  {
+   "id": "A4-28",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Freelance",
+   "what": "Number of competing developers",
+   "url": "https://www.metaquotes.net/en/services/freelance",
+   "quote": "over 650 developers offering their services through MQL5 Freelance",
+   "how": "search text",
+   "by": "MetaQuotes",
+   "note": "date of the page unknown"
+  },
+  {
+   "id": "A4-29",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 forum",
+   "what": "Poll of seven developers, 28 April 2026: 4 say AI has cut their orders, 3 see no difference",
+   "url": "https://www.mql5.com/en/forum/509062/page1",
+   "quote": "One reply said they had applied to 128 jobs and landed only 2",
+   "how": "search text",
+   "dated": "2026-04-28"
+  },
+  {
+   "id": "A4-30",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Freelance",
+   "what": "Applicants per new order",
+   "url": "https://www.mql5.com/en/job",
+   "quote": "with some new orders at roughly 7 to 90 applications",
+   "how": "search text",
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A4-31",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 forum",
+   "what": "Developers complain about instant mass applications",
+   "url": "https://www.mql5.com/en/forum/513181/page2",
+   "quote": "20+ applications within a few minutes",
+   "how": "search text"
+  },
+  {
+   "id": "A4-32",
+   "asset": 4,
+   "kind": "against",
+   "market": "Upwork",
+   "what": "A US$150 robot job: 15 to 20 people applied and the client has spent US$75 in all",
+   "url": "https://www.upwork.com/freelance-jobs/apply/MT5-Expert-Advisor-MQL5-for-XAUUSD-Pending-Orders-with-Risk-Management_~022122648171621116101/",
+   "quote": "This one shows 15 to 20 proposals, a client with $75 total spent, and one hire.",
+   "how": "search text",
+   "price_usd": 150,
+   "price_is": "posted budget"
+  },
+  {
+   "id": "A4-33",
+   "asset": 4,
+   "kind": "other shape",
+   "market": "MQL5 Market",
+   "what": "Ready-made robots and indicators sold in the shop of the same site, 14 February 2022",
+   "url": "https://www.metaquotes.net/en/company/news/5314",
+   "quote": "The total number of sales has reached 430,000, with more than 100,000 of them being registered in 2021 only.",
+   "how": "search text",
+   "paid_count": 430000,
+   "dated": "2022-02-14",
+   "by": "MetaQuotes"
+  },
+  {
+   "id": "A4-34",
+   "asset": 4,
+   "kind": "against",
+   "market": "MQL5 Market",
+   "what": "Ready-made robots: a few sellers take most of it. Median price US$399",
+   "url": "https://www.mql5.com/en/blogs/post/776753",
+   "quote": "the top five listings hold 47% of [reviews], led by Quantum Emperor MT5 with 506 reviews",
+   "how": "search text",
+   "price_usd": 399,
+   "price_is": "median on the front page",
+   "dated": "2026-10"
+  },
+  {
+   "id": "A4-35",
+   "asset": 4,
+   "kind": "other shape",
+   "market": "Fiverr",
+   "what": "A backtest report alone: one well-reviewed seller, from US$15",
+   "url": "https://www.fiverr.com/vslip_/backtest-your-trading-strategy-in-tradingview",
+   "quote": "It shows a perfect rating across 146 reviews and a starting price of $15.",
+   "how": "search text",
+   "seller": "vslip_",
+   "paid_count": 146,
+   "unit": "reviews",
+   "price_usd": 15,
+   "price_is": "starting price"
+  },
+  {
+   "id": "A4-36",
+   "asset": 4,
+   "kind": "against",
+   "market": "Fiverr",
+   "what": "A backtest report alone, at US$150: almost no orders",
+   "url": "https://www.fiverr.com/algotechdev904/run-thorough-backtest-to-optimize-your-forex-or-crypto-trading-strategy",
+   "quote": "The listing shows 2 orders completed",
+   "how": "search text",
+   "seller": "algotechdev904",
+   "paid_count": 2,
+   "unit": "orders",
+   "price_usd": 150,
+   "price_is": "starting price"
+  },
+  {
+   "id": "A4-37",
+   "asset": 4,
+   "kind": "against",
+   "market": "Karlancer",
+   "what": "The same work inside Iran: about US$0.30 to 1.70",
+   "url": "https://karlancer.com/projects/30256",
+   "quote": "یک آگهی اکسپرت متاتریدر ۵ در کارلنسر بودجه‌ای بین ۱۰۰٬۰۰۰ تا ۵۰۰٬۰۰۰ تومان و زمان پیشنهادی ۳ روز داشت.",
+   "how": "search text",
+   "price_toman": [
+    100000,
+    500000
+   ],
+   "price_is": "posted budget"
+  },
+  {
+   "id": "A4-40",
+   "asset": 4,
+   "kind": "rule",
+   "market": "MQL5 Freelance",
+   "what": "The site holds the money until the customer accepts the work",
+   "url": "https://www.mql5.com/en/job/rules",
+   "quote": "Upon completion of the job the Customer's account is automatically charged 100% of the amount blocked in relation to this job. At the same time, this amount less 10% commission is transferred to the Developer's account in payment for the completed job.",
+   "how": "search text"
+  },
+  {
+   "id": "A4-38",
+   "asset": 4,
+   "kind": "open job",
+   "market": "MQL5 Freelance",
+   "what": "Newest order on the list of new robot orders: 23 December 2026",
+   "url": "https://www.mql5.com/en/job/expert",
+   "quote": "The newest listings are dated 2026.12.23 and 2026.11.27.",
+   "how": "search text",
+   "dated": "2026-12-23"
+  },
+  {
+   "id": "A4-39",
+   "asset": 4,
+   "kind": "platform total",
+   "market": "MQL5 Freelance",
+   "what": "Official figure of October 2018, used for the pace since then",
+   "url": "https://www.mql5.com/en/articles/5226",
+   "quote": "Members of the official MetaTrader Freelance service have completed more than 50,000 orders as at October 2018.",
+   "how": "search text",
+   "paid_count": 50000,
+   "dated": "2018-10",
+   "by": "MetaQuotes"
+  },
+  {
+   "id": "A1-01",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Faceless YouTube videos in English; starts at US$30",
+   "url": "https://www.fiverr.com/youtube_studio/edit-top-10-youtube-videos-with-copyright-free-stock",
+   "quote": "Youtube_studio has the most reviews: a 4.8 rating from 1,492 reviews.",
+   "how": "search text",
+   "seller": "youtube_studio",
+   "paid_count": 1492,
+   "unit": "reviews",
+   "price_usd": 30,
+   "price_is": "starting price, stands in the page title",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-02",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$10",
+   "url": "https://www.fiverr.com/razwan_2728/create-faceless-top-10-videos-cash-cow-videos-youtube-automation-for-you",
+   "quote": "Razwan_2728 has a 4.9 rating from 372 reviews",
+   "how": "search text",
+   "seller": "razwan_2728",
+   "paid_count": 372,
+   "unit": "reviews",
+   "price_usd": 10,
+   "price_is": "starting price, stands in the page title",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-03",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$20",
+   "url": "https://www.fiverr.com/cashcow_az/make-professional-top-10-viral-faceless-cash-cow-youtube-videos",
+   "quote": "Cashcow_az has a 4.8 rating from 267 reviews",
+   "how": "search text",
+   "seller": "cashcow_az",
+   "paid_count": 267,
+   "unit": "reviews",
+   "price_usd": 20,
+   "price_is": "starting price, stands in the page title",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-04",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$10",
+   "url": "https://www.fiverr.com/ayeshanoor66338/setup-youtube-automation-channel-and-create-top-10-faceless-cash-cow-videos",
+   "quote": "Ayeshanoor66338 has a 4.9 rating from 94 reviews",
+   "how": "search text",
+   "seller": "ayeshanoor66338",
+   "paid_count": 94,
+   "unit": "reviews",
+   "price_usd": 10,
+   "price_is": "starting price, stands in the page title",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-05",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$10",
+   "url": "https://www.fiverr.com/liam_smith99/create-cash-cow-channel-top-10-faceless-videos-and-youtube-automation",
+   "quote": "Liam_smith99 shows 24 orders in queue and a 5.0 rating from 68 reviews.",
+   "how": "search text",
+   "seller": "liam_smith99",
+   "paid_count": 68,
+   "unit": "reviews",
+   "price_usd": 10,
+   "price_is": "starting price, stands in the page title",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-06",
+   "asset": 1,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "What a real order cost",
+   "url": "https://www.fiverr.com/noor_studio4/create-top-10-cash-cow-faceless-videos-and-cash-cow-youtube-automation-channel",
+   "quote": "A review on Noor_studio4's cash cow gig lists $50-$100 Price 6 days Duration.",
+   "how": "search text",
+   "seller": "noor_studio4",
+   "price_usd": [
+    50,
+    100
+   ],
+   "price_is": "price tag beside a buyer review",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-07",
+   "asset": 1,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "What a real order cost",
+   "url": "https://www.fiverr.com/arsal__creator/be-your-faceless-cash-cow-youtube-video-creator",
+   "quote": "Arsal's listing shows reviews tagged $100-$200 Price 2 weeks Duration",
+   "how": "search text",
+   "seller": "arsal__creator",
+   "price_usd": [
+    100,
+    200
+   ],
+   "price_is": "price tag beside a buyer review",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-08",
+   "asset": 1,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "What a real order cost",
+   "url": "https://www.fiverr.com/asifedts45632/create-top-10-cash-cow-faceless-videos-and-cash-cow-youtube-automation-channel",
+   "quote": "Asif's listing shows US$100-US$200 Price 2 weeks Duration",
+   "how": "search text",
+   "seller": "asifedts45632",
+   "price_usd": [
+    100,
+    200
+   ],
+   "price_is": "price tag beside a buyer review",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-09",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Editor of faceless videos",
+   "url": "https://www.upwork.com/hire/faceless-youtube-editors/",
+   "quote": "One editor shows $30K+ total earnings and 250 jobs.",
+   "how": "search text",
+   "seller": "Upwork editor of faceless videos",
+   "paid_count": 250,
+   "unit": "jobs",
+   "earned_usd_min": 30000,
+   "dated": "2026-12",
+   "outcome": "finished videos"
+  },
+  {
+   "id": "A1-10",
+   "asset": 1,
+   "kind": "guide price",
+   "market": "Upwork",
+   "what": "Upwork's own price guide",
+   "url": "https://www.upwork.com/hire/faceless-youtube-editors/",
+   "quote": "$50-$150/project for voice-over-to-video assembly, $150-$400/project for stock footage compilations",
+   "how": "search text",
+   "price_usd": [
+    50,
+    400
+   ],
+   "price_is": "per project, guide",
+   "dated": "2026-12"
+  },
+  {
+   "id": "A1-11",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "English horror and true-crime channel, posted 7 June 2026",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Video-Editor-Wanted-Faceless-Horror-True-Crime-YouTube-Long-Term_~022063565338982958780/",
+   "quote": "A client posting for a horror/true-crime faceless channel offered $50 USD per video to start, with raises planned.",
+   "how": "search text",
+   "price_usd": 50,
+   "price_is": "per video",
+   "dated": "2026-06-07"
+  },
+  {
+   "id": "A1-12",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Builds a posting robot in the client's own Make.com or n8n account; starts at US$185",
+   "url": "https://www.fiverr.com/ola_lindblom/automate-your-social-media-posting-with-ai",
+   "quote": "Several reviewers list order values in the $200-$400 bracket, and one lists $400-$600 for a two-week project.",
+   "how": "search text",
+   "seller": "ola_lindblom",
+   "paid_count": 16,
+   "unit": "reviews",
+   "price_usd": 185,
+   "price_is": "starting price, stands in the page title",
+   "order_prices": [
+    "200-400",
+    "400-600"
+   ],
+   "outcome": "content automation"
+  },
+  {
+   "id": "A1-13",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$30",
+   "url": "https://www.fiverr.com/sodiq_nova/automate-social-media-posts-using-ai-and-make-com-automation",
+   "quote": "One reviewer lists a $600-$800 order, the highest bracket found in these results.",
+   "how": "search text",
+   "seller": "sodiq_nova",
+   "paid_count": 21,
+   "unit": "reviews",
+   "price_usd": 30,
+   "price_is": "starting price",
+   "order_prices": [
+    "600-800"
+   ],
+   "outcome": "content automation"
+  },
+  {
+   "id": "A1-14",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "The same; starts at US$30",
+   "url": "https://www.fiverr.com/olaluji_victor/n8n-wordpress-automation-zapier-social-media-automation-make-com-whatsapp-api",
+   "quote": "Olaluji_victor (basic $30, 14 reviews, 5.0): Reviews mention a social media automation workflow connected to Google Sheets, with $200-$400 and $50 brackets.",
+   "how": "search text",
+   "seller": "olaluji_victor",
+   "paid_count": 14,
+   "unit": "reviews",
+   "price_usd": 30,
+   "price_is": "starting price",
+   "order_prices": [
+    "50",
+    "200-400"
+   ],
+   "outcome": "content automation"
+  },
+  {
+   "id": "A1-15",
+   "asset": 1,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "\"n8n youtube automation and ai video generation pipeline\"; seller not named on the page",
+   "url": "https://www.fiverr.com/gigs/n8n-youtube",
+   "quote": "shows a 5.0 rating with 30 ratings and a starting price of $150",
+   "how": "search text",
+   "seller": "seller of the n8n YouTube pipeline",
+   "paid_count": 30,
+   "unit": "reviews",
+   "price_usd": 150,
+   "price_is": "starting price",
+   "outcome": "content automation"
+  },
+  {
+   "id": "A1-16",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "US$4,500 plus US$500 a month: posts and AI videos for six platforms, in Make.com and GoHighLevel, run by the client's staff",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Make-com-and-GoHighLevel-Automation-Specialist-Staff-Operated-Social-Media-and-Video-Workflow_~022134033544804021533/",
+   "quote": "$4,500.00 Fixed Price, posted December 18, 2026",
+   "how": "page title",
+   "price_usd": 4500,
+   "price_is": "posted budget",
+   "dated": "2026-12-18"
+  },
+  {
+   "id": "A1-17",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "US$10: workflow that writes video scripts into a sheet",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Simple-n8n-Workflow-for-Content_~022133972790046944392/",
+   "quote": "$10.00 Fixed Price, posted December 18, 2026",
+   "how": "page title",
+   "price_usd": 10,
+   "price_is": "posted budget",
+   "dated": "2026-12-18"
+  },
+  {
+   "id": "A1-18",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "Jobs in Persian: an editor for vertical reels",
+   "url": "https://www.upwork.com/freelance-jobs/persian-farsi/",
+   "quote": "A $12 fixed-price role is for a Persian-speaking editor for a long-term engagement cutting short vertical reels for an Instagram account.",
+   "how": "search text",
+   "price_usd": 12,
+   "price_is": "posted budget",
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A1-19",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "Jobs in Persian: an editor for a children's YouTube channel, expert level",
+   "url": "https://www.upwork.com/freelance-jobs/persian/",
+   "quote": "A $40 fixed-price role for a bilingual Farsi and English YouTube kids' channel editor is listed at expert experience level",
+   "how": "search text",
+   "price_usd": 40,
+   "price_is": "posted budget",
+   "note": "date of the copy unknown"
+  },
+  {
+   "id": "A1-20",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Karlancer",
+   "what": "20 one-minute teaching reels remade with AI: 9,000,000 toman in all, about US$1.50 each; a sample is wanted first",
+   "url": "https://www.karlancer.com/jobs/artificial-intelligence",
+   "quote": "بازسازی حرفه‌ای ۲۰ ویدیوی آموزشی ریلز با هوش مصنوعی با بودجه ۹ میلیون تومان و زمان ۱۰ روز ثبت شده است.",
+   "how": "search text",
+   "price_toman": 9000000,
+   "price_is": "posted budget for all 20"
+  },
+  {
+   "id": "A1-21",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Karlancer",
+   "what": "AI video and editing for Instagram; a reel for Instagram",
+   "url": "https://www.karlancer.com/jobs/artificial-intelligence",
+   "quote": "یک پروژه ساخت ویدیو با هوش مصنوعی و ادیت برای اینستاگرام با بودجه ۵۰۰ هزار تومان ثبت شده، و ساخت ریلز برای اینستاگرام در کارلنسر با بودجه ۱٫۲ میلیون تومان آمده است.",
+   "how": "search text",
+   "price_toman": [
+    500000,
+    1200000
+   ],
+   "price_is": "posted budgets"
+  },
+  {
+   "id": "A1-22",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Parscoders",
+   "what": "AI video for a YouTube channel, 3 days",
+   "url": "https://parscoders.com/project/619062/%D8%AA%D9%88%D9%84%DB%8C%D8%AF-%D9%88%DB%8C%D8%AF%DB%8C%D9%88-%D8%A8%D8%A7-%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C-%D8%A8%D8%B1%D8%A7%DB%8C-%DB%8C%D9%88%D8%AA%DB%8C%D9%88%D8%A8",
+   "quote": "کارفرما بودجه را بین ۵۰۰ هزار تا ۱ میلیون و ۵۰۰ هزار تومان اعلام کرده و مهلت انجام را ۳ روز گذاشته است.",
+   "how": "search text",
+   "price_toman": [
+    500000,
+    1500000
+   ],
+   "price_is": "posted budget"
+  },
+  {
+   "id": "A1-23",
+   "asset": 1,
+   "kind": "rule",
+   "market": "Karlancer",
+   "what": "A budget on Karlancer is the client's first offer, not the paid price",
+   "url": "https://www.karlancer.com/jobs/content",
+   "quote": "قیمت های نوشته شده برای هر پروژه، بودجه پیشنهادی و اولیه کارفرما بوده و نهایی نیست.",
+   "how": "search text"
+  },
+  {
+   "id": "A1-24",
+   "asset": 1,
+   "kind": "listing",
+   "market": "Persian agencies",
+   "what": "Monthly Instagram packages of agencies, 9 to 40 million toman (about US$31 to 137); price lists, no sales shown",
+   "url": "https://codoseo.net/Order_Content/instagram-content-production-package",
+   "quote": "یک سایت پکیج استاندارد با ۲۰ پست و ۳۰ استوری را ۹,۰۰۰,۰۰۰ تومان عرضه کرده است.",
+   "how": "search text",
+   "price_toman": [
+    9000000,
+    40000000
+   ],
+   "price_is": "list price per month"
+  },
+  {
+   "id": "A1-25",
+   "asset": 1,
+   "kind": "paid example",
+   "market": "Karlancer",
+   "what": "Finished Persian job: product descriptions for a cosmetics shop, about US$0.20 to 0.70",
+   "url": "https://karlancer.com/projects/20601",
+   "quote": "نوشتن توضیح محصول آرایشی و بهداشتی | ۵۰٬۰۰۰ تا ۲۰۰٬۰۰۰ | کامل شده",
+   "how": "other branch",
+   "price_toman": [
+    50000,
+    200000
+   ],
+   "price_is": "posted budget of a finished job"
+  },
+  {
+   "id": "A1-26",
+   "asset": 1,
+   "kind": "against",
+   "market": "Karlancer",
+   "what": "The owner's other research on Persian shop content came to the same answer: buyers yes, a price of US$20 to 50 no",
+   "url": "https://github.com/mahdighandi1989/Content-Engine/blob/production-sprint-20261225/shelf/BUYERS.md",
+   "quote": "خریدار ثابت شد، قیمت ۲۰ تا ۵۰ دلار نه",
+   "how": "other branch"
+  },
+  {
+   "id": "A1-27",
+   "asset": 1,
+   "kind": "published revenue",
+   "market": "TrustMRR",
+   "what": "Video tool with subscriptions: a one-month figure in the page title",
+   "url": "https://trustmrr.com/startup/faceless-vidz",
+   "quote": "Faceless Vidz revenue: $34,516 in the last 30 days",
+   "how": "page title",
+   "price_usd": 34516,
+   "price_is": "revenue in 30 days",
+   "note": "monthly recurring figures for the same tool are only US$161 to 203"
+  },
+  {
+   "id": "A1-28",
+   "asset": 1,
+   "kind": "published revenue",
+   "market": "TrustMRR",
+   "what": "Another video tool with subscriptions",
+   "url": "https://trustmrr.com/startup/vidgenn",
+   "quote": "A TrustMRR listing shows $1,041 MRR with 43 active subscriptions, with revenue verified through a payment API key.",
+   "how": "search text",
+   "price_usd": 1041,
+   "price_is": "per month",
+   "paid_count": 43,
+   "unit": "subscriptions"
+  },
+  {
+   "id": "A1-29",
+   "asset": 1,
+   "kind": "against",
+   "market": "YouTube rule (third-party page)",
+   "what": "Mass-produced and repetitive videos may not earn on YouTube since 15 July 2025, whatever tool made them",
+   "url": "https://www.autoaishorts.com/blog/youtube-inauthentic-content-policy-faceless-channels",
+   "quote": "The rule was renamed from \"repetitious content\" to \"inauthentic content\" on July 15, 2025, to \"better clarify this includes content that is repetitive or mass-produced.\"",
+   "how": "search text",
+   "dated": "2025-07-15"
+  },
+  {
+   "id": "A1-30",
+   "asset": 1,
+   "kind": "against",
+   "market": "Our own channel",
+   "what": "The engine's own YouTube channel, 17 November to 14 December 2026",
+   "url": "https://github.com/mahdighandi1989/Content-Engine/blob/main/docs/market_research.md",
+   "quote": "۶٬۸۶۵ نمایش و ۹۰٫۶ ساعت تماشا در ۲۸ روز",
+   "how": "own data",
+   "dated": "2026-12-16"
+  },
+  {
+   "id": "A1-31",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Fiverr",
+   "what": "Google Apps Script for a client's spreadsheets; starts at US$350",
+   "url": "https://www.fiverr.com/zackreynolds/add-scripting-to-your-google-spreadsheet-to-save-or-email-a-tab-as-pdf",
+   "quote": "a 5.0 rating from 100 reviews and 1,600 orders completed",
+   "how": "search text",
+   "seller": "zackreynolds",
+   "paid_count": 1600,
+   "unit": "orders",
+   "price_usd": 350,
+   "price_is": "starting price, stands in the page title"
+  },
+  {
+   "id": "A1-32",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Fiverr",
+   "what": "The same; starts at US$150",
+   "url": "https://www.fiverr.com/jaimin_vaghani/write-google-apps-script",
+   "quote": "shows a 5.0 rating from 148 reviews, 663 orders completed, and a $150 basic tier",
+   "how": "search text",
+   "seller": "jaimin_vaghani",
+   "paid_count": 663,
+   "unit": "orders",
+   "price_usd": 150,
+   "price_is": "starting price, stands in the page title"
+  },
+  {
+   "id": "A1-33",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Fiverr",
+   "what": "The same; starts at US$30",
+   "url": "https://www.fiverr.com/josephasinyo/develop-google-app-scripts",
+   "quote": "a $30 starting gig with a 4.9 rating from 289 reviews and 391 orders completed",
+   "how": "search text",
+   "seller": "josephasinyo",
+   "paid_count": 391,
+   "unit": "orders",
+   "price_usd": 30,
+   "price_is": "starting price, stands in the page title"
+  },
+  {
+   "id": "A1-34",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-script-freelancers/",
+   "quote": "$80/hr, 4.9 rating, 245 jobs, $800K+ total earnings.",
+   "how": "search text",
+   "seller": "Dhanasiddharth S.",
+   "paid_count": 245,
+   "unit": "jobs",
+   "price_usd": 80,
+   "price_is": "per hour",
+   "dated": "2026-11",
+   "earned_usd_min": 800000
+  },
+  {
+   "id": "A1-35",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-script-freelancers/",
+   "quote": "$55/hr, 5.0 rating, 179 jobs, $400K+ total earnings.",
+   "how": "search text",
+   "seller": "Grigoriy I.",
+   "paid_count": 179,
+   "unit": "jobs",
+   "price_usd": 55,
+   "price_is": "per hour",
+   "dated": "2026-11",
+   "earned_usd_min": 400000
+  },
+  {
+   "id": "A1-36",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-script-freelancers/",
+   "quote": "$35/hr, 4.5 rating, 367 jobs, $200K+ total earnings.",
+   "how": "search text",
+   "seller": "Anand K.",
+   "paid_count": 367,
+   "unit": "jobs",
+   "price_usd": 35,
+   "price_is": "per hour",
+   "dated": "2026-11",
+   "earned_usd_min": 200000
+  },
+  {
+   "id": "A1-37",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-developers/",
+   "quote": "$80/hr, 5.0 rating, 130 jobs, $90K+ total earnings on the Apps Developers page.",
+   "how": "search text",
+   "seller": "Daniel A.",
+   "paid_count": 130,
+   "unit": "jobs",
+   "price_usd": 80,
+   "price_is": "per hour",
+   "dated": "2026-12",
+   "earned_usd_min": 90000
+  },
+  {
+   "id": "A1-38",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-script-freelancers/",
+   "quote": "$20/hr, 5.0 rating, 385 jobs",
+   "how": "search text",
+   "seller": "Numan Z.",
+   "paid_count": 385,
+   "unit": "jobs",
+   "price_usd": 20,
+   "price_is": "per hour",
+   "dated": "2026-11"
+  },
+  {
+   "id": "A1-39",
+   "asset": 1,
+   "kind": "runner-up",
+   "market": "Upwork",
+   "what": "Google Apps Script programmer; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/google-apps-script-freelancers/",
+   "quote": "Rodel M. at $20/hr with 227 jobs",
+   "how": "search text",
+   "seller": "Rodel M.",
+   "paid_count": 227,
+   "unit": "jobs",
+   "price_usd": 20,
+   "price_is": "per hour",
+   "dated": "2026-11"
+  },
+  {
+   "id": "A1-40",
+   "asset": 1,
+   "kind": "against",
+   "market": "Fiverr",
+   "what": "A warning about the reviews behind A1-01 to A1-05",
+   "url": "https://www.fiverr.com/youtube_studio/edit-top-10-youtube-videos-with-copyright-free-stock",
+   "quote": "many reviews across these gigs use nearly identical wording, so the star ratings aren't strong evidence on their own",
+   "how": "search text"
+  },
+  {
+   "id": "A1-41",
+   "asset": 1,
+   "kind": "open job",
+   "market": "Karlancer",
+   "what": "Editing Instagram reels in Persian: about US$1.40 to 6.20",
+   "url": "https://www.karlancer.com/projects/%D8%AA%D8%AF%D9%88%DB%8C%D9%86-%D8%A7%D8%AF%DB%8C%D8%AA-%D8%AD%D8%B1%D9%81%D9%87%D8%A7%DB%8C-%D9%88%DB%8C%D8%AF%D8%A6%D9%88%D9%87%D8%A7%DB%8C-%D8%B1%DB%8C%D9%84%D8%B2-%D8%A7%DB%8C%D9%86%D8%B3%D8%AA%D8%A7%DA%AF%D8%B1%D8%A7%D9%85-1e82roen583w",
+   "quote": "یک آگهی تدوین و ادیت حرفه‌ای ویدئوهای ریلز اینستاگرام با بودجه‌ای بین ۴۰۰ هزار تا ۱ میلیون و ۸۰۰ هزار تومان ثبت شده است.",
+   "how": "search text",
+   "price_toman": [
+    400000,
+    1800000
+   ],
+   "price_is": "posted budget"
+  },
+  {
+   "id": "A2-01",
+   "asset": 2,
+   "kind": "paid example",
+   "market": "Etsy",
+   "what": "English pack, \"100 DFY Reels + Carousels\"; the only pack whose reviews are clearly its own",
+   "url": "https://www.etsy.com/listing/1866542700/100-dfy-reels-carousels-for-instagram?lang_mismatch=1",
+   "quote": "A closely related but different bundle, \"100 DFY Reels + Carousels,\" shows a 4.9 rating from 54 reviews.",
+   "how": "search text",
+   "seller": "Etsy shop of listing 1866542700",
+   "paid_count": 54,
+   "unit": "reviews",
+   "note": "price not shown"
+  },
+  {
+   "id": "A2-02",
+   "asset": 2,
+   "kind": "listing",
+   "market": "Etsy",
+   "what": "English pack of 100 hooks and captions",
+   "url": "https://www.etsy.com/pt/listing/1737261953/100-done-for-you-reels-hooks-captions",
+   "quote": "Its structured data shows a price of 3.00 USD.",
+   "how": "search text",
+   "price_usd": 3,
+   "price_is": "list price"
+  },
+  {
+   "id": "A2-03",
+   "asset": 2,
+   "kind": "listing",
+   "market": "Etsy",
+   "what": "English pack for one trade: 100 ideas, 50 captions, 50 hashtags",
+   "url": "https://www.etsy.com/listing/1455999517/100-done-for-you-social-media-content",
+   "quote": "One listing shows $7.04 and another shows $7.00.",
+   "how": "search text",
+   "price_usd": 7,
+   "price_is": "list price",
+   "note": "no reviews shown"
+  },
+  {
+   "id": "A2-04",
+   "asset": 2,
+   "kind": "listing",
+   "market": "Etsy",
+   "what": "English pack of 65 reels, captions and hashtags",
+   "url": "https://www.etsy.com/market/reels_done_for_you",
+   "quote": "A 65 done-for-you reels, captions and hashtags bundle is listed at $1.76 with 133 reviews.",
+   "how": "search text",
+   "price_usd": 1.76,
+   "price_is": "sale price",
+   "note": "a second search says the number in brackets is not labelled as reviews, so it is not counted"
+  },
+  {
+   "id": "A2-05",
+   "asset": 2,
+   "kind": "listing",
+   "market": "Persian shops",
+   "what": "Persian design templates: 10 post covers",
+   "url": "https://wallz.ir/product/1363/قالب-آماده-پست-اینستاگرام-بسته-10-کاور-ا/",
+   "quote": "در فروشگاه والز، بسته‌های ۱۰ تایی با قیمت ۴۹ هزار تومان و بسته‌ای با ۶ قالب و ۲۴۶ کاور PNG با ۶۴ هزار تومان عرضه شده‌اند",
+   "how": "search text",
+   "price_toman": [
+    49000,
+    64000
+   ],
+   "price_is": "list price"
+  },
+  {
+   "id": "A2-06",
+   "asset": 2,
+   "kind": "listing",
+   "market": "Persian shops",
+   "what": "Persian design templates: 500 posts and stories; the Muharram design box costs 349,000 toman",
+   "url": "https://tarqand.ir/product/instagram-cover-psd-png-pack/",
+   "quote": "پکیج «طلایی پست و استوری» را با بیش از ۵۰۰ قالب لایه‌باز PSD و ۵۰۰ کاور PNG عرضه کرده و قیمت فعلی آن 259,000 تومان ذکر شده است.",
+   "how": "search text",
+   "price_toman": [
+    259000,
+    349000
+   ],
+   "price_is": "list price"
+  },
+  {
+   "id": "A2-07",
+   "asset": 2,
+   "kind": "other shape",
+   "market": "Persian shops",
+   "what": "The only Persian sales counter I found: 44 sales of one design template, not of ready posts or quizzes",
+   "url": "https://parcian.com/product/instagram-post-template-18/",
+   "quote": "تنها عدد فروش مشخص در نتایج مربوط به یک قالب فروشگاهی در parcian است که افزودن به سبد تعداد فروش : 44 نشان می‌دهد.",
+   "how": "search text",
+   "seller": "parcian.com",
+   "paid_count": 44,
+   "unit": "sales"
+  },
+  {
+   "id": "A2-08",
+   "asset": 2,
+   "kind": "against",
+   "market": "Persian shops",
+   "what": "Free Persian templates",
+   "url": "https://ezdesign.ir/item/instagram-post-template-package/",
+   "quote": "ezdesign و navidak تعدادی قالب رایگان با فرمت PSD ارائه می‌کنند.",
+   "how": "search text",
+   "price_usd": 0,
+   "price_is": "free"
+  },
+  {
+   "id": "A2-09",
+   "asset": 2,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "The nearest paid job: writers for an Arabic quiz app, first step 1,500 questions with sources",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Arabic-Trivia-Cultural-Quiz-Content-Writer_~022112456253231716647/",
+   "quote": "$200.00 Fixed Price, posted October 20, 2026",
+   "how": "page title",
+   "price_usd": 200,
+   "price_is": "posted budget",
+   "dated": "2026-10-20"
+  },
+  {
+   "id": "A2-10",
+   "asset": 2,
+   "kind": "open job",
+   "market": "Karlancer",
+   "what": "What Persian page owners look for: a person who runs the page and makes the content, about US$5 to 10",
+   "url": "https://www.karlancer.com/projects/%D8%A7%D8%AF%D9%85%DB%8C%D9%86-%D8%AA%D9%88%D9%84%DB%8C%D8%AF-%D9%85%D8%AD%D8%AA%D9%88%D8%A7-%D8%A7%DB%8C%D9%86%D8%B3%D8%AA%D8%A7%DA%AF%D8%B1%D8%A7%D9%85-%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-2m6m2o34n850",
+   "quote": "آگهی «ادمین و تولید محتوا اینستاگرام» هم بودجه‌ای بین ۱ میلیون و ۵۰۰ هزار تا ۳ میلیون تومان دارد.",
+   "how": "search text",
+   "price_toman": [
+    1500000,
+    3000000
+   ],
+   "price_is": "posted budget"
+  },
+  {
+   "id": "A3-01",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Quiz questions written to order; 500 questions cost US$400 to 600, other orders US$50 to 100; starts at US$30",
+   "url": "https://www.fiverr.com/tacuki/create-questions-for-your-quiz",
+   "quote": "lists a 4.9 rating, 154 reviews, and 323 orders completed",
+   "how": "search text",
+   "seller": "tacuki",
+   "paid_count": 323,
+   "unit": "orders",
+   "price_usd": 30,
+   "price_is": "starting price, stands in the page title",
+   "order_prices": [
+    "50-100",
+    "400-600"
+   ]
+  },
+  {
+   "id": "A3-02",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Fiverr",
+   "what": "Flashcards made from a PDF; starts at US$10",
+   "url": "https://www.fiverr.com/duresameenadeel/transform-documents-into-anki-flashcards",
+   "quote": "A seller offering PDF-to-Anki conversion shows 4.9(139) and 139 reviews for this Gig",
+   "how": "search text",
+   "seller": "duresameenadeel",
+   "paid_count": 139,
+   "unit": "reviews",
+   "price_usd": 10,
+   "price_is": "starting price, stands in the page title"
+  },
+  {
+   "id": "A3-03",
+   "asset": 3,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "A book turned into a full course; starts at US$30",
+   "url": "https://www.fiverr.com/maro_con/do-online-course-promotion-online-course-udemy-course-promotion-online-course",
+   "quote": "Its reviews show order prices of $50-$100 and $200-$400, with one review noting a repeat client",
+   "how": "search text",
+   "seller": "maro_con",
+   "price_usd": 30,
+   "price_is": "starting price",
+   "order_prices": [
+    "50-100",
+    "200-400"
+   ]
+  },
+  {
+   "id": "A3-04",
+   "asset": 3,
+   "kind": "paid example",
+   "market": "Fiverr",
+   "what": "Study guides and notes; starts at US$5",
+   "url": "https://www.fiverr.com/muhammadameer79/create-study-guides-to-help-you-in-your-subjects",
+   "quote": "One reviewer asked the seller to turn an outline into a study guide, and a review order in the $100-$200 range is listed.",
+   "how": "search text",
+   "seller": "muhammadameer79",
+   "price_usd": 5,
+   "price_is": "starting price",
+   "order_prices": [
+    "100-200"
+   ]
+  },
+  {
+   "id": "A3-05",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Freelancer for course creation; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/lesson-plan-writers/",
+   "quote": "Anjanette F. is at $30/hr with 185 jobs and $300K+ in earnings, though her focus is course creation",
+   "how": "search text",
+   "seller": "Anjanette F.",
+   "paid_count": 185,
+   "unit": "jobs",
+   "price_usd": 30,
+   "price_is": "per hour",
+   "dated": "2026-10",
+   "note": "the search text names the kind of page, not the exact page; the link is the closest one",
+   "earned_usd_min": 300000
+  },
+  {
+   "id": "A3-06",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Freelancer for lessons and tests; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/lesson-plan-writers/",
+   "quote": "Kellie Z. charges $50/hr, has 68 jobs and $100K+ in earnings, and lists assessment writing among her skills",
+   "how": "search text",
+   "seller": "Kellie Z.",
+   "paid_count": 68,
+   "unit": "jobs",
+   "price_usd": 50,
+   "price_is": "per hour",
+   "dated": "2026-10",
+   "note": "the search text names the kind of page, not the exact page; the link is the closest one",
+   "earned_usd_min": 100000
+  },
+  {
+   "id": "A3-07",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Freelancer for course design; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/instructional-designers/",
+   "quote": "Naveen N. is at $20/hr with 301 jobs and a 4.9 rating",
+   "how": "search text",
+   "seller": "Naveen N.",
+   "paid_count": 301,
+   "unit": "jobs",
+   "price_usd": 20,
+   "price_is": "per hour",
+   "dated": "2026-12",
+   "note": "the search text names the kind of page, not the exact page; the link is the closest one"
+  },
+  {
+   "id": "A3-08",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Freelancer for course design; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/instructional-designers/",
+   "quote": "Belinda O. lists $48/hr with 52 jobs and $70K+ in earnings",
+   "how": "search text",
+   "seller": "Belinda O.",
+   "paid_count": 52,
+   "unit": "jobs",
+   "price_usd": 48,
+   "price_is": "per hour",
+   "dated": "2026-12",
+   "note": "the search text names the kind of page, not the exact page; the link is the closest one",
+   "earned_usd_min": 70000
+  },
+  {
+   "id": "A3-09",
+   "asset": 3,
+   "kind": "paid",
+   "market": "Upwork",
+   "what": "Freelancer for educational writing; the job count covers all of this person's work",
+   "url": "https://www.upwork.com/hire/educational-writers/",
+   "quote": "Nasreen B. is an educational content writer at $10/hr with 158 jobs and $9K+ in earnings",
+   "how": "search text",
+   "seller": "Nasreen B.",
+   "paid_count": 158,
+   "unit": "jobs",
+   "price_usd": 10,
+   "price_is": "per hour",
+   "dated": "2026-11",
+   "note": "the search text names the kind of page, not the exact page; the link is the closest one",
+   "earned_usd_min": 9000
+  },
+  {
+   "id": "A3-10",
+   "asset": 3,
+   "kind": "guide price",
+   "market": "Upwork",
+   "what": "Upwork's own price guide",
+   "url": "https://www.upwork.com/hire/curriculum-developer/",
+   "quote": "Assessment creation is listed at $1,200-$2,500/project for mid-level work.",
+   "how": "search text",
+   "price_usd": [
+    1200,
+    2500
+   ],
+   "price_is": "per project, guide",
+   "dated": "2026-10"
+  },
+  {
+   "id": "A3-11",
+   "asset": 3,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "Printed exam question banks with model answers, for computer science",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Written-Exam-Question-Banks-Word-PDF-Daily-Schedule-Specialist-Cybersecurity_~022112434525544065606/",
+   "quote": "$5.00 Fixed Price, posted October 20, 2026",
+   "how": "page title",
+   "price_usd": 5,
+   "price_is": "posted budget",
+   "dated": "2026-10-20"
+  },
+  {
+   "id": "A3-12",
+   "asset": 3,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "Data taken out of a PDF into Excel",
+   "url": "https://www.upwork.com/freelance-jobs/apply/PDF-Excel-Data-Extraction-Specialist_~022132514612951068012/",
+   "quote": "$10.00 Fixed Price, posted December 14, 2026",
+   "how": "page title",
+   "price_usd": 10,
+   "price_is": "posted budget",
+   "dated": "2026-12-14"
+  },
+  {
+   "id": "A3-13",
+   "asset": 3,
+   "kind": "against",
+   "market": "Freelancer.com",
+   "what": "A buyer of an exam question bank refuses AI help in the title of the job",
+   "url": "https://www.freelancer.com/projects/training/cybersecurity-exam-question-bank-creator",
+   "quote": "IT/Cybersecurity Exam Question Bank Creator - No ChatGPT or AI Tools Acceptable",
+   "how": "page title"
+  },
+  {
+   "id": "A3-14",
+   "asset": 3,
+   "kind": "against",
+   "market": "Etsy",
+   "what": "Etsy does not allow guides or e-books whose instructions were written by AI",
+   "url": "https://www.etsy.com/seller-handbook/article/1275449912004",
+   "quote": "instructional guides or e-books that explain how to complete a task or produce a specific result. AI-generated functional instructions are not allowed on Etsy.",
+   "how": "search text",
+   "note": "updated 22 October 2026; whether study notes count as such a guide is not said"
+  },
+  {
+   "id": "A3-15",
+   "asset": 3,
+   "kind": "against",
+   "market": "Taaghche",
+   "what": "A Persian e-book for teachers about AI: 60,000 toman, about US$0.20, 8 ratings; two others 70,000 and 76,000",
+   "url": "https://taaghche.com/book/193565/",
+   "quote": "هوش مصنوعی در کلاس (طاقچه) | کتاب ۱۱۷ صفحه‌ای | ۶۰٬۰۰۰ | ۸ رأی، ۲ نظر",
+   "how": "other branch",
+   "price_toman": [
+    60000,
+    76000
+   ],
+   "price_is": "list price",
+   "dated": "2026-12-25"
+  },
+  {
+   "id": "A3-16",
+   "asset": 3,
+   "kind": "listing",
+   "market": "Fiverr",
+   "what": "E-book turned into an online course: 10 pages for US$100",
+   "url": "https://www.fiverr.com/storyboss_360/convert-your-ebook-into-an-online-elearning-course",
+   "quote": "It covers 10 page of a total length of 2500 words into a course and takes 7-day delivery.",
+   "how": "search text",
+   "price_usd": 100,
+   "price_is": "starting price, stands in the page title",
+   "note": "no reviews I could tie to this seller"
+  },
+  {
+   "id": "A5-01",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unity Asset Store",
+   "what": "Fantastic City Generator",
+   "url": "https://assetstore.unity.com/packages/3d/environments/urban/fantastic-city-generator-157625/reviews",
+   "quote": "The most-reviewed listing I found, with 67 User Reviews at $300.",
+   "how": "search text",
+   "seller": "MasterPixel3D",
+   "paid_count": 67,
+   "unit": "reviews",
+   "price_usd": 300,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-02",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unity Asset Store",
+   "what": "POLYGON City Pack: buildings, streets and people",
+   "url": "https://assetstore.unity.com/popular-assets/cities",
+   "quote": "4.6 rating from 159 ratings, priced at $20.00.",
+   "how": "search text",
+   "seller": "Synty Studios",
+   "paid_count": 159,
+   "unit": "ratings",
+   "price_usd": 20,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-03",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unity Asset Store",
+   "what": "Modular City Alley Pack",
+   "url": "https://assetstore.unity.com/popular-assets/cities",
+   "quote": "4.9 rating from 60 ratings, priced at $22.50.",
+   "how": "search text",
+   "seller": "Finward Studios",
+   "paid_count": 60,
+   "unit": "ratings",
+   "price_usd": 22.5,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-04",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unity Asset Store",
+   "what": "Megacity, low-poly city models",
+   "url": "https://assetstore.unity.com/popular-assets/cities",
+   "quote": "5 from 30 ratings, priced at $124.50.",
+   "how": "search text",
+   "seller": "ithappy",
+   "paid_count": 30,
+   "unit": "ratings",
+   "price_usd": 124.5,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-05",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unity Asset Store",
+   "what": "City Builder: Urban",
+   "url": "https://assetstore.unity.com/packages/3d/environments/urban/city-builder-urban-180722",
+   "quote": "with a 4 rating from 34 reviews at $24.99",
+   "how": "search text",
+   "seller": "ReversedInt",
+   "paid_count": 34,
+   "unit": "reviews",
+   "price_usd": 24.99,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-06",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unreal Marketplace",
+   "what": "Procedural City Generator",
+   "url": "https://unrealengine.com/marketplace/en-US/product/procedural-city-generator/reviews",
+   "quote": "The page's structured data lists price 149.99 USD and a rating of 4.9 from 43 reviews.",
+   "how": "search text",
+   "seller": "Coqui Games",
+   "paid_count": 43,
+   "unit": "reviews",
+   "price_usd": 149.99,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-07",
+   "asset": 5,
+   "kind": "paid",
+   "market": "Unreal Marketplace",
+   "what": "Interactive Procedural City Generator",
+   "url": "https://unrealengine.com/marketplace/en-US/product/procedural-city-creator-bundle/reviews",
+   "quote": "Its structured data shows a $199.99 price and a 3.6 rating from 32 reviews.",
+   "how": "search text",
+   "seller": "Procedural World Lab",
+   "paid_count": 32,
+   "unit": "reviews",
+   "price_usd": 199.99,
+   "price_is": "list price"
+  },
+  {
+   "id": "A5-08",
+   "asset": 5,
+   "kind": "new competitor",
+   "market": "Unity Asset Store",
+   "what": "CityCrafter: new, no reviews yet",
+   "url": "https://assetstore.unity.com/packages/3d/environments/urban/citycrafter-procedural-city-and-building-generator-424530",
+   "quote": "Latest release date is Dec 7, 2026, version 1.0",
+   "how": "search text",
+   "dated": "2026-12-07"
+  },
+  {
+   "id": "A5-09",
+   "asset": 5,
+   "kind": "new competitor",
+   "market": "Unity Asset Store",
+   "what": "ProcGen European City Generator: new, no reviews yet",
+   "url": "https://assetstore.unity.com/packages/tools/level-design/procgen-procedural-european-city-generator-414832",
+   "quote": "Dated Nov 30, 2026, version 1.0.0.",
+   "how": "search text",
+   "dated": "2026-11-30"
+  },
+  {
+   "id": "A5-10",
+   "asset": 5,
+   "kind": "new competitor",
+   "market": "Unity Asset Store",
+   "what": "Stonedrum City Generator: new, no reviews yet",
+   "url": "https://assetstore.unity.com/packages/tools/level-design/stonedrum-city-generator-427950",
+   "quote": "Nov 27, 2026 is the listed date, with version 1.0.1.",
+   "how": "search text",
+   "dated": "2026-11-27"
+  },
+  {
+   "id": "A5-11",
+   "asset": 5,
+   "kind": "new competitor",
+   "market": "Unity Asset Store",
+   "what": "Real Cities: new, no reviews yet",
+   "url": "https://assetstore.unity.com/packages/tools/level-design/real-cities-procedural-city-generator-real-world-buildings-destr-426046",
+   "quote": "Dated Nov 9, 2026, version 1.0.0",
+   "how": "search text",
+   "dated": "2026-11-09"
+  },
+  {
+   "id": "A5-12",
+   "asset": 5,
+   "kind": "new competitor",
+   "market": "Unity Asset Store",
+   "what": "City Generator (Szekeres): new, no reviews yet",
+   "url": "https://assetstore.unity.com/packages/tools/modeling/city-generator-procedural-city-traffic-crowd-simulation-407120",
+   "quote": "Dated Oct 6, 2026, version 1.0, with traffic and crowd simulation.",
+   "how": "search text",
+   "dated": "2026-10-06"
+  },
+  {
+   "id": "A5-13",
+   "asset": 5,
+   "kind": "other shape",
+   "market": "Steam (estimate by raijin.gg)",
+   "what": "A finished detective game in a generated city, made by a studio: US$24.99; other estimates 400K copies",
+   "url": "https://raijin.gg/app/986130/Shadows_of_Doubt",
+   "quote": "estimates 336.3K copies sold on Steam, with an estimated $5M in gross revenue (medium confidence)",
+   "how": "search text",
+   "paid_count": 336300,
+   "unit": "copies, estimated",
+   "price_usd": 24.99,
+   "price_is": "list price",
+   "dated": "2026-09-06"
+  },
+  {
+   "id": "A5-14",
+   "asset": 5,
+   "kind": "listing",
+   "market": "itch.io",
+   "what": "A complete browser game with all rights, offered for US$200; no sale shown",
+   "url": "https://itch.io/t/7188410/lfp-for-sale-complete-3d-threejs-game-source-code-full-ip-rights-200",
+   "quote": "A $200 full game-source sale is also posted on itch.io.",
+   "how": "search text",
+   "price_usd": 200,
+   "price_is": "asking price"
+  },
+  {
+   "id": "A5-15",
+   "asset": 5,
+   "kind": "against",
+   "market": "Free offer",
+   "what": "Free city template for the browser, open licence",
+   "url": "https://thebaileyperspective.com/open-source/walkable-city/",
+   "quote": "Walkable City is a free, MIT-licensed three.js town template where every portfolio project is a building.",
+   "how": "search text",
+   "price_usd": 0,
+   "price_is": "free"
+  },
+  {
+   "id": "A5-16",
+   "asset": 5,
+   "kind": "against",
+   "market": "Fab (Epic Games)",
+   "what": "Free city from the maker of Unreal",
+   "url": "https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68?lang=en",
+   "quote": "City Sample (Epic, free): Average rating 4.1 out of 5, total ratings 162.",
+   "how": "search text",
+   "price_usd": 0,
+   "price_is": "free"
+  },
+  {
+   "id": "A5-17",
+   "asset": 5,
+   "kind": "open job",
+   "market": "Upwork",
+   "what": "A company offers to buy whole game code; no payment shown",
+   "url": "https://www.upwork.com/freelance-jobs/apply/Game-Developers-Unity-Unreal-Web-Mobile-Paid-Dev-Tasks-Buying-Full-Game-Codebases_~022098306416000547134/",
+   "quote": "$5,000.00 Fixed Price, posted September 11, 2026",
+   "how": "page title",
+   "price_usd": 5000,
+   "price_is": "posted budget",
+   "dated": "2026-09-11"
+  },
+  {
+   "id": "A5-18",
+   "asset": 5,
+   "kind": "open job",
+   "market": "itch.io",
+   "what": "Up to US$5,000 for a Unity or Unreal game; nobody reports having been paid",
+   "url": "https://itch.io/t/7450658/buyer-unity-unreal-engine-game-source-code-up-to-5000-per-game",
+   "quote": "I found no payment reports, scam warnings, or company information.",
+   "how": "search text",
+   "price_usd": 5000,
+   "price_is": "highest offer"
+  },
+  {
+   "id": "A5-19",
+   "asset": 5,
+   "kind": "other service",
+   "market": "Fiverr",
+   "what": "3D web pages built to order; orders from US$200 to 800",
+   "url": "https://www.fiverr.com/aimenelahi/create-landing-pages-with-threejs-and-react",
+   "quote": "Aimen's gig has 174 reviews, and the review budgets cited there run from $200–$400 to $600–$800 per project.",
+   "how": "search text",
+   "seller": "aimenelahi",
+   "paid_count": 174,
+   "unit": "reviews",
+   "price_usd": 50,
+   "price_is": "starting price, stands in the page title"
+  },
+  {
+   "id": "P-01",
+   "asset": 0,
+   "kind": "payout",
+   "market": "Upwork",
+   "what": "Countries without accounts",
+   "url": "https://dev.to/getpaidatlas/upwork-and-fiverr-withdrawal-methods-by-country-2026-fees-minimums-timing-bpk",
+   "quote": "Upwork does not permit accounts in Iran, North Korea, Crimea, Cuba",
+   "how": "search text",
+   "note": "third-party summary"
+  },
+  {
+   "id": "P-02",
+   "asset": 0,
+   "kind": "payout",
+   "market": "Freelancer.com",
+   "what": "Restricted countries",
+   "url": "https://www.freelancer.com/support/employer/general/restrictions-in-some-countries",
+   "quote": "Its restricted list is Cuba, Iran, North Korea, Syria, Crimea and several other regions",
+   "how": "search text"
+  },
+  {
+   "id": "P-03",
+   "asset": 0,
+   "kind": "payout",
+   "market": "MQL5",
+   "what": "How money leaves the site",
+   "url": "https://www.mql5.com/en/articles/302",
+   "quote": "The withdrawal methods available for your account are determined automatically based on your geographical location.",
+   "how": "search text"
+  },
+  {
+   "id": "P-04",
+   "asset": 0,
+   "kind": "payout",
+   "market": "Fiverr",
+   "what": "No public country list found",
+   "url": "https://dev.to/getpaidatlas/upwork-and-fiverr-withdrawal-methods-by-country-2026-fees-minimums-timing-bpk",
+   "quote": "each withdrawal method may have different location restrictions",
+   "how": "search text",
+   "note": "third-party summary"
+  },
+  {
+   "id": "R-01",
+   "asset": 0,
+   "kind": "what a review means",
+   "market": "Fiverr",
+   "what": "A Fiverr review stands for an order",
+   "url": "https://help.fiverr.com/hc/en-us/articles/360049982353-Leaving-and-managing-reviews-on-Fiverr",
+   "quote": "You can only leave a review on a completed or eligible canceled order.",
+   "how": "search text"
+  },
+  {
+   "id": "R-02",
+   "asset": 0,
+   "kind": "what a review means",
+   "market": "Unity Asset Store",
+   "what": "A review needs a download, and a paid package is downloaded after buying it",
+   "url": "https://docs.unity.com/en-us/asset-store/publishing/upm-packages/reviews",
+   "quote": "any user that has downloaded your product can leave a public review",
+   "how": "search text"
+  },
+  {
+   "id": "R-03",
+   "asset": 0,
+   "kind": "exchange rate",
+   "market": "Tether price in Iran",
+   "what": "Used for every toman price here",
+   "url": "https://github.com/mahdighandi1989/Content-Engine/blob/production-sprint-20261225/shelf/BUYERS.md",
+   "quote": "نرخ تبدیل: تتر ۲۹۱٬۲۰۶ تومان",
+   "how": "other branch",
+   "toman_per_usd": 291206,
+   "dated": "2026-12-25"
+  }
+ ],
+ "nothing_found": [
+  {
+   "asset": 2,
+   "searched": "ready-made Telegram content packs with explained multiple-choice quizzes, in Persian, with a sales count",
+   "result": "The search didn't find any listings or prices for ready-made Telegram content packs"
+  },
+  {
+   "asset": 2,
+   "searched": "shops that sell ready Persian Instagram posts, quizzes or question-and-answer content, with sales or buyer reviews",
+   "result": "اطلاعات مربوط به نظر خریداران، محتوای کوئیز و سوال‌وجواب تلگرام در نتایج نبود."
+  },
+  {
+   "asset": 2,
+   "searched": "Persian explained multiple-choice questions: paid jobs and sets for sale",
+   "result": "اطلاعات مربوط به بودجه، قیمت یا تعداد فروش پروژه‌های فریلنسری پیدا نشد."
+  },
+  {
+   "asset": 2,
+   "searched": "Persian quote templates for Instagram on Etsy, Creative Market and Gumroad",
+   "result": "The search didn't turn up anything about Instagram post templates for Persian or Farsi quotes."
+  },
+  {
+   "asset": 3,
+   "searched": "Upwork jobs that turn a textbook PDF into a study guide, question bank or flashcards, 2026",
+   "result": "The search didn't turn up any Upwork job posting matching this description, or anything from 2026."
+  },
+  {
+   "asset": 5,
+   "searched": "sales counts for browser city templates on CodeCanyon, Gumroad or itch.io",
+   "result": "I didn't find any sales counts for three.js city templates"
+  }
+ ]
 }
