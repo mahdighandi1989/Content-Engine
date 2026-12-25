@@ -1,14 +1,16 @@
 {
-  "version": "22.9",
+  "version": "23.0",
   "codeFile": "engine.gs",
-  "sha256": "d3d048b18cf82be1301fa60d1f3e4bae44ea37ae8eaf18ea03829875dccaf205",
-  "releasedAt": "2026-12-25T10:48:36Z",
-  "summary": "به تصمیمِ صاحبِ برنامه: پخش در سایت‌های دیگر (embed) برای ۳۱۱ ویدئوی عمومیِ پیشین دسته‌ای باز می‌شود (دو روزِ سهمیه، بی دست به خصوصی‌ها)؛ قسمتِ ۱۳۰ همین‌طور می‌ماند.",
+  "sha256": "b76743c2ae9ec984e8792534478a78a68b5cb06e6e598093580f41aaef65019e",
+  "releasedAt": "2026-12-25T13:43:00Z",
+  "summary": "فایلِ جانبیِ گلدوز (و هر گوینده) به تلگرام می‌رسد: موسیقی از خودِ قسمت، کیفیت در برابرِ صدای خودِ قسمت، ایراد در کپشن؛ سطرِ روزانه آخرین فایلِ رسیده را می‌گوید. قسمتِ ۱۲۲ و درسِ ۱۲۹ یک بار از نو ساخته می‌شوند.",
   "fixes": [
-    "src/27_YouTube.gs ytEmbedTick_ و docs/yt-embed.json: بازکردنِ دسته‌ایِ embed، شمارش در _STATUS.youtube.embedOpen",
-    "src/27_YouTube.gs ytStatusBody_(…, live): به‌روزرسانیِ فقط embed، بی privacyStatus",
-    "src/27_YouTube.gs ytReplaceList_ و CFG.YT_KEEP: special:130 از هیچ راهی به جایگزینی نمی‌رود",
-    "tests/run_v229_test.js"
+    "src/36_VoiceBridge.gs vbrIngest_: ایرادِ کیفیت در کپشن، نه نگه‌داشتنِ فایلِ جانبی (سد فقط با VBR_REPLACE)؛ رسیدِ تحویل روی ردیف",
+    "src/36_VoiceBridge.gs vbrRedoBad_: خروجیِ نیمه یا با موسیقیِ تبدیل‌شدهٔ چهار روزِ آخر یک بار از نو",
+    "src/36_VoiceBridge.gs vbrSide_ و vbrSideCheck_: _STATUS.voiceBridge.side و یافتهٔ voice-side-undelivered",
+    "src/00_Config.gs VBR_SPK_BASE: سقفِ کیفیتِ گلدوز از نمونهٔ پسندیدهٔ خودش",
+    "tools/voicebridge.py: نقشهٔ موسیقی و صدای دوم با گامِ ثابت، سنجشِ کیفیت فقط روی گفتار و نسبت به ورودی، ردِ صوتِ نیمه، تکه‌های هم‌اندازه",
+    "tests/run_v230_test.js"
   ],
   "sourceReportIds": [],
   "answers": {

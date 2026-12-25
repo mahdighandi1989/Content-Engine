@@ -2823,7 +2823,7 @@ function healthCheck() {
       if (vbI && vbI.got && vbI.got.length) {
         notes.push('پلِ صدا: ' + faDigitsOut_(String(vbI.got.length)) +
                    ' خروجی برداشته شد — ' +
-                   vbI.got.map(function (g) { return g.name; }).join(' · '));
+                   vbI.got.map(function (g) { return g.name + (g.told ? '' : ' (به تلگرام نرفت' + (g.how ? ': ' + g.how : '') + ')'); }).join(' · '));
       }
     }
   } catch (eVi) {

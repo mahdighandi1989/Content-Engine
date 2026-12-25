@@ -1763,6 +1763,12 @@ function selfVerifyMap_() {
        شرطِ اضافه هیچ ردیفی را به‌غلط نمی‌بندد — برعکسش (سنجنده‌ای که
        شرطِ خودش را نبیند) همان چیزی است که ۷٫۵۷ برایش ساخته شد. */
     'voice-bridge-toobig': { what: 'voiceBridge', still: bad('voiceBridge') },
+    /* ۲۳.۰: شرطِ خودش، نه `ok`ِ مشترک — تا بستنش به گیرِ دیگری در پل بند نباشد. */
+    'voice-side-undelivered': { what: 'voiceBridge', still: function (st) {
+      var o = st && st.voiceBridge;
+      if (!o || typeof o !== 'object' || typeof o.sideStuck !== 'number') return null;
+      return o.sideStuck > 0;
+    } },
     /* «قطعهٔ نشنیده» را خودِ وضعیت می‌گوید، پس سنجنده‌اش همان عدد است —
        نه `ok` که موسیقی اصلاً ندارد. `null` یعنی نمی‌دانیم (۷٫۵۷). */
     'music-unheard':       { what: 'music', still: function (st) {

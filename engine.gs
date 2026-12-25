@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 22.9
+ *  موتور محتوا و پادکست — نسخهٔ 23.0
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2443,7 +2443,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '22.9',
+  CODE_VERSION: '23.0',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -2632,8 +2632,14 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   /* ۱۵.۱۰ — مبنای هر گوینده برای پل و نمونه‌ها (جز آنچه بذر صریح بگوید). گلدوز: همان تنظیمِ «نمونهٔ مقایسهٔ ۲۷ اکتبر» که او از «ب»
      بهتر شنید (تکِ فایلِ ۲۹۴٫۵ ثانیه‌ای = «بهترینِ تازه»؛ مدلِ 2026-10-14، index_rate/protect همان پیش‌فرض‌ها). */
   VBR_SPK_BASE: {
-    'spk-1g0r95d': { from: 'نمونهٔ مقایسهٔ ۲۷ اکتبر (درسِ ۷۴، «بهترینِ تازه»)', pitchFix: '0', cueFix: GOLDUZ_STEADY_CUE2, hx: 'soft', qNoRetry: true }
+    'spk-1g0r95d': { from: 'نمونهٔ مقایسهٔ ۲۷ اکتبر (درسِ ۷۴، «بهترینِ تازه»)', pitchFix: '0', cueFix: GOLDUZ_STEADY_CUE2, hx: 'soft', qNoRetry: true,
+      /* ۲۳.۰ — سقفِ وارسی از **همان نمونه‌ای که او پسندید**: آن فایل خودش ۴٫۰۷ شکستن در دقیقه و ۳٫۲۷ دسی‌بل لرزشِ بلندی دارد، و سقفِ
+         عمومی (۲٫۵/۲٫۸، گذاشته از صدای رضوی، یک هفته پیش از آن پسند) آن را رد می‌کرد. سی قسمتِ پیاپیِ گلدوز همین‌طور رد شد. */
+      qCrackPerMin: '4.1', qShimmerDb: '3.3' }
   },
+  VBR_REDO_DAYS: 4,            // ۲۳.۰: خروجیِ ناقص یا با موسیقیِ تبدیل‌شده، اگر تازه‌تر از این باشد یک بار از نو ساخته می‌شود (نه سی فایلِ قدیمی)
+  VBR_SIDE_FAILS: 3,           // ۲۳.۰: این‌همه فایلِ پیاپیِ یک گوینده به تلگرام نرسد ⇒ ایرادِ ایمیلِ ۱۰ و یافتهٔ «کد»
+  VBR_SIDE_DAYS: 14,           // و فقط اگر آخرینش تازه‌تر از این باشد
   VBR_DAY_ASK_HOUR: 10,        // ۹.۴۲: از این ساعت (دبی) قسمتِ امروز همان روز به پل می‌رود، نه سحرِ فردا
   VBR_DAY_ASK_LAST: 20,        // و تا این ساعت، اگر ردیفِ رندرش هنوز نیامده، هر ساعت دوباره نگاه می‌کند
   VBR_TRY_MAX: 3,                    // بعدش «رهاشده»، جدا شمرده می‌شود
@@ -21802,7 +21808,7 @@ function healthCheck() {
       if (vbI && vbI.got && vbI.got.length) {
         notes.push('پلِ صدا: ' + faDigitsOut_(String(vbI.got.length)) +
                    ' خروجی برداشته شد — ' +
-                   vbI.got.map(function (g) { return g.name; }).join(' · '));
+                   vbI.got.map(function (g) { return g.name + (g.told ? '' : ' (به تلگرام نرفت' + (g.how ? ': ' + g.how : '') + ')'); }).join(' · '));
       }
     }
   } catch (eVi) {
@@ -25554,6 +25560,12 @@ function selfVerifyMap_() {
        شرطِ اضافه هیچ ردیفی را به‌غلط نمی‌بندد — برعکسش (سنجنده‌ای که
        شرطِ خودش را نبیند) همان چیزی است که ۷٫۵۷ برایش ساخته شد. */
     'voice-bridge-toobig': { what: 'voiceBridge', still: bad('voiceBridge') },
+    /* ۲۳.۰: شرطِ خودش، نه `ok`ِ مشترک — تا بستنش به گیرِ دیگری در پل بند نباشد. */
+    'voice-side-undelivered': { what: 'voiceBridge', still: function (st) {
+      var o = st && st.voiceBridge;
+      if (!o || typeof o !== 'object' || typeof o.sideStuck !== 'number') return null;
+      return o.sideStuck > 0;
+    } },
     /* «قطعهٔ نشنیده» را خودِ وضعیت می‌گوید، پس سنجنده‌اش همان عدد است —
        نه `ok` که موسیقی اصلاً ندارد. `null` یعنی نمی‌دانیم (۷٫۵۷). */
     'music-unheard':       { what: 'music', still: function (st) {
@@ -83526,6 +83538,7 @@ function vbrAsk_(show, epNum, folderId, speaker, title, opts) {
   row.params.qCrackPerMin = String(CFG.VBR_Q_CRACK_PER_MIN || 2.5);
   row.params.qJitterSt = String(CFG.VBR_Q_JITTER_ST || 0.18);
   row.params.qShimmerDb = String(CFG.VBR_Q_SHIMMER_DB || 2.8);   // ۱۳.۲
+  vbrBaseCaps_(row);                                             // ۲۳.۰
   if (o.qNoRetry) row.qNoRetry = true;
   /* ۱۳.۵: «کمی بم‌تر ولی همان گلدوز» — جابه‌جاییِ نیم‌پرده (کسری مجاز) نسبت به گامِ همین نمونه، فقط نمونه؛ رانر از همان مبدأ می‌سازد. */
   if (o.pitchAlt) row.params.pitchAlt = String(o.pitchAlt).replace(/[^0-9.,+\-]/g, '').slice(0, 40);
@@ -83928,6 +83941,83 @@ function vbrRedoStale_(mapIn) {
   return n;
 }
 
+/**
+ * سقفِ وارسیِ کیفیت از مبنای گوینده (۲۳.۰) — فقط تا وقتی فایل **جانبی** است. اگر روزی `VBR_REPLACE` روشن شود (خروجی جای صدای
+ * منتشرشده)، سقفِ عمومیِ سخت‌گیر می‌ماند.
+ */
+function vbrBaseCaps_(row) {
+  var base = (CFG.VBR_SPK_BASE || {})[String(row && row.speaker)] || null;
+  if (!base || !row.params || CFG.VBR_REPLACE === true) return false;
+  if (base.qCrackPerMin) row.params.qCrackPerMin = String(base.qCrackPerMin);
+  if (base.qShimmerDb) row.params.qShimmerDb = String(base.qShimmerDb);
+  return !!(base.qCrackPerMin || base.qShimmerDb);
+}
+
+/**
+ * خروجی‌ای که ساخته شد ولی «قسمت با صدای …» نیست (۲۳.۰) ⇒ 'half' | 'music' | ''.
+ *   • half — طولش کمتر از ۹۰٪ قسمت است: درسِ ۱۲۹ پیش از ۲۲.۱ فقط با «یکجا ۲ از ۲» به صف رفت و ۵۷۶ ثانیه از ۱۱۵۵ ثانیه به تلگرام رسید.
+ *   • music — قسمت موسیقی دارد و خروجی `mix` ندارد: آهنگ هم از تبدیلِ صدا گذشته (۱۸-ج). مبنای گلدوز گامِ ثابت است و رانر نقشهٔ موسیقی
+ *     را فقط با هدفِ هرتزی می‌خواند؛ هر ۳۱ فایلِ «از همه جا»ی او از ۵ نوامبر همین بود.
+ */
+function vbrBadOut_(it, hit) {
+  var segs = (it && it.segs) || [], end = 0, mus = false;
+  for (var i = 0; i < segs.length; i++) {
+    end = Math.max(end, Number(segs[i][1]) || 0);
+    if (segs[i][2] === 'm') mus = true;
+  }
+  var sec = Number(it && it.seconds) || 0;
+  if (end && sec && sec < end * 0.9) return 'half';
+  if (mus && hit && !hit.mix) return 'music';
+  return '';
+}
+
+/**
+ * خروجیِ معیوبِ **تازه** یک بار به صف برمی‌گردد (۲۳.۰) — همان الگوی `vbrRedoStale_`: صوت دوباره باز، فایلِ پیشین با نامِ گویا کنار
+ * (پاک نمی‌شود)، و رانر صدا زده می‌شود. `redoAfter` (UTC) نمی‌گذارد رانر یا برداشت همان خروجیِ کهنهٔ نقشه را «تازه» بگیرد؛ `redo`
+ * نمی‌گذارد حلقه شود. فقط `VBR_REDO_DAYS` روزِ آخر: سی فایلِ قدیمی یک‌جا به تلگرامِ او نمی‌رود. ⇒ شمارِ برگشته‌ها.
+ */
+function vbrRedoBad_(mapIn) {
+  var map = mapIn || vbrMapCached_();
+  if (!map) return 0;
+  var d = vbrRead_(), keys = [], now = new Date().getTime();
+  var win = Math.max(1, Number(CFG.VBR_REDO_DAYS) || 4) * 86400000;
+  for (var i = 0; i < d.items.length; i++) {
+    var it = d.items[i], st = String(it.status || '');
+    if ((st !== 'رسید' && st !== 'ردِ کیفیت') || it.redo || !vbrRealEp_(it.ep)) continue;
+    var t = parseWhen_(String(it.doneAt || ''));
+    if (isNaN(t) || now - t > win) continue;
+    var why = vbrBadOut_(it, map[String(it.key)]);
+    if (!why) continue;
+    var au = it.audio || [];
+    if (why === 'half') {
+      /* فهرستِ صوت از نو، با همان تعریفِ بخشِ ۲۷ (که از ۲۲.۱ هر دو نیمه را می‌بیند). هنوز کامل نیست ⇒ همین ردیف ساعتِ بعد دوباره. */
+      var full = vbrAudio_(it.folderId);
+      if (full.length <= au.length) continue;
+      au = full.map(function (f) { return { id: f.id, name: f.name, url: ytDlUrl_(f.id) }; });
+      it.redoNote = 'این نسخهٔ کاملِ قسمت است؛ فایلی که ' + String(it.doneAt || '').slice(0, 10) + ' رسید فقط نیمی از آن بود.';
+    }
+    for (var a = 0; a < au.length; a++) { try { driveShareOn_(au[a].id); } catch (eS) {} }
+    it.audio = au; it.shared = true;
+    var olds = (it.outIds && it.outIds.length) ? it.outIds : (it.outId ? [it.outId] : []);
+    var tail = why === 'half' ? ' — ناقص، کنار رفت (۲۳.۰).wav' : ' — موسیقی هم تبدیل شده، کنار رفت (۲۳.۰).wav';
+    for (var o = 0; o < olds.length; o++) {
+      try { var f0 = DriveApp.getFileById(olds[o]); f0.setName(f0.getName().replace(/\.wav$/i, '') + tail); } catch (eR) {}
+    }
+    vbrBaseCaps_(it);
+    it.redoFrom = st + (it.qualityWhy ? ' — ' + it.qualityWhy : '');
+    delete it.qualityWhy; delete it.told; delete it.toldWhy;
+    it.status = 'در انتظار'; it.redo = why; it.tries = 0; it.redoAt = nowStr_();
+    it.redoAfter = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    keys.push(it.key + (why === 'half' ? ' (نیمهٔ قسمت)' : ' (موسیقیِ تبدیل‌شده)'));
+  }
+  if (keys.length) {
+    vbrSave_(d);
+    try { logLine_('پل: ' + keys.length + ' خروجیِ معیوب دوباره در صف رفت — ' + keys.join('، ')); } catch (eL) {}
+    try { ghKick_(String(CFG.GH_VBR_WF || 'voice-bridge.yml'), 'دوباره‌سازیِ خروجیِ معیوب: ' + keys.length); } catch (eK) {}
+  }
+  return keys.length;
+}
+
 function vbrIngest_(hub) {
   var out = { got: [], failed: [], unshared: 0, abandoned: 0, told: 0, tooBig: 0 };
   if (CFG.VBR_ON === false) return out;
@@ -83942,6 +84032,7 @@ function vbrIngest_(hub) {
     var hit = map[String(it.key)];
     if (!hit || !vbrHitPieces_(hit).length) continue;
     if (vbrHitStale_(hit)) continue;                 // ۹.۴۴: خروجیِ چیدنِ ناهم‌تراز دوباره برداشته نمی‌شود — تازه‌اش در راه است
+    if (it.redoAfter && String(hit.at || '') < String(it.redoAfter)) continue;   // ۲۳.۰: خروجیِ پیش از برگشت به صف؛ تازه‌اش در راه است
     var r = vbrFetch_(it, hit, names[String(it.speaker)] || it.speaker);
     if (r.ok) {
       it.status = 'رسید'; it.doneAt = nowStr_(); it.outId = r.id;
@@ -83970,6 +84061,7 @@ function vbrIngest_(hub) {
       if (hit.pitchAlt) it.pitchAltOut = hit.pitchAlt;   // ۱۳.۵: نمونه‌های بم‌تر
       if (hit.variants) it.variantsOut = hit.variants;   // ۱۳.۹: خام / مدلِ پیشین / ملایم
       if (hit.fric) it.fricOut = hit.fric;               // ۱۳.۹: سایشی‌ها در هر مرحله
+      if (hit.musicConverted) it.musicConv = true; else delete it.musicConv;   // ۲۳.۰: در کپشن گفته می‌شود
       if (hit.f0Out) it.f0Out = hit.f0Out;
       out.unshared += vbrUnshare_(it);
       /* ══ سدِ پایانِ بالارونده (۹.۶۳) ══ «جمله‌های خبری را جوری تموم می‌کرد که اصلاً مناسب نبود» — اندازه‌اش (۴۳٪ گلدوز)
@@ -83985,8 +84077,14 @@ function vbrIngest_(hub) {
       }
       /* ══ سدِ کیفیت (۱۳.۱) ══ «قطعهٔ خراب دوباره ساخته شود، نه اینکه واردِ قسمت شود.» رانر یک بار با صافیِ قوی‌تر از نو ساخته
          است؛ اگر باز رد شد، صوتِ **قسمت** جای اصلی نمی‌نشیند — اصلی می‌ماند و علت ثبت می‌شود. نمونه با گزارشش می‌رود: او باید بشنود. */
-      if (hit.qualityFail && !/^نمونه/.test(String(it.key || ''))) {
-        it.status = 'ردِ کیفیت'; it.qualityWhy = String(hit.qualityFail).slice(0, 200);
+      /* ══ ۲۳.۰ — سدی که برای «جای اصلی ننشیند» بود، فایلِ جانبی را هم نگه می‌داشت ══
+         از ۵ نوامبر خروجی جای هیچ‌چیز نمی‌نشیند (`VBR_REPLACE` خاموش): یک MP3ِ جداست، فقط در تلگرام، و «ایراد کیفیت را بشود گفت»
+         خواستهٔ خودِ او بود. ولی همین سطرها ۳۰ فایل از ۳۱ فایلِ گلدوز را بی‌صدا نگه داشتند و هیچ‌کدام به او نرسید. حالا فایل می‌رود و
+         ایرادِ سنجیده در کپشن می‌نشیند؛ فقط وقتی خروجی واقعاً جای صدای منتشرشده را بگیرد، رد یعنی نرفتن. */
+      if (hit.qualityFail && !/^نمونه/.test(String(it.key || ''))) it.qualityWhy = String(hit.qualityFail).slice(0, 200);
+      else delete it.qualityWhy;
+      if (it.qualityWhy && CFG.VBR_REPLACE === true) {
+        it.status = 'ردِ کیفیت'; it.told = false; it.toldWhy = 'ردِ کیفیت';
         vbrLog_(hub, it, 'ردِ کیفیت', r.name + ' · ' + it.qualityWhy + ' — صدای اصلیِ قسمت می‌ماند');
         out.got.push({ key: it.key, name: r.name, bytes: r.bytes, seconds: it.seconds, minutes: it.jobMinutes,
                        told: false, how: 'ردِ کیفیت — ' + it.qualityWhy });
@@ -83999,11 +84097,13 @@ function vbrIngest_(hub) {
       try { if (hit.mp3 && r) r.mp3 = hit.mp3; tell = vbrTgTell_(it, names[String(it.speaker)] || it.speaker, r); }
       catch (eT) { tell = { sent: false, how: '', why: eT.message }; }
       if (tell.sent) out.told = (Number(out.told) || 0) + 1;
+      it.told = tell.sent === true; it.toldWhy = tell.sent ? '' : String(tell.why || '').slice(0, 120);   // ۲۳.۰: رسیدِ تحویل، روی خودِ ردیف
       out.got.push({ key: it.key, name: r.name, bytes: r.bytes,
                      seconds: it.seconds, minutes: it.jobMinutes,
-                     told: tell.sent, how: tell.how });
+                     told: tell.sent, how: tell.sent ? tell.how : it.toldWhy });
       vbrLog_(hub, it, 'رسید', r.name +
-              (tell.sent ? ' · تلگرام: ' + tell.how : ' · تلگرام نرفت: ' + tell.why));
+              (tell.sent ? ' · تلگرام: ' + tell.how : ' · تلگرام نرفت: ' + tell.why) +
+              (it.qualityWhy ? ' · وارسیِ کیفیت: ' + it.qualityWhy : '') + (it.musicConv ? ' · موسیقی هم تبدیل شده' : ''));
     } else if (r.hard) {
       /* ══ سقف، تلاشِ ناموفق نیست (۷٫۶۶) ══
          تلاش شمردن یعنی پس از `VBR_TRY_MAX` ردیف «رهاشده» می‌شود — و
@@ -84237,6 +84337,18 @@ function vbrResendSet_() {
   return log;
 }
 
+/** آنچه وارسیِ خودکار دربارهٔ همین فایل می‌داند، در کپشنِ خودش (۲۳.۰) — یا هیچ. */
+function vbrNoteLine_(item, faD) {
+  var f = faD || function (x) { return String(x); }, out = '';
+  if (item && item.redoNote) out += '\n\n♻️ ' + tgEsc_(f(String(item.redoNote)));
+  if (item && item.musicConv) out += '\n\n⚠️ موسیقیِ این فایل هم از تبدیلِ صدا گذشته است.';
+  if (item && item.qualityWhy) {
+    out += '\n\n⚠️ <b>وارسیِ خودکار:</b> ' + tgEsc_(f(String(item.qualityWhy))) +
+           '. اگر جایی بد شنیده شد، قسمت و دقیقه را در تبِ «صداها»، ستونِ «ایرادِ فایلِ جانبی» بنویسید.';
+  }
+  return out;
+}
+
 function vbrTgTell_(item, speakerName, got) {
   var out = { sent: false, how: '', why: '' };
   try {
@@ -84314,9 +84426,10 @@ function vbrTgTell_(item, speakerName, got) {
            '\n\nتنها چیزی که هیچ کدی جوابش را نمی‌دهد: <b>شبیهِ اوست؟</b>';
   };
   var capLen = function (c) { return String(c).replace(/<[^>]+>/g, '').length; };
-  var cap = capOf(pitchLine + spanLine);
-  if (capLen(cap) > 1000) cap = capOf(pitchLine);
-  if (capLen(cap) > 1000) cap = capOf('');
+  var noteLine = vbrNoteLine_(item, faD);                       // ۲۳.۰: اول ایراد، بعد عددها — در کوتاه‌شدن همین می‌مانَد
+  var cap = capOf(noteLine + pitchLine + spanLine);
+  if (capLen(cap) > 1000) cap = capOf(noteLine + pitchLine);
+  if (capLen(cap) > 1000) cap = capOf(noteLine);
 
   /* ══ چند تکه ⇒ چند پیام، و هر کدام شمارهٔ خودش را دارد (۷٫۶۶) ══
      تا ۷٫۶۵ فقط `got.id` فرستاده می‌شد. با خروجیِ چندتکه آن یعنی نیمِ
@@ -84563,12 +84676,54 @@ function vbrStuckDays_() {
   var d = vbrRead_(), worst = 0, now = new Date().getTime();
   for (var i = 0; i < d.items.length; i++) {
     if (String(d.items[i].status || '') !== 'در انتظار') continue;
-    var t = parseWhen_(String(d.items[i].at || ''));
+    var t = parseWhen_(String(d.items[i].redoAt || d.items[i].at || ''));   // ۲۳.۰: برگشته به صف، از همان برگشت
     if (isNaN(t)) continue;
     var days = Math.floor((now - t) / 86400000);
     if (days > worst) worst = days;
   }
   return worst;
+}
+
+/**
+ * آنچه از فایل‌های جانبیِ هر گوینده **واقعاً به او رسید** (۲۳.۰).
+ *
+ * سطرِ روزانه از ۵ نوامبر می‌گفت «ساخته‌شده: ۹۸ · رهاشده: ۱» و `ok: true` بود، در حالی که از ۳۱ فایلِ گلدوز هیچ‌کدام به تلگرام نرسیده
+ * بود: «ردِ کیفیت» اصلاً شمرده نمی‌شد. شاهدِ تحویل روی خودِ ردیف است (`told`)؛ ردیف‌های پیش از ۲۳.۰ آن را ندارند و از وضعیتشان خوانده
+ * می‌شوند. بی هیچ فراخوانِ شبکه و بی خواندنِ تازه: همان صف و همان ردیف‌های «صداها» که بالا خوانده شده‌اند.
+ * ⇒ [{ speaker, name, last, lastAt, fails, why, stuck, line }] فقط برای گویندهٔ روشن که کلیدِ فایلِ جانبی‌اش «خیر» نیست.
+ */
+function vbrSide_(items, rows) {
+  var out = [], now = new Date().getTime();
+  if (CFG.VBR_TELL === false) return out;                       // فرستادن خاموش است ⇒ «نرسید» ایراد نیست
+  var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
+  var need = Math.max(1, Number(CFG.VBR_SIDE_FAILS) || 3), win = Math.max(1, Number(CFG.VBR_SIDE_DAYS) || 14) * 86400000;
+  for (var r = 0; r < (rows || []).length; r++) {
+    var key = String(rows[r][PC.KEY - 1] || '').trim();
+    if (!key || !personaOn_(rows[r][PC.ON - 1]) || vbrSideOff_(rows[r])) continue;
+    var mine = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], st = String(it.status || '');
+      if (String(it.speaker) !== key || !vbrRealEp_(it.ep) || st === 'در انتظار' || !st) continue;
+      mine.push({ key: String(it.key), at: String(it.doneAt || ''), t: parseWhen_(String(it.doneAt || '')) || 0,
+                  got: st === 'رسید' && it.told !== false,
+                  why: String(it.toldWhy || it.qualityWhy || it.lastWhy || st) });
+    }
+    if (!mine.length) continue;
+    mine.sort(function (a, b) { return b.t - a.t; });
+    var o = { speaker: key, name: String(rows[r][PC.NAME - 1] || key), last: '', lastAt: '', fails: 0, why: '', stuck: false, line: '' };
+    for (var m = 0; m < mine.length; m++) {
+      if (mine[m].got) { o.last = mine[m].key; o.lastAt = mine[m].at; break; }
+      if (!o.fails) o.why = mine[m].why;
+      o.fails++;
+    }
+    o.stuck = o.fails >= need && (now - mine[0].t) < win;
+    var lp = o.last.split(':');
+    o.line = (o.stuck ? '⚠️ ' : '') + 'آخرین فایلِ «' + o.name + '» در تلگرام: ' +
+             (o.last ? (lp[0] === 'special' ? 'درسِ ' : 'قسمتِ ') + fa(lp[1]) + ' (' + fa(o.lastAt.slice(0, 10)) + ')' : 'هنوز هیچ‌کدام') +
+             (o.fails ? '؛ ' + fa(o.fails) + ' فایلِ پس از آن نرسیده' + (o.stuck ? ' — ' + fa(o.why) : '') : '');
+    out.push(o);
+  }
+  return out;
 }
 
 /**
@@ -84581,7 +84736,7 @@ function vbrStatus_() {
   var out = { on: CFG.VBR_ON !== false, replace: CFG.VBR_REPLACE === true,
               waiting: 0, done: 0, abandoned: 0, stuckDays: 0, ok: true, line: '',
               answered: 0, tooBig: 0, tooBigWhy: '',
-              colourOnly: 0, colourWhy: '' };
+              colourOnly: 0, colourWhy: '', rejected: 0, side: [], sideStuck: 0 };
   try {
     var d = vbrRead_();
     /* ══ «هرگز نوشته نشده» ≠ «نوشته شد و خالی بود» ══
@@ -84641,12 +84796,15 @@ function vbrStatus_() {
       }
       else if (st === 'رسید') out.done++;
       else if (st === 'رهاشده') out.abandoned++;
+      else if (st === 'ردِ کیفیت') out.rejected++;                // ۲۳.۰: تا این نسخه هیچ‌جا شمرده نمی‌شد
     }
     out.stuckDays = vbrStuckDays_();
     var prows = vbrSpeakerRows_();          // یک بار، برای هر دو پرسش
     out.speaker = vbrSpeakerOn_(prows);
     out.onceKeys = vbrSpeakerOnce_(prows);
     try { out.pickedKeys = vbrSpeakerPicked_(prows); } catch (ePk) { out.pickedKeys = []; }
+    try { out.side = vbrSide_(d.items, prows); } catch (eSd) { out.side = []; }
+    for (var sd = 0; sd < out.side.length; sd++) if (out.side[sd].stuck) out.sideStuck++;
     /* مشکلِ دوم به سطر **اضافه** می‌شود، نه اینکه جایش را بگیرد — ۷٫۲۲
        اینجا `return` می‌کرد و شمارشِ گیرکردن را هم کور می‌کرد. */
     var qi = vbrQueueIdOk_();
@@ -84664,6 +84822,9 @@ function vbrStatus_() {
   if (out.done) bits.push('ساخته‌شده: ' + fa(out.done));
   if (out.waiting) bits.push('در انتظار: ' + fa(out.waiting));
   if (out.abandoned) bits.push('رهاشده: ' + fa(out.abandoned));
+  /* هر گوینده با آخرین فایلی که **به تلگرام رسید** (۲۳.۰) — عددِ «ساخته‌شده» جوابِ «به من رسید؟» نیست. */
+  for (var sx = 0; sx < out.side.length; sx++) bits.push(out.side[sx].line);
+  if (out.sideStuck) out.ok = false;
   /* این جدا از «در انتظار» گفته می‌شود، چون علتش جای دیگری است و راهِ
      حلش هم: گردش‌کار باید ریزتر تکه کند، نه اینکه صبر کنیم. */
   if (out.tooBig) {
@@ -84783,6 +84944,31 @@ function vbrStuckCheck_(hub, st) {
                    'اگر اجرا سبز است ولی نقشه عوض نشده، مرحلهٔ آپلودِ ' +
                    'release asset را نگاه کن. پس از اصلاح، فردا وارسی کن ' +
                    'که ردیفِ تازه‌ای در «' + VBR_TAB + '» نشسته باشد.',
+      owner: ROWNER_CODE
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+/**
+ * گوینده‌ای که چند فایلِ پیاپی‌اش به تلگرام نرسید، **خودش** یافته است (۲۳.۰).
+ *
+ * خواستهٔ ۵ نوامبر («برای هر قسمت جدید یک MP3 جدا») هفت هفته برای گلدوز اجرا نشد و هیچ سنجه‌ای نگفت: گردش‌کار سبز بود، صف خالی
+ * می‌شد، و «ردِ کیفیت» فقط در کارنامهٔ پل نوشته می‌شد که او باز نمی‌کند.
+ */
+function vbrSideCheck_(hub, st) {
+  try {
+    if (!st || !(Number(st.sideStuck) || 0)) return false;
+    var bad = (st.side || []).filter(function (s) { return s.stuck; });
+    logSelfFinding_(hub || getHub_(), {
+      priority: 'جدی', category: 'پلِ صدا', key: 'voice-side-undelivered',
+      title: 'فایلِ جانبیِ ' + bad.map(function (s) { return '«' + s.name + '»'; }).join(' و ') + ' به تلگرام نمی‌رسد',
+      detail: bad.map(function (s) {
+        return s.name + ': ' + s.fails + ' فایلِ پیاپی نرسید (آخرین رسیده: ' + (s.last || 'هیچ') + ')؛ علتِ آخری: ' + s.why;
+      }).join(' · '),
+      instruction: 'صاحبِ کانال برای هر قسمتِ تازه یک MP3ِ جدا می‌خواهد (R-20261105-02). ستونِ «نتیجه» و «توضیح» در «' + VBR_TAB +
+                   '» و فیلدهای told/toldWhy/qualityWhy ردیف‌های آخر در «' + vbrFileName_() + '» را ببین؛ علت را در رانر یا در ' +
+                   '`vbrIngest_` درست کن، نه با بالا بردنِ سقف.',
       owner: ROWNER_CODE
     });
     return true;
@@ -85094,6 +85280,9 @@ function vbrCollectHourly() {
   try { vbrModelDropDue_(vdoc ? { doc: vdoc } : null); } catch (eMd) {
     try { logLine_('وارسیِ مدلِ تحویلی ناموفق: ' + eMd.message); } catch (eMdb) {}
   }
+  try { vbrRedoBad_(null); } catch (eRb) {           // ۲۳.۰: نیمهٔ قسمت، یا موسیقیِ تبدیل‌شده
+    try { logLine_('برگرداندنِ خروجیِ معیوب به صف ناموفق: ' + eRb.message); } catch (eRbb) {}
+  }
   try { vbrRedoStale_(null); } catch (eRs) {
     try { logLine_('دوباره‌سازیِ چیدنِ ناهم‌تراز ناموفق: ' + eRs.message); } catch (eRsb) {}
   }
@@ -85105,7 +85294,7 @@ function vbrCollectHourly() {
        بی‌موضوع). */
     if (r && ((r.got && r.got.length) || (r.failed && r.failed.length))) {
       try {
-        logLine_('برداشتِ ساعتیِ پل: ' + (r.got || []).length + ' رسید، ' +
+        logLine_('برداشتِ ساعتیِ پل: ' + (r.got || []).length + ' رسید (' + (Number(r.told) || 0) + ' به تلگرام رفت)، ' +
                  (r.failed || []).length + ' نشد');
       } catch (eL) {}
     }
@@ -85255,6 +85444,7 @@ function vbrNightly_(hub) {
     out.status = vbrStatus_();
     vbrStuckCheck_(h, out.status);
     vbrBigCheck_(h, out.status);
+    vbrSideCheck_(h, out.status);                    // ۲۳.۰
   } catch (e3) {}
   return out;
 }

@@ -312,13 +312,16 @@ def splitWav(path, cap):
         return [path]
     if sec <= 0:
         return []
-    rate = float(size) / sec                      # بایت بر ثانیه، از خودِ فایل
-    segSec = max(10, int(cap / rate))
+    # ══ تکه‌های هم‌اندازه، نه «پر تا سقف و باقی‌مانده» (۲۳.۰) ══
+    # تکهٔ آخر هرچه می‌ماند بود: خروجیِ قسمتِ ۹۴ (گلدوز، ۶ نوامبر) سه تکه شد و سومی ۶۴ کیلوبایت — کمتر از کفِ موتور
+    # (`VBR_MIN_BYTES`، ۲۰۰ کیلوبایت)، پس کلِ قسمت سه بار «ناموفق» و بعد «رهاشده» شد؛ هیچ تلاشِ دوباره‌ای هم آن تکه را بزرگ‌تر نمی‌کرد.
+    n = -(-size // max(1, cap - 65536))           # سقفِ تقسیم؛ ۶۴ کیلوبایت برای سرآیند و گردکردنِ مرزِ فریم
+    segSec = sec / float(n) + 0.05                # کمی بیشتر از سهمِ برابر ⇒ درست n تکه، نه n+1
     pat = "vb/piece%03d.wav"
     for f in sorted(__import__("glob").glob("vb/piece*.wav")):
         os.remove(f)
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", path,
-                           "-f", "segment", "-segment_time", str(segSec),
+                           "-f", "segment", "-segment_time", "%.3f" % segSec,
                            "-c", "copy", pat])
     out = sorted(__import__("glob").glob("vb/piece*.wav"))
     if not out:
@@ -1064,19 +1067,30 @@ def f0Track(x, sr, hop=0.02, win=0.06, fmax=300.0):
 #   • شکستن: پرشِ رو به بالای ≥ `crackSt` نیم‌پرده میانِ دو قابِ پیاپیِ واک‌دار (۲۰ میلی‌ثانیه)، به بالای ۱٫۳۵ برابرِ میانه؛
 #   • لرزش: میانگینِ |Δ نیم‌پرده| از قابی به قابِ بعد درونِ واک‌دارهای پیوسته (صدای پایدار ≈ ۰٫۲ تا ۰٫۳)؛
 #   • مرزها: اگر `bounds` (ثانیه‌های مرزِ تکه) داده شود، پرشِ زیروبم یا بلندی سرِ همان مرز.
-def qualityScan(path, bounds=None, crackSt=6.0, hop=0.02, minRun=3, fac=1.6):
+def qualityScan(path, bounds=None, crackSt=6.0, hop=0.02, minRun=3, fac=1.6, spans=None):
     """⇒ {sec, voicedPct, medianHz, cracks[], crackPerMin, jitterSt, shimmerDb, bounds[]} — سنجیده روی نمونه‌های واقعی (۱۳.۱):
     شکستن = دستِ‌کم `minRun` قابِ پیاپی (۶۰ میلی‌ثانیه) بالای `fac` برابرِ میانهٔ **همسایه** (±۰٫۵ ثانیه) با ورودِ ≥ `crackSt`
     نیم‌پرده — قابِ تکِ ۲۰ میلی‌ثانیه‌ای خطای ردیابِ زیروبم است نه شکستنِ صدا (نسخهٔ اولِ همین تابع روی گفتارِ واقعی ۲۰ تا ۴۷ در
     دقیقه می‌دید). لرزش = میانگینِ |فاصله تا میانهٔ پنج‌قابی| درونِ واک‌دارهای پیوسته — آهنگِ جمله (کند) در آن نیست، لرزش (۵ تا ۸
-    هرتز) هست. عددهای مبنا: رضوی ۱٫۸ شکستن در دقیقه و لرزش ۰٫۱۲؛ گلدوز ۳٫۳ تا ۶٫۶ و ۰٫۱۲ تا ۰٫۱۳؛ لرزشِ ساختگیِ ±۱٫۲ نیم‌پرده ۰٫۲۱."""
+    هرتز) هست. عددهای مبنا: رضوی ۱٫۸ شکستن در دقیقه و لرزش ۰٫۱۲؛ گلدوز ۳٫۳ تا ۶٫۶ و ۰٫۱۲ تا ۰٫۱۳؛ لرزشِ ساختگیِ ±۱٫۲ نیم‌پرده ۰٫۲۱.
+    `spans` (۲۳.۰) = بازه‌های گفتار: فقط همان‌ها سنجیده می‌شوند و «در دقیقه» یعنی دقیقهٔ گفتار — ساز «شکستنِ صدا» ندارد، ولی در قسمتِ
+    ۱۲۲ موسیقی ۵٫۷ بار در دقیقه و گفتار ۳٫۲ بار شمرده می‌شد و عددِ کلِ فایل را بالا می‌بُرد."""
     import numpy as np
     x, sr = readMono(path)
     tr = f0Track(x, sr, hop=hop, fmax=600.0)
     hz = np.array([h for _t, h in tr], dtype=np.float64)
-    v = hz > 0
     n = len(hz)
-    out = {"sec": round(len(x) / float(sr), 1), "voicedPct": round(100.0 * v.mean(), 1) if n else 0.0,
+    secs, frames = len(x) / float(sr), n
+    if spans:
+        ts = np.array([t for t, _h in tr], dtype=np.float64)
+        on = np.zeros(n, dtype=bool)
+        for a, b in spans:
+            on |= (ts >= float(a)) & (ts < float(b))
+        hz = np.where(on, hz, 0.0)
+        frames = int(on.sum())
+        secs = frames * hop
+    v = hz > 0
+    out = {"sec": round(secs, 1), "voicedPct": round(100.0 * v.sum() / max(1, frames), 1) if n else 0.0,
            "cracks": [], "crackPerMin": 0.0, "jitterSt": 0.0, "shimmerDb": 0.0, "bounds": []}
     if v.sum() < 20:
         return out
@@ -1357,21 +1371,27 @@ VOICE_SPLIT = 1.25       # نسبتِ زیروبمِ دو گروه که از آ�
 VOICE_MIN_SHARE = 0.08   # گروهی کمتر از این سهم از گفتار، گروهِ جدا نمی‌شود (یک جملهٔ بلند/بم کافی نیست)
 
 
-def voiceGroups(segs, x, sr, targetHz):
-    """⇒ {"groups":[{"hz","pitch","secs"}], "speech":[(a,b)], "assign":[g…]} یا None («نسنجیدم»)."""
+def voiceGroups(segs, x, sr, targetHz, fixed=None):
+    """⇒ {"groups":[{"hz","pitch","secs"}], "speech":[(a,b)], "assign":[g…]} یا None («نسنجیدم»).
+    `fixed` (۲۳.۰) = گامِ ثابتِ مبنای گوینده (`VBR_SPK_BASE`)، وقتی هدفِ هرتزی نیست: گروهِ بزرگ‌تر همان گام را می‌گیرد و گروهِ دیگر
+    به همان زیروبمی می‌رود که گروهِ بزرگ‌تر پس از تبدیل دارد — یک گوینده، یک محدودهٔ صدا (۱۸-ج)."""
     import math
     import numpy as np
     speech = [(float(a), float(b)) for a, b, k in segs if k != "m" and float(b) - float(a) >= 0.3]
-    if not speech or not targetHz:
+    if not speech or (not targetHz and fixed is None):
         return None
     meds = []
     for a, b in speech:
         F = f0Frames(x[int(a * sr):int(b * sr)], sr)
         meds.append(float(np.median(F)) if len(F) >= 8 else None)
     got = [(i, m) for i, m in enumerate(meds) if m]
-    if not got:
-        return None
     dur = [b - a for a, b in speech]
+    if not got:
+        if targetHz:
+            return None
+        # گامِ ثابت به زیروبمِ سنجیده بند نیست: موسیقی باز هم باید از خودِ ورودی بیاید.
+        return {"groups": [{"hz": None, "pitch": fixed, "secs": round(sum(dur), 1)}], "speech": speech,
+                "assign": [0] * len(speech), "meds": meds}
     lg = sorted((math.log2(m), i) for i, m in got)
     cut = None
     if 2 ** (lg[-1][0] - lg[0][0]) >= VOICE_SPLIT and len(lg) >= 2:
@@ -1404,12 +1424,17 @@ def voiceGroups(segs, x, sr, targetHz):
             if cw >= half:
                 hz = ms[o]
                 break
-        groups.append({"hz": round(float(hz), 1), "pitch": autoPitch(hz, targetHz),
+        groups.append({"hz": round(float(hz), 1), "pitch": autoPitch(hz, targetHz) if targetHz else fixed,
                        "secs": round(sum(dur[i] for i in range(len(speech)) if assign[i] == gi), 1)})
     # گروهِ بزرگ‌تر اول: تبدیلِ اصلی و گامِ ثبت‌شده مالِ اوست
     if len(groups) == 2 and groups[1]["secs"] > groups[0]["secs"]:
         groups = [groups[1], groups[0]]
         assign = [1 - a for a in assign]
+    if not targetHz and len(groups) == 2:
+        groups[1]["pitch"] = autoPitch(groups[1]["hz"], groups[0]["hz"] * 2 ** (float(fixed) / 12.0))
+        if groups[1]["pitch"] == fixed:         # فاصلهٔ کمتر از نیم نیم‌پرده ⇒ همان تبدیل بس است
+            groups = [dict(groups[0], secs=round(groups[0]["secs"] + groups[1]["secs"], 1))]
+            assign = [0] * len(assign)
     return {"groups": groups, "speech": speech, "assign": assign, "meds": meds}
 
 
@@ -1748,6 +1773,13 @@ def pending(q, mp):
 
     `sorted` پایدار است، پس ترتیبِ درونِ هر گروه دست نمی‌خورد.
     """
+    def wantsFresh(it):
+        # ۲۳.۰: ردیفی که موتور دوباره به صف برگردانده (`redoAfter`، UTC) تا خروجیِ تازه‌تر از همان لحظه نیامده انجام‌نشده است —
+        # بی این، نقشه خروجیِ کهنه را «انجام‌شده» می‌دید و برگشت به صف هیچ کاری نمی‌ساخت.
+        ra = str(it.get("redoAfter") or "")
+        rec = (mp.get("items") or {}).get(str(it.get("key") or "")) or {}
+        return bool(ra) and str(rec.get("at") or "") < ra
+
     def done(key):
         rec = (mp.get("items") or {}).get(key)
         if not rec:
@@ -1760,7 +1792,7 @@ def pending(q, mp):
         return bool(us) and isinstance(us, list)
     out = [it for it in (q.get("items") or [])
            if str(it.get("status") or "") == "در انتظار"
-           and not done(str(it.get("key") or ""))
+           and (wantsFresh(it) or not done(str(it.get("key") or "")))
            and (it.get("audio") or []) and (it.get("model") or {}).get("pth")]
     return sorted(out, key=lambda it: 0 if str(it.get("label") or "").strip() else 1)
 
@@ -1887,6 +1919,13 @@ def runOne(it, mp):
         say("::error title=طولِ صوت خوانده نشد::هدرِ vb/src.wav معتبر نیست.")
         return 1
     say("  طولِ ورودی: %.1f ثانیه" % srcSec)
+    # ══ نیمهٔ قسمت، «قسمت» نیست (۲۳.۰) ══
+    # درسِ ۱۲۹ با همان ایرادِ ۲۲.۱ به صف رفت (فقط «یکجا ۲ از ۲») و فایلی ۵۷۶ ثانیه‌ای به نامِ درسی ۱۱۵۵ ثانیه‌ای به تلگرام رسید؛ نقشهٔ
+    # گفتار/موسیقیِ **کلِ** درس هم روی نیمهٔ دوم نشست. نقشه و صوت از یک قسمت‌اند، پس همین دو عدد باید با هم بخوانند.
+    segEnd = max([float(s[1]) for s in (it.get("segs") or [])] or [0.0])
+    if segEnd and srcSec < segEnd * 0.97:
+        say("::error title=صوتِ قسمت کامل نیست::%s — %.0f ثانیه از %.0f ثانیهٔ قسمت؛ ردیف بسته نمی‌شود." % (key, srcSec, segEnd))
+        return 1
 
     pr = it.get("params") or {}
     # ══ گام از زیروبمِ خودِ ورودی، نه یک عددِ ثابت (۸٫۲۴) ══
@@ -1913,6 +1952,7 @@ def runOne(it, mp):
                 % pitch)
     # ══ گروه‌های صدا و نقشهٔ موسیقی (۹.۳۶) ══
     vg, segs = None, it.get("segs") or []
+    hasMus = any(len(s) > 2 and s[2] == "m" for s in segs)
     if segs and tgt:
         try:
             xs, srS = readMono("vb/src.wav")
@@ -1926,7 +1966,24 @@ def runOne(it, mp):
                          "groups": vg["groups"], "by": "speech-only"}
             say("  گروه‌های صدا (فقط گفتار، بی موسیقی): " + " · ".join(
                 "%.0f هرتز ⇒ %+d نیم‌پرده (%.0f ثانیه)" % (g["hz"], g["pitch"], g["secs"]) for g in vg["groups"]))
-    elif not segs:
+    elif segs:
+        # ══ گامِ ثابت هم موسیقی را برمی‌گرداند (۲۳.۰) ══
+        # مبنای گلدوز (۱۶.۰) گامِ ثابتِ ۰ است و هدفِ هرتزی را برمی‌دارد؛ و همین شرطِ بالا (`tgt`) گروه‌بندی **و** چیدنِ موسیقی را با
+        # هم می‌بُرد. نتیجه: هر ۳۱ فایلِ «از همه جا»ی گلدوز از ۵ نوامبر آهنگِ آغاز و پل‌ها را هم از RVC گذراند (طیفِ آهنگِ آغازِ ۱۲۲
+        # با اصل فقط ۰٫۷۱ هم‌خوان بود) و صدای دومِ قسمت با گامِ صدای اول ماند — همان دو ایرادی که ۹.۳۶ بسته بود (۱۸-ج).
+        try:
+            xs, srS = readMono("vb/src.wav")
+            fx = float(pitch)
+            vg = voiceGroups(segs, xs, srS, None, fixed=(int(fx) if fx == int(fx) else fx))
+        except Exception as e:
+            say("::warning title=گروه‌بندیِ صدا نشد::%s" % str(e)[:200])
+            vg = None
+        if vg and len(vg["groups"]) == 1 and not hasMus:
+            vg = None                       # نه موسیقی، نه صدای دوم ⇒ همان خروجیِ خودِ تبدیل، بی چیدن
+        if vg:
+            say("  گامِ ثابتِ مبنا، با نقشهٔ موسیقی: " + " · ".join(
+                "%s هرتز ⇒ گامِ %s (%.0f ثانیه)" % (g["hz"], g["pitch"], g["secs"]) for g in vg["groups"]))
+    else:
         say("::warning title=نقشهٔ گفتار/موسیقی نیامد::کلِ فایل با یک گام تبدیل می‌شود و موسیقی هم از تبدیل می‌گذرد.")
     args = ["python3", "tools/voicelab.py", "--engine", "rvc",
             "--ref", "vb/src.wav",          # voicelab مرجع را اجباری می‌داند
@@ -2081,6 +2138,23 @@ def runOne(it, mp):
             # تبدیلِ دوم یا چیدن نشد ⇒ ردیف بسته نمی‌شود: خروجیِ «موسیقیِ گلدوزی» همان چیزی است که این نسخه برای بستنش آمد.
             say("::error title=چیدنِ گفتار و موسیقی نشد::%s — ردیف بسته نمی‌شود." % str(e)[:200])
             return 1
+        mix["groups"] = vg["groups"]
+        # ══ کیفیتِ همان فایلی که او می‌شنود، در برابرِ صدای خودِ قسمت (۲۳.۰) ══
+        # وارسیِ بالا روی تبدیلِ خامِ کلِ فایل بود — با موسیقیِ تبدیل‌شده و صدای دوم در گامِ صدای اول. و سقفش مطلق بود: گفتارِ **اصلیِ**
+        # قسمتِ ۱۲۲، پیش از هر تبدیل، خودش ۳٫۹۵ شکستن در دقیقه و ۳٫۵۳ دسی‌بل لرزشِ بلندی دارد و از سقفِ ۲٫۵/۲٫۸ رد نمی‌شود؛ تبدیل آن را
+        # به ۳٫۲/۲٫۷ **پایین** آورده بود. پس ایراد فقط وقتی مالِ تبدیل است که خروجی هم از سقف و هم از گفتارِ خودِ ورودی زبرتر باشد
+        # (همان قاعدهٔ `crackleScan`: داوری نسبت به مرحلهٔ قبل).
+        try:
+            q9, qs = qualityScan(best, spans=vg["speech"]), qualityScan("vb/src.wav", spans=vg["speech"])
+            qK = ("crackPerMin", "jitterSt", "shimmerDb")
+            q9["bad"] = qualityBad(q9, *[max(m, float(qs.get(k) or 0)) for m, k in zip(qMax, qK)])
+            q9["by"], q9["src"] = "speech", {k: qs.get(k) for k in qK}
+            qual = q9
+            say("  کیفیتِ گفتارِ فایلِ نهایی: شکستن %.1f/دقیقه (ورودی %.1f) · لرزش %.2f نیم‌پرده (%.2f) · لرزشِ بلندی %.2f دسی‌بل (%.2f) · %s"
+                % (q9.get("crackPerMin", 0), qs.get("crackPerMin", 0), q9.get("jitterSt", 0), qs.get("jitterSt", 0),
+                   q9.get("shimmerDb", 0), qs.get("shimmerDb", 0), q9["bad"] or "سالم"))
+        except Exception as e:
+            say("::warning title=وارسیِ کیفیتِ فایلِ نهایی نشد::%s" % str(e)[:200])
     # ══ سقفِ اوج (۱۲.۵) ══ فقط وقتی ردیف خواسته — نمونه؛ شکستش ردیف را نمی‌اندازد و علتش ثبت می‌شود.
     f0capRes = None
     if it.get("f0cap"):
@@ -2470,6 +2544,8 @@ def runOne(it, mp):
         rec["pitchAuto"] = pitchAuto
     if mix:
         rec["mix"] = mix
+    elif hasMus:
+        rec["musicConverted"] = True        # ۲۳.۰: موسیقی از تبدیل گذشت — موتور می‌گوید، نه گوشِ او
     if colour:
         rec["colour"] = colour
     if hear:
