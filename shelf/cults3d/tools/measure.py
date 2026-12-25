@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """Measure any folder of STL files and write specs.json next to them.
 
-Run:  python3 measure.py <stl folder>       needs trimesh, and prusa-slicer on the PATH
+Run:  python3 measure.py <stl folder> [numbers] [--fresh]       needs trimesh, and prusa-slicer on the PATH
+A file that has not changed since the last run keeps its numbers; --fresh measures it again.
 Works for any STL set, so it can also check models that were made elsewhere.
 
 For every file: size, volume, watertight, number of bodies, filament, time, and whether the slicer
 would add supports. Profile: PrusaSlicer defaults with a 0.4 mm nozzle, 0.2 mm layers, 3 walls,
 20 % infill, PLA at 1.24 g/cm3 and a 180 x 180 mm bed.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -54,11 +56,23 @@ def one(stl, tmp):
     return stl.name, r
 
 
+def print_of(stl):
+    return hashlib.sha256(stl.read_bytes()).hexdigest()[:16]
+
+
 if __name__ == "__main__":
-    folder = Path(sys.argv[1])
+    folder, more = Path(sys.argv[1]), sys.argv[2:]
+    store, only = folder / "specs.json", [a for a in more if not a.startswith("--")]
+    old = json.loads(store.read_text(encoding="utf-8")) if store.exists() and "--fresh" not in more else {}
+    files = sorted(folder.glob("*.stl"))
+    todo = [f for f in files if old.get(f.name, {}).get("sha256") != print_of(f) and (not only or f.name[:2] in only)]
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
-        specs = dict(pool.map(lambda f: one(f, tmp), sorted(folder.glob("*.stl"))))
+        new = {n: r | {"sha256": print_of(folder / n)} for n, r in pool.map(lambda f: one(f, tmp), todo)}
+    old = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {}  # another run may have finished meanwhile
+    specs = {f.name: new.get(f.name) or old.get(f.name) for f in files if f.name in new or f.name in old}
     for name, r in specs.items():
-        print("OK " if r["ok"] else "LOOK", name, r["size_mm"], f"{r['pla_g']} g, {r['minutes']} min, supports={r['supports']}, watertight={r['watertight']}, bodies={r['bodies']}", *r["warnings"])
-    (folder / "specs.json").write_text(json.dumps(specs, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    sys.exit(0 if all(r["ok"] for r in specs.values()) else 1)
+        if name in new:
+            print("OK " if r["ok"] else "LOOK", name, r["size_mm"], f"{r['pla_g']} g, {r['minutes']} min, supports={r['supports']}, watertight={r['watertight']}, bodies={r['bodies']}", *r["warnings"])
+    store.write_text(json.dumps(specs, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(new)} measured, {len(specs) - len(new)} unchanged")
+    sys.exit(0 if all(r.get("ok") for r in specs.values()) else 1)

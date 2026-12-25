@@ -1,0 +1,290 @@
+{
+ "01-fanous-lantern-crescent-finial.stl": {
+  "size_mm": [
+   88.0,
+   88.0,
+   176.0
+  ],
+  "volume_cm3": 91.3,
+  "triangles": 11116,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 87.5,
+  "minutes": 557,
+  "layers": 880,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "54b96977cb4030a1"
+ },
+ "02-ogee-lattice-lantern.stl": {
+  "size_mm": [
+   87.0,
+   87.0,
+   95.8
+  ],
+  "volume_cm3": 36.0,
+  "triangles": 25574,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 36.5,
+  "minutes": 380,
+  "layers": 479,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "a54799862826d955"
+ },
+ "03-crescent-moon-lantern.stl": {
+  "size_mm": [
+   160.0,
+   168.3,
+   42.0
+  ],
+  "volume_cm3": 80.8,
+  "triangles": 7966,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 97.9,
+  "minutes": 529,
+  "layers": 210,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "ec900880ec9fe3af"
+ },
+ "04-twisted-star-lantern.stl": {
+  "size_mm": [
+   92.0,
+   92.0,
+   112.0
+  ],
+  "volume_cm3": 57.8,
+  "triangles": 29854,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 65.3,
+  "minutes": 573,
+  "layers": 560,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "ca0960ba5f24993e"
+ },
+ "05-crescent-date-tray.stl": {
+  "size_mm": [
+   174.0,
+   143.9,
+   21.0
+  ],
+  "volume_cm3": 62.1,
+  "triangles": 10992,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 68.5,
+  "minutes": 478,
+  "layers": 105,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "c2c57026ca60b100"
+ },
+ "06-moon-and-star-platter.stl": {
+  "size_mm": [
+   174.0,
+   174.0,
+   18.0
+  ],
+  "volume_cm3": 92.2,
+  "triangles": 11878,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 92.5,
+  "minutes": 540,
+  "layers": 90,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "38ad8738d47fdb81"
+ },
+ "07-iftar-tray-dates-and-glass.stl": {
+  "size_mm": [
+   136.0,
+   139.0,
+   16.0
+  ],
+  "volume_cm3": 51.4,
+  "triangles": 9788,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 52.8,
+  "minutes": 354,
+  "layers": 80,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "983381428fd5726e"
+ },
+ "08-crescent-lattice-basket.stl": {
+  "size_mm": [
+   170.0,
+   145.0,
+   46.0
+  ],
+  "volume_cm3": 75.3,
+  "triangles": 16274,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 79.2,
+  "minutes": 596,
+  "layers": 230,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "4128602a75d62fd1"
+ },
+ "09-crescent-centerpiece-five-lights.stl": {
+  "size_mm": [
+   176.0,
+   159.7,
+   19.8
+  ],
+  "volume_cm3": 197.3,
+  "triangles": 14452,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 102.2,
+  "minutes": 483,
+  "layers": 99,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "36a4dfe5b3e95758"
+ },
+ "10-eight-arch-crown-tea-light.stl": {
+  "size_mm": [
+   99.7,
+   99.7,
+   57.5
+  ],
+  "volume_cm3": 24.8,
+  "triangles": 5312,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 26.0,
+  "minutes": 281,
+  "layers": 286,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "a168477da83733d9"
+ },
+ "11-minaret-candlestick-led-taper.stl": {
+  "size_mm": [
+   82.0,
+   82.0,
+   130.0
+  ],
+  "volume_cm3": 127.9,
+  "triangles": 2844,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 63.8,
+  "minutes": 270,
+  "layers": 650,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "46a35ab08215fccd"
+ },
+ "12-mihrab-niche-tea-light.stl": {
+  "size_mm": [
+   92.0,
+   54.0,
+   134.1
+  ],
+  "volume_cm3": 30.7,
+  "triangles": 3098,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 31.7,
+  "minutes": 317,
+  "layers": 669,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "1a30f6d341b9662a"
+ },
+ "13-crescent-girih-panel.stl": {
+  "size_mm": [
+   176.0,
+   150.1,
+   3.6
+  ],
+  "volume_cm3": 31.3,
+  "triangles": 10828,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 33.7,
+  "minutes": 302,
+  "layers": 18,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "cf38e030b45a0288"
+ },
+ "14-mihrab-arch-panel.stl": {
+  "size_mm": [
+   121.0,
+   176.1,
+   3.6
+  ],
+  "volume_cm3": 32.2,
+  "triangles": 5650,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 34.7,
+  "minutes": 272,
+  "layers": 18,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "bf03b0529278213a"
+ },
+ "15-moon-over-stars-panel.stl": {
+  "size_mm": [
+   176.0,
+   176.0,
+   5.4
+  ],
+  "volume_cm3": 69.2,
+  "triangles": 15278,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 59.1,
+  "minutes": 438,
+  "layers": 27,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "f2bfecb387ab73fb"
+ },
+ "16-fanous-window-panel.stl": {
+  "size_mm": [
+   100.0,
+   175.2,
+   3.8
+  ],
+  "volume_cm3": 18.6,
+  "triangles": 4314,
+  "watertight": true,
+  "bodies": 1,
+  "pla_g": 19.6,
+  "minutes": 124,
+  "layers": 19,
+  "supports": false,
+  "warnings": [],
+  "ok": true,
+  "sha256": "f4f42796ab7bed46"
+ }
+}
