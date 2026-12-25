@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-24 20:38",
+ "updatedAt": "2026-12-25 07:28",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14835,6 +14835,158 @@
     "fade": 23
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-129-cover.jpg"
+  },
+  "variety:122": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-122.mp4",
+   "bytes": 40922017,
+   "parts": 1,
+   "at": "2026-12-25 07:28",
+   "mode": "media",
+   "media": {
+    "clips": 6,
+    "photos": 25,
+    "found": 2,
+    "notFound": 0,
+    "failed": 0,
+    "why": [
+     "صحنهٔ 25: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
+     "صحنهٔ 28: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)"
+    ],
+    "layouts": {
+     "fill": 14,
+     "scroll": 11,
+     "left": 3,
+     "right": 2,
+     "center": 1
+    },
+    "teaserTiles": 5,
+    "teaserSec": 47.1,
+    "teaser": 4,
+    "cropped": 17,
+    "cardFlat": 8,
+    "filled": 1,
+    "filledSec": 5,
+    "tailCut": 6,
+    "replayed": 2,
+    "cardMoving": 4,
+    "cardOwn": 4,
+    "cards": 4,
+    "moments": {
+     "asked": 2,
+     "placed": 2,
+     "made": 1,
+     "why": [
+      "555s: موسیقی در صدای کلیپ (نُتِ نگه‌داشته در 13٪ قاب‌ها (سقف 12٪)؛ پس از جداسازی هم: نُتِ نگه‌داشته در 13٪ قاب‌ها (سقف 12٪)) — لحظه کنار رفت، کلیپ بی‌صدا"
+     ],
+     "separated": 1,
+     "replaced": 1,
+     "sec": 41,
+     "whole": 1,
+     "music": 1
+    },
+    "fit": {
+     "mb": 39,
+     "was": 74.6,
+     "how": "بازکدگذاری"
+    }
+   },
+   "inserts": [
+    {
+     "at": 463.2,
+     "d": 41.1,
+     "cut": 31.8
+    }
+   ],
+   "scenes": 35,
+   "want": 35,
+   "snapped": 28,
+   "seconds": 681,
+   "qa": {
+    "n": 35,
+    "matched": 35,
+    "miss": [],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 7,
+       "t": 99.6,
+       "own": 0.45,
+       "nb": 0.09,
+       "ok": true,
+       "heard": "اموزشی دیگر در آرشیف مرا با پدیده تداخون بسری رو برومی کند.  جای که خطای ریز ایک ختکش و شبکه پیکسلی دور بیم..."
+      },
+      {
+       "n": 18,
+       "t": 304.2,
+       "own": 0.55,
+       "nb": 0.23,
+       "ok": true,
+       "heard": "این شه یک پجوهش مشاهدیی و تحلیلی که تصویر خبرش در آرشیف سبت شده  دقیقا به همین اصر زهن مسترب بر سلولهای بدنی."
+      },
+      {
+       "n": 25,
+       "t": 430.7,
+       "own": 0.32,
+       "nb": 0.09,
+       "ok": true,
+       "heard": "این در این اارانی میگوزرن دو ذود قد اش میکنند.  چند برنامر روی گوشی باز میکنند و بلا فاصل همارا میبندند.  بی حدف گوشی دس"
+      }
+     ],
+     "why": "",
+     "model": "small"
+    },
+    "freeze": [],
+    "clipSound": {
+     "clips": 6,
+     "asked": 2,
+     "made": 1,
+     "heard": 1,
+     "quiet": [],
+     "why": ""
+    }
+   },
+   "ov": {
+    "asked": 15,
+    "placed": 15,
+    "busy": 0,
+    "failed": 0,
+    "kinds": {
+     "headline": 3,
+     "points": 12
+    },
+    "forced": 9
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "clip": {
+    "asked": 35,
+    "used": 35,
+    "why": []
+   },
+   "xf": {
+    "circleopen": 5,
+    "fade": 4,
+    "wiperight": 3,
+    "zoomin": 3,
+    "slideright": 4,
+    "radial": 3,
+    "dissolve": 5,
+    "smoothright": 4
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-122-cover.jpg",
+   "notes": [
+    "صحنهٔ 8: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 10: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 12: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 14: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 16: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 19: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
+   ]
   }
  },
  "art": {
@@ -20407,8 +20559,8 @@
   }
  },
  "release": {
-  "assets": 723,
-  "gb": 4.54,
-  "at": "2026-12-24 20:38"
+  "assets": 725,
+  "gb": 4.59,
+  "at": "2026-12-25 07:28"
  }
 }
