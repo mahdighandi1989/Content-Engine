@@ -1712,6 +1712,7 @@ function healthTail() {
   if (parts.indexOf('دورِ ۱۰ صبحِ یوتیوب') !== -1) {
     try {
       var y = ytTick_(Math.min(200000, left() - 60000));
+      try { ytSoonNext_(y); } catch (eSn) {}      // ۲۲.۵: این دور هم ادامه می‌گذارد
       out.ran.push('یوتیوب: ' + (y.published || 0) + ' منتشر، ' + (y.collected || 0) + ' برداشته');
     } catch (eY) { out.why += 'یوتیوب: ' + String(eY.message).slice(0, 80) + ' '; }
   }
@@ -2546,6 +2547,7 @@ function healthCheck() {
     if (ytBudget < 25000) { skipped.push('دورِ ۱۰ صبحِ یوتیوب'); throw { __skip: 1 }; }
     healthStep_('یوتیوب');
     var ytT = ytTick_(ytBudget);
+    try { ytSoonNext_(ytT); } catch (eSn) {}
     if (ytT.collected || ytT.published || ytT.queued) {
       notes.push('یوتیوب (دورِ ۱۰ صبح): ' + faDigitsOut_(String(ytT.queued)) +
                  ' قسمت به صف رفت، ' + faDigitsOut_(String(ytT.collected)) +

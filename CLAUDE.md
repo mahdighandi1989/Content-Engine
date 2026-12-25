@@ -446,8 +446,7 @@ not its quality.
 ## YouTube publishing (section 27)
 The one fact everything else is shaped by: **YouTube takes video, not audio, and
 Apps Script cannot make video** — no ffmpeg, no library, and the six-minute cap
-rules out encoding fourteen minutes of frames. Write that down rather than hoping
-a way turns up; there isn't one. So the work splits the same way music split in
+rules out encoding fourteen minutes of frames. There is no way around it. So the work splits the same way music split in
 5.55: the engine decides what to publish, writes title/description/tags, builds
 the cover, orders the playlists and uploads; something else turns WAV + cover into
 an MP4 and drops it in the episode folder. The request lives in `_YT-RENDER.json`,
@@ -457,9 +456,7 @@ that is the music-bank lesson, applied from day one instead of after seven weeks
 **One video is one whole episode** (6.1). An episode too long for a single WAV
 ships as «… یکجا ۱ از ۲» and «… یکجا ۲ از ۲»; neither carries the word «کامل».
 The first picker fell back to *the largest WAV* when it found no «کامل» — so a
-two-file lesson published its **second half** as the whole episode, with the
-duration, chapters and description all computed from that half and no error
-anywhere. `ytAudioParts_` returns the ordered list, reads the order from the name
+two-file lesson published its **second half** as the whole episode. `ytAudioParts_` returns the ordered list, reads the order from the name
 rather than from size or Drive's iteration order, and **refuses to publish an
 incomplete set**: a half episode that goes public is not recoverable the way a
 delayed one is.
@@ -913,6 +910,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «due=2» بی علت — صفِ یوتیوب علتِ هر قسمت را می‌دانست و نمی‌گفت (22.5)
 - سه روز در صفِ یوتیوب، بی هیچ علتی در وضعیت (22.4)
 - عکسِ سلامتی که پس از تحویل هم «نیمه‌تمام» می‌گفت (22.3)
 - ویدئوی معیوبِ ۱۲۹ را مالک خصوصی کرد (22.2)

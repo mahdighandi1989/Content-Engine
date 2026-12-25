@@ -1471,9 +1471,10 @@ function selfUpdateDaily() {
       var yr = ytRunDue_(Number(CFG.YT_MAX_PER_RUN) || 2,
                          Math.min(Number(CFG.YT_MS) || 150000,
                                   Math.max(20000, ytLeft() - 60000)));
-      if (yr.tried || yr.waiting) {
-        logLine_('یوتیوبِ شبانه: ' + yr.done + ' منتشر شد، ' + yr.waiting +
-                 ' منتظرِ ویدئو، ' + yr.left + ' در صف.');
+      if (yr.tried || yr.waiting || yr.busy) {
+        /* ۲۲.۵: «منتظرِ ویدئو» برای هر انتظاری نوشته می‌شد — دو شب برای قسمتی که نگه داشته شده بود، نه منتظرِ ویدئو. */
+        logLine_('یوتیوبِ شبانه: ' + yr.done + ' منتشر شد، ' + yr.waiting + ' منتظر، ' + yr.left + ' در صف.' +
+                 ((yr.waiting || yr.busy) && yr.notes && yr.notes.length ? ' — ' + yr.notes.slice(0, 3).join(' · ').slice(0, 300) : ''));
       }
     } catch (eYr) { logLine_('انتشارِ شبانهٔ یوتیوب نشد: ' + eYr.message); }
     try { if (ytLeft() > 40000) ytPlaylistSync_(Math.min(45000, ytLeft() - 25000)); } catch (eYp) {}
@@ -1643,6 +1644,8 @@ function afterCodeSwap() {
 
   // زمان‌بندی‌ها با پیکربندیِ نسخهٔ تازه وارسی/تکمیل می‌شوند
   try { ensureScheduledTriggers_(); } catch (e1) {}
+  /* ۲۲.۵: نسخهٔ تازه شاید همان درمانِ صف باشد — دورِ یوتیوب چند دقیقهٔ دیگر، نه تا دو ساعت (بخشِ ۲۷ پس از این بخش ⇒ try). */
+  try { ytSoonCheck_(true); } catch (eYs) {}
   /* ۱۳.۰: دورِ داوریِ مفهومی پس از نصب خودش شروع می‌شود (بخشِ ۱۶ پیش از ۲۱ است؛ try برای بارگذارِ جزئیِ آزمون‌ها). */
   try { judgeTickArm_(15); } catch (eJt) {}
 

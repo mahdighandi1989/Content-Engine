@@ -1,13 +1,18 @@
 {
-  "version": "22.4",
+  "version": "22.5",
   "codeFile": "engine.gs",
-  "sha256": "c1b6d592f1b3bf4fc3596769f4003cd3fc43ac94de892571600bb74361c4d2d0",
-  "releasedAt": "2026-12-25T06:07:45Z",
-  "summary": "گیرِ سه‌روزهٔ یوتیوب: نگه‌داشتنِ ۲۲.۱ (YT_HOLD) برای ۱۳۰ و ۱۲۲ آزاد نشده بود و پیش از ساختنِ ردیفِ انتشار برمی‌گشت، پس _STATUS علتی نمی‌گفت. آزاد شد (دستورِ صاحبِ برنامه، ۲۵ دسامبر)؛ نگه‌داشتن از این پس در _STATUS.youtube.hold/holdLine.",
+  "sha256": "9f4d1173943a12d36b1f172c107b1d23f91c3f2019450ef81aff453aab292021",
+  "releasedAt": "2026-12-25T06:37:32Z",
+  "summary": "صفِ یوتیوب علتِ هر قسمت را می‌گوید (_STATUS.youtube.dueWhy: کلید، از کِی، چند روز، چرا؛ خطِ روزانه؛ سلامت پس از ۲ روز) و خودش جلو می‌رود: هر گام چند دقیقه پس از قبلی، نه دو ساعت؛ زنجیره‌ای که با اجرای کشته‌شده پاره شود ساعتی و پس از هر نصب دوباره راه می‌افتد (special:130، ۲۳ دسامبر ۱۱:۳۰)؛ و در هر لحظه فقط یک دورِ انتشار می‌دود.",
   "fixes": [
-    "src/00_Config.gs: YT_HOLD تهی",
-    "src/27_YouTube.gs ytStatus_: hold و holdLine",
-    "tests/run_v221_test.js ۴.۱"
+    "src/27_YouTube.gs ytDueWhy_ + ytStatus_ + ytLine_ + ytHealth_ + ytRunNote_.waits",
+    "src/27_YouTube.gs ytSoonArm_/ytSoonNext_/ytSoonCheck_ + ytTick_ + ytUploadOne_ (soon/rendering)",
+    "src/27_YouTube.gs ytRunLease_ + ytRunDue_/ytRunDueIn_",
+    "src/37_VarietyMedia.gs vmBuild_: soon",
+    "src/36_VoiceBridge.gs و src/21_SelfUpdate.gs afterCodeSwap: ytSoonCheck_",
+    "src/08_Health.gs: دورهای یوتیوبِ سلامت هم ادامه می‌گذارند",
+    "src/21_SelfUpdate.gs: سیاههٔ شبانهٔ یوتیوب",
+    "tests/run_v225_test.js"
   ],
   "sourceReportIds": [
     "R-20261225-01",

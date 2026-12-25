@@ -7129,6 +7129,7 @@ function lvSceneMoreArm_() {
     ScriptApp.newTrigger('ytSceneMore').timeBased()
       .after(Math.max(1, Number(CFG.LV_SCENE_MORE_MIN) || 3) * 60000).create();
     props_().setProperty(PK.LV_SCENE_MORE, today + '|' + (n + 1));
+    props_().setProperty(PK.YT_SOON_AT, String(new Date().getTime() + Math.max(1, Number(CFG.LV_SCENE_MORE_MIN) || 3) * 60000));
     return true;
   } catch (e) { return false; }
 }
@@ -7137,6 +7138,95 @@ function lvSceneMoreArm_() {
 function ytSceneMore() {
   try { clearRetryTriggers_('ytSceneMore'); } catch (e) {}
   return ytPublishTick();
+}
+
+/* ══ گامِ بعدیِ صف، چند دقیقهٔ دیگر — نه دو ساعتِ دیگر (۲۲.۵) ══
+ * راهِ یک ویدئو پنج گام دارد: نقشه ← تصویر یا رونوشتِ رسانه ← کاور ← رندر ← برداشت و انتشار. فقط **ساختِ صحنه** ادامهٔ خودش را می‌گذاشت
+ * (`lvSceneMoreArm_`)؛ هر گامِ دیگر تا تریگرِ دوساعتهٔ بعد می‌ماند. ۲۳ دسامبر جایگزینیِ ۱۲۹ ساعتِ ۱۲:۵۷ آغاز شد و ۱۸:۵۸ منتشر — شش ساعت،
+ * که پنج‌تایش انتظار بود — و رسانه‌های «از همه جا» (بخشِ ۳۷) سه جا «دورِ بعد» می‌گفتند بی آنکه دوری بگذارند.
+ * همان یک تریگرِ `ytSceneMore`؛ اگر از قبل گذاشته شده، دست نمی‌خورد. سقفِ روزانه‌اش جداست تا سهمِ صحنه‌ها را نخورد. */
+function ytSoonArmed_() {
+  try {
+    if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'ytSceneMore'; })) return false;
+    /* تریگرِ یک‌باره پس از شلیک در فهرست می‌ماند (۱۷.۳) و ساعتش خواندنی نیست؛ پس زمانِ شلیک را خودمان می‌نویسیم. بیست دقیقه گذشته از آن ⇒
+       مانده و بی‌اثر است، وگرنه همان یک تریگرِ مرده درِ جبران را برای همیشه می‌بست. */
+    return new Date().getTime() < (Number(props_().getProperty(PK.YT_SOON_AT)) || 0) + 20 * 60000;
+  } catch (e) { return false; }
+}
+function ytSoonN_() {
+  var p = String(props_().getProperty(PK.YT_SOON) || '').split('|');
+  return p[0] === String(nowStr_()).slice(0, 10) ? (Number(p[1]) || 0) : 0;
+}
+function ytSoonArm_(minutes) {
+  try {
+    if (ytSoonArmed_()) return false;
+    var n = ytSoonN_();
+    if (n >= Math.max(0, Number(CFG.YT_SOON_MAX) || 24)) return false;
+    var ms = Math.max(1, Number(minutes) || 3) * 60000;
+    clearRetryTriggers_('ytSceneMore');
+    ScriptApp.newTrigger('ytSceneMore').timeBased().after(ms).create();
+    props_().setProperty(PK.YT_SOON, String(nowStr_()).slice(0, 10) + '|' + (n + 1));
+    props_().setProperty(PK.YT_SOON_AT, String(new Date().getTime() + ms));
+    return true;
+  } catch (e) { return false; }
+}
+
+/** پس از هر دور: چیزی هست که **خودِ موتور** می‌تواند جلو ببرد (soon)، یا رندری در راه است (rendering)؟ نگه‌داشته و سهمیه نه. */
+function ytSoonNext_(r) {
+  if (!r || /سهمیه/.test(String(r.why || ''))) return false;      // پس از ریست، `ytQuotaResetTick` همان کار را می‌کند (۱۶.۷)
+  if ((r.collected && !r.published) || r.soon) return ytSoonArm_(Number(CFG.LV_SCENE_MORE_MIN) || 3);
+  if (r.rendering) return ytSoonArm_(Number(CFG.YT_RENDER_POLL_MIN) || 15);
+  return false;
+}
+
+/** ردیف‌های صف که موتور اجازه دارد جلو ببرد — نه نگه‌داشته، نه بیرون از انتشار. */
+function ytLive_() {
+  return ytDueList_().filter(function (it) { return !ytHoldOf_(it) && !ytItemOff_(it); });
+}
+
+/**
+ * درِ دوم، ساعتی و همان دمِ نصبِ نسخهٔ تازه: صفی که کارِ زنده دارد و هیچ ادامه‌ای برایش گذاشته نشده.
+ *
+ * ادامه در **پایانِ** اجرا گذاشته می‌شود، پس اجرایی که وسطِ کار کشته شود زنجیره را با خودش می‌برد. ۲۳ دسامبر ۱۱:۳۰ دقیقاً همین شد: هشت تصویرِ
+ * special:130 ساخته شد (۲۷ تا ۳۴)، بعد هیچ — نه سطرِ سیاهه، نه ادامه — و قسمت تا دورِ دوساعته ماند.
+ */
+function ytSoonCheck_(force) {
+  try {
+    var nQ = ytOn_() ? ytDueList_().length : 0;
+    if (!nQ || ytSoonArmed_()) return false;                                   // بیشترِ ساعت‌ها همین‌جا، بی هیچ خواندنِ هاب
+    var lr = ytLastRun_();
+    var age = lr && lr.at ? new Date().getTime() - new Date(lr.at).getTime() : Infinity;
+    /* صفِ بلند ادامهٔ زود ندارد (`YT_SOON_QUEUE`)، پس نبودنِ ادامه آن‌جا پارگی نیست؛ فقط اگر خودِ دورِ دوساعته هم جا مانده باشد. */
+    var gap = (nQ > Math.max(1, Number(CFG.YT_SOON_QUEUE) || 4) ? 150 : 20) * 60000;
+    if (!force && (age < gap || (lr && lr.quota && age < 3 * 3600000))) return false;
+    if (!ytLive_().length) return false;
+    return ytSoonArm_(Number(CFG.LV_SCENE_MORE_MIN) || 3);
+  } catch (e) { return false; }
+}
+
+/**
+ * یک دورِ انتشار در هر لحظه (۲۲.۵). هیچ قفلی نبود: تریگرِ دوساعته، ادامهٔ یک‌باره، پی‌آمدِ وارسیِ سلامت، کارِ شبانه و منو همه به `ytRunDue_`
+ * می‌رسند. دو دورِ هم‌زمان یا یک ویدئو را دو بار بالا می‌برند، یا یک تکهٔ آپلود را دو بار می‌فرستند و خطایش قسمت را از صف می‌اندازد.
+ * هفت دقیقه = بلندتر از سقفِ شش‌دقیقه‌ایِ یک اجرا؛ اجرای کشته‌شده قفل را بیش از این نگه نمی‌دارد. نشانه تا هر دور فقط قفلِ خودش را باز کند.
+ */
+var _ytLeaseTok = '';
+function ytRunLease_(take) {
+  try {
+    var cur = String(props_().getProperty(PK.YT_RUN_LEASE) || '');
+    if (!take) {
+      if (cur && cur === _ytLeaseTok) props_().deleteProperty(PK.YT_RUN_LEASE);
+      _ytLeaseTok = '';
+      return true;
+    }
+    var now = new Date().getTime();
+    if ((Number(cur.split('|')[0]) || 0) > now) return false;
+    var tok = (now + 7 * 60000) + '|' + Math.random().toString(36).slice(2, 10);
+    props_().setProperty(PK.YT_RUN_LEASE, tok);
+    Utilities.sleep(300);                                   // دو دور در یک لحظه ⇒ فقط آن که نشانه‌اش مانده
+    if (String(props_().getProperty(PK.YT_RUN_LEASE) || '') !== tok) return false;
+    _ytLeaseTok = tok;
+    return true;
+  } catch (e) { return true; }
 }
 
 /* ══ کلیپِ آغازِ درس (۸.۵۱) ══
@@ -8234,7 +8324,8 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
   var imgFolder = lvFolder_(folder);
   var mk = lvGenModel_();
   if (!mk.id) return fail(mk.why || 'مدلِ تصویر پیدا نشد');
-  if (!lvSceneLease_(key, 1)) { out.why = 'اجرای دیگری همین حالا صحنه‌ها را می‌سازد'; return out; }
+  /* ۲۲.۵: اجرایی که وسطِ ساخت کشته شده قفلش را هشت دقیقه جا می‌گذارد؛ دوری که در آن فاصله برسد هم باید ادامه بگذارد (مثلِ نقشه، بالاتر). */
+  if (!lvSceneLease_(key, 1)) { out.why = 'اجرای دیگری همین حالا صحنه‌ها را می‌سازد'; lvSceneMoreArm_(); return out; }
   var tryMax = 2;
   /* کلیپِ آغاز (۸.۵۱): یک گام در آغازِ اجرا (کاری که از اجرای قبل در راه است) و یک گام
      در پایان (آغاز، یا پرسیدنِ دوباره). */
@@ -10238,7 +10329,7 @@ function ytUploadOne_(item, hub, pub) {
   /* ۱۵.۱: قسمتِ غیرعلمیِ «از همه جا» اصلاً بالا نمی‌رود — جایگزینیِ دستوری هم از این در نمی‌گذرد. */
   var sci = ytVarSci_(item, meta);
   if (!sci.ok) {
-    if (sci.wait) { res.waiting = true; res.why = sci.why; return res; }
+    if (sci.wait) { res.waiting = true; res.soon = true; res.why = sci.why; return res; }
     var sKey = String(item.key || (item.show + ':' + item.ep));
     ytDueDrop_(sKey);
     try {
@@ -10399,7 +10490,7 @@ function ytUploadOne_(item, hub, pub) {
       ytDueSave_(dlP);
       item.replace = pf.tag;
       logLine_('ویدئوی ' + item.key + ' پیش از انتشار از نو ساخته می‌شود: ' + pf.why);
-      res.waiting = true; res.why = 'پیش از انتشار از نو ساخته می‌شود — ' + pf.why;
+      res.waiting = true; res.soon = true; res.why = 'پیش از انتشار از نو ساخته می‌شود — ' + pf.why;
       return res;
     }
   }
@@ -10414,7 +10505,7 @@ function ytUploadOne_(item, hub, pub) {
     try { asideN = ytReplaceAside_(folder); } catch (eAs) { asideN = 0; }
     try { var dS = lvSceneRead_(folder); if (dS && !(dS.scenes || []).length) { dS.failed = 0; dS.why = ''; lvSceneWrite_(folder, dS); } } catch (eDs) {}
     logLine_('ویدئوی ' + item.key + ' ساده/کارتی بود؛ ' + asideN + ' فایل به «پیشین» رفت و صحنه از نو ساخته می‌شود.');
-    res.waiting = true; res.held = true; res.why = 'ویدئوی ساده/کارتی کنار رفت؛ صحنهٔ مصور از نو';
+    res.waiting = true; res.held = true; res.soon = true; res.why = 'ویدئوی ساده/کارتی کنار رفت؛ صحنهٔ مصور از نو';
     return res;
   }
   var sceneFb = '';
@@ -10439,7 +10530,7 @@ function ytUploadOne_(item, hub, pub) {
        هر چند دقیقه همان سطر و قسمتی که هرگز بالا نمی‌رفت. شکستِ **نهاییِ** رسانه همان راهِ «بی‌رسانه» را می‌رود: نقاشی. */
     else if (vmr && vmr.active && vmr.fallback && vmr.final) ctx.forceScene = true;
     if (vmr && vmr.active && !vmr.fallback) {
-      if (!vmr.done) { res.waiting = true; res.why = vmr.why || 'رسانه‌های منبع در حالِ آماده‌شدن'; return res; }
+      if (!vmr.done) { res.waiting = true; res.soon = !!vmr.soon; res.why = vmr.why || 'رسانه‌های منبع در حالِ آماده‌شدن'; return res; }
       var askedVm = ytRenderAsk_({ show: item.show, ep: item.ep, title: String(ep.title || ''),
                      folderId: folder.getId(), visuals: [],
                      scenes: vmr.items, sceneCover: vmr.cover, sceneInfo: vmr.info,
@@ -10454,7 +10545,7 @@ function ytUploadOne_(item, hub, pub) {
                      expSec: aud.chunkSec || totalSec, expParts: aud.parts.length,
                      outName: outName,
                      replace: item.replace ? String(item.replace) : '' });
-      res.waiting = true;
+      res.waiting = true; res.rendering = true;
       res.why = askedVm
         ? 'ویدئو با رسانه‌های منبع هنوز ساخته نشده؛ درخواستِ رندر با ' +
           faDigitsOut_(String(vmr.items.length)) + ' صحنه گذاشته شد'
@@ -10506,7 +10597,7 @@ function ytUploadOne_(item, hub, pub) {
                      plKey: ytPlKey_(item.show, item.seriesKey, seriesName),
                      replace: item.replace ? String(item.replace) : '' });
       if (askedOk) { try { lvSceneFbNote_(String(item.key || (item.show + ':' + item.ep)), ''); } catch (eFb0) {} }
-      res.waiting = true;
+      res.waiting = true; res.rendering = true;
       res.why = askedOk
         ? 'ویدئوی صحنه‌ای هنوز ساخته نشده؛ درخواستِ رندر با ' +
           faDigitsOut_(String(scn.items.length)) + ' صحنه گذاشته شد'
@@ -10704,7 +10795,7 @@ function ytUploadOne_(item, hub, pub) {
                    coverFileId: cover ? cover.fileId : '',
                    outName: outName,
                    replace: item.replace ? String(item.replace) : '' });
-    res.waiting = true;
+    res.waiting = true; res.rendering = true;
     res.why = 'ویدئو هنوز ساخته نشده؛ درخواستِ رندر گذاشته شد' +
               (vis.ready ? ' (با ' + faDigitsOut_(String(vis.ready)) + ' تصویر)' : '');
     return res;
@@ -10733,7 +10824,7 @@ function ytUploadOne_(item, hub, pub) {
         ytDueSave_(dlS);
         item.replace = szTag;
         logLine_('ویدئوی ' + item.key + ' ' + mbS + ' مگابایت بود؛ با سقفِ بیتِ تازه از نو ساخته می‌شود.');
-        res.waiting = true;
+        res.waiting = true; res.soon = true;
         res.why = 'ویدئو ' + mbS + ' مگابایت بود (سقفِ آپلود ۴۵)؛ با سقفِ بیتِ تازه از نو ساخته می‌شود';
         return res;
       }
@@ -10770,7 +10861,7 @@ function ytUploadOne_(item, hub, pub) {
       ytDueSave_(dlQ);
       item.replace = qTag;
       logLine_('ویدئوی ' + item.key + ' از سنجشِ رانر رد شد (' + String(rmeQ.qa.why || '').slice(0, 80) + ')؛ یک بار از نو ساخته می‌شود.');
-      res.waiting = true;
+      res.waiting = true; res.soon = true;
       res.why = 'سنجشِ رانر رد کرد (' + String(rmeQ.qa.why || '').slice(0, 80) + ')؛ یک بار از نو ساخته می‌شود';
       return res;
     }
@@ -10834,7 +10925,7 @@ function ytUploadOne_(item, hub, pub) {
                  defaultAudioLanguage: CFG.YT_LANG || 'fa' },
       status: { privacyStatus: CFG.YT_PRIVACY_FIRST || 'unlisted', selfDeclaredMadeForKids: false } });
     if (cu.vid) { vid = cu.vid; ytUpPendingSet_(upKey, vid); }
-    else if (cu.waiting) { res.waiting = true; res.why = cu.why; return res; }
+    else if (cu.waiting) { res.waiting = true; res.soon = true; res.why = cu.why; return res; }   // ۲۲.۵: تکهٔ بعدی سه دقیقهٔ دیگر، نه دو ساعت
     else {
       res.why = 'آپلودِ تکه‌ای نشد: ' + cu.why;
       ytLog_(hub, { show: showName, ep: item.ep, series: seriesName, title: title,
@@ -12103,6 +12194,16 @@ function ytPlaylistSync_(budgetMs) {
 function ytRunDue_(maxItems, budgetMs) {
   var out = { tried: 0, done: 0, waiting: 0, failed: 0, left: 0, notes: [], quota: false };
   if (!ytOn_()) { out.notes.push(ytOffWhy_()); return out; }
+  if (!ytRunLease_(1)) {
+    out.busy = true; out.left = ytDueList_().length;
+    out.notes.push('دورِ دیگری از انتشار همین حالا در اجراست؛ چند دقیقهٔ دیگر');
+    return out;
+  }
+  try { return ytRunDueIn_(out, maxItems, budgetMs); } finally { ytRunLease_(0); }
+}
+
+/** بدنهٔ دور — فقط از `ytRunDue_`، که قفلِ «یک دور در هر لحظه» را گرفته است. */
+function ytRunDueIn_(out, maxItems, budgetMs) {
   var cap = Math.max(1, Number(maxItems) || Number(CFG.YT_MAX_PER_RUN) || 2);
   var budget = Math.max(20000, Number(budgetMs) || Number(CFG.YT_MS) || 150000);
   var t0 = new Date().getTime();
@@ -12134,14 +12235,23 @@ function ytRunDue_(maxItems, budgetMs) {
   for (var i = 0; i < list.length && out.tried < cap && scanned < scanCap; i++) {
     // دستِ‌کم یکی، حتی اگر بودجه تنگ است — وگرنه در شبِ شلوغ هیچ‌وقت
     // نوبتِ یوتیوب نمی‌رسد و صف تا ابد می‌ماند.
-    if (scanned && new Date().getTime() - t0 > budget) break;
+    if (scanned && new Date().getTime() - t0 > budget) {
+      /* ۲۲.۵: ساختِ صحنه‌های یک قسمت همهٔ بودجه را خورد و نوبت به بعدی نرسید ⇒ دورِ زود. صفِ بلند نه؛ همان ریتمِ خودش. */
+      if (list.length <= Math.max(1, Number(CFG.YT_SOON_QUEUE) || 4)) out.soon = true;
+      break;
+    }
     var it = list[i];
     scanned++;
     var r;
     try { r = ytUploadOne_(it, hub, pub); }
     catch (e) { r = { ok: false, why: 'خطا: ' + e.message }; }
     if (r.quota) { out.quota = true; break; }
-    if (r.waiting) { out.waiting++; out.notes.push(it.key + ': ' + r.why); continue; }
+    if (r.waiting) {
+      out.waiting++; (out.waits = out.waits || {})[it.key] = r.why; out.notes.push(it.key + ': ' + r.why);
+      if (r.soon) out.soon = true;
+      if (r.rendering) out.rendering = true;
+      continue;
+    }
     out.tried++;
     if (r.ok || r.videoId) {
       ytDueDrop_(it.key);
@@ -12184,7 +12294,10 @@ function ytPubStamp_() {
 
 /** کارنامهٔ آخرین دورِ صف: چند تا رفت، چند تا منتظر، و چرا. */
 function ytRunNote_(out) {
+  var waits = {}, wk = Object.keys(out.waits || {}).slice(0, 25);
+  for (var i = 0; i < wk.length; i++) waits[wk[i]] = String(out.waits[wk[i]] || '').slice(0, 160);
   props_().setProperty(PK.YT_LASTRUN, JSON.stringify({
+    waits: waits,
     at: new Date().toISOString(),
     done: Number(out.done) || 0, waiting: Number(out.waiting) || 0,
     failed: Number(out.failed) || 0, left: Number(out.left) || 0,
@@ -12197,6 +12310,31 @@ function ytLastRun_() {
     var j = JSON.parse(props_().getProperty(PK.YT_LASTRUN) || 'null');
     return (j && typeof j === 'object') ? j : null;
   } catch (e) { return null; }
+}
+
+/**
+ * ۲۲.۵ — هر قسمتِ صف: از کِی، و **چرا** هنوز منتشر نشده.
+ *
+ * ۲۳ تا ۲۵ دسامبر variety:122 و special:130 با due=2 و بی هیچ علتی در `_STATUS` ماندند. موتور علت را می‌دانست: هر دور
+ * «نگه داشته به دستور…» را در `PK.YT_LASTRUN` می‌نوشت، ولی تنها خواننده‌اش بندِ «گیر کرده» بود، و آن بند روزهای بی
+ * انتشارِ **کلِ کانال** را می‌شمارد (۱۲۹ همان روز رفته بود) و روزِ تعطیلِ تقویم را هم می‌بخشد. این تابع از خودِ ردیف می‌پرسد.
+ */
+function ytDueWhy_(list) {
+  var out = [], lr = null;
+  try { lr = ytLastRun_(); } catch (e) {}
+  var waits = (lr && lr.waits) || {}, lrMs = lr && lr.at ? new Date(lr.at).getTime() : 0, now = new Date().getTime();
+  var l = list || ytDueList_();
+  for (var i = 0; i < l.length && out.length < 40; i++) {
+    var it = l[i] || {}, k = String(it.key || ''), at = ytWhen_(it.at).ms, hold = ytHoldOf_(it);
+    var why = hold ? String(CFG.YT_HOLD_WHY || 'نگه داشته به دستورِ صاحبِ برنامه')
+            : waits[k] ? String(waits[k])
+            : (lr && lr.quota) ? 'سهمیهٔ یوتیوب در آخرین دور تمام شده بود'
+            : (at && lrMs && at > lrMs) ? 'تازه به صف آمده؛ دورِ بعد'
+            : 'آخرین دورِ صف به آن نرسید';
+    out.push({ key: k, since: String(it.at || ''), days: isNaN(at) ? -1 : Math.floor((now - at) / 86400000),
+               hold: hold, waited: !!waits[k], why: why.slice(0, 160) });
+  }
+  return out;
 }
 
 /**
@@ -12304,6 +12442,8 @@ function ytPublishTick() {
     var r = ytTick_(Math.max(60000, Number(CFG.YT_TICK_MS) || 240000));
     out.collected = r.collected; out.published = r.published;
     out.queued = r.queued; out.waiting = r.waiting; out.why = r.why || '';
+    /* ۲۲.۵: گامِ بعدی کِی؟ ۲۳ دسامبر ۱۲۹ ساعتِ ۱۷:۰۰ برداشته شد، «۰ منتشر شد»، و ۱۸:۵۸ رفت — دو ساعت انتظار برای هیچ. */
+    try { ytSoonNext_(r); } catch (eSn) {}
     /* سطرِ سیاهه فقط وقتی چیزی شد یا چیزی نشد و علتی هست — نه هر دو ساعت
        یک سطرِ «هیچ». */
     if (r.collected || r.published || r.queued) {
@@ -12372,6 +12512,8 @@ function ytTick_(budgetMs) {
     try {
       var r0 = ytRunDue_(Math.max(1, Number(CFG.YT_TICK_MAX) || 2), Math.max(20000, Math.min(left() - 30000, Number(CFG.YT_TICK_PUB_MS) || 150000)));
       out.published = r0.done; out.waiting = r0.waiting; pubDone = true;
+      out.soon = !!(r0.soon || r0.busy); out.rendering = !!r0.rendering;
+      if (r0.busy) out.why += (out.why ? ' · ' : '') + 'دورِ دیگری از انتشار در اجراست';
       /* ۱۷.۴ — special:95 ساعتِ ۱۷:۰۰ِ ۵ نوامبر پشتِ سقفِ واحد ماند (۷۱۵۱ + ۱۶۰۰ > ۹۰۰۰ − ۳۰۰) و دورِ دوره‌ای هیچ سطری
          ننوشت، چون این علت فقط در `r0.quota` بود و به `why` نمی‌رسید. هر «نشد» یک علتِ نوشته دارد. */
       if (r0.quota) out.why += (out.why ? ' · ' : '') + 'سهمیهٔ امروزِ یوتیوب پر است — پس از ریستِ ۱۲:۰۰ِ دبی ادامه می‌یابد (' + ytQuota_().units + ' واحد خرج شده)';
@@ -12406,9 +12548,11 @@ function ytTick_(budgetMs) {
   if (!pubDone && left() > 25000) {
     try {
       var r = ytRunDue_(1, Math.max(20000, left() - 15000));
-      out.published = r.done; out.waiting = r.waiting;
+      out.published = r.done; out.waiting = r.waiting; pubDone = true;
+      out.soon = !!(r.soon || r.busy); out.rendering = !!r.rendering;
     } catch (e2) { out.why += (out.why ? ' · ' : '') + 'انتشار: ' + String(e2.message).slice(0, 60); }
   }
+  if (!pubDone) { try { out.soon = ytLive_().length > 0; } catch (eLv2) {} }   // ۲۲.۵: برداشت و نگه‌داری همهٔ دور را خورد
   /* ══ ترتیبِ پلی‌لیست‌ها (۸.۵۷) ══ پس از انتشار، تا ویدئوی همین دور هم سنجیده شود.
      بی نوبت (`ytPlOrderDue_` فقط Properties می‌خوانَد) هیچ هزینه‌ای ندارد. */
   if (left() > 30000 && ytPlOrderDue_()) {
@@ -12717,7 +12861,8 @@ function ytStatus_() {
   } catch (e) {}
   /* کدام قسمت‌ها در صف‌اند، نه فقط چندتا (۸.۶۸): «درس‌های ۱۴ تا ۱۶ِ مصباح کجا هستند؟» با «در صف ۸» جواب ندارد. */
   try { out.retire = ytRetireLine_(); } catch (eRl) {}
-  try { var dlS = ytDueList_(); out.due = dlS.length; out.dueKeys = dlS.map(function (x) { return String(x.key || ''); }).slice(0, 40); } catch (e2) {}
+  try { var dlS = ytDueList_(); out.due = dlS.length; out.dueKeys = dlS.map(function (x) { return String(x.key || ''); }).slice(0, 40); out.dueWhy = ytDueWhy_(dlS);
+    out.soon = { armed: ytSoonArmed_(), today: ytSoonN_(), max: Number(CFG.YT_SOON_MAX) || 24 }; } catch (e2) {}
   try {
     var rp = ytRenderPending_();
     out.waitingRender = rp.n; out.renderOldestDays = rp.oldestDays;
@@ -12746,7 +12891,12 @@ function ytLine_(st) {
   var L = ['یوتیوب: منتشرشده ' + faDigitsOut_(String(st.published)) + ' ویدئو'];
   if (st.unlisted) L.push('در انتظارِ وارسی ' + faDigitsOut_(String(st.unlisted)));
   if (st.ownerPrivate) L.push('خصوصی به دستِ شما ' + faDigitsOut_(String(st.ownerPrivate)));
-  if (st.due) L.push('در صف ' + faDigitsOut_(String(st.due)));
+  if (st.due) {
+    /* ۲۲.۵: ردیفی که یک روز یا بیشتر مانده یا نگه داشته شده، علتش کنارِ شمار — «در صف ۲» به تنهایی سه روز هیچ‌کس را خبر نکرد. */
+    var dwL = (st.dueWhy || []).filter(function (x) { return x.hold || x.days >= 1; });
+    L.push('در صف ' + faDigitsOut_(String(st.due)) + (dwL.length ? ' (' + dwL.slice(0, 3).map(function (x) {
+      return x.key + (x.days >= 1 ? '، ' + faDigitsOut_(String(x.days)) + ' روز' : '') + ': ' + auditCut_(x.why, 90); }).join(' · ') + ')' : ''));
+  }
   if (st.waitingRender) {
     L.push('منتظرِ ساختِ ویدئو ' + faDigitsOut_(String(st.waitingRender)) +
            (st.renderOldestDays ? ' (قدیمی‌ترین ' + faDigitsOut_(String(st.renderOldestDays)) + ' روز)' : ''));
@@ -12882,6 +13032,16 @@ function ytHealth_(problems, notes) {
       } catch (eF) {}
     }
   } catch (eStall) {}
+
+  /* ۲۲.۵: گیرِ **یک قسمت**، نه کلِ کانال. نگه‌داشتنِ دستوری ایراد نیست ولی هر روز با شمارِ روزش گفته می‌شود تا فراموش نشود؛
+     منتظرماندنِ دیگر با علتش ایراد است. «سهمیه» و «نوبت نرسید» فقط در خطِ روزانه‌اند — صفِ بلند خرابی نیست. */
+  try {
+    var ageD = Math.max(1, Number(CFG.YT_STALL_DAYS) || 2);
+    (st.dueWhy || []).filter(function (x) { return x.days >= ageD && (x.hold || x.waited); }).slice(0, 4).forEach(function (x) {
+      (x.hold ? notes : problems).push((x.hold ? '⏸ ' : '') + 'یوتیوب: ' + x.key + ' ' + faDigitsOut_(String(x.days)) +
+        ' روز است در صف مانده و منتشر نشده — ' + x.why + '.');
+    });
+  } catch (eAge) {}
 
   var days = Math.max(1, Number(CFG.YT_STUCK_DAYS) || 3);
   if (st.waitingRender && st.renderOldestDays >= days) {
@@ -14004,7 +14164,7 @@ function runYouTubePublish() {
   if (b.queued) L.push('• قسمتِ تازه‌ای که به صف رفت: ' + b.queued);
   if (c.got) L.push('• ویدئوی آماده که برداشته شد: ' + c.got);
   L.push('• منتشرشده در این اجرا: ' + r.done);
-  if (r.waiting) L.push('• منتظرِ ساختِ ویدئو: ' + r.waiting);
+  if (r.waiting) L.push('• منتظر (علت پایین): ' + r.waiting);
   if (r.failed) L.push('• ناموفق: ' + r.failed);
   L.push('• مانده در صف: ' + r.left);
   if (p.made || p.renamed) L.push('• پلی‌لیست: ' + p.made + ' تازه، ' + p.renamed + ' نامش عوض شد');

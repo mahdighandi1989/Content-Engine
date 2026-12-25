@@ -935,7 +935,7 @@ function vmBuild_(folder, meta, plan, ctx) {
       try { logLine_('رسانه‌های منبعِ ' + key + ': منبعِ تصویری ندارد — ویدئوی ساده، همان که باید.'); } catch (eN) {}
       return out;
     }
-    if (left() < 70000) { out.why = 'وقتِ این دور برای نقشهٔ رسانه کم است؛ دورِ بعد'; return out; }
+    if (left() < 70000) { out.soon = true; out.why = 'وقتِ این دور برای نقشهٔ رسانه کم است؛ دورِ بعد'; return out; }   // soon ⇒ `ytSoonNext_` (۲۲.۵)
     var rp = vmReplay_(folder, meta);
     /* ۹.۶۵: نبودنِ `_times.json` **منتظرماندنی** است، نه نهایی — صدا ممکن است هنوز در ساخت باشد (special:76). */
     if (!rp.chunks.length) return planFail(rp.why || 'زمانِ تکه‌ها با متنِ گفتار جور نشد', !/_times\.json/.test(String(rp.why || '')));
@@ -990,14 +990,14 @@ function vmBuild_(folder, meta, plan, ctx) {
     d.copies = d.copies || {};
     for (var k in cp.map) if (Object.prototype.hasOwnProperty.call(cp.map, k)) d.copies[k] = cp.map[k];
     d.skipped = (d.skipped || []).concat(cp.skipped).slice(-30);
-    if (cp.more) { vmWrite_(folder, d); out.why = 'رونوشتِ رسانه‌ها ادامه دارد (' + Object.keys(d.copies).length + ' از ' + need.length + ')'; return out; }
+    if (cp.more) { vmWrite_(folder, d); out.soon = true; out.why = 'رونوشتِ رسانه‌ها ادامه دارد (' + Object.keys(d.copies).length + ' از ' + need.length + ')'; return out; }
     d.phase = 'cover';
     vmWrite_(folder, d);
   }
 
   // ── ۳) کاور ──
   if (d.phase === 'cover') {
-    if (left() < 40000) { out.why = 'وقتِ این دور برای کاور کم است؛ دورِ بعد'; return out; }
+    if (left() < 40000) { out.soon = true; out.why = 'وقتِ این دور برای کاور کم است؛ دورِ بعد'; return out; }
     var cv = vmCover_(folder, d.coverIdea, ctx);
     d.cover = { fileId: cv.fileId || '', why: cv.why || '' };
     d.phase = 'ready';
