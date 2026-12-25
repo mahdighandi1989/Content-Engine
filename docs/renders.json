@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25 07:28",
+ "updatedAt": "2026-12-25 07:44",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14987,6 +14987,87 @@
     "صحنهٔ 16: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 19: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
    ]
+  },
+  "special:130": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130.mp4",
+   "bytes": 44907136,
+   "parts": 2,
+   "at": "2026-12-25 07:44",
+   "mode": "scenes",
+   "scenes": 64,
+   "want": 64,
+   "snapped": 57,
+   "seconds": 1220,
+   "qa": {
+    "n": 64,
+    "matched": 55,
+    "miss": [
+     3,
+     7,
+     9,
+     11,
+     14,
+     29,
+     37,
+     53,
+     67
+    ],
+    "blank": [],
+    "ok": false,
+    "why": "فقط 55 از 64 صحنه سرِ جای خودش دیده شد",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 17,
+       "t": 302.6,
+       "own": 0.6,
+       "nb": 0.11,
+       "ok": true,
+       "heard": "حرف داری حداف محور است.  از قدم برداشتن و خاراندن بینی  تا لمدادن روی مبلو پرس در گوشی  که احداف نافف"
+      },
+      {
+       "n": 33,
+       "t": 573.7,
+       "own": 0.67,
+       "nb": 0.13,
+       "ok": true,
+       "heard": "محوی مرض خود و زندگی و یکی شدن کار و بازی و استراهد.  مراهل بالاتر ابزارهای پاینتر را هم"
+      },
+      {
+       "n": 54,
+       "t": 902.5,
+       "own": 0.4,
+       "nb": 0.06,
+       "ok": true,
+       "heard": "رخش دو ووم تو لروز روی نوشتها مثل زکر مراغه بکنید  تا پرسشهای تازه بیایند و گوشی حواستان را پرت نکند."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 26,
+    "placed": 12,
+    "busy": 14,
+    "failed": 0,
+    "kinds": {
+     "quote": 4,
+     "points": 6,
+     "headline": 2
+    },
+    "moved": 2
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 55,
+   "xf": {
+    "smoothright": 32,
+    "fade": 25
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130-cover.jpg"
   }
  },
  "art": {
@@ -15004,6 +15085,11 @@
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/art-series-an-introduction-to-philosophical-analysis.jpg",
    "from": "special:99",
    "at": "2026-11-09 09:05"
+  },
+  "series:how to fix your entire life in 1 day": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/art-series-how-to-fix-your-entire-life-in-1-day.jpg",
+   "from": "special:130",
+   "at": "2026-12-25 07:44"
   }
  },
  "plCovers": {
@@ -20559,8 +20645,8 @@
   }
  },
  "release": {
-  "assets": 725,
-  "gb": 4.59,
-  "at": "2026-12-25 07:28"
+  "assets": 728,
+  "gb": 4.63,
+  "at": "2026-12-25 07:44"
  }
 }
