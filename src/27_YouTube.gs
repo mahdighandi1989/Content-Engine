@@ -9138,6 +9138,11 @@ function ytThumbAudit_(budgetMs) {
   var pub = ytPublished_(getHub_());
   var t0 = now, budget = Math.max(10000, Number(budgetMs) || 30000);
   var max = Math.max(1, Number(CFG.YT_THUMB_AUDIT_N) || 2);
+  /* ══ ویدئوی خصوصی کاورِ عمومی ندارد (۲۳.۴) ══ یوتیوب برای آن ۴۰۴ می‌دهد، و این سنجش آن را «کاورِ عمومی خوانده نشد»
+     می‌نوشت: از ۲۶ اکتبر ۷۷ بار، که ۷۶ تایش برای نُه ویدئویی بود که صاحبِ کانال خصوصی کرده — و هر کدام یکی از دو جای همان دور را
+     می‌گرفت. حالا آنچه خصوصی می‌دانیم اصلاً سنجیده نمی‌شود، و کاوری که خوانده نشد اول از درِ وضعیتِ زنده می‌گذرد. */
+  var priv = {};
+  try { (CFG.YT_OWNER_PRIVATE || []).concat(ytOwnerPrivList_()).forEach(function (x) { priv[String(x)] = 1; }); } catch (ePv) {}
   var fetchImg = function (u) {
     try {
       var r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true });
@@ -9149,10 +9154,15 @@ function ytThumbAudit_(budgetMs) {
   for (var i = 0; i < cand.length && out.checked < max; i++) {
     var key = cand[i].k, p = pub[key];
     if (!p || !p.videoId) continue;
+    if (priv[String(p.videoId)]) { out.priv = (out.priv || 0) + 1; continue; }
     if (new Date().getTime() - t0 > budget) break;
     var ours = fetchImg(String(rm[key].thumb));
     var live = fetchImg('https://i.ytimg.com/vi/' + encodeURIComponent(p.videoId) + '/maxresdefault.jpg') ||
                fetchImg('https://i.ytimg.com/vi/' + encodeURIComponent(p.videoId) + '/hqdefault.jpg');
+    if (ours && !live && ytVidPrivacy_(p.videoId) === 'private') {
+      ytOwnerPrivSet_(p.videoId, true);
+      out.priv = (out.priv || 0) + 1; continue;
+    }
     out.checked++;
     var rec = { at: nowStr_(), v: '?', why: '' };
     if (!ours || !live) {

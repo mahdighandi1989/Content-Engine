@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 23.3
+ *  موتور محتوا و پادکست — نسخهٔ 23.4
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -86,6 +86,7 @@ var CFG = {
   BACKUP_HOUR: 3,                   // ساعتِ پشتیبان‌گیریِ شبانه (وقت دبی)
   BACKUP_KEEP: 14,                  // چند نسخهٔ آخر نگه داشته شود
   BACKUP_ENABLED: true,
+  BACKUP_TAB_MAX_CELLS: 300000,     // ۲۳.۴: تبِ بزرگ‌تر از این تب‌به‌تب رونوشت نمی‌شود (سنجیده: ۳۰۳٬۶۰۲ خانه هر شب شکست)
   HUB_FILE_NAME: 'CONTENT-HUB — بانک محتوای دسته‌بندی‌شده',
 
   EMAIL_TO: 'mohamad.mahdi1988@gmail.com',
@@ -1071,6 +1072,11 @@ var CFG = {
   HEALTH_CHRONIC_DAYS: 2,
   HEALTH_CHRONIC_FIND_DAYS: 3,
   HEALTH_CHRONIC_KEEP: 300,   // ۱۸.۷ — شمارِ امضاهای به‌خاطرسپرده؛ ذخیرهٔ فشرده زیرِ نُه کیلوبایت
+  /* ۲۳.۴ — خطاهای لاگ در وارسیِ سلامت: چند سطرِ آخر خوانده شود (سه روز؛ شلوغ‌ترین روزِ دو ماه ۳۵۴ سطر بود)، چند بار در
+     ۲۴ ساعت یعنی «تکراری»، و سقفِ سطرهای جدا در ایمیل. */
+  LOG_ERR_ROWS: 1200,
+  LOG_ERR_BURST: 3,
+  LOG_ERR_LINES: 4,
 
   /* ══ کارنامهٔ قابلیت‌ها (۸.۰۵) ══
    * خواستهٔ صریحِ صاحبِ برنامه: «حتی ممکن خیلی گزینه‌های که اضافه کردی
@@ -2457,7 +2463,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.3',
+  CODE_VERSION: '23.4',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -19301,12 +19307,100 @@ function recentLog_(hub, n) {
  * ولی خطای اجرا نیستند. بی این صافی، هر بار که پاس وفاداری چیزی می‌گرفت،
  * وارسیِ سلامت هم یک «سطر خطا» اعلام می‌کرد و هشدارِ بی‌جا می‌فرستاد.
  */
-var LOG_BENIGN_PAT = /^(پاس وفاداری|گزارش:|گزارش نظارت:|نخ:|حذف تکراری)/;
+var LOG_BENIGN_PAT = /^(پاس وفاداری|گزارش:|گزارش نظارت:|نخ:|حذف تکراری|حال‌وهوای موسیقیِ|افکتِ قسمت:)/;
+
+/* ══ «در گزارش ۳ سطر خطا ثبت شده» — صبح به صبح، از سطرهایی که خطا نبودند (۲۳.۴) ══
+ * سنجیده روی ۱۴ هزار سطرِ واقعیِ دو ماه: از ۱٬۲۹۱ سطری که این سنجه «خطا» می‌خواند، ۶۹۰ تا شکست نبود — «۱۲۶ گروه
+ * وارد فهرست **نشد**» (صافیِ مجموعه‌ها)، «۲ رسید، **۰ نشد**»، «خصوصی است — انجام نشد (۱۱.۰…)» که خودِ دستورِ مالک است،
+ * و هر درسی که عنوانش «**خطا**ناپذیری» داشت. پس چهار چیز پیش از سنجش کنار می‌رود: متنِ درونِ «» (عنوانِ محتواست، نه
+ * گزارشِ کار)، شمارِ صفر، جمله‌هایی که «نشد» در آن‌ها یعنی «لازم نبود»، و دست‌نزدن به ویدئوی خصوصی. */
+var LOG_NOT_ERR_ = [
+  /«[^»]*»/g,
+  /(^|[\s،(])[0۰]\s+(?:نشد|ناموفق|خطا)(?=[\s،؛.:)]|$)/g,
+  /پاک نشد|چیزی عوض نشد|دوباره خوانده نشد|وارد فهرست نشد|فصلی اضافه نشد/g,
+  /خصوصی است — [^(]*انجام نشد \(۱۱\.۰[^)]*\)/g
+];
+var LOG_ERR_PAT_ = /خطا(?!دار|ناپذیر)|ناموفق|نشد(?:ند)?(?![\u0620-\u06FF])/;
 
 function isErrorLine_(msg) {
   var s = String(msg || '');
   if (LOG_BENIGN_PAT.test(s)) return false;
-  return s.indexOf('خطا') !== -1 || s.indexOf('ناموفق') !== -1 || s.indexOf('نشد') !== -1;
+  for (var i = 0; i < LOG_NOT_ERR_.length; i++) s = s.replace(LOG_NOT_ERR_[i], ' ');
+  return LOG_ERR_PAT_.test(s);
+}
+
+/** گونهٔ یک سطرِ خطا: بی نام، بی عدد، بی شناسه — تا «همان خطا، هر شب» یک نام داشته باشد (۲۳.۴). */
+function logErrKind_(msg) {
+  var s = String(msg || '').split('\n')[0].replace(/«[^»]*»/g, '«…»');
+  /* پرانتزِ تودرتو از درون به بیرون: «(… (Vol. 2).wav)» هم یکی می‌شود. */
+  for (var i = 0; i < 3; i++) s = s.replace(/\([^()]*\)/g, '…');
+  s = s.replace(/https?:\S+/g, '')
+       .replace(/[0-9۰-۹٠-٩]+(?:[.٫:\/-][0-9۰-۹٠-٩]+)*/g, '#')
+       .replace(/[A-Za-z0-9_-]{9,}/g, '…')
+       .replace(/\s+/g, ' ').trim();
+  return s.slice(0, 44).trim();
+}
+
+/**
+ * خطاهای واقعیِ لاگ، گروه‌شده به گونه (۲۳.۴).
+ *
+ * پیش از این، وارسیِ سلامت ۲۵ سطرِ آخر را می‌دید — سنجیده: نیم تا هفت ساعت، بسته به شلوغیِ همان صبح. از ۶۰ صبح، ۱۹ صبح
+ * خطای واقعیِ شبِ پیش در آن ۲۵ سطر نبود. و چون همه در **یک** جمله می‌آمدند («… تازه‌ترین: X»)، خطایی که هر شب تکرار
+ * می‌شد هرگز نامِ خودش را نمی‌گرفت: «رونوشتِ بی‌اسکریپت نشد» ۶۱ شبِ پیاپی در لاگ بود و هیچ هشداری نگفتش.
+ * یک خواندن، تا `LOG_ERR_ROWS` سطرِ آخر (سه روز): `n` شمارِ ۲۴ ساعت، `days` چند روز از سه روزِ گذشته.
+ */
+function logErrors_(hub) {
+  var out = { hours: 24, rows: 0, n: 0, more: 0, kinds: [] };
+  var sh = hub.getSheetByName(CFG.TAB_LOG);
+  if (!sh || sh.getLastRow() < 2) return out;
+  var all = sh.getLastRow() - 1, take = Math.min(Math.max(50, Number(CFG.LOG_ERR_ROWS) || 1200), all);
+  var v = sh.getRange(sh.getLastRow() - take + 1, 1, take, 2).getValues();
+  var now = new Date().getTime(), D = 86400000, by = {}, list = [], oldest = 0;
+  for (var i = v.length - 1; i >= 0; i--) {                    // تازه‌ترین اول
+    var t = parseWhen_(v[i][0]);
+    if (isNaN(t)) continue;
+    var age = Math.max(0, now - t);
+    if (age > oldest) oldest = age;
+    if (age >= 3 * D) continue;
+    if (age < D) out.rows++;
+    var m = String(v[i][1] || '');
+    if (!isErrorLine_(m)) continue;
+    var k = logErrKind_(m), r = by[k];
+    if (!r) { r = by[k] = { k: k, n: 0, days: 0, last: Utilities.formatDate(new Date(t), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm'),
+                            ex: m.replace(/\s+/g, ' ').slice(0, 180), d_: {} }; list.push(r); }
+    if (age < D) { r.n++; out.n++; }
+    r.d_[Math.floor(age / D)] = 1;
+  }
+  list = list.filter(function (x) { return x.n > 0; });
+  list.forEach(function (x) { x.days = Object.keys(x.d_).length; delete x.d_; });
+  list.sort(function (a, b) { return b.days - a.days || b.n - a.n || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0); });
+  if (take < all && oldest < D) out.short = true;              // سقف پر شد و حتی ۲۴ ساعت را هم ندید
+  out.more = Math.max(0, list.length - 8);
+  out.kinds = list.slice(0, 8);
+  return out;
+}
+
+/** هر خطای **تکراری** یک ایراد با نامِ خودش (پس «مزمن» هم با نامِ خودش می‌شمارد)؛ تک‌بارها یک یادداشت؛ صفر هم گفته می‌شود. */
+function logErrLines_(le) {
+  var out = { problems: [], notes: [] };
+  var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
+  if (!le || !le.kinds) { out.notes.push('خطاهای ۲۴ ساعتِ گذشتهٔ لاگ: خوانده نشد.'); return out; }
+  var burst = Math.max(2, Number(CFG.LOG_ERR_BURST) || 3), cap = Math.max(1, Number(CFG.LOG_ERR_LINES) || 4);
+  var rec = [], one = [];
+  le.kinds.forEach(function (r) { ((Number(r.days) || 0) >= 2 || (Number(r.n) || 0) >= burst ? rec : one).push(r); });
+  /* متن تا نامِ گونه ثابت می‌مانَد و بقیه عدد است — امضای «مزمن» (۷۰ نویسه، بی عدد) روز به روز همان می‌مانَد. */
+  rec.slice(0, cap).forEach(function (r) {
+    out.problems.push('خطای تکراریِ موتور: ' + r.k + ' — ' + fa(r.n) + ' بار در ۲۴ ساعت، ' + fa(r.days) +
+                      ' روز از سه روزِ گذشته (آخرین ' + r.last + '): ' + r.ex);
+  });
+  one = rec.slice(cap).concat(one);
+  if (one.length || Number(le.more) > 0) {
+    out.notes.push((rec.length > cap || Number(le.more) > 0 ? 'خطاهای دیگرِ' : 'خطاهای تک‌بارِ') + ' ۲۴ ساعتِ گذشته در لاگ: ' + fa(one.length + (Number(le.more) || 0)) + ' گونه — ' +
+                   one.slice(0, 3).map(function (r) { return r.ex.slice(0, 90); }).join(' · ') + '.');
+  }
+  if (!le.n) out.notes.push('لاگِ ۲۴ ساعتِ گذشته: هیچ خطایی ثبت نشده (' + fa(le.rows) + ' سطر خوانده شد).');
+  if (le.short) out.notes.push('لاگِ ۲۴ ساعتِ گذشته از سقفِ خواندن بیشتر بود؛ فقط بخشِ تازه‌ترش دیده شد (LOG_ERR_ROWS).');
+  return out;
 }
 
 /** ردیف جمع‌کل داشبورد + سطر هر دسته، به‌صورت فشرده */
@@ -20086,6 +20180,7 @@ function writeStatus_(hub, note) {
       } catch (e) { return null; }
     })(),
     recentLog: wsB_('recentLog', function () { return recentLog_(hub, 25); }, true),
+    logErrors: wsB_('logErrors', function () { return logErrors_(hub); }),
     /* کهنگیِ گزارشِ روزانه — از همین `health` بالا حساب می‌شود، پس
        هیچ خواندنِ تازه‌ای به درایو اضافه نمی‌کند. اینجاست چون
        `syncCatalog` هر دو ساعت `writeStatus_` را صدا می‌زند: یعنی
@@ -21316,6 +21411,7 @@ function healthStatusFresh_(hub) {
   if (!st || !st.bank || !st.sync) return null;
   try { st.lastEpisode = lastEpisode_(hub); } catch (e2) {}
   try { st.recentLog = recentLog_(hub, 25); } catch (e3) {}
+  try { st.logErrors = logErrors_(hub); } catch (e4) {}
   st.fromFile = String(c.at);
   return st;
 }
@@ -21757,13 +21853,18 @@ function healthCheck() {
        * اقدامِ قبلی جواب نداده — یعنی حلقهٔ گزارش←اقدام باز است. یک
        * تکرار اتفاق است؛ ده تا یعنی سازوکار کار نمی‌کند. */
       var repCap = Math.max(3, Number(CFG.REPEAT_ALERT) || 10);
+      /* ۲۳.۴: شمارِ بی‌نام قابلِ اقدام نیست — پرتکرارترین‌ها به نام. */
+      var repTop = (rp.openItems || []).filter(function (x) { return (Number(x.seen) || 1) > 1; })
+        .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
+        .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
+      if (repTop) repTop = ' پرتکرارترین: ' + repTop + '.';
       if (rp.repeated >= repCap) {
         problems.push('‏' + rp.repeated + ' یافته بیش از یک بار در گزارش‌ها تکرار شده — ' +
           'یعنی اقدامِ قبلی جواب نداده و حلقهٔ گزارش←اقدام بسته نمی‌شود. ' +
-          'ناظر باید به‌جای ثبتِ دوبارهٔ همان‌ها، علتِ نبستنشان را پیدا کند.');
+          'ناظر باید به‌جای ثبتِ دوبارهٔ همان‌ها، علتِ نبستنشان را پیدا کند.' + repTop);
       } else {
         notes.push(rp.repeated + ' مورد بیش از یک بار در گزارش‌ها تکرار شده — یعنی اقدامِ ' +
-                   'قبلی جواب نداده.');
+                   'قبلی جواب نداده.' + repTop);
       }
     }
   }
@@ -21783,15 +21884,11 @@ function healthCheck() {
     }
   }
 
-  // ۴) خطاهای تازه در گزارش
-  var errs = [];
-  for (var k = 0; k < st.recentLog.length; k++) {
-    if (isErrorLine_(st.recentLog[k].msg)) errs.push(st.recentLog[k]);
-  }
-  if (errs.length) {
-    problems.push('در گزارش ' + errs.length + ' سطر خطا ثبت شده. تازه‌ترین: ' +
-                  errs[errs.length - 1].msg.slice(0, 200));
-  }
+  // ۴) خطاهای ۲۴ ساعتِ گذشته در لاگ — هر خطای تکراری با نامِ خودش (۲۳.۴؛ پیش‌تر: یک جملهٔ درهم از ۲۵ سطرِ آخر)
+  if (!st.logErrors) { try { st.logErrors = logErrors_(hub); } catch (eLe) {} }
+  var leL = logErrLines_(st.logErrors);
+  problems = problems.concat(leL.problems);
+  notes = notes.concat(leL.notes);
 
   // ایرادهای برنامهٔ «درس‌نامه»
   try {
@@ -26123,6 +26220,12 @@ function selfVerifyLine_(v) {
   return line + (v.reopened ? ' ادعای «نصب شد» در برابرِ مشاهدهٔ زنده می‌بازد.' : '');
 }
 
+/** ردیفی که مسئولش کد است ولی «تازه…» مانده — در هیچ صفی نیست (۲۳.۴). */
+function reportCodeStuck_(vals) {
+  var s = String(vals[RC.STATUS - 1] || '');
+  return String(vals[RC.OWNER - 1] || '') === ROWNER_CODE && (s === RST.NEW || s.indexOf('تکرار') !== -1);
+}
+
 function logSelfFinding_(hub, f) {
   try {
     /* ══ مرز، نه فیلتر سرِ هر فراخوان (۸٫۲۱) ══
@@ -26163,8 +26266,13 @@ function logSelfFinding_(hub, f) {
          همیشه در حالتِ «در انتظارِ تأییدِ ناظر» می‌مانَد و هیچ‌وقت به صف
          برنمی‌گردد. با باگِ مُهرِ خودکارِ ۵٫۹۲ این یعنی ۳۰ یافته می‌توانستند
          تا ابد بسته بمانند بی آنکه کسی سراغشان برود. */
-      if (stt === RST.APPLIED || stt === RST.CLOSED || stt === RST.INSTALLED) {
-        prev.vals[RC.STATUS - 1] = RST.NEW + ' (تکرار)';
+      /* ══ …ولی به صفِ خودش (۲۳.۴) ══ تا ۲۳.۳ هر ردیفی این‌جا «تازه (تکرار)» می‌شد، حتی ردیفی که مسئولش کد است. آن وضعیت
+         هیچ خواننده‌ای ندارد: صفِ کد فقط «نیازمند تعویض کد» را می‌شمارد، تزریقِ دستور ردیفِ کد را کنار می‌گذارد، و
+         `markCodeRowsInstalled_` هم فقط با شناسه می‌بندد. `monitor-check-skipped` و دو ایرادِ مزمن از ۲۶ اکتبر ۳۰ تا ۴۱ بار
+         دیده شدند و در هیچ صفی نبودند — ولی هر روز در «N یافته بیش از یک بار تکرار شده» شمرده می‌شدند. همان قاعده‌ای که
+         `touchExisting_` (گزارشِ ناظر) از اول داشت؛ این درِ دوم جا مانده بود. ردیفی که از پیش آن‌جا مانده هم با دیدنِ دوباره برمی‌گردد. */
+      if (reportCodeStuck_(prev.vals) || stt === RST.APPLIED || stt === RST.CLOSED || stt === RST.INSTALLED) {
+        prev.vals[RC.STATUS - 1] = String(prev.vals[RC.OWNER - 1]) === ROWNER_CODE ? RST.NEEDS_CODE : RST.NEW + ' (تکرار)';
       }
       /* ══ صاحبِ یافته عوض شد (۱۳.۷) ══ `tts-pin-drift` با صاحبِ «کد» ثبت شده بود و پرسشی برای صاحبِ برنامه بود؛ حالا که
          صاحبش «کاربر» است، ردیفِ قدیمی نباید در صفِ کد بماند — وگرنه همان ردیف تا ابد «نیازمند تعویض کد» می‌خورد و هیچ
@@ -26273,7 +26381,7 @@ function codeRowSatisfied_(vals) {
  * این است که فردا برگردد — نه اینکه چیزی گم شود.
  */
 function reportStale_(hub, days) {
-  var out = { closed: 0, kept: 0 };
+  var out = { closed: 0, kept: 0, requeued: 0 };
   var lim = Math.max(7, Number(days || CFG.REPORT_STALE_DAYS) || 21);
   try {
     var st = loadReportRows_(hub || getHub_());
@@ -26298,7 +26406,13 @@ function reportStale_(hub, days) {
          خراب و NaN می‌شد، و `!t` هر ردیف را «تازه» نگه می‌داشت — یعنی این در هرگز
          هیچ ردیفی را نبست و ردیف‌های ۱۰ اوت دو ماه بعد هنوز باز بودند. */
       var t = parseWhen_(v[RC.LAST_SEEN - 1] || v[RC.AT - 1] || '');
-      if (isNaN(t) || t > cut) { out.kept++; continue; }
+      if (isNaN(t) || t > cut) {
+        /* ۲۳.۴: ردیفِ کدی که پیش از این نسخه در «تازه (تکرار)» گم شده بود، همین امشب به صفِ خودش برمی‌گردد. */
+        if (reportCodeStuck_(v)) {
+          try { sh.getRange(r.row, RC.STATUS).setValue(RST.NEEDS_CODE); out.requeued++; } catch (eQ) {}
+        }
+        out.kept++; continue;
+      }
       try {
         sh.getRange(r.row, RC.STATUS).setValue(RST.CLOSED);
         sh.getRange(r.row, RC.DONE).setValue(s === RST.INSTALLED
@@ -26312,13 +26426,14 @@ function reportStale_(hub, days) {
       logLine_('گزارش‌ها: ' + out.closed + ' ردیفِ کهنه (بیش از ' + lim +
                ' روز دیده‌نشده) بسته شد؛ تکرار دوباره بازشان می‌کند.');
     }
+    if (out.requeued) logLine_('گزارش‌ها: ' + out.requeued + ' ردیفِ کد که در «تازه (تکرار)» مانده بود به صفِ کد برگشت.');
   } catch (e) { logLine_('هرسِ ردیف‌های کهنه نشد: ' + e.message); }
   return out;
 }
 
 /** خلاصهٔ تب گزارش‌ها برای فایل وضعیت و برای ناظر روزانه. */
 function reportSummary_(hub) {
-  var out = { total: 0, open: 0, info: 0, applied: 0, needsCode: 0, repeated: 0,
+  var out = { total: 0, open: 0, info: 0, applied: 0, installed: 0, needsCode: 0, repeated: 0,
               injectable: 0, waiting: 0,
               openItems: [], codeItems: [], lastReportAt: '' };
   try {
@@ -26355,6 +26470,16 @@ function reportSummary_(hub) {
         continue;
       }
       if (s === RST.SKIPPED) continue;
+      /* ۲۳.۴: «کد نصب شد — در انتظارِ تأییدِ ناظر» جوابش را گرفته؛ نه دستورِ باز است (هرگز تزریق نمی‌شود) نه نشانهٔ
+         «اقدامِ قبلی جواب نداده». اگر نشانه برگردد، خودش باز می‌شود و همان‌وقت شمرده می‌شود. */
+      if (s === RST.INSTALLED) { out.installed++; continue; }
+      if (reportCodeStuck_(v)) {                       // صفِ کد، حتی پیش از آنکه کارِ شبانه برش گرداند
+        out.needsCode++;
+        out.repeatedCode = (out.repeatedCode || 0) + (rep2 ? 1 : 0);
+        out.codeItems.push({ id: String(v[RC.ID - 1]), title: String(v[RC.TITLE - 1]),
+                             at: at, telegram: String(v[RC.TG - 1]) });
+        continue;
+      }
       // موردی که «دستور برای مدل» ندارد صرفاً اطلاعاتی است؛ کاری برای انجام
       // ندارد، پس نباید در شمارِ «در انتظار اقدام» بیاید.
       if (!String(v[RC.INSTR - 1] || '').trim()) { out.info++; continue; }
@@ -35957,9 +36082,21 @@ function backupCopyOf_(t, name, folder, rec) {
   var dst = null;
   try {
     var src = SpreadsheetApp.openById(t.id);
+    var tabs = src.getSheets(), made = [];
+    /* ══ راهی که برای این دو شیت هرگز جواب نداد (۲۳.۴) ══
+     * سنجیده روی دو ماه لاگ: این راه در **هر ۶۱ شب** برای هر دو شیت شکست خورد («Couldn't open document with id <خودِ
+     * شیت>: Unable to load document») و رونوشتِ کامل جایش را گرفت. پس ۹.۰۱ خواستهٔ صاحبِ برنامه را برنیاورد، و هر شب
+     * دو سطرِ خطا، دو شیتِ خالیِ دورریخته و یک تلاشِ بیهوده هم اضافه کرد. همان شیت هر روز در سینک باز می‌شود، پس آنچه
+     * نمی‌شود رونوشتِ یک تبِ چندصدهزارخانه‌ای است (کوچک‌ترینِ آن دو ۳۰۳٬۶۰۲ خانه). شیتِ بالای حد مستقیم رونوشتِ کامل
+     * می‌گیرد و علت در `how` می‌مانَد؛ شیتِ کوچک‌تر همان راهِ بی‌اسکریپت را می‌رود. */
+    var cells = 0, capC = Math.max(1000, Number(CFG.BACKUP_TAB_MAX_CELLS) || 300000);
+    for (var c = 0; c < tabs.length; c++) cells = Math.max(cells, tabs[c].getMaxRows() * tabs[c].getMaxColumns());
+    if (cells > capC) {
+      rec.how = 'makeCopy (تبِ ' + cells + ' خانه‌ای برای رونوشتِ بی‌اسکریپت بزرگ است)';
+      return DriveApp.getFileById(t.id).makeCopy(name, folder);
+    }
     dst = SpreadsheetApp.create(name);
     var blank = dst.getSheets().slice();
-    var tabs = src.getSheets(), made = [];
     for (var i = 0; i < tabs.length; i++) made.push([tabs[i].copyTo(dst), tabs[i].getName()]);
     for (var b = 0; b < blank.length; b++) dst.deleteSheet(blank[b]);
     for (var m = 0; m < made.length; m++) made[m][0].setName(made[m][1]);
@@ -40145,7 +40282,8 @@ function musicNight_(what) {
      همیشه نه شنیده می‌شد نه پُر — قفلی که از بیرون فقط «۷۱ شنیده‌نشده» بود. */
   try {
     var wSk = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null');
-    if (wSk && Number(wSk.skipped) > 0) mUnheard = Math.max(0, mUnheard - Number(wSk.skipped));
+    /* ۲۳.۴: شاهدی که شناسه دارد از خودِ `unheard` کم شده (`musicStatus_`)؛ دوباره کم نمی‌شود. */
+    if (wSk && !wSk.skippedIds && Number(wSk.skipped) > 0) mUnheard = Math.max(0, mUnheard - Number(wSk.skipped));
   } catch (eSk) {}
   var mStop = Math.max(1, Number(CFG.MUSIC_UNHEARD_STOP) || 25);
   /* ۱۲.۸: نتیجهٔ گشتنِ هر شب در `_STATUS.json` (`music.seekLast`) — «چرا چیزی نیامد» تا امروز هیچ ردی نداشت. */
@@ -40379,16 +40517,7 @@ function selfUpdateDaily() {
       /* شاهد، همان شکلِ اجرای جدا (۸.۵۴) — خطِ روزانه از همین می‌خوانَد. `skipped`
          را فقط وقتی می‌نویسد که این اجرا کلِ صف را دیده، وگرنه شمارِ رهاشده‌ها
          از اجرای جدا کم‌شماری می‌شد. */
-      if (rh && rh.checked) {
-        try {
-          var wPrev = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null') || {};
-          props_().setProperty(PK.MUSIC_REHEAR_LAST, JSON.stringify({
-            at: nowStr_(), checked: Number(rh.checked) || 0, heard: Number(rh.heard) || 0,
-            moved: Number(rh.moved) || 0, tried: Number(rh.tried) || 0,
-            skipped: Math.max(Number(rh.skipped) || 0, Number(wPrev.skipped) || 0),
-            left: Number(wPrev.left) || 0, queue: Number(rh.queue) || 0, via: 'کارِ شبانه' }));
-        } catch (eRw) {}
-      }
+      musicRehearNight_(rh);
     } catch (eRH) { logLine_('بازبینیِ شنیداری انجام نشد: ' + eRH.message); }
   }
 
@@ -45332,12 +45461,23 @@ function musicStatus_() {
    * نشنیده ماه‌ها سرِ آغازِ پادکست پخش شدند و تنها کسی که فهمید، **او**
    * بود، با گوشش. عددی که فقط در یک شیت زندگی کند، وجود ندارد. */
   var bk = null;
+  /* و شاهدِ بازشنوی، نه وعده‌اش (۸.۵۴). */
+  try { out.rehear = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null'); } catch (eRw) { out.rehear = null; }
+  /* ══ «منتظر» با «رهاشده» یکی نیست (۲۳.۴) ══ قطعه‌ای که مدل `MUSIC_HEAR_TRY_MAX` بار نشنیدش دیگر پرسیده نمی‌شود، پس
+     شمردنش در «شنیده‌نشده» یعنی ایرادی که هیچ کاری صفرش نمی‌کند: از ۲ دسامبر ۲۲ روز «شنیده‌نشده: ۱» آمد، برای یک قطعه
+     از ۱۲۷. جدا گفته می‌شود (۵.۸۸)، با شناسه از شاهدِ همان بازشنوی — و فقط تا وقتی نسخهٔ شنیدن (`MUSIC_HEAR_VER`) همان است. */
+  var offIds = {};
+  if (out.rehear && out.rehear.skippedIds && String(out.rehear.hv || '') === String(CFG.MUSIC_HEAR_VER || '')) {
+    out.rehear.skippedIds.forEach(function (x) { offIds[String(x)] = 1; });
+  }
   try {
     bk = musicBank_();
-    out.playable = 0; out.unheard = 0; out.unheardEdge = 0;
+    out.playable = 0; out.unheard = 0; out.unheardEdge = 0; out.unheardOff = 0;
     for (var q = 0; q < bk.length; q++) {
       if (String(bk[q].kind || '') === 'افکت') continue;
-      if (heardPlayable_(bk[q].heard, bk[q].note)) out.playable++;
+      /* همان قاعدهٔ `musicPick_`: تأییدِ صاحبِ برنامه در تلگرام هم «شنیده‌شده» است (۲۳.۴). */
+      if (heardPlayable_(bk[q].heard, bk[q].note) || (bk[q].rev && bk[q].rev.ok)) out.playable++;
+      else if (offIds[bk[q].id]) out.unheardOff++;
       else {
         out.unheard++;
         var sl = String(bk[q].slots || '');
@@ -45345,13 +45485,12 @@ function musicStatus_() {
       }
     }
   } catch (e5) { out.playable = null; out.unheard = null; }
+  if (out.rehear) delete out.rehear.skippedIds;               // فهرستِ شناسه‌ها کارِ موتور است، نه خواندنیِ `_STATUS`
   /* شمار برای زمان‌بندِ ساعتی (۸.۵۴) — یک نوشتنِ Properties، تا آن زمان‌بند هرگز
      هاب را نخوانَد (۷٫۶۳/۷٫۸۴). */
   if (out.unheard !== null && out.unheard !== undefined) {
     try { props_().setProperty(PK.MUSIC_UNHEARD_N, String(Number(out.unheard) || 0)); } catch (eN) {}
   }
-  /* و شاهدِ بازشنوی، نه وعده‌اش (۸.۵۴). */
-  try { out.rehear = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null'); } catch (eRw) { out.rehear = null; }
   out.rehearDied = musicRehearDied_();
   // شمارِ هر جایگاه و هدف — بی این، «۴ قطعه» معلوم نمی‌کرد کدام جایگاه لنگ است
   try {
@@ -45402,8 +45541,13 @@ function musicLine_(st) {
                 (Number(st.unheardEdge) > 0
                   ? ' (' + fa(st.unheardEdge) + ' تایشان برای آغاز/پایان نشانه خورده بودند)' : ''));
     }
+    /* ۲۳.۴: رهاشده‌ها هر روز گفته می‌شوند، ولی ایراد نیستند — کاری که موتور دیگر نمی‌کند «منتظر» نیست. */
+    if (Number(st.unheardOff) > 0) {
+      bits.push('رهاشده: ' + fa(st.unheardOff) + ' (مدل ' + fa(Number(CFG.MUSIC_HEAR_TRY_MAX) || 4) +
+                ' بار نشنید؛ پخش نمی‌شود مگر شما در تلگرام تأییدش کنید)');
+    }
     var line = 'موسیقی — ' + bits.join(' · ');
-    if (Number(st.unheard) > 0) {
+    if (Number(st.unheard) > 0 || Number(st.unheardOff) > 0) {
       /* «از منو بزنید» کار را به صاحبِ برنامه حواله می‌داد، در حالی که
          موتور خودش هر شب می‌شنود — و علتِ انباشت سقفِ ۴۸ توکنیِ خودِ ما بود،
          نه نبودِ دکمه (۸.۳۲). کاری که موتور می‌تواند، «کارِ شما» نیست.
@@ -45411,7 +45555,7 @@ function musicLine_(st) {
          تا ۸.۵۳ این‌جا نوشته می‌شد «موتور هر شب تا ۱۲ تا را خودش می‌شنود» —
          عددی از CFG، نه از رویداد. سه روز عددِ ۷۱ تکان نخورد و جمله همان ماند،
          چون بلوکِ بازشنوی اصلاً اجرا نمی‌شد (۷٫۷۹: ادعای بی‌ورودی). */
-      line += ' — تا مدل یا آدم نشنودشان پخش نمی‌شوند.';
+      line += Number(st.unheard) > 0 ? ' — تا مدل یا آدم نشنودشان پخش نمی‌شوند.' : '.';
       var w = st.rehear;
       var wt = w && w.at ? parseWhen_(String(w.at)) : NaN;
       if (!w || isNaN(wt)) {
@@ -45421,7 +45565,7 @@ function musicLine_(st) {
         line += ' آخرین بازشنوی ' + (hrs < 1 ? 'کمتر از یک ساعت پیش' : fa(hrs) + ' ساعت پیش') +
                 ': ' + fa(Number(w.heard) || 0) + ' تأیید، ' + fa(Number(w.moved) || 0) + ' کنار گذاشته، ' +
                 fa(Number(w.tried) || 0) + ' بی‌جواب' +
-                (Number(w.skipped) > 0 ? ' · ' + fa(w.skipped) + ' رهاشده (مدل ' +
+                (Number(w.skipped) > 0 && st.unheardOff === undefined ? ' · ' + fa(w.skipped) + ' رهاشده (مدل ' +
                    fa(Number(CFG.MUSIC_HEAR_TRY_MAX) || 4) + ' بار نشنید؛ پخش نمی‌شوند و جلوی آوردنِ ' +
                    'قطعهٔ تازه را هم نمی‌گیرند)' : '') + '.';
         if (hrs >= 36) line += ' ⚠️ بیش از یک روز است بازشنوی اجرا نشده.';
@@ -47215,6 +47359,38 @@ function musicHearTries_(mt) {
   return Number(mt.tries) || 0;
 }
 
+/**
+ * شاهدِ بازشنویِ شبانه (۸.۵۴؛ از ۲۳.۴ این‌جا، تا سنجیدنی باشد).
+ * وقتی صف فقط رهاشده دارد هم نوشته می‌شود — وگرنه شاهدِ کهنه (بی شناسه) می‌مانْد و همان عدد هر روز می‌آمد. اجرایی که کلِ
+ * صف را دید شمارِ خودش را می‌نویسد؛ `max` با دیروز، شماری را که کم شده بود تا ابد بالا نگه می‌داشت.
+ */
+function musicRehearNight_(rh) {
+  if (!rh || !(rh.checked || rh.skipped)) return null;
+  try {
+    var prev = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null') || {};
+    var all = (Number(rh.checked) || 0) + (Number(rh.skipped) || 0) >= (Number(rh.queue) || 0);
+    var ids = (rh.skippedIds || []).slice();
+    if (!all) (prev.skippedIds || []).forEach(function (x) { if (ids.indexOf(x) === -1) ids.push(x); });
+    var w = { at: nowStr_(), checked: Number(rh.checked) || 0, heard: Number(rh.heard) || 0,
+              moved: Number(rh.moved) || 0, tried: Number(rh.tried) || 0,
+              skipped: all ? (Number(rh.skipped) || 0) : Math.max(Number(rh.skipped) || 0, Number(prev.skipped) || 0),
+              left: all ? (Number(rh.tried) || 0) : (Number(prev.left) || 0),
+              queue: Number(rh.queue) || 0, via: 'کارِ شبانه',
+              skippedIds: ids.slice(0, 80), hv: String(CFG.MUSIC_HEAR_VER || '') };
+    props_().setProperty(PK.MUSIC_REHEAR_LAST, JSON.stringify(w));
+    return w;
+  } catch (e) { return null; }
+}
+
+/** شناسهٔ همهٔ ردیف‌های تبِ «موسیقی» — چه در بانک باشند چه نه (۲۳.۴). */
+function musicTabIds_(hub) {
+  var sh = (hub || getHub_()).getSheetByName(CFG.MUSIC_TAB || 'موسیقی'), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  var v = sh.getRange(2, MC.ID, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) if (v[i][0]) out[String(v[i][0])] = 1;
+  return out;
+}
+
 function musicRecheck_(hub, opt) {
   opt = opt || {};
   var out = { checked: 0, moved: 0, kept: 0, heard: 0, notes: [] };
@@ -47236,14 +47412,22 @@ function musicRecheck_(hub, opt) {
    * حالا هر شب چندتا از نامعلوم‌ها دوباره پرسیده می‌شوند. پویشِ کاملِ
    * بانک هر شب گران است (بایتِ هر فایل)، پس فهرست باریک می‌شود. */
   if (opt.onlyUnknown) {
-    var known = {};
+    var known = {}, tabIds = {};
     try {
       var bk = musicBank_(hub);
       for (var b0 = 0; b0 < bk.length; b0++) known[bk[b0].id] = bk[b0];
+      /* ══ «در بانک نیست» با «هنوز در تب ننشسته» یکی نیست (۲۳.۴) ══ از ۹.۷۹/۱۴.۱ بانک ردیفی را که مجوزش رد یا نامعلوم است،
+         یا مالک ردش کرده، بیرون می‌گذارد. همان فایل‌ها این‌جا «ناشناخته» خوانده می‌شدند و **هر شب** دوباره شنیده می‌شدند:
+         سنجیدهٔ ۲۵ دسامبر — صف ۳۴، که ۳۳ تایش از پیش داوری شده بود و هر حکمی بگیرد باز هم پخش نمی‌شود؛ ده فراخوانِ مدل
+         و ده فایلِ چندمگابایتی در شب، برای هیچ. مجوزش که درست شود به بانک برمی‌گردد و همان‌وقت نوبتش می‌شود. */
+      tabIds = musicTabIds_(hub);
     } catch (eB) {}
     todo = todo.filter(function (f2) {
       var row = known[f2.getId()];
-      if (!row) return true;                       // هنوز در تب ننشسته
+      if (!row) {
+        if (tabIds[f2.getId()]) { out.outBank = (out.outBank || 0) + 1; return false; }
+        return true;                               // هنوز در تب ننشسته
+      }
       /* ══ داوریِ کهنه هم «نامعلوم» است (۶٫۸۸) ══
          تا ۶٫۸۷ جوابِ مدل فقط «موسیقی/جلوه/گفتار» بود، و «موسیقی» به
          سؤالی که حالا می‌پرسیم — «این می‌تواند برنامه را باز کند؟» —
@@ -47301,7 +47485,7 @@ function musicRecheck_(hub, opt) {
       if (rBudget && new Date().getTime() - rt0 > rBudget + cMs) { out.uncounted = todo.length - i; break; }
       try { mt = musicMeta_(f2.getName()); } catch (eMc) {}
       var tmx = Math.max(1, Number(CFG.MUSIC_HEAR_TRY_MAX) || 4);
-      if (musicHearTries_(mt) >= tmx) out.skipped = (out.skipped || 0) + 1;
+      if (musicHearTries_(mt) >= tmx) { out.skipped = (out.skipped || 0) + 1; (out.skippedIds = out.skippedIds || []).push(f2.getId()); }
       else out.waiting = (out.waiting || 0) + 1;
       continue;
     }
@@ -47318,7 +47502,10 @@ function musicRecheck_(hub, opt) {
      * بتواند بازش کند بسته نمی‌شود (۵.۹۵). */
     if (opt.onlyUnknown) {
       var tmax = Math.max(1, Number(CFG.MUSIC_HEAR_TRY_MAX) || 4);
-      if (musicHearTries_(mt) >= tmax) { out.skipped = (out.skipped || 0) + 1; continue; }
+      if (musicHearTries_(mt) >= tmax) {
+        out.skipped = (out.skipped || 0) + 1; (out.skippedIds = out.skippedIds || []).push(f2.getId());
+        continue;
+      }
     }
 
     var bytes = null, info = null;
@@ -47479,7 +47666,8 @@ function musicRehearDue_() {
   /* «چیزی برای شنیدن هست؟» — از عددِ وضعیت، منهای رهاشده‌هایی که آخرین اجرا شمرد.
      عددِ نامعلوم (هنوز وضعیتی نوشته نشده) ⇒ یک بار در روز امتحان، تا بفهمیم. */
   var left = nRaw === null ? -1 : Number(nRaw) || 0;
-  if (left >= 0 && w && Number(w.skipped) >= 0) left = Math.max(0, left - (Number(w.skipped) || 0));
+  /* ۲۳.۴: شاهدی که شناسهٔ رهاشده‌ها را دارد، از خودِ عدد کم شده (`musicStatus_`)؛ کم‌کردنِ دوباره قطعهٔ منتظر را پنهان می‌کرد. */
+  if (left >= 0 && w && !w.skippedIds && Number(w.skipped) >= 0) left = Math.max(0, left - (Number(w.skipped) || 0));
   if (left === 0) return false;
   var today = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd');
   var d = null;
@@ -47544,7 +47732,8 @@ function musicRehearLater() {
                 moved: Number(r.moved) || 0, tried: Number(r.tried) || 0,
                 skipped: Number(r.skipped) || 0,
                 left: (Number(r.waiting) || 0) + (Number(r.tried) || 0),
-                queue: Number(r.queue) || 0, via: 'اجرای جدا' };
+                queue: Number(r.queue) || 0, via: 'اجرای جدا',
+                skippedIds: (r.skippedIds || []).slice(0, 80), hv: String(CFG.MUSIC_HEAR_VER || '') };
       if (r.uncounted) w.uncounted = r.uncounted;
       /* شاهد **پیش از** پویش (۷٫۶۴): شنیدنی که شد، با مرگِ پویش گم نمی‌شود. */
       if (r.scanDue) {
@@ -62868,6 +63057,11 @@ function ytThumbAudit_(budgetMs) {
   var pub = ytPublished_(getHub_());
   var t0 = now, budget = Math.max(10000, Number(budgetMs) || 30000);
   var max = Math.max(1, Number(CFG.YT_THUMB_AUDIT_N) || 2);
+  /* ══ ویدئوی خصوصی کاورِ عمومی ندارد (۲۳.۴) ══ یوتیوب برای آن ۴۰۴ می‌دهد، و این سنجش آن را «کاورِ عمومی خوانده نشد»
+     می‌نوشت: از ۲۶ اکتبر ۷۷ بار، که ۷۶ تایش برای نُه ویدئویی بود که صاحبِ کانال خصوصی کرده — و هر کدام یکی از دو جای همان دور را
+     می‌گرفت. حالا آنچه خصوصی می‌دانیم اصلاً سنجیده نمی‌شود، و کاوری که خوانده نشد اول از درِ وضعیتِ زنده می‌گذرد. */
+  var priv = {};
+  try { (CFG.YT_OWNER_PRIVATE || []).concat(ytOwnerPrivList_()).forEach(function (x) { priv[String(x)] = 1; }); } catch (ePv) {}
   var fetchImg = function (u) {
     try {
       var r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true });
@@ -62879,10 +63073,15 @@ function ytThumbAudit_(budgetMs) {
   for (var i = 0; i < cand.length && out.checked < max; i++) {
     var key = cand[i].k, p = pub[key];
     if (!p || !p.videoId) continue;
+    if (priv[String(p.videoId)]) { out.priv = (out.priv || 0) + 1; continue; }
     if (new Date().getTime() - t0 > budget) break;
     var ours = fetchImg(String(rm[key].thumb));
     var live = fetchImg('https://i.ytimg.com/vi/' + encodeURIComponent(p.videoId) + '/maxresdefault.jpg') ||
                fetchImg('https://i.ytimg.com/vi/' + encodeURIComponent(p.videoId) + '/hqdefault.jpg');
+    if (ours && !live && ytVidPrivacy_(p.videoId) === 'private') {
+      ytOwnerPrivSet_(p.videoId, true);
+      out.priv = (out.priv || 0) + 1; continue;
+    }
     out.checked++;
     var rec = { at: nowStr_(), v: '?', why: '' };
     if (!ours || !live) {

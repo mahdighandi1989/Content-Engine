@@ -1454,8 +1454,10 @@ console.log('=== ۲۰) یافته‌ای که هیچ‌کس حلش نکرده، 
   sh.getRange(rowNo, RC.STATUS).setValue(RST.INSTALLED);
   logSelfFinding_(hub, F);
   global.logLine_ = realLog;
-  ok('۲۰.۷ یافتهٔ «نصب‌شده» که تکرار شود، دوباره باز می‌شود',
-     String(findRow()[RC.STATUS - 1]).indexOf('تکرار') !== -1,
+  /* تا ۲۳.۳ این‌جا «تازه (تکرار)» خواسته می‌شد — وضعیتی که برای ردیفِ کد هیچ خواننده‌ای ندارد. باز شدن یعنی برگشتن به
+     صفی که کسی می‌خوانَدش (۲۳.۴). */
+  ok('۲۰.۷ یافتهٔ «نصب‌شده» که تکرار شود، دوباره باز می‌شود — در صفِ کد',
+     String(findRow()[RC.STATUS - 1]) === RST.NEEDS_CODE,
      String(findRow()[RC.STATUS - 1]));
 }
 

@@ -30,12 +30,100 @@ function recentLog_(hub, n) {
  * ولی خطای اجرا نیستند. بی این صافی، هر بار که پاس وفاداری چیزی می‌گرفت،
  * وارسیِ سلامت هم یک «سطر خطا» اعلام می‌کرد و هشدارِ بی‌جا می‌فرستاد.
  */
-var LOG_BENIGN_PAT = /^(پاس وفاداری|گزارش:|گزارش نظارت:|نخ:|حذف تکراری)/;
+var LOG_BENIGN_PAT = /^(پاس وفاداری|گزارش:|گزارش نظارت:|نخ:|حذف تکراری|حال‌وهوای موسیقیِ|افکتِ قسمت:)/;
+
+/* ══ «در گزارش ۳ سطر خطا ثبت شده» — صبح به صبح، از سطرهایی که خطا نبودند (۲۳.۴) ══
+ * سنجیده روی ۱۴ هزار سطرِ واقعیِ دو ماه: از ۱٬۲۹۱ سطری که این سنجه «خطا» می‌خواند، ۶۹۰ تا شکست نبود — «۱۲۶ گروه
+ * وارد فهرست **نشد**» (صافیِ مجموعه‌ها)، «۲ رسید، **۰ نشد**»، «خصوصی است — انجام نشد (۱۱.۰…)» که خودِ دستورِ مالک است،
+ * و هر درسی که عنوانش «**خطا**ناپذیری» داشت. پس چهار چیز پیش از سنجش کنار می‌رود: متنِ درونِ «» (عنوانِ محتواست، نه
+ * گزارشِ کار)، شمارِ صفر، جمله‌هایی که «نشد» در آن‌ها یعنی «لازم نبود»، و دست‌نزدن به ویدئوی خصوصی. */
+var LOG_NOT_ERR_ = [
+  /«[^»]*»/g,
+  /(^|[\s،(])[0۰]\s+(?:نشد|ناموفق|خطا)(?=[\s،؛.:)]|$)/g,
+  /پاک نشد|چیزی عوض نشد|دوباره خوانده نشد|وارد فهرست نشد|فصلی اضافه نشد/g,
+  /خصوصی است — [^(]*انجام نشد \(۱۱\.۰[^)]*\)/g
+];
+var LOG_ERR_PAT_ = /خطا(?!دار|ناپذیر)|ناموفق|نشد(?:ند)?(?![\u0620-\u06FF])/;
 
 function isErrorLine_(msg) {
   var s = String(msg || '');
   if (LOG_BENIGN_PAT.test(s)) return false;
-  return s.indexOf('خطا') !== -1 || s.indexOf('ناموفق') !== -1 || s.indexOf('نشد') !== -1;
+  for (var i = 0; i < LOG_NOT_ERR_.length; i++) s = s.replace(LOG_NOT_ERR_[i], ' ');
+  return LOG_ERR_PAT_.test(s);
+}
+
+/** گونهٔ یک سطرِ خطا: بی نام، بی عدد، بی شناسه — تا «همان خطا، هر شب» یک نام داشته باشد (۲۳.۴). */
+function logErrKind_(msg) {
+  var s = String(msg || '').split('\n')[0].replace(/«[^»]*»/g, '«…»');
+  /* پرانتزِ تودرتو از درون به بیرون: «(… (Vol. 2).wav)» هم یکی می‌شود. */
+  for (var i = 0; i < 3; i++) s = s.replace(/\([^()]*\)/g, '…');
+  s = s.replace(/https?:\S+/g, '')
+       .replace(/[0-9۰-۹٠-٩]+(?:[.٫:\/-][0-9۰-۹٠-٩]+)*/g, '#')
+       .replace(/[A-Za-z0-9_-]{9,}/g, '…')
+       .replace(/\s+/g, ' ').trim();
+  return s.slice(0, 44).trim();
+}
+
+/**
+ * خطاهای واقعیِ لاگ، گروه‌شده به گونه (۲۳.۴).
+ *
+ * پیش از این، وارسیِ سلامت ۲۵ سطرِ آخر را می‌دید — سنجیده: نیم تا هفت ساعت، بسته به شلوغیِ همان صبح. از ۶۰ صبح، ۱۹ صبح
+ * خطای واقعیِ شبِ پیش در آن ۲۵ سطر نبود. و چون همه در **یک** جمله می‌آمدند («… تازه‌ترین: X»)، خطایی که هر شب تکرار
+ * می‌شد هرگز نامِ خودش را نمی‌گرفت: «رونوشتِ بی‌اسکریپت نشد» ۶۱ شبِ پیاپی در لاگ بود و هیچ هشداری نگفتش.
+ * یک خواندن، تا `LOG_ERR_ROWS` سطرِ آخر (سه روز): `n` شمارِ ۲۴ ساعت، `days` چند روز از سه روزِ گذشته.
+ */
+function logErrors_(hub) {
+  var out = { hours: 24, rows: 0, n: 0, more: 0, kinds: [] };
+  var sh = hub.getSheetByName(CFG.TAB_LOG);
+  if (!sh || sh.getLastRow() < 2) return out;
+  var all = sh.getLastRow() - 1, take = Math.min(Math.max(50, Number(CFG.LOG_ERR_ROWS) || 1200), all);
+  var v = sh.getRange(sh.getLastRow() - take + 1, 1, take, 2).getValues();
+  var now = new Date().getTime(), D = 86400000, by = {}, list = [], oldest = 0;
+  for (var i = v.length - 1; i >= 0; i--) {                    // تازه‌ترین اول
+    var t = parseWhen_(v[i][0]);
+    if (isNaN(t)) continue;
+    var age = Math.max(0, now - t);
+    if (age > oldest) oldest = age;
+    if (age >= 3 * D) continue;
+    if (age < D) out.rows++;
+    var m = String(v[i][1] || '');
+    if (!isErrorLine_(m)) continue;
+    var k = logErrKind_(m), r = by[k];
+    if (!r) { r = by[k] = { k: k, n: 0, days: 0, last: Utilities.formatDate(new Date(t), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm'),
+                            ex: m.replace(/\s+/g, ' ').slice(0, 180), d_: {} }; list.push(r); }
+    if (age < D) { r.n++; out.n++; }
+    r.d_[Math.floor(age / D)] = 1;
+  }
+  list = list.filter(function (x) { return x.n > 0; });
+  list.forEach(function (x) { x.days = Object.keys(x.d_).length; delete x.d_; });
+  list.sort(function (a, b) { return b.days - a.days || b.n - a.n || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0); });
+  if (take < all && oldest < D) out.short = true;              // سقف پر شد و حتی ۲۴ ساعت را هم ندید
+  out.more = Math.max(0, list.length - 8);
+  out.kinds = list.slice(0, 8);
+  return out;
+}
+
+/** هر خطای **تکراری** یک ایراد با نامِ خودش (پس «مزمن» هم با نامِ خودش می‌شمارد)؛ تک‌بارها یک یادداشت؛ صفر هم گفته می‌شود. */
+function logErrLines_(le) {
+  var out = { problems: [], notes: [] };
+  var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
+  if (!le || !le.kinds) { out.notes.push('خطاهای ۲۴ ساعتِ گذشتهٔ لاگ: خوانده نشد.'); return out; }
+  var burst = Math.max(2, Number(CFG.LOG_ERR_BURST) || 3), cap = Math.max(1, Number(CFG.LOG_ERR_LINES) || 4);
+  var rec = [], one = [];
+  le.kinds.forEach(function (r) { ((Number(r.days) || 0) >= 2 || (Number(r.n) || 0) >= burst ? rec : one).push(r); });
+  /* متن تا نامِ گونه ثابت می‌مانَد و بقیه عدد است — امضای «مزمن» (۷۰ نویسه، بی عدد) روز به روز همان می‌مانَد. */
+  rec.slice(0, cap).forEach(function (r) {
+    out.problems.push('خطای تکراریِ موتور: ' + r.k + ' — ' + fa(r.n) + ' بار در ۲۴ ساعت، ' + fa(r.days) +
+                      ' روز از سه روزِ گذشته (آخرین ' + r.last + '): ' + r.ex);
+  });
+  one = rec.slice(cap).concat(one);
+  if (one.length || Number(le.more) > 0) {
+    out.notes.push((rec.length > cap || Number(le.more) > 0 ? 'خطاهای دیگرِ' : 'خطاهای تک‌بارِ') + ' ۲۴ ساعتِ گذشته در لاگ: ' + fa(one.length + (Number(le.more) || 0)) + ' گونه — ' +
+                   one.slice(0, 3).map(function (r) { return r.ex.slice(0, 90); }).join(' · ') + '.');
+  }
+  if (!le.n) out.notes.push('لاگِ ۲۴ ساعتِ گذشته: هیچ خطایی ثبت نشده (' + fa(le.rows) + ' سطر خوانده شد).');
+  if (le.short) out.notes.push('لاگِ ۲۴ ساعتِ گذشته از سقفِ خواندن بیشتر بود؛ فقط بخشِ تازه‌ترش دیده شد (LOG_ERR_ROWS).');
+  return out;
 }
 
 /** ردیف جمع‌کل داشبورد + سطر هر دسته، به‌صورت فشرده */
@@ -815,6 +903,7 @@ function writeStatus_(hub, note) {
       } catch (e) { return null; }
     })(),
     recentLog: wsB_('recentLog', function () { return recentLog_(hub, 25); }, true),
+    logErrors: wsB_('logErrors', function () { return logErrors_(hub); }),
     /* کهنگیِ گزارشِ روزانه — از همین `health` بالا حساب می‌شود، پس
        هیچ خواندنِ تازه‌ای به درایو اضافه نمی‌کند. اینجاست چون
        `syncCatalog` هر دو ساعت `writeStatus_` را صدا می‌زند: یعنی
@@ -2045,6 +2134,7 @@ function healthStatusFresh_(hub) {
   if (!st || !st.bank || !st.sync) return null;
   try { st.lastEpisode = lastEpisode_(hub); } catch (e2) {}
   try { st.recentLog = recentLog_(hub, 25); } catch (e3) {}
+  try { st.logErrors = logErrors_(hub); } catch (e4) {}
   st.fromFile = String(c.at);
   return st;
 }
@@ -2486,13 +2576,18 @@ function healthCheck() {
        * اقدامِ قبلی جواب نداده — یعنی حلقهٔ گزارش←اقدام باز است. یک
        * تکرار اتفاق است؛ ده تا یعنی سازوکار کار نمی‌کند. */
       var repCap = Math.max(3, Number(CFG.REPEAT_ALERT) || 10);
+      /* ۲۳.۴: شمارِ بی‌نام قابلِ اقدام نیست — پرتکرارترین‌ها به نام. */
+      var repTop = (rp.openItems || []).filter(function (x) { return (Number(x.seen) || 1) > 1; })
+        .sort(function (a, b) { return b.seen - a.seen; }).slice(0, 3)
+        .map(function (x) { return '«' + String(x.title || '').slice(0, 60) + '» (' + x.seen + ' بار)'; }).join('، ');
+      if (repTop) repTop = ' پرتکرارترین: ' + repTop + '.';
       if (rp.repeated >= repCap) {
         problems.push('‏' + rp.repeated + ' یافته بیش از یک بار در گزارش‌ها تکرار شده — ' +
           'یعنی اقدامِ قبلی جواب نداده و حلقهٔ گزارش←اقدام بسته نمی‌شود. ' +
-          'ناظر باید به‌جای ثبتِ دوبارهٔ همان‌ها، علتِ نبستنشان را پیدا کند.');
+          'ناظر باید به‌جای ثبتِ دوبارهٔ همان‌ها، علتِ نبستنشان را پیدا کند.' + repTop);
       } else {
         notes.push(rp.repeated + ' مورد بیش از یک بار در گزارش‌ها تکرار شده — یعنی اقدامِ ' +
-                   'قبلی جواب نداده.');
+                   'قبلی جواب نداده.' + repTop);
       }
     }
   }
@@ -2512,15 +2607,11 @@ function healthCheck() {
     }
   }
 
-  // ۴) خطاهای تازه در گزارش
-  var errs = [];
-  for (var k = 0; k < st.recentLog.length; k++) {
-    if (isErrorLine_(st.recentLog[k].msg)) errs.push(st.recentLog[k]);
-  }
-  if (errs.length) {
-    problems.push('در گزارش ' + errs.length + ' سطر خطا ثبت شده. تازه‌ترین: ' +
-                  errs[errs.length - 1].msg.slice(0, 200));
-  }
+  // ۴) خطاهای ۲۴ ساعتِ گذشته در لاگ — هر خطای تکراری با نامِ خودش (۲۳.۴؛ پیش‌تر: یک جملهٔ درهم از ۲۵ سطرِ آخر)
+  if (!st.logErrors) { try { st.logErrors = logErrors_(hub); } catch (eLe) {} }
+  var leL = logErrLines_(st.logErrors);
+  problems = problems.concat(leL.problems);
+  notes = notes.concat(leL.notes);
 
   // ایرادهای برنامهٔ «درس‌نامه»
   try {

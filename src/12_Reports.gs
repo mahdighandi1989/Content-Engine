@@ -2033,6 +2033,12 @@ function selfVerifyLine_(v) {
   return line + (v.reopened ? ' ادعای «نصب شد» در برابرِ مشاهدهٔ زنده می‌بازد.' : '');
 }
 
+/** ردیفی که مسئولش کد است ولی «تازه…» مانده — در هیچ صفی نیست (۲۳.۴). */
+function reportCodeStuck_(vals) {
+  var s = String(vals[RC.STATUS - 1] || '');
+  return String(vals[RC.OWNER - 1] || '') === ROWNER_CODE && (s === RST.NEW || s.indexOf('تکرار') !== -1);
+}
+
 function logSelfFinding_(hub, f) {
   try {
     /* ══ مرز، نه فیلتر سرِ هر فراخوان (۸٫۲۱) ══
@@ -2073,8 +2079,13 @@ function logSelfFinding_(hub, f) {
          همیشه در حالتِ «در انتظارِ تأییدِ ناظر» می‌مانَد و هیچ‌وقت به صف
          برنمی‌گردد. با باگِ مُهرِ خودکارِ ۵٫۹۲ این یعنی ۳۰ یافته می‌توانستند
          تا ابد بسته بمانند بی آنکه کسی سراغشان برود. */
-      if (stt === RST.APPLIED || stt === RST.CLOSED || stt === RST.INSTALLED) {
-        prev.vals[RC.STATUS - 1] = RST.NEW + ' (تکرار)';
+      /* ══ …ولی به صفِ خودش (۲۳.۴) ══ تا ۲۳.۳ هر ردیفی این‌جا «تازه (تکرار)» می‌شد، حتی ردیفی که مسئولش کد است. آن وضعیت
+         هیچ خواننده‌ای ندارد: صفِ کد فقط «نیازمند تعویض کد» را می‌شمارد، تزریقِ دستور ردیفِ کد را کنار می‌گذارد، و
+         `markCodeRowsInstalled_` هم فقط با شناسه می‌بندد. `monitor-check-skipped` و دو ایرادِ مزمن از ۲۶ اکتبر ۳۰ تا ۴۱ بار
+         دیده شدند و در هیچ صفی نبودند — ولی هر روز در «N یافته بیش از یک بار تکرار شده» شمرده می‌شدند. همان قاعده‌ای که
+         `touchExisting_` (گزارشِ ناظر) از اول داشت؛ این درِ دوم جا مانده بود. ردیفی که از پیش آن‌جا مانده هم با دیدنِ دوباره برمی‌گردد. */
+      if (reportCodeStuck_(prev.vals) || stt === RST.APPLIED || stt === RST.CLOSED || stt === RST.INSTALLED) {
+        prev.vals[RC.STATUS - 1] = String(prev.vals[RC.OWNER - 1]) === ROWNER_CODE ? RST.NEEDS_CODE : RST.NEW + ' (تکرار)';
       }
       /* ══ صاحبِ یافته عوض شد (۱۳.۷) ══ `tts-pin-drift` با صاحبِ «کد» ثبت شده بود و پرسشی برای صاحبِ برنامه بود؛ حالا که
          صاحبش «کاربر» است، ردیفِ قدیمی نباید در صفِ کد بماند — وگرنه همان ردیف تا ابد «نیازمند تعویض کد» می‌خورد و هیچ
@@ -2183,7 +2194,7 @@ function codeRowSatisfied_(vals) {
  * این است که فردا برگردد — نه اینکه چیزی گم شود.
  */
 function reportStale_(hub, days) {
-  var out = { closed: 0, kept: 0 };
+  var out = { closed: 0, kept: 0, requeued: 0 };
   var lim = Math.max(7, Number(days || CFG.REPORT_STALE_DAYS) || 21);
   try {
     var st = loadReportRows_(hub || getHub_());
@@ -2208,7 +2219,13 @@ function reportStale_(hub, days) {
          خراب و NaN می‌شد، و `!t` هر ردیف را «تازه» نگه می‌داشت — یعنی این در هرگز
          هیچ ردیفی را نبست و ردیف‌های ۱۰ اوت دو ماه بعد هنوز باز بودند. */
       var t = parseWhen_(v[RC.LAST_SEEN - 1] || v[RC.AT - 1] || '');
-      if (isNaN(t) || t > cut) { out.kept++; continue; }
+      if (isNaN(t) || t > cut) {
+        /* ۲۳.۴: ردیفِ کدی که پیش از این نسخه در «تازه (تکرار)» گم شده بود، همین امشب به صفِ خودش برمی‌گردد. */
+        if (reportCodeStuck_(v)) {
+          try { sh.getRange(r.row, RC.STATUS).setValue(RST.NEEDS_CODE); out.requeued++; } catch (eQ) {}
+        }
+        out.kept++; continue;
+      }
       try {
         sh.getRange(r.row, RC.STATUS).setValue(RST.CLOSED);
         sh.getRange(r.row, RC.DONE).setValue(s === RST.INSTALLED
@@ -2222,13 +2239,14 @@ function reportStale_(hub, days) {
       logLine_('گزارش‌ها: ' + out.closed + ' ردیفِ کهنه (بیش از ' + lim +
                ' روز دیده‌نشده) بسته شد؛ تکرار دوباره بازشان می‌کند.');
     }
+    if (out.requeued) logLine_('گزارش‌ها: ' + out.requeued + ' ردیفِ کد که در «تازه (تکرار)» مانده بود به صفِ کد برگشت.');
   } catch (e) { logLine_('هرسِ ردیف‌های کهنه نشد: ' + e.message); }
   return out;
 }
 
 /** خلاصهٔ تب گزارش‌ها برای فایل وضعیت و برای ناظر روزانه. */
 function reportSummary_(hub) {
-  var out = { total: 0, open: 0, info: 0, applied: 0, needsCode: 0, repeated: 0,
+  var out = { total: 0, open: 0, info: 0, applied: 0, installed: 0, needsCode: 0, repeated: 0,
               injectable: 0, waiting: 0,
               openItems: [], codeItems: [], lastReportAt: '' };
   try {
@@ -2265,6 +2283,16 @@ function reportSummary_(hub) {
         continue;
       }
       if (s === RST.SKIPPED) continue;
+      /* ۲۳.۴: «کد نصب شد — در انتظارِ تأییدِ ناظر» جوابش را گرفته؛ نه دستورِ باز است (هرگز تزریق نمی‌شود) نه نشانهٔ
+         «اقدامِ قبلی جواب نداده». اگر نشانه برگردد، خودش باز می‌شود و همان‌وقت شمرده می‌شود. */
+      if (s === RST.INSTALLED) { out.installed++; continue; }
+      if (reportCodeStuck_(v)) {                       // صفِ کد، حتی پیش از آنکه کارِ شبانه برش گرداند
+        out.needsCode++;
+        out.repeatedCode = (out.repeatedCode || 0) + (rep2 ? 1 : 0);
+        out.codeItems.push({ id: String(v[RC.ID - 1]), title: String(v[RC.TITLE - 1]),
+                             at: at, telegram: String(v[RC.TG - 1]) });
+        continue;
+      }
       // موردی که «دستور برای مدل» ندارد صرفاً اطلاعاتی است؛ کاری برای انجام
       // ندارد، پس نباید در شمارِ «در انتظار اقدام» بیاید.
       if (!String(v[RC.INSTR - 1] || '').trim()) { out.info++; continue; }

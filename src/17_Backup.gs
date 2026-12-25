@@ -47,9 +47,21 @@ function backupCopyOf_(t, name, folder, rec) {
   var dst = null;
   try {
     var src = SpreadsheetApp.openById(t.id);
+    var tabs = src.getSheets(), made = [];
+    /* ══ راهی که برای این دو شیت هرگز جواب نداد (۲۳.۴) ══
+     * سنجیده روی دو ماه لاگ: این راه در **هر ۶۱ شب** برای هر دو شیت شکست خورد («Couldn't open document with id <خودِ
+     * شیت>: Unable to load document») و رونوشتِ کامل جایش را گرفت. پس ۹.۰۱ خواستهٔ صاحبِ برنامه را برنیاورد، و هر شب
+     * دو سطرِ خطا، دو شیتِ خالیِ دورریخته و یک تلاشِ بیهوده هم اضافه کرد. همان شیت هر روز در سینک باز می‌شود، پس آنچه
+     * نمی‌شود رونوشتِ یک تبِ چندصدهزارخانه‌ای است (کوچک‌ترینِ آن دو ۳۰۳٬۶۰۲ خانه). شیتِ بالای حد مستقیم رونوشتِ کامل
+     * می‌گیرد و علت در `how` می‌مانَد؛ شیتِ کوچک‌تر همان راهِ بی‌اسکریپت را می‌رود. */
+    var cells = 0, capC = Math.max(1000, Number(CFG.BACKUP_TAB_MAX_CELLS) || 300000);
+    for (var c = 0; c < tabs.length; c++) cells = Math.max(cells, tabs[c].getMaxRows() * tabs[c].getMaxColumns());
+    if (cells > capC) {
+      rec.how = 'makeCopy (تبِ ' + cells + ' خانه‌ای برای رونوشتِ بی‌اسکریپت بزرگ است)';
+      return DriveApp.getFileById(t.id).makeCopy(name, folder);
+    }
     dst = SpreadsheetApp.create(name);
     var blank = dst.getSheets().slice();
-    var tabs = src.getSheets(), made = [];
     for (var i = 0; i < tabs.length; i++) made.push([tabs[i].copyTo(dst), tabs[i].getName()]);
     for (var b = 0; b < blank.length; b++) dst.deleteSheet(blank[b]);
     for (var m = 0; m < made.length; m++) made[m][0].setName(made[m][1]);

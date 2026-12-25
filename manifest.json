@@ -1,16 +1,16 @@
 {
-  "version": "23.3",
+  "version": "23.4",
   "codeFile": "engine.gs",
-  "sha256": "30ef01a51d8c7492c0a991c77b3de472b236d16008ce4daf3ede00dfdc4ee9b0",
-  "releasedAt": "2026-12-25T19:44:45Z",
-  "summary": "ایرادِ مزمنِ «فراتر از خام» از خودِ سنجه بود: داور متنِ منبع را بریده می‌دید و ارجاع‌های مجموعهٔ لاتین‌نام را گم می‌کرد. حالا داور همان متنی را می‌بیند که نویسنده دید، و هر نویسنده فقط دستورِ برنامهٔ خودش را می‌گیرد.",
+  "sha256": "4a834cc40220efbdc66658e0d1719d9ba63d88c212043f8fbd3fc4a2a6e3be0a",
+  "releasedAt": "2026-12-25T20:21:08Z",
+  "summary": "سه هشدارِ مزمنِ ایمیلِ روزانه از خودِ سنجه‌ها بودند: خطاهای لاگ حالا گروه‌شده و با نامِ خودشان می‌آیند، یافتهٔ کد به صفِ کد برمی‌گردد، و موسیقیِ رهاشده جدا از منتظر شمرده می‌شود. سنجشِ کاور ویدئوهای خصوصی را رد می‌کند و پشتیبانِ دو شیتِ بزرگ بی تلاشِ بیهوده کامل گرفته می‌شود.",
   "fixes": [
-    "src/03_Producer.gs itemSeenText_: متنِ هر آیتم برای نویسنده و داور یک تعریف دارد؛ groundEpisode_ دیگر تهِ منبع را نمی‌بُرد",
-    "src/24_ContentAudit.gs auditItemTexts_ و auditSnap_: داور کاملِ همان متن را می‌بیند؛ منبعی که کم آمده «نسنجیده» می‌سازد؛ auditRejudge_ یک بار حکم‌های قسمتِ ۱۲۲ و دو دستورِ کهنه را پس می‌گیرد",
-    "src/31_Bridge.gs bridgeSpoken_، bridgeNamer_، bridgeVerify_: ارجاع با نامی سنجیده می‌شود که گوینده می‌گوید، و جابه‌جایی‌اش گم نمی‌شود؛ داورِ ارجاع متنِ کاملِ بخشِ شاهد را دارد",
-    "src/14_Special.gs specialBridgeSources_: منبعِ هر ارجاع به همان بخشی می‌رسد که از آن گفته",
-    "src/12_Reports.gs orderShow_ و refresh: دستورِ هر برنامه به نویسندهٔ خودش، با متنِ همان قسمت",
-    "tests/run_v233_test.js + tests/fixtures/lesson128.json + run_special_test.js (یک درسِ کامل)"
+    "src/08_Health.gs isErrorLine_، logErrors_، logErrLines_: خطاهای سه روزِ لاگ گروه‌شده، هر خطای تکراری یک ایراد با نامِ خودش؛ `_STATUS.logErrors`",
+    "src/12_Reports.gs logSelfFinding_، reportStale_، reportSummary_: ردیفِ کد با دیدنِ دوباره به صفِ کد برمی‌گردد؛ «کد نصب شد» دیگر «تکرارشده» نیست",
+    "src/23_Music.gs musicStatus_، musicRecheck_، musicRehearNight_: رهاشده جدا از منتظر؛ ردیفِ بیرون از بانک هر شب دوباره شنیده نمی‌شود",
+    "src/27_YouTube.gs ytThumbAudit_: ویدئوی خصوصی کاورِ عمومی ندارد و نوبت نمی‌گیرد",
+    "src/17_Backup.gs backupCopyOf_: تبِ بزرگ‌تر از BACKUP_TAB_MAX_CELLS مستقیم رونوشتِ کامل",
+    "tests/run_v234_test.js"
   ],
   "sourceReportIds": [],
   "answers": {
@@ -82,6 +82,12 @@
     ],
     "23.3": [
       "bridge-ignored"
+    ],
+    "23.4": [
+      "chronic-7df6bcbc",
+      "chronic-9e9343a8",
+      "chronic-004e2e69",
+      "chronic-3609a5c6"
     ]
   },
   "promptImpact": []

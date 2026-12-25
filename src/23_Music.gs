@@ -2110,12 +2110,23 @@ function musicStatus_() {
    * نشنیده ماه‌ها سرِ آغازِ پادکست پخش شدند و تنها کسی که فهمید، **او**
    * بود، با گوشش. عددی که فقط در یک شیت زندگی کند، وجود ندارد. */
   var bk = null;
+  /* و شاهدِ بازشنوی، نه وعده‌اش (۸.۵۴). */
+  try { out.rehear = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null'); } catch (eRw) { out.rehear = null; }
+  /* ══ «منتظر» با «رهاشده» یکی نیست (۲۳.۴) ══ قطعه‌ای که مدل `MUSIC_HEAR_TRY_MAX` بار نشنیدش دیگر پرسیده نمی‌شود، پس
+     شمردنش در «شنیده‌نشده» یعنی ایرادی که هیچ کاری صفرش نمی‌کند: از ۲ دسامبر ۲۲ روز «شنیده‌نشده: ۱» آمد، برای یک قطعه
+     از ۱۲۷. جدا گفته می‌شود (۵.۸۸)، با شناسه از شاهدِ همان بازشنوی — و فقط تا وقتی نسخهٔ شنیدن (`MUSIC_HEAR_VER`) همان است. */
+  var offIds = {};
+  if (out.rehear && out.rehear.skippedIds && String(out.rehear.hv || '') === String(CFG.MUSIC_HEAR_VER || '')) {
+    out.rehear.skippedIds.forEach(function (x) { offIds[String(x)] = 1; });
+  }
   try {
     bk = musicBank_();
-    out.playable = 0; out.unheard = 0; out.unheardEdge = 0;
+    out.playable = 0; out.unheard = 0; out.unheardEdge = 0; out.unheardOff = 0;
     for (var q = 0; q < bk.length; q++) {
       if (String(bk[q].kind || '') === 'افکت') continue;
-      if (heardPlayable_(bk[q].heard, bk[q].note)) out.playable++;
+      /* همان قاعدهٔ `musicPick_`: تأییدِ صاحبِ برنامه در تلگرام هم «شنیده‌شده» است (۲۳.۴). */
+      if (heardPlayable_(bk[q].heard, bk[q].note) || (bk[q].rev && bk[q].rev.ok)) out.playable++;
+      else if (offIds[bk[q].id]) out.unheardOff++;
       else {
         out.unheard++;
         var sl = String(bk[q].slots || '');
@@ -2123,13 +2134,12 @@ function musicStatus_() {
       }
     }
   } catch (e5) { out.playable = null; out.unheard = null; }
+  if (out.rehear) delete out.rehear.skippedIds;               // فهرستِ شناسه‌ها کارِ موتور است، نه خواندنیِ `_STATUS`
   /* شمار برای زمان‌بندِ ساعتی (۸.۵۴) — یک نوشتنِ Properties، تا آن زمان‌بند هرگز
      هاب را نخوانَد (۷٫۶۳/۷٫۸۴). */
   if (out.unheard !== null && out.unheard !== undefined) {
     try { props_().setProperty(PK.MUSIC_UNHEARD_N, String(Number(out.unheard) || 0)); } catch (eN) {}
   }
-  /* و شاهدِ بازشنوی، نه وعده‌اش (۸.۵۴). */
-  try { out.rehear = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null'); } catch (eRw) { out.rehear = null; }
   out.rehearDied = musicRehearDied_();
   // شمارِ هر جایگاه و هدف — بی این، «۴ قطعه» معلوم نمی‌کرد کدام جایگاه لنگ است
   try {
@@ -2180,8 +2190,13 @@ function musicLine_(st) {
                 (Number(st.unheardEdge) > 0
                   ? ' (' + fa(st.unheardEdge) + ' تایشان برای آغاز/پایان نشانه خورده بودند)' : ''));
     }
+    /* ۲۳.۴: رهاشده‌ها هر روز گفته می‌شوند، ولی ایراد نیستند — کاری که موتور دیگر نمی‌کند «منتظر» نیست. */
+    if (Number(st.unheardOff) > 0) {
+      bits.push('رهاشده: ' + fa(st.unheardOff) + ' (مدل ' + fa(Number(CFG.MUSIC_HEAR_TRY_MAX) || 4) +
+                ' بار نشنید؛ پخش نمی‌شود مگر شما در تلگرام تأییدش کنید)');
+    }
     var line = 'موسیقی — ' + bits.join(' · ');
-    if (Number(st.unheard) > 0) {
+    if (Number(st.unheard) > 0 || Number(st.unheardOff) > 0) {
       /* «از منو بزنید» کار را به صاحبِ برنامه حواله می‌داد، در حالی که
          موتور خودش هر شب می‌شنود — و علتِ انباشت سقفِ ۴۸ توکنیِ خودِ ما بود،
          نه نبودِ دکمه (۸.۳۲). کاری که موتور می‌تواند، «کارِ شما» نیست.
@@ -2189,7 +2204,7 @@ function musicLine_(st) {
          تا ۸.۵۳ این‌جا نوشته می‌شد «موتور هر شب تا ۱۲ تا را خودش می‌شنود» —
          عددی از CFG، نه از رویداد. سه روز عددِ ۷۱ تکان نخورد و جمله همان ماند،
          چون بلوکِ بازشنوی اصلاً اجرا نمی‌شد (۷٫۷۹: ادعای بی‌ورودی). */
-      line += ' — تا مدل یا آدم نشنودشان پخش نمی‌شوند.';
+      line += Number(st.unheard) > 0 ? ' — تا مدل یا آدم نشنودشان پخش نمی‌شوند.' : '.';
       var w = st.rehear;
       var wt = w && w.at ? parseWhen_(String(w.at)) : NaN;
       if (!w || isNaN(wt)) {
@@ -2199,7 +2214,7 @@ function musicLine_(st) {
         line += ' آخرین بازشنوی ' + (hrs < 1 ? 'کمتر از یک ساعت پیش' : fa(hrs) + ' ساعت پیش') +
                 ': ' + fa(Number(w.heard) || 0) + ' تأیید، ' + fa(Number(w.moved) || 0) + ' کنار گذاشته، ' +
                 fa(Number(w.tried) || 0) + ' بی‌جواب' +
-                (Number(w.skipped) > 0 ? ' · ' + fa(w.skipped) + ' رهاشده (مدل ' +
+                (Number(w.skipped) > 0 && st.unheardOff === undefined ? ' · ' + fa(w.skipped) + ' رهاشده (مدل ' +
                    fa(Number(CFG.MUSIC_HEAR_TRY_MAX) || 4) + ' بار نشنید؛ پخش نمی‌شوند و جلوی آوردنِ ' +
                    'قطعهٔ تازه را هم نمی‌گیرند)' : '') + '.';
         if (hrs >= 36) line += ' ⚠️ بیش از یک روز است بازشنوی اجرا نشده.';
@@ -3993,6 +4008,38 @@ function musicHearTries_(mt) {
   return Number(mt.tries) || 0;
 }
 
+/**
+ * شاهدِ بازشنویِ شبانه (۸.۵۴؛ از ۲۳.۴ این‌جا، تا سنجیدنی باشد).
+ * وقتی صف فقط رهاشده دارد هم نوشته می‌شود — وگرنه شاهدِ کهنه (بی شناسه) می‌مانْد و همان عدد هر روز می‌آمد. اجرایی که کلِ
+ * صف را دید شمارِ خودش را می‌نویسد؛ `max` با دیروز، شماری را که کم شده بود تا ابد بالا نگه می‌داشت.
+ */
+function musicRehearNight_(rh) {
+  if (!rh || !(rh.checked || rh.skipped)) return null;
+  try {
+    var prev = JSON.parse(props_().getProperty(PK.MUSIC_REHEAR_LAST) || 'null') || {};
+    var all = (Number(rh.checked) || 0) + (Number(rh.skipped) || 0) >= (Number(rh.queue) || 0);
+    var ids = (rh.skippedIds || []).slice();
+    if (!all) (prev.skippedIds || []).forEach(function (x) { if (ids.indexOf(x) === -1) ids.push(x); });
+    var w = { at: nowStr_(), checked: Number(rh.checked) || 0, heard: Number(rh.heard) || 0,
+              moved: Number(rh.moved) || 0, tried: Number(rh.tried) || 0,
+              skipped: all ? (Number(rh.skipped) || 0) : Math.max(Number(rh.skipped) || 0, Number(prev.skipped) || 0),
+              left: all ? (Number(rh.tried) || 0) : (Number(prev.left) || 0),
+              queue: Number(rh.queue) || 0, via: 'کارِ شبانه',
+              skippedIds: ids.slice(0, 80), hv: String(CFG.MUSIC_HEAR_VER || '') };
+    props_().setProperty(PK.MUSIC_REHEAR_LAST, JSON.stringify(w));
+    return w;
+  } catch (e) { return null; }
+}
+
+/** شناسهٔ همهٔ ردیف‌های تبِ «موسیقی» — چه در بانک باشند چه نه (۲۳.۴). */
+function musicTabIds_(hub) {
+  var sh = (hub || getHub_()).getSheetByName(CFG.MUSIC_TAB || 'موسیقی'), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  var v = sh.getRange(2, MC.ID, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) if (v[i][0]) out[String(v[i][0])] = 1;
+  return out;
+}
+
 function musicRecheck_(hub, opt) {
   opt = opt || {};
   var out = { checked: 0, moved: 0, kept: 0, heard: 0, notes: [] };
@@ -4014,14 +4061,22 @@ function musicRecheck_(hub, opt) {
    * حالا هر شب چندتا از نامعلوم‌ها دوباره پرسیده می‌شوند. پویشِ کاملِ
    * بانک هر شب گران است (بایتِ هر فایل)، پس فهرست باریک می‌شود. */
   if (opt.onlyUnknown) {
-    var known = {};
+    var known = {}, tabIds = {};
     try {
       var bk = musicBank_(hub);
       for (var b0 = 0; b0 < bk.length; b0++) known[bk[b0].id] = bk[b0];
+      /* ══ «در بانک نیست» با «هنوز در تب ننشسته» یکی نیست (۲۳.۴) ══ از ۹.۷۹/۱۴.۱ بانک ردیفی را که مجوزش رد یا نامعلوم است،
+         یا مالک ردش کرده، بیرون می‌گذارد. همان فایل‌ها این‌جا «ناشناخته» خوانده می‌شدند و **هر شب** دوباره شنیده می‌شدند:
+         سنجیدهٔ ۲۵ دسامبر — صف ۳۴، که ۳۳ تایش از پیش داوری شده بود و هر حکمی بگیرد باز هم پخش نمی‌شود؛ ده فراخوانِ مدل
+         و ده فایلِ چندمگابایتی در شب، برای هیچ. مجوزش که درست شود به بانک برمی‌گردد و همان‌وقت نوبتش می‌شود. */
+      tabIds = musicTabIds_(hub);
     } catch (eB) {}
     todo = todo.filter(function (f2) {
       var row = known[f2.getId()];
-      if (!row) return true;                       // هنوز در تب ننشسته
+      if (!row) {
+        if (tabIds[f2.getId()]) { out.outBank = (out.outBank || 0) + 1; return false; }
+        return true;                               // هنوز در تب ننشسته
+      }
       /* ══ داوریِ کهنه هم «نامعلوم» است (۶٫۸۸) ══
          تا ۶٫۸۷ جوابِ مدل فقط «موسیقی/جلوه/گفتار» بود، و «موسیقی» به
          سؤالی که حالا می‌پرسیم — «این می‌تواند برنامه را باز کند؟» —
@@ -4079,7 +4134,7 @@ function musicRecheck_(hub, opt) {
       if (rBudget && new Date().getTime() - rt0 > rBudget + cMs) { out.uncounted = todo.length - i; break; }
       try { mt = musicMeta_(f2.getName()); } catch (eMc) {}
       var tmx = Math.max(1, Number(CFG.MUSIC_HEAR_TRY_MAX) || 4);
-      if (musicHearTries_(mt) >= tmx) out.skipped = (out.skipped || 0) + 1;
+      if (musicHearTries_(mt) >= tmx) { out.skipped = (out.skipped || 0) + 1; (out.skippedIds = out.skippedIds || []).push(f2.getId()); }
       else out.waiting = (out.waiting || 0) + 1;
       continue;
     }
@@ -4096,7 +4151,10 @@ function musicRecheck_(hub, opt) {
      * بتواند بازش کند بسته نمی‌شود (۵.۹۵). */
     if (opt.onlyUnknown) {
       var tmax = Math.max(1, Number(CFG.MUSIC_HEAR_TRY_MAX) || 4);
-      if (musicHearTries_(mt) >= tmax) { out.skipped = (out.skipped || 0) + 1; continue; }
+      if (musicHearTries_(mt) >= tmax) {
+        out.skipped = (out.skipped || 0) + 1; (out.skippedIds = out.skippedIds || []).push(f2.getId());
+        continue;
+      }
     }
 
     var bytes = null, info = null;
@@ -4257,7 +4315,8 @@ function musicRehearDue_() {
   /* «چیزی برای شنیدن هست؟» — از عددِ وضعیت، منهای رهاشده‌هایی که آخرین اجرا شمرد.
      عددِ نامعلوم (هنوز وضعیتی نوشته نشده) ⇒ یک بار در روز امتحان، تا بفهمیم. */
   var left = nRaw === null ? -1 : Number(nRaw) || 0;
-  if (left >= 0 && w && Number(w.skipped) >= 0) left = Math.max(0, left - (Number(w.skipped) || 0));
+  /* ۲۳.۴: شاهدی که شناسهٔ رهاشده‌ها را دارد، از خودِ عدد کم شده (`musicStatus_`)؛ کم‌کردنِ دوباره قطعهٔ منتظر را پنهان می‌کرد. */
+  if (left >= 0 && w && !w.skippedIds && Number(w.skipped) >= 0) left = Math.max(0, left - (Number(w.skipped) || 0));
   if (left === 0) return false;
   var today = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd');
   var d = null;
@@ -4322,7 +4381,8 @@ function musicRehearLater() {
                 moved: Number(r.moved) || 0, tried: Number(r.tried) || 0,
                 skipped: Number(r.skipped) || 0,
                 left: (Number(r.waiting) || 0) + (Number(r.tried) || 0),
-                queue: Number(r.queue) || 0, via: 'اجرای جدا' };
+                queue: Number(r.queue) || 0, via: 'اجرای جدا',
+                skippedIds: (r.skippedIds || []).slice(0, 80), hv: String(CFG.MUSIC_HEAR_VER || '') };
       if (r.uncounted) w.uncounted = r.uncounted;
       /* شاهد **پیش از** پویش (۷٫۶۴): شنیدنی که شد، با مرگِ پویش گم نمی‌شود. */
       if (r.scanDue) {
