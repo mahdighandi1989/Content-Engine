@@ -60,7 +60,8 @@ console.log('=== ۳) دروازهٔ سخت پیش از برداشت/انتشار
 
 console.log('=== ۴) نگه‌داشتن و ساختِ دوبارهٔ ۱۲۹ ===');
 {
-  ok('۴.۱ ۱۳۰ و ۱۲۲ «همه»؛ ۱۲۹ از ۲۲.۲ آزاد', ytHoldOf_({ key: 'special:130' }) === 'همه' && ytHoldOf_({ show: 'variety', ep: 122 }) === 'همه' &&
+  ok('۴.۱ ۲۲.۴: همه آزاد (۱۲۹ از ۲۲.۲، ۱۳۰ و ۱۲۲ از ۲۲.۴)؛ سازوکار سرِ جا', ytHoldOf_({ key: 'special:130' }) === '' && ytHoldOf_({ show: 'variety', ep: 122 }) === '' &&
+     (() => { CFG.YT_HOLD = { 'special:130': 'همه' }; const r = ytHoldOf_({ key: 'special:130' }) === 'همه'; CFG.YT_HOLD = {}; return r; })() &&
      ytHoldOf_({ key: 'special:129' }) === '' && ytHoldOf_({ key: 'special:128' }) === '');   // ۲۲.۲: ۱۲۹ آزاد شد
   const yt = fs.readFileSync('src/27_YouTube.gs', 'utf8');
   ok('۴.۲ سیم: «همه» پیش از نقشه و رندر؛ «انتشار» پس از رسیدنِ ویدئو و پیش از آپلود', /if \(hold === 'همه'\) \{ res\.waiting = true;/.test(yt) &&

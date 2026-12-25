@@ -12689,6 +12689,12 @@ function ytStatus_() {
                             : String(pub[k].result || '')).slice(0, 160) });
       }
     }
+    /* ۲۲.۴: نگه‌داشتنِ دستوری **در وضعیت** — بی این، ۱۳۰ و ۱۲۲ سه روز با due=2 و stuckWhy تهی ماندند و از بیرون علتی نبود. */
+    try {
+      var hk = Object.keys(CFG.YT_HOLD || {});
+      out.hold = hk.map(function (k) { return { key: k, mode: String(CFG.YT_HOLD[k] || ''), why: String(CFG.YT_HOLD_WHY || '') }; });
+      if (hk.length) out.holdLine = '⏸ یوتیوب، نگه‌داشته به دستورِ صاحبِ برنامه: ' + hk.map(function (k) { return k + ' (' + CFG.YT_HOLD[k] + ')'; }).join('، ') + '.';
+    } catch (eHd) { out.hold = []; }
     /* چرا هر کدام هنوز عمومی نیست — از آخرین بازسنجیِ شبانه (۸.۳۵). یک
        `getProperty`، نه خواندنِ تازه. */
     try {

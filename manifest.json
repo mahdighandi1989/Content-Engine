@@ -1,18 +1,17 @@
 {
-  "version": "22.3",
+  "version": "22.4",
   "codeFile": "engine.gs",
-  "sha256": "2ed53eb43c8d9fccf79594824e9a6585aee32ea3d3e443fccb18761140510c92",
-  "releasedAt": "2026-12-23T18:17:01Z",
-  "summary": "_STATUS.health دیگر پس از تحویل «نیمه‌تمام» نمی‌گوید: healthReconcile_ ایرادهای «در جریان»/«ایمیل نرفته»ِ عکسِ سلامت را که وضعیتِ تازهٔ همان فایل نقض می‌کند کنار می‌گذارد و می‌شمارد (درس‌نامهٔ ۱۳۰، ۲۳ دسامبر). همراهِ تحلیلگرِ عکس ۱.۴ در کانالِ sources/.",
+  "sha256": "c1b6d592f1b3bf4fc3596769f4003cd3fc43ac94de892571600bb74361c4d2d0",
+  "releasedAt": "2026-12-25T06:07:45Z",
+  "summary": "گیرِ سه‌روزهٔ یوتیوب: نگه‌داشتنِ ۲۲.۱ (YT_HOLD) برای ۱۳۰ و ۱۲۲ آزاد نشده بود و پیش از ساختنِ ردیفِ انتشار برمی‌گشت، پس _STATUS علتی نمی‌گفت. آزاد شد (دستورِ صاحبِ برنامه، ۲۵ دسامبر)؛ نگه‌داشتن از این پس در _STATUS.youtube.hold/holdLine.",
   "fixes": [
-    "src/08_Health.gs healthReconcile_ (تازه) در writeStatus_ پیش از نوشتن",
-    "sources/photo/analyzer.gs 1.4: main() با ضربانِ CHAIN_BEAT از قفلِ تریگرِ جامانده بیرون می‌آید",
-    "tests/run_v223_test.js: ۶ سنجه"
+    "src/00_Config.gs: YT_HOLD تهی",
+    "src/27_YouTube.gs ytStatus_: hold و holdLine",
+    "tests/run_v221_test.js ۴.۱"
   ],
   "sourceReportIds": [
-    "owner-20261223-ep130-status",
-    "RPT-202612231215#3",
-    "owner-20261223-analyzers"
+    "R-20261225-01",
+    "owner-20261225-yt-stuck"
   ],
   "answers": {
     "18.8": [

@@ -515,14 +515,12 @@ reports them as unfinished work every single day — a warning for something tha
 cannot change is the warning people stop reading. They are logged as «کارِ شما»
 and reminded weekly instead.
 
-Two rules protect the owner's own channel, which carries 117 videos that are not
-ours: home-tab sections are **only ever added**, never deleted or reordered, and
+Two rules protect the owner's own channel (117 videos not ours): home-tab sections are **only ever added**, never deleted or reordered, and
 stay under YouTube's twelve; and the trailer is set only when it is empty. Filling
 a blank is help, overwriting a person's choice is not.
 
-The banner exposes a general trap: Google Slides' PNG export does not announce its
-pixel size, and YouTube rejects a banner under 2048×1152. Guessing means a rejected
-upload every night with an error that names nothing. `ytPngSize_` reads the IHDR
+The banner trap: Slides' PNG export hides its pixel size, and YouTube
+rejects a banner under 2048×1152. `ytPngSize_` reads the IHDR
 header — twelve bytes, an exact answer — and a too-small banner is never sent, with
 the real numbers in the reason.
 
@@ -915,6 +913,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- سه روز در صفِ یوتیوب، بی هیچ علتی در وضعیت (22.4)
 - عکسِ سلامتی که پس از تحویل هم «نیمه‌تمام» می‌گفت (22.3)
 - ویدئوی معیوبِ ۱۲۹ را مالک خصوصی کرد (22.2)
 - ویدئوی نیمه‌کارهٔ ۱۲۹ (22.1)
