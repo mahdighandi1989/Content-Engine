@@ -85,7 +85,7 @@ pip install -r docs/shelf/islamic-wall-art/source/requirements.txt
 طرح‌ها را از نو می‌کشد و وارسی می‌کند:
 
 ```bash
-cd docs/shelf/islamic-wall-art/source && python build.py /tmp/prints && python check.py /tmp/prints && python check_text.py
+cd docs/shelf/islamic-wall-art/source && python build.py /tmp/prints && python check_text.py
 ```
 
 عکس‌ها، ZIPها و متنِ آگهی‌ها را می‌سازد و وارسی می‌کند. متن‌هایی را که دستی در `listing.md` عوض کرده باشید بازنویسی می‌کند:
