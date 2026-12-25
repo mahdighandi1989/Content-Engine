@@ -5809,8 +5809,10 @@ console.log('=== ۷۱) صحنه‌های مصور (۸.۳۱): تصویر خودِ
       while ((m = re.exec(pr))) ns.push(m[1]);
       /* `sceneCap` (۸.۶۱): پاسخِ بریده — مدل فقط چند صحنهٔ اول را می‌دهد، همان «۲ از ۴۲»ِ مرورِ بزرگ. */
       const keepN = cnt.sceneCap ? cnt.sceneCap(ns.length) : ns.length;
+      /* `dropFn` (۲۲.۶): شماره‌هایی که مدل جا می‌اندازد — همان پنج صحنهٔ پیاپیِ special:130. */
+      const drop = cnt.dropFn ? cnt.dropFn(ns.map(Number), cnt.plan) : [];
       const r = { nature: cnt.natureOut, cast: 'a curious student in a blue sweater', cover: 'a lantern lighting a path of stones',
-                  scenes: ns.slice(0, keepN).map(n => ({ n: n, scene: 'a lantern passing light to the next lantern number ' + n,
+                  scenes: ns.slice(0, keepN).filter(n => drop.indexOf(Number(n)) === -1).map(n => ({ n: n, scene: 'a lantern passing light to the next lantern number ' + n,
                                          caption: 'مفهومِ ' + n })) };
       return { code: 200, json: { candidates: [{ content: { parts: [{ text: JSON.stringify(r) }] } }] } };
     }
@@ -6753,6 +6755,35 @@ console.log('=== ۷۱) صحنه‌های مصور (۸.۳۱): تصویر خودِ
     ok('۷۱.۲۸-ث دورِ دومی که هیچ نیاورد ⇒ تکه‌های بعدیِ همان دور پرسیده نمی‌شوند',
        perZ.length >= 2 && perZ[0] > 6 && perZ.slice(1).length === 1,
        JSON.stringify({ asks: perZ }));
+
+    /* ۷۱.۲۸-ج (۲۲.۶) — **صحنه‌های پیاپیِ بی‌توصیف یک نقاشی را بی‌سقف نگه نمی‌دارند** (special:130: ۸۸ ثانیه). از درِ
+       `lvScenesBuild_`: مدل چند صحنهٔ پشتِ هم را دو بار جا می‌اندازد؛ یک بار دورِ سوم جواب می‌گیرد، یک بار نه. */
+    const holdKeep = CFG.LV_SCENE_HOLD_MAX_SEC; CFG.LV_SCENE_HOLD_MAX_SEC = 20;
+    const holdOf = d => d.scenes.reduce((m, x) => Math.max(m, x.t1 - x.t0), 0);
+    const runG = (id, ep, giveUp) => {
+      const c = { gen: 0, plan: 0, judge: 0, cfg: [], prompts: [], imgPrompts: [] };
+      c.cutFn = cT.cutFn; c.natureOut = 'درس'; c.asks = [];
+      let hole = null;
+      c.dropFn = (ns, k) => {
+        c.asks.push(ns);
+        if (!hole) { const mid = Math.floor(ns.length / 2); hole = ns.slice(mid, mid + 5); return hole; }
+        return (giveUp || c.asks.length <= 2) ? hole.slice(1) : [];
+      };
+      global.__PROPS[PK.LV_GEN_SPEND] = '';
+      const logs = [], L0 = global.logLine_; global.logLine_ = m => { logs.push(String(m)); };
+      let R; try { R = build(mkEp71(id, 'قسمت ' + ep + ' — شکاف'), Object.assign({}, ctx, { epRaw: ep, textLevel: 'خاموش', textShare: 0 }), c, 12); } finally { global.logLine_ = L0; }
+      return { R: R, c: c, logs: logs, hole: hole };
+    };
+    const G1 = runG('EP71GA', '330', false), G2 = runG('EP71GB', '331', true);
+    ok('۷۱.۲۸-ج شکافِ بلند ⇒ دورِ سوم فقط برای همان‌ها، ≤ ۳ صحنه در هر پرسش؛ ویدئو ساخته می‌شود و هیچ نقاشی‌ای بلند نمی‌مانَد',
+       !!G1.R.r && G1.R.r.done && !G1.R.r.fallback && (G1.R.d.holds || []).length === 0 && G1.R.d.scenes.length === G1.c.asks[0].length &&
+       G1.c.asks.slice(2).length >= 1 && G1.c.asks.slice(2).every(a => a.length <= 3 && a.every(n => G1.hole.indexOf(n) !== -1)),
+       JSON.stringify({ asks: G1.c.asks.map(a => a.length), scenes: G1.R.d.scenes.length, longest: Math.round(holdOf(G1.R.d)), holds: G1.R.d.holds }));
+    ok('۷۱.۲۸-چ دورِ سوم هم بی‌جواب ⇒ ویدئو باز ساخته می‌شود، ولی **گفته می‌شود** کدام نقاشی چند ثانیه می‌مانَد',
+       !!G2.R.r && G2.R.r.done && (G2.R.d.holds || []).length === 1 && G2.R.d.holds[0].miss.length === 4 &&
+       G2.logs.some(x => /نقاشیِ صحنهٔ \d+، \d+ ثانیه می‌مانَد/.test(x)) && G2.R.d.scenes.every(x => x.scene),
+       JSON.stringify({ holds: G2.R.d.holds, log: G2.logs.filter(x => /می‌مانَد/.test(x)).map(x => x.slice(-150)), asks: G2.c.asks.map(a => a.length) }));
+    CFG.LV_SCENE_HOLD_MAX_SEC = holdKeep;
 
     /* ۷۱.۲۹ — تدوین‌گر جواب نداد یا کم داد ⇒ همان برشِ زمانیِ قبلی، و **گفته می‌شود**
        (`cutWhy`، خطِ روزانه «برشِ محتوایی نشد»)، نه بی‌صدا. */

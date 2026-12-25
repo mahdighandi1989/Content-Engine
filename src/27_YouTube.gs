@@ -2850,7 +2850,7 @@ function ytSciPrompt_(ep) {
            'نه = طنز، شوخی، سرگرمی، ماجرای روزمره، سریال و فیلم، دعوای خانوادگی، نویسندگیِ خلاق، حتی اگر نتیجه‌ای اخلاقی بگیرد.',
            'نامطمئن یعنی «خیر».', '', 'عنوان: ' + String(ep.title || ''), 'خلاصه: ' + String(ep.summary || ep.hook || '').slice(0, 600)];
   (ep.sections || []).slice(0, 8).forEach(function (s, i) {
-    L.push('بخشِ ' + (i + 1) + ': ' + String((s && s.title) || '') + ' — ' + String((s && s.narration) || '').replace(/\s+/g, ' ').slice(0, 260));
+    L.push('بخشِ ' + (i + 1) + ': ' + String((s && (s.heading || s.title)) || '') + ' — ' + String((s && s.narration) || '').replace(/\s+/g, ' ').slice(0, 260));
   });
   L.push('', 'scientific: «بله» یا «خیر» · why: یک جملهٔ کوتاه.');
   return L.join('\n');
@@ -8040,6 +8040,26 @@ function lvScenePlanTake_(d, ask) {
 }
 
 /**
+ * شکافِ بلند (۲۲.۶). صحنهٔ بی‌توصیف به قبلی می‌پیوندد و زمانش را همان نقاشی پر می‌کند — **بی سقف**. special:130 پنج‌تا پشتِ هم
+ * کم داشت (دورِ دوم: «۱ از ۶ صحنهٔ خواسته») و یک نقاشی ۸۸ ثانیه ماند؛ هیچ‌جا هم گفته نشد، چون ۶۴ از ۶۹ «کامل» است.
+ * @return {Array<{n:number, sec:number, miss:Array}>} نقاشی‌ای که بیش از `maxSec` می‌مانَد، و شماره‌های بی‌توصیفی که بلندش کرده‌اند
+ */
+function lvSceneGaps_(all, maxSec) {
+  var out = [], i = 0;
+  while (i < all.length) {
+    var j = i, miss = [];
+    if (all[i].scene) j++;                                  // نقاشی‌ای که می‌مانَد
+    while (j < all.length && !all[j].scene) { miss.push(all[j].n); j++; }
+    var keep = i, end = j - 1;
+    if (!all[i].scene) { keep = Math.min(j, all.length - 1); end = keep; j = keep + 1; }   // آغازِ بی‌توصیف: نخستین نقاشی از صفر می‌آید
+    var sec = Number(all[end].t1) - Number(all[i].t0);
+    if (miss.length && sec > maxSec) out.push({ n: all[keep].n, sec: Math.round(sec), miss: miss });
+    i = j;
+  }
+  return out;
+}
+
+/**
  * توصیفِ صحنه‌ها دسته‌دسته، از همان‌جا که اجرای قبل ماند (۸.۴۹). دستهٔ اول ماهیت،
  * شخصیت‌ها و کاور را می‌دهد؛ بقیه آن‌ها را **می‌شنوند** — وگرنه نیمهٔ دومِ ویدئو
  * شخصیت‌ها را جورِ دیگری می‌کشید. دستهٔ بعد فقط با وقتِ کافی؛ وگرنه `more`.
@@ -8102,9 +8122,31 @@ function lvScenePlanAsk_(d, ctx, left, fresh) {
       var had = all.filter(function (x) { return !!x.scene; }).length;
       lvScenePlanTake_(d, ask2);
       if (ask2.why) d.askWhy = ask2.why;
-      if (all.filter(function (x) { return !!x.scene; }).length === had) break;
+      if (all.filter(function (x) { return !!x.scene; }).length === had) { d.mute = true; break; }
     }
     d.retried = true;
+  }
+  /* دورِ سوم، فقط برای شکافِ بلند (۲۲.۶): سه‌تا‌سه‌تا، هر صحنه یک بار. مدلی که در دورِ دوم هیچ نداد (`mute`) این‌جا هم پرسیده
+     نمی‌شود، و صحنهٔ تکیِ جاافتاده هم نه — آن را همان قاعدهٔ «به قبلی می‌پیوندد» بی‌دردسر می‌پوشاند. */
+  if (!d.mute && all.some(function (x) { return !!x.scene; })) {
+    var holdMax = Math.max(20, Number(CFG.LV_SCENE_HOLD_MAX_SEC) || 45);
+    d.gapAsked = Array.isArray(d.gapAsked) ? d.gapAsked : [];
+    while (true) {
+      var gp = [];
+      lvSceneGaps_(all, holdMax).forEach(function (g) {
+        g.miss.forEach(function (m) { if (d.gapAsked.indexOf(m) === -1) gp.push(m); });
+      });
+      if (!gp.length) break;
+      if ((out.asked || fresh) && left() < askMin) { out.more = true; return out; }
+      gp = gp.slice(0, 3);
+      ctx.nature = d.nature;
+      var ask3 = lvSceneAsk_(all, ctx, d.art, d.cast, gp, false);
+      out.asked++;
+      if (ask3.ovBad) d.ovBad = (Number(d.ovBad) || 0) + ask3.ovBad;
+      d.gapAsked = d.gapAsked.concat(gp);
+      lvScenePlanTake_(d, ask3);
+      if (ask3.why) d.askWhy = ask3.why;
+    }
   }
   return out;
 }
@@ -8286,6 +8328,7 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
                       (d.askWhy ? ' (' + d.askWhy + ')' : ''));
     }
     // صحنهٔ بی‌توصیف به قبلی می‌پیوندد: زمانش را تصویرِ قبلی پر می‌کند، نه قابِ خالی
+    d.holds = lvSceneGaps_(d.scenes, Math.max(20, Number(CFG.LV_SCENE_HOLD_MAX_SEC) || 45));
     var kept = [];
     for (var s2 = 0; s2 < d.scenes.length; s2++) {
       if (!d.scenes[s2].scene && kept.length) { kept[kept.length - 1].t1 = d.scenes[s2].t1; continue; }
@@ -8301,11 +8344,14 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
     /* میانگینِ واقعی، نه عددِ تخته — گزارشِ «هر ~N ثانیه» از آنچه محتوا ساخت. */
     d.target = Math.round((Number(d.secs) || 0) / Math.max(1, kept.length));
     d.cover = { scene: (d.cover && d.cover.scene) || (kept[0] && kept[0].scene) || '', fileId: '' };
-    delete d.asking; delete d.askAt; delete d.retried;
+    delete d.asking; delete d.askAt; delete d.retried; delete d.mute;
     d.at = nowStr_();
     if (!lvSceneWrite_(folder, d)) return planFail('`_scenes.json` نوشته نشد');
     logLine_('صحنه‌های مصورِ ' + key + ': نقشهٔ ' + kept.length + ' صحنه (برش از ' + d.cutBy +
-             '، میانگینِ هر صحنه ~' + d.target + ' ثانیه، سبکِ «' + art.key + '»).');
+             '، میانگینِ هر صحنه ~' + d.target + ' ثانیه، سبکِ «' + art.key + '»).' +
+             (d.holds.length ? ' ⚠️ ' + d.holds.map(function (h) {
+               return 'نقاشیِ صحنهٔ ' + h.n + '، ' + h.sec + ' ثانیه می‌مانَد (' + h.miss.length + ' صحنهٔ بعدش سه بار پرسیده شد و توصیف نیامد)';
+             }).join(' · ') : ''));
     return null;
   };
   if (planning) {
@@ -8709,6 +8755,7 @@ function ytDescFinal_(key, description) {
   var desc = String(description || '');
   /* ۱۱.۰: «بدونِ بلوکِ اعتبارِ صدای هوش مصنوعی» — نقشه‌هایی که پیش از ۱۱.۰ نوشته شدند هم همین‌جا پاک می‌شوند. */
   if (CFG.YT_DESC_CAST === false) desc = ytDescNoCast_(desc);
+  desc = ytOneShotText_(key, desc);
   try {
     var m = (ytRenderMapCached_() || {})[String(key)] || null;
     if (m && m.inserts && m.inserts.length) desc = vmShiftDesc_(desc, m.inserts);
@@ -8722,6 +8769,49 @@ function ytDescFinal_(key, description) {
     }
   } catch (eCr) {}
   return desc;
+}
+
+/**
+ * ۲۲.۶ — درس‌نامهٔ استثنایی پلی‌لیستِ خودش را ندارد، ولی توضیحِ ۱۳۰ بیننده را به «پلی‌لیستِ همین مجموعه» می‌فرستاد.
+ * این‌جا، در تنها درِ متنِ نهایی، چون نقشهٔ `_yt.json` پیش از این نوشته شده.
+ */
+function ytOneShotText_(key, desc) {
+  var st = {};
+  try { st = (typeof spOneShotState_ === 'function') ? (spOneShotState_() || {}) : {}; } catch (e) {}
+  if (!st.ep || String(key) !== ENRICH_SHOW_SPECIAL + ':' + st.ep) return desc;
+  return String(desc || '').replace(/این قسمت بخشی از مجموعهٔ («[^»\n]*») است؛ ترتیبِ درست را در پلی‌لیستِ همین مجموعه دنبال کنید\./,
+    'این درس‌نامه یک قسمتِ مستقل بر پایهٔ $1 است و در پلی‌لیستِ «' + CFG.SHOW_NAME + '» جا دارد.');
+}
+/**
+ * همان جمله روی ویدئویی که پیش از ۲۲.۶ بالا رفت — یک بار، و فقط همان جمله در متنِ **زنده**: عنوان، برچسب و بقیهٔ توضیح همان است که
+ * روی یوتیوب است. نه از راهِ `ytRedoOne_`: آن کلِ متن را از نو می‌سازد و اگر تبِ موسیقی همان دم خوانده نشود، ذکرِ نامِ CC BY از
+ * ویدئوی عمومی می‌افتد. ویدئوی خصوصی و توضیحِ دست‌نوشتهٔ شما دست نمی‌خورد؛ سهمیه یا متنِ خوانده‌نشده ⇒ دورِ بعد.
+ */
+function ytOneShotLive_() {
+  var st = (typeof spOneShotState_ === 'function') ? (spOneShotState_() || {}) : {};
+  if (!st.ep || st.textAt || st.state !== 'تحویل شد') return false;
+  var key = ENRICH_SHOW_SPECIAL + ':' + st.ep, rec = ytPublished_(getHub_())[key], yt = ytSvc_();
+  if (!yt || !rec || !rec.videoId) return false;
+  var vid = String(rec.videoId), how = 'خصوصی است، دست نخورد';
+  if (!ytHandsOff_(vid, 'اصلاحِ توضیح')) {
+    if (!ytQuotaTake_(YT_COST.videosList, false)) return false;
+    var it = ((yt.Videos.list('snippet', { id: vid }) || {}).items || [])[0], sn = it && it.snippet;
+    if (!sn) return false;
+    var live = String(sn.description || ''), txt = ytOneShotText_(key, live);
+    if (ytDescMine_()[vid] !== ytDescFp_(live)) how = 'توضیح در Studio ویرایش شده، دست نخورد';
+    else if (txt === live) how = 'درست بود';
+    else {
+      if (!ytQuotaTake_(YT_COST.videosUpdate, false)) return false;
+      var up = { title: sn.title, description: txt, categoryId: sn.categoryId };
+      ['tags', 'defaultLanguage', 'defaultAudioLanguage'].forEach(function (k) { if (sn[k]) up[k] = sn[k]; });   // هرچه نفرستیم، یوتیوب پاک می‌کند
+      yt.Videos.update({ id: vid, snippet: up }, 'snippet');
+      ytDescMineSet_(vid, txt);
+      how = 'جملهٔ پلی‌لیست درست شد؛ بقیهٔ متن دست نخورد';
+    }
+  }
+  spOneShotSave_({ textAt: nowStr_() });
+  logLine_('یوتیوب: توضیحِ قسمتِ ' + st.ep + ' («' + CFG.SHOW_NAME + '») — ' + how + '.');
+  return true;
 }
 
 /**
@@ -10977,7 +11067,9 @@ function ytUploadOne_(item, hub, pub) {
       var pl = ytPlFor_(item, seriesName, showName);
       if (pl.id) {
         var items = ytPlItems_(pl.id);
-        plPos = ytPlPlace_(pl.id, vid, ytWantPos_(pub, item, seriesName), items);
+        var os1 = isSpecial ? ytOneShotOf_(item.seriesKey) : null;
+        var slot = ytPlSlot_(items, ytVidEps_(hub), os1 ? Number(os1.vpos) : Number(item.ep), vid);
+        plPos = ytPlPlace_(pl.id, vid, slot === null ? ytWantPos_(pub, item, seriesName) : slot, items);
         plName = pl.title;
         ytPlOrderDirty_();             // سنجشِ ترتیب همین دور، از خودِ پلی‌لیست (۸.۵۷)
       }
@@ -11084,7 +11176,9 @@ function ytOneShotOf_(seriesKey) {
 
 function ytPlFor_(item, seriesName, showName) {
   var isSpecial = String(item.show) === ENRICH_SHOW_SPECIAL;
-  if (isSpecial && ytOneShotOf_(item.seriesKey)) isSpecial = false;   // ۲۲.۰: فقط جای نشستن؛ نوعِ تولید درس‌نامه می‌ماند
+  /* ۲۲.۰: فقط جای نشستن؛ نوعِ تولید درس‌نامه می‌ماند. ۲۲.۶: و نامِ همان پلی‌لیست — `showName` ِ آپلود «درس‌نامه» بود، پس نشستنِ ۱۳۰
+     (۲۵ دسامبر ۱۱:۵۳) پلی‌لیستِ عمومیِ «از همه جا از همه رنگ» را «درس‌نامه» نامید، تا ۱۲۲ یک دقیقه بعد برش گرداند. */
+  if (isSpecial && ytOneShotOf_(item.seriesKey)) { isSpecial = false; showName = CFG.SHOW_NAME; }
   if (!isSpecial) {
     var t = String(showName || CFG.SHOW_NAME);
     return { id: ytPlEnsure_('show:' + ENRICH_SHOW_VARIETY, t,
@@ -11148,6 +11242,27 @@ function ytWantPos_(pub, item, seriesName) {
     if (other && other < mine) n++;
   }
   return n;
+}
+
+/**
+ * ۲۲.۶ — جای نشستن از **خودِ پلی‌لیست**: درست پس از آخرین ویدئویی که شماره‌اش کمتر یا برابر است.
+ *
+ * `ytWantPos_` قسمت می‌شمارد و پلی‌لیست ویدئو دارد: ۹۰ و ۹۸ هر کدام دو ویدئو در پلی‌لیست داشتند، پس ۱۳۰ و ۱۲۲ (۲۵ دسامبر) دو خانه
+ * بالاتر، پیش از ۱۲۰ و ۱۲۱، نشستند. دفتر هم در هر دور یک بار خوانده می‌شود، پس ۱۲۲ از ۱۳۰ِ یک دقیقه پیش خبر نداشت. وارسیِ ترتیب
+ * دورِ بعد درستشان می‌کند، ولی تا آن وقت بیننده پلی‌لیستِ به‌هم‌ریخته می‌بیند. ویدئوی ناشناخته (افزودهٔ دستی) جا را عوض نمی‌کند.
+ * @return {number|null} null ⇒ هیچ ویدئوی شناخته‌ای نیست؛ شمارِ دفتر (`ytWantPos_`).
+ */
+function ytPlSlot_(items, eps, mine, vid) {
+  var at = 0, known = 0, i = 0;
+  (items || []).forEach(function (it) {
+    if (String(it.videoId) === String(vid)) return;          // جابه‌جاییِ خودش: جا بی خودش شمرده می‌شود
+    i++;
+    var e = Number(((eps || {})[it.videoId] || {}).ep) || 0;
+    if (!e) return;
+    known++;
+    if (e <= mine) at = i;
+  });
+  return known && mine > 0 ? at : null;
 }
 
 /* ─────────────────── ۱۰-ب) ترتیبِ پلی‌لیست، از خودِ پلی‌لیست (۸.۵۷) ───────────────────
@@ -12559,6 +12674,7 @@ function ytTick_(budgetMs) {
     try { ytPlOrderFix_(Math.min(60000, left() - 20000)); }
     catch (ePo) { out.why += (out.why ? ' · ' : '') + 'ترتیبِ پلی‌لیست: ' + String(ePo.message).slice(0, 60); }
   }
+  if (left() > 40000) { try { ytOneShotLive_(); } catch (eOl) { out.why += (out.why ? ' · ' : '') + 'توضیحِ استثنا: ' + String(eOl.message).slice(0, 60); } }   // ۲۲.۶
   /* عنوان‌های منتشرشده با شمارهٔ سراسری (۸.۶۳) — یک دور، سپس خاموش (`ytTitleSweepDue_` فقط Properties). */
   if (left() > 50000 && ytTitleSweepDue_()) {
     try { ytTitleSweep_(Math.min(60000, left() - 25000)); }

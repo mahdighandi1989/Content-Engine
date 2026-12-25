@@ -723,6 +723,39 @@ function vmLead_(ready, coverId, hookEnd) {
 }
 
 /**
+ * جملهٔ گوینده با املای خواندنی (۲۲.۶). کارتِ میانه جملهٔ گوینده را می‌نویسد، ولی آن جمله نشانه‌گذاریِ تلفظ دارد: نیم‌فاصله درونِ
+ * واژه («پ‌ژو‌ه‌شگران»، «ب‌را‌بر») که گوش لازمش دارد و چشم غلطِ املایی می‌بیند. واژه‌ای که حروفش عیناً در متنِ خواندنیِ همان قسمت
+ * هست با املای همان‌جا نوشته می‌شود؛ نبود ⇒ همان که بود — حدس نمی‌زنیم.
+ * و جملهٔ بلندتر از سقف سرِ واژه بریده می‌شود، نه وسطش («… به یک عا»، قسمتِ ۱۲۲).
+ * ep: بدنهٔ قسمت ⇒ تابعِ (متن، سقف) → متن
+ */
+function vmReadable_(ep) {
+  var run = /[\u0621-\u065F\u0670-\u06D3\u200c]+/g, seen = {}, best = {};
+  /* همزهٔ «هٔ» (U+0654) املاست، نه اعراب: «گویندهٔ ویدیو» و «گوینده» دو واژه‌اند. */
+  var show = function (w) { return String(w).replace(/[\u064B-\u0652\u0656-\u065F\u0670]/g, '').replace(/^\u200c+|\u200c+$/g, ''); };
+  var bare = function (w) { return show(w).replace(/\u200c/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک'); };
+  var parts = [ep && ep.hook, ep && ep.outro, ep && ep.title];
+  ((ep && ep.sections) || []).forEach(function (x) { parts.push(x && x.heading, x && x.narration); });
+  parts.forEach(function (p) {
+    (String(p || '').match(run) || []).forEach(function (w) {
+      var r = show(w), k = bare(w);
+      if (k.length < 2) return;
+      var id = k + '|' + r;
+      seen[id] = (seen[id] || 0) + 1;
+      if (!best[k] || seen[id] > seen[k + '|' + best[k]]) best[k] = r;
+    });
+  });
+  return function (text, max) {
+    var t = String(text || '').replace(run, function (w) {
+      var k = bare(w);
+      return Object.prototype.hasOwnProperty.call(best, k) ? best[k] : show(w);
+    }).replace(/\s+/g, ' ').trim();
+    if (!(max > 0) || t.length <= max) return t;
+    return t.slice(0, max).replace(/\s+\S*$/, '').replace(/[،؛:\s]+$/, '') + '…';
+  };
+}
+
+/**
  * کارتِ نوشته روی کاورِ محو — جایی که رسانهٔ تازه‌ای برای نشان دادن نیست (۹.۰۱). تابعِ خالص.
  *
  * نمونهٔ چهارمِ قسمتِ ۷۲ را صاحبِ برنامه دید و سه چیز گفت که هر سه از یک ریشه بود: صحنه تا رسانهٔ
@@ -760,6 +793,13 @@ function vmCards_(ready, sents, music, secs, coverId) {
              ov: { kind: 'points', title: plain(title || '').slice(0, 60), lines: lines } };
   };
   var sc = out.scenes;
+  /* ۲۲.۶: تیتر مالِ بخشی است که صحنه در آن آغاز شد. صحنهٔ ۹۹–۲۴۷ِ قسمتِ ۱۲۲ از مرزِ بخش گذشت و «خطای دید و الگوی موآره» روی
+     جملهٔ آزمایشِ تستوسترون نشست. نقشهٔ پیش از ۲۲.۶ شمارهٔ بخش ندارد ⇒ رفتارِ قبلی. */
+  var secAt = function (t) {
+    var s0 = null;
+    for (var q = 0; q < sents.length && Number(sents[q][0]) <= t + 0.3; q++) s0 = sents[q][2];
+    return s0;
+  };
   /* فقط موسیقیِ **پایانی** کاور می‌گیرد. نسخهٔ ۹.۰۱ سرِ پل‌های میانه هم کاور می‌گذاشت و پس از پل کارت — و
      نمونهٔ پنجم نشان داد این وقتِ خودِ کلیپ را می‌خورد: کلیپِ ۵۹٫۷ فقط ۱۷ ثانیه دیده شد و ۱۰۰ ثانیه کاور بود. */
   var mus = (music || []).slice().sort(function (a, b) { return a[0] - b[0]; });
@@ -792,7 +832,7 @@ function vmCards_(ready, sents, music, secs, coverId) {
       var onMus = false;
       for (var mz = 0; mz < mus.length; mz++) if (ty < Number(mus[mz][1]) && ty + cardSec > Number(mus[mz][0])) onMus = true;
       if (onMus) continue;
-      if (!best || Math.abs(ty - mid) < Math.abs(best.t - mid)) best = { t: ty, text: sents[y][1] };
+      if (!best || Math.abs(ty - mid) < Math.abs(best.t - mid)) best = { t: ty, text: sents[y][1], sec: sents[y][2] };
     }
     if (!best || !plain(best.text)) { sc[hit].media = Object.assign({}, sc[hit].media, { long: true }); continue; }
     var back = null;
@@ -803,7 +843,8 @@ function vmCards_(ready, sents, music, secs, coverId) {
     if (back === null) back = Math.min(en - 6, best.t + cardSec);
     var cont = { t0: Math.round(back * 10) / 10, fileId: sc[hit].fileId, caption: '', say: '',
                  media: { kind: sc[hit].media.kind, quote: '', cont: true } };
-    sc.splice(hit + 1, 0, card(best.t, best.text, sc[hit].ov && sc[hit].ov.title), cont);
+    var sameSec = best.sec === undefined || best.sec === null || secAt(st) === best.sec;
+    sc.splice(hit + 1, 0, card(best.t, best.text, sameSec && sc[hit].ov && sc[hit].ov.title), cont);
     out.added += 2;
   }
   for (var n = 0; n < sc.length; n++) {
@@ -967,11 +1008,12 @@ function vmBuild_(folder, meta, plan, ctx) {
       }
       return planFail('فقط ' + vs.scenes.length + ' صحنه از ' + items.length + ' رسانه درآمد');
     }
+    var readable = vmReadable_(meta && meta.ep);
     d = { v: 1, key: key, at: nowStr_(), phase: 'copy', failed: 0, secs: rp.secs, align: rp.how,
           scenes: vs.scenes, moments: vs.moments, music: rp.music, coverIdea: vs.cover,
           dropped: vs.dropped, added: vs.added, broadcast: bc.dropped, broadcastWhat: bc.what, autoMoments: vs.autoMoments || 0, momentDrops: vs.momentDrops || [], items: items.length, copies: {}, skipped: [],
           cover: { fileId: '', why: '' },
-          sents: sents.map(function (z) { return [Math.round(Number(z.t) * 10) / 10, String(z.text || '').slice(0, 160)]; }),
+          sents: sents.map(function (z) { return [Math.round(Number(z.t) * 10) / 10, readable(z.text, 160), z.sec === undefined ? null : z.sec]; }),
           hookEnd: (function () { for (var h = 0; h < sents.length; h++) if (Number(sents[h].sec) >= 1) return Number(sents[h].t) || 0; return 0; })() };
     if (keepCp) { d.copies = keepCp.copies; d.cover = keepCp.cover; d.skipped = keepCp.skipped; }
     vmWrite_(folder, d);

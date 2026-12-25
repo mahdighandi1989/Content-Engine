@@ -360,6 +360,12 @@ function bannerHtml(bn) {
     (sp ? '<div class="s">' + esc(sp) + '</div>' : '') + '</div>';
 }
 
+/** درازیِ راهِ «travel» به نسبتِ پهنای تصویر، پس از ماندن در قاب. */
+function travelPath(mv, amp) {
+  const Z = Math.min(amp || mv.z, mv.z), inR = v => Math.max((1 - Z) / 2, Math.min((1 + Z) / 2, v));
+  return Math.hypot(inR(mv.x) - inR(1 - mv.x), (inR(mv.y) - inR(0.5)) * 9 / 16);
+}
+
 /**
  * حرکتِ صحنهٔ g.
  * بی `mv`: حرکتِ آرامِ قبلی — بزرگ‌نمایی، کوچک‌نمایی، یا لغزشِ افقی، یکی‌درمیان.
@@ -376,17 +382,22 @@ function motion(g, N, mv, amp) {
   const e = '(' + p + '*' + p + '*(3-2*' + p + '))';
   const rect = (L, T, Wc, Hc) => ({ x0: L, y0: T, x1: '(' + L + '+' + Wc + ')', y1: T,
                                     x2: L, y2: '(' + T + '+' + Hc + ')', x3: '(' + L + '+' + Wc + ')', y3: '(' + T + '+' + Hc + ')' });
+  /* کانونِ نزدیکِ وسط راهی برای گذر ندارد (۲۲.۶: ۷۶ پیکسل در ۸۸ ثانیه) ⇒ همان کانون، با نزدیک‌شدن. */
+  if (mv && mv.k === 'travel' && travelPath(mv, amp) < 0.4 * Math.min(amp || mv.z, mv.z)) mv = Object.assign({}, mv, { k: 'push' });
   if (mv && mv.k === 'travel') {
     /* ══ گذر به‌سوی کانون (۸.۵۶) ══
        دوربین از سمتِ دیگرِ تصویر راه می‌افتد و به همان عنصری می‌رسد که گوینده درباره‌اش
        حرف می‌زند — وقتی متن «از این به آن» می‌رود. بزرگ‌نماییِ ثابت، فقط جابه‌جایی؛ پنجره
-       همیشه درونِ تصویر می‌مانَد (`max/min`). */
+       همیشه درونِ تصویر می‌مانَد.
+       ۲۲.۶: پیش از این راه از بیرونِ جای ممکن شروع و همان‌جا تمام می‌شد و `max/min` آن دو سرِ راه را می‌بُرید — دوربین فقط
+       وسطِ صحنه تکان می‌خورد و پیش و پس از آن ایستاده بود (special:130: صحنهٔ ۳۰ ثانیه‌ای، ۱۲٫۶ ثانیه بی‌حرکت در یک سر). حالا
+       دو سرِ راه خودشان درونِ جای ممکن‌اند: همان آغاز و همان پایان، ولی پخش در کلِ صحنه. */
     const Z = Math.min(amp || mv.z, mv.z);
     const Wc = '(W*' + (1 - Z).toFixed(4) + ')', Hc = '(H*' + (1 - Z).toFixed(4) + ')';
-    const fx = mv.x, fy = mv.y;
-    const c0x = (1 - fx).toFixed(4), c0y = (0.5).toFixed(4);
-    const cx = '(' + c0x + '+(' + fx.toFixed(4) + '-' + c0x + ')*' + e + ')';
-    const cy = '(' + c0y + '+(' + fy.toFixed(4) + '-' + c0y + ')*' + e + ')';
+    const inR = v => Math.max((1 - Z) / 2, Math.min((1 + Z) / 2, v)).toFixed(4);
+    const c0x = inR(1 - mv.x), c0y = inR(0.5), c1x = inR(mv.x), c1y = inR(mv.y);
+    const cx = '(' + c0x + '+(' + c1x + '-' + c0x + ')*' + e + ')';
+    const cy = '(' + c0y + '+(' + c1y + '-' + c0y + ')*' + e + ')';
     const L = 'max(0,min(W-' + Wc + ',' + cx + '*W-' + Wc + '/2))';
     const T = 'max(0,min(H-' + Hc + ',' + cy + '*H-' + Hc + '/2))';
     return rect(L, T, Wc, Hc);

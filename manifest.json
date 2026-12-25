@@ -1,23 +1,21 @@
 {
-  "version": "22.5",
+  "version": "22.6",
   "codeFile": "engine.gs",
-  "sha256": "9f4d1173943a12d36b1f172c107b1d23f91c3f2019450ef81aff453aab292021",
-  "releasedAt": "2026-12-25T06:37:32Z",
-  "summary": "صفِ یوتیوب علتِ هر قسمت را می‌گوید (_STATUS.youtube.dueWhy: کلید، از کِی، چند روز، چرا؛ خطِ روزانه؛ سلامت پس از ۲ روز) و خودش جلو می‌رود: هر گام چند دقیقه پس از قبلی، نه دو ساعت؛ زنجیره‌ای که با اجرای کشته‌شده پاره شود ساعتی و پس از هر نصب دوباره راه می‌افتد (special:130، ۲۳ دسامبر ۱۱:۳۰)؛ و در هر لحظه فقط یک دورِ انتشار می‌دود.",
+  "sha256": "0fe470928a662a09ed98f01bcf68e278001c2efd6c06ac8b820b3d82fbb9a08b",
+  "releasedAt": "2026-12-25T08:05:00Z",
+  "summary": "پس از دیدنِ ویدئوهای ۱۲۲ و ۱۳۰: کارت‌های «از همه جا» خواندنی و با تیترِ بخشِ خودشان؛ نقاشی‌ای که بیش از ۴۵ ثانیه می‌ماند یک بارِ دیگر پرسیده می‌شود و دوربین در کلِ صحنه حرکت می‌کند؛ نام و ترتیبِ پلی‌لیستِ مشترک با نشستنِ درس‌نامهٔ استثنایی به هم نمی‌خورد و توضیحش درست شد.",
   "fixes": [
-    "src/27_YouTube.gs ytDueWhy_ + ytStatus_ + ytLine_ + ytHealth_ + ytRunNote_.waits",
-    "src/27_YouTube.gs ytSoonArm_/ytSoonNext_/ytSoonCheck_ + ytTick_ + ytUploadOne_ (soon/rendering)",
-    "src/27_YouTube.gs ytRunLease_ + ytRunDue_/ytRunDueIn_",
-    "src/37_VarietyMedia.gs vmBuild_: soon",
-    "src/36_VoiceBridge.gs و src/21_SelfUpdate.gs afterCodeSwap: ytSoonCheck_",
-    "src/08_Health.gs: دورهای یوتیوبِ سلامت هم ادامه می‌گذارند",
-    "src/21_SelfUpdate.gs: سیاههٔ شبانهٔ یوتیوب",
-    "tests/run_v225_test.js"
+    "src/37_VarietyMedia.gs vmReadable_ + vmBuild_ (d.sents: خواندنی، با شمارهٔ بخش)",
+    "src/37_VarietyMedia.gs vmCards_: تیتر فقط در همان بخش",
+    "src/27_YouTube.gs ytSciPrompt_: heading",
+    "src/27_YouTube.gs lvSceneGaps_ + lvScenePlanAsk_ (LV_SCENE_HOLD_MAX_SEC)",
+    "tools/scenekit.js motion(): گذر در کلِ صحنه",
+    "src/27_YouTube.gs ytPlFor_: نامِ پلی‌لیستِ مشترک",
+    "src/27_YouTube.gs ytPlSlot_: جا از خودِ پلی‌لیست",
+    "src/27_YouTube.gs ytOneShotText_/ytOneShotLive_: توضیحِ درس‌نامهٔ استثنایی",
+    "tests/run_v226_test.js · tests/run_youtube_test.js"
   ],
-  "sourceReportIds": [
-    "R-20261225-01",
-    "owner-20261225-yt-stuck"
-  ],
+  "sourceReportIds": [],
   "answers": {
     "18.8": [
       "chronic-34dc8629",
