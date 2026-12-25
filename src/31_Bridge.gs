@@ -88,6 +88,7 @@ var BRIDGE_SCHEMA = {
           relation: { type: 'string' },    // نسبتش با این درس، در یک جمله
           atHeading: { type: 'string' },   // عنوانِ بخشی از این درس که ارجاع آنجا بنشیند
           say: { type: 'string' },         // متنِ پیشنهادیِ گفتاری، دو تا چهار جمله
+          spoken: { type: 'string' },      // فقط برای مجموعهٔ لاتین‌نام: نامِ فارسی‌ای که در say گفته شده (۲۳.۳)
           strength: { type: 'string' }     // «قوی» | «متوسط» | «ضعیف»
         },
         required: ['seriesKey', 'kind', 'claim', 'quote', 'relation', 'atHeading', 'say']
@@ -354,11 +355,11 @@ function bridgeScoutPrompt_(ctx, corpus) {
   return L.join('\n');
 }
 
-/** متنِ کاملِ بخش‌های انتخاب‌شده. بی خواندنِ دوبارهٔ درایو. */
-function bridgeDeepText_(corpus, picks) {
+/** متنِ کاملِ بخش‌های انتخاب‌شده. بی خواندنِ دوبارهٔ درایو. `secMax`: سقفِ هر بخش، وقتی خواننده همهٔ بخش را می‌خواهد. */
+function bridgeDeepText_(corpus, picks, secMax) {
   var byKey = Object.create(null);
   for (var i = 0; i < (corpus || []).length; i++) byKey[corpus[i].key] = corpus[i];
-  var perSec = Math.max(400, Number(CFG.BRIDGE_DEEP_SEC_CHARS) || 1800);
+  var perSec = Number(secMax) || Math.max(400, Number(CFG.BRIDGE_DEEP_SEC_CHARS) || 1800);
   var cap = Math.max(4000, Number(CFG.BRIDGE_DEEP_CHARS) || 26000);
   var out = [], used = 0, n = 0;
   var want = Object.create(null);
@@ -422,6 +423,11 @@ function bridgePrompt_(ctx, corpus, deep) {
   for (var i = 0; i < corpus.length; i++) {
     L.push('── فهرستِ کاملِ مجموعهٔ مرجع ' + (i + 1) + ' — شناسه: ' + corpus[i].key + ' ──');
     L.push('نام: «' + corpus[i].name + '»');
+    /* نامِ گفتاری (۲۳.۳): مدل هر بار نامِ فارسی‌اش را خودش می‌ساخت و سنجهٔ «گفته شد؟» خبر نداشت چه ساخته. */
+    var spk = bridgeSpoken_(corpus[i].name);
+    L.push(spk ? 'نامی که در `say` عیناً گفته می‌شود: «' + spk + '»'
+               : 'این نام لاتین است و گفته نمی‌شود: یک نامِ کوتاهِ فارسی برایش بساز (موضوع و نویسنده)، ' +
+                 'همان را در `spoken` بگذار و عیناً در `say` بگو.');
     L.push(corpus[i].text);
     L.push('');
   }
@@ -519,7 +525,7 @@ function bridgePrompt_(ctx, corpus, deep) {
   L.push('   نشود، دور ریخته می‌شود. اگر تکهٔ عینی پیدا نکردی، آن ارجاع را نده.');
   L.push('');
   L.push('۵) `say` دو تا چهار جملهٔ **گفتاری** است، به همان لحنِ پادکست: نامِ آن');
-  L.push('   مجموعه را بگو، بگو آنجا چه گفته شد، و نسبتش با همین لحظه را روشن');
+  L.push('   مجموعه را (همان نامِ گفتاریِ بالا) بگو، بگو آنجا چه گفته شد، و نسبتش با همین لحظه را روشن');
   L.push('   کن. نه فهرست، نه ارجاعِ کتابی، نه «همان‌طور که می‌دانید».');
   L.push('   هیچ واژهٔ لاتین و هیچ رقمِ عددی ننویس.');
   L.push('');
@@ -830,6 +836,7 @@ function bridgeTrim_(links, names, strictKeys) {
     if (seen[dup]) continue;
     seen[dup] = 1;
     out.push({ seriesKey: key, seriesName: names[key],
+               spoken: bridgeSpoken_(names[key]) || bridgeOffered_(x.spoken, say),
                kind: String(x.kind || ''), claim: String(x.claim || '').slice(0, 400),
                quote: String(x.quote || '').slice(0, 400),
                chapter: String(x.chapter || '').slice(0, 160),
@@ -858,6 +865,7 @@ function bridgeTrim_(links, names, strictKeys) {
 function bridgeQuoteNorm_(t) {
   var s = String(t || '');
   try { s = txNorm(stripTashkil_(s)); } catch (e) { s = s.toLowerCase(); }
+  try { s = faDigits_(s); } catch (eD) {}                  // «بخشِ ۵» و «بخش 5» یکی‌اند (۲۳.۳)
   s = s.replace(/\u0654/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627')
        .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u06CC');
   return s.replace(/[^\u0621-\u06FFa-z0-9\u06F0-\u06F9]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -947,7 +955,7 @@ function bridgeBlock_(plan, seriesName) {
   for (var i = 0; i < links.length; i++) {
     var b = links[i];
     L.push('• در بخشِ «' + b.atHeading + '» — نسبت: ' + b.kind);
-    L.push('  مجموعهٔ «' + b.seriesName + '»' + (b.chapter ? ' (فصلِ ' + b.chapter + ')' : '') +
+    L.push('  مجموعهٔ «' + bridgeShown_(b) + '» (همین نام را بگو)' + (b.chapter ? ' (فصلِ ' + b.chapter + ')' : '') +
            ' گفته: ' + b.claim);
     if (b.quote) L.push('  عینِ متنِ آن کتاب: «' + b.quote + '» — بیش از این به آن مجموعه نسبت نده.');
     L.push('  نسبتش با اینجا: ' + b.relation);
@@ -988,139 +996,211 @@ function bridgeBlock_(plan, seriesName) {
  * شهادتِ قاطع بلند شود، هشداری است که خوانده می‌شود.
  */
 /**
- * متنِ همان بخشی از درس که ارجاع قرار بود آنجا بنشیند — یا '' اگر پیدا نشد.
+ * کدام بخشِ درس عنوانش با atHeading می‌خوانَد؟ نبود → ۱-.
  *
- * ══ چرا از ۶٫۸۳ لازم شد ══
- * تا وقتی هر کتاب فقط یک ارجاع در هر قسمت داشت، سنجشِ «نامِ مرجع جایی در
- * متن هست؟» کافی بود. حالا که یک کتاب می‌تواند در سه بخشِ متفاوت سه نسبتِ
- * متفاوت داشته باشد، آن سنجه هر سه را با **یک** بار نام‌بردن قبول می‌کرد —
- * یعنی دقیقاً همان دروغی که `bridgeVerify_` برای جلوگیری‌اش نوشته شد، فقط
- * این بار سه‌برابر. پس دامنهٔ سنجش هم باید به همان بخش تنگ شود.
- * پیدا نشدنِ بخش، «نیامده» نیست: دامنه به کلِ متن برمی‌گردد و سنجه مثلِ
- * پیش محافظه‌کار می‌مانَد.
+ * سنجش از ۶٫۸۳ بخش‌به‌بخش است: یک کتاب می‌تواند در سه بخش سه نسبتِ متفاوت داشته باشد، و «نامِ مرجع جایی در متن هست؟»
+ * هر سه را با **یک** بار نام‌بردن قبول می‌کرد. پیدا نشدنِ بخش «نیامده» نیست: دامنه به کلِ متن برمی‌گردد.
+ *
+ * ۲۳.۳: هر دو سو هنجار می‌شوند. نویسنده سرتیترِ نقشه را با اعراب پس می‌دهد («ردِ فرضیهٔ اول: احکامِ ریاضی» برای «رد فرضیه
+ * اول: احکام ریاضی») و سنجشِ حرف‌به‌حرف در درس‌های ۱۲۱، ۱۲۲ و ۱۲۷ هیچ‌کدام از شش بخش را پیدا نمی‌کرد. نیم‌فاصله و رقمِ لاتین
+ * هم همین‌طور.
  */
-/** کدام بخشِ درس عنوانش با atHeading می‌خوانَد؟ نبود → ۱-. */
 function bridgeSectionIndex_(ep, atHeading) {
-  var want = String(atHeading || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  var flat = function (t) { return bridgeQuoteNorm_(t).replace(/ /g, ''); };
+  var want = flat(atHeading), secs = (ep && ep.sections) || [];
   if (!want) return -1;
-  var secs = (ep && ep.sections) || [];
-  for (var i = 0; i < secs.length; i++) {
-    var h = String(secs[i].heading || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (!h) continue;
-    if (h === want || h.indexOf(want) !== -1 || want.indexOf(h) !== -1) return i;
+  var hs = secs.map(function (s) { return flat((s || {}).heading); });
+  if (hs.indexOf(want) !== -1) return hs.indexOf(want);
+  for (var i = 0; i < hs.length; i++) {
+    if (hs[i] && (hs[i].indexOf(want) !== -1 || want.indexOf(hs[i]) !== -1)) return i;
   }
   return -1;
 }
 
-function bridgeSectionText_(ep, atHeading) {
-  var i = bridgeSectionIndex_(ep, atHeading);
-  return i === -1 ? '' : String((ep.sections[i] || {}).narration || '');
+/* ══ نامی که گوینده می‌گوید، نه نامی که در رجیستری است (۲۳.۳) ══
+ * نامِ رجیستری از فایلِ منبع می‌آید و می‌تواند لاتین باشد («Audi (2011) Epistemology …»). گوینده آن را هرگز نمی‌خوانَد —
+ * خودِ پرامپت می‌گوید «هیچ واژهٔ لاتین ننویس» — و می‌گوید «معرفت‌شناسی رابرت آئودی». سنجهٔ «ارجاع گفته شد؟» دنبالِ نامِ لاتین
+ * می‌گشت؛ پس در هر نُه درسِ ۱۲۱ تا ۱۲۹ گفت «Audi نیامد»، در حالی که در هر نُه‌تا گفته شده بود. ارجاع نه در سیاهه نشست، نه در
+ * جزوه و مرور، نه داوری شد — و چون منبعش به داورِ محتوا هم نرسید، همان جمله‌ها ۳۵ روز «فراتر از خام» خورد.
+ * نامِ رجیستری کلیدِ جست‌وجو و سیاهه می‌مانَد؛ این تابع‌ها فقط نامِ گفتاری را می‌دهند. */
+function bridgeSpoken_(name) {
+  var nm = String(name || '').trim();
+  try { return String(ytSeriesLabel_(ENRICH_SHOW_SPECIAL, nm) || '').trim(); }
+  catch (e) { return /[\u0600-\u06FF]/.test(nm) ? nm : ''; }
 }
 
-function bridgeVerify_(ep, links) {
+/** نامِ فارسی‌ای که مدل برای مجموعهٔ لاتین‌نامِ بی‌برچسب ساخته — فقط اگر همان را در `say` هم گفته باشد. */
+function bridgeOffered_(spoken, say) {
+  var s = String(spoken || '').replace(/\s+/g, ' ').trim();
+  if (s.length < 4 || s.length > 80 || !/[\u0621-\u06CC]{3}/.test(s) || /[A-Za-z]/.test(s)) return '';
+  var q = bridgeQuoteNorm_(s).replace(/ /g, '');
+  return q && bridgeQuoteNorm_(say).replace(/ /g, '').indexOf(q) !== -1 ? s : '';
+}
+
+/** نامی که باید نشان داد: گفتاری اگر هست، وگرنه همان نامِ رجیستری. */
+function bridgeShown_(b) {
+  return String((b && b.spoken) || bridgeSpoken_(b && b.seriesName) || (b && b.seriesName) || '');
+}
+
+/* واژه‌هایی که نامِ هر کتابِ این رشته‌هاست، نه نشانیِ این کتاب. */
+var BRIDGE_FIELD_WORDS = 'معرفت شناسی معرفتشناسی شناخت فلسفه فلسفی منطق منطقی کلام اخلاق خداشناسی الهیات ' +
+  'مقدمه مقدمات درآمد درآمدی آشنایی مبانی اصول نظریه معاصر تاریخ علوم آموزش آموزشی جلسه جلسات درسگفتار ' +
+  'درسگفتارهای کتاب ترجمه';
+
+/** جمله‌های یک متن: خام، و هنجارشده با یک فاصله در دو سر. */
+function bridgeSents_(txt) {
+  var a = [];
+  try { a = speakSentences_(String(txt || '')); } catch (e) { a = []; }
+  if (!a.length) a = [String(txt || '')];
+  return { s: a, n: a.map(function (x) { return ' ' + bridgeQuoteNorm_(x) + ' '; }) };
+}
+
+/**
+ * سنجهٔ «این جمله آن مجموعه را نام می‌بَرد؟» برای یک نام — یک تعریف، دو خواننده (`bridgeVerify_` و `specialBridgeSecs_`).
+ *
+ * واژهٔ **ویژه** واژه‌ای است که فقط همین کتاب را نشان می‌دهد: نه در نامِ مجموعهٔ جاری هست، نه در نامِ مرجعِ دیگرِ همین قسمت،
+ * نه نامِ رشته است. «معرفت‌شناسی» هیچ کتابی را نام نمی‌بَرد؛ «مجتبی مصباح» و «رابرت آئودی» می‌بَرند. نامِ کامل همیشه بس است؛
+ * وگرنه دو واژهٔ ویژه (از سه‌تا بیشتر، نیمشان) در یک جمله، و نامی که یک واژهٔ ویژه دارد («فلسفهٔ حقوق») همان را کنارِ واژهٔ
+ * دیگری از نامش می‌خواهد. در هر نُه درسِ ۱۲۱ تا ۱۲۹ گوینده نام و نامِ خانوادگی را با هم گفته بود، بی یک استثنا.
+ *
+ * تا ۲۳.۲ فقط بسامد این را می‌گفت (واژهٔ زیرِ ۳٪ِ جمله‌ها «کمیاب» است و یکی‌اش بس)، و در درسِ کوتاه وارونه می‌شد: در درسِ ۱۲۸
+ * خودِ «معرفت‌شناسی» کمیاب بود، پس بخش‌هایی که فقط از آئودی گفته بودند «ارجاع به مصباح» حساب شدند. آن نردبان حالا فقط برای
+ * نامی است که هیچ واژهٔ ویژه‌ای ندارد (۶٫۸۳): واژهٔ کمیابِ این قسمت، وگرنه نیمِ واژه‌ها در یک جمله.
+ *
+ * `f.sure`: نام واژهٔ ویژه داشت. `f.hint(n)`: دستِ‌کم یک واژهٔ ویژه آمده («مصباح می‌گوید») — به‌تنهایی شاهد نیست.
+ * `null` یعنی نامی که اصلاً قابلِ داوری نیست.
+ */
+function bridgeNamer_(spoken, curName, others, allN) {
+  var fold = function (nm) { return bridgeTerms_(nm).map(bridgeQuoteNorm_).filter(String); };
+  var words = fold(spoken), flat = bridgeQuoteNorm_(spoken).replace(/ /g, '');
+  var fa = words.filter(function (w) { return /[\u0621-\u06CC]/.test(w); });
+  if (fa.length) words = fa;                               // نیمهٔ لاتینِ نام گفته نمی‌شود
+  if (!words.length) return null;
+  var skip = Object.create(null);
+  bridgeQuoteNorm_(BRIDGE_FIELD_WORDS).split(' ').forEach(function (w) { skip[w] = 1; });
+  [curName, bridgeSpoken_(curName)].concat(others || []).forEach(function (nm) {
+    fold(nm).forEach(function (w) { skip[w] = 1; });
+  });
+  var dist = words.filter(function (w) { return !skip[w]; }), f;
+  var count = function (n, ws) { return ws.filter(function (w) { return n.indexOf(' ' + w + ' ') !== -1; }).length; };
+  if (dist.length) {
+    var need = dist.length > 1 ? Math.max(2, Math.ceil(dist.length / 2)) : 1;
+    f = function (n) {
+      if (flat.length >= 8 && n.replace(/ /g, '').indexOf(flat) !== -1) return true;
+      return count(n, dist) >= need && (dist.length > 1 || words.length < 2 || count(n, words) > 1);
+    };
+  } else {
+    var dfMax = Math.max(1, Math.floor(allN.length * (Number(CFG.BRIDGE_TERM_DF_PCT) || 0.03)));
+    var rare = words.filter(function (w) {
+      return allN.filter(function (n) { return n.indexOf(w) !== -1; }).length <= dfMax;
+    });
+    var probe = rare.length ? rare : words, min = rare.length ? 1 : Math.max(1, Math.ceil(words.length / 2));
+    f = function (n) { return probe.filter(function (w) { return n.indexOf(w) !== -1; }).length >= min; };
+  }
+  f.sure = dist.length > 0;
+  f.hint = function (n) { return count(n, dist) > 0; };
+  return f;
+}
+
+var BRIDGE_STOP_WORDS = 'است های برای این آن که از به در با را و یا هم تا بر اما ولی اگر چون هر یک دو سه نیز می شود شده باشد ' +
+  'بودن بود خود دیگر همان همه نه نیست باید دارد دارند کند کنند کرده کردن شد شوند توان وقتی فقط تنها میان بین چه چیزی ما او ' +
+  'آنها پس مثل بدون ای یعنی حتی هیچ خواهد خواهند ها تر';
+
+/** واژه‌های پرمعنای یک متن (چهار حرف به بالا، بی واژه‌های دستوری)، هنجارشده. */
+function bridgeWords_(t) {
+  var stop = Object.create(null), out = Object.create(null);
+  bridgeQuoteNorm_(BRIDGE_STOP_WORDS).split(' ').forEach(function (w) { stop[w] = 1; });
+  bridgeQuoteNorm_(t).split(' ').forEach(function (w) { if (w.length >= 4 && !stop[w]) out[w] = 1; });
+  return out;
+}
+
+/**
+ * چه سهمی از واژه‌های خودِ ارجاع (ادعا، نسبت، شاهد) در این متن هست؟ ۰ تا ۱.
+ * روی هشت درسِ ۱۲۱ تا ۱۲۹ که نقشه‌شان مانده بود: بخشی که ارجاع واقعاً در آن گفته شده ۰٫۴۰ تا ۰٫۷۱، هر بخشِ دیگر حداکثر
+ * ۰٫۳۲. ارجاعی با کمتر از شش واژه چیزی برای سنجیدن ندارد.
+ */
+function bridgeOverlap_(b, text) {
+  var w = Object.keys(bridgeWords_([b.claim, b.relation, b.quote].join(' ')));
+  if (w.length < 6) return 0;
+  var s = bridgeWords_(text), hit = 0;
+  for (var i = 0; i < w.length; i++) if (s[w[i]]) hit++;
+  return hit / w.length;
+}
+
+/**
+ * کدام ارجاع‌های نقشه واقعاً گفته شدند؟ `{used, missed}`، به ترتیبِ نقشه.
+ *
+ * دو دور (۲۳.۳): اول همان بخشی که ارجاع برایش نوشته شده. بعد، برای آن که آن‌جا نبود، بخشِ دیگری که **هم** نامِ همان
+ * مجموعه را دارد **و هم** حرفِ همین ارجاع را (`bridgeOverlap_`)، و هنوز مالِ ارجاعِ دیگری از همان مجموعه نیست — نویسنده حق
+ * دارد ارجاع را یک بخش جابه‌جا کند. درسِ ۱۲۴ چهار ارجاع داشت و هر چهار «نیامد» خورد (و یافتهٔ `bridge-ignored` ساخت)، در
+ * حالی که مصباح در دو بخش و آئودی در دو بخش گفته شده بود. نامِ تنها کافی نیست: دو ارجاع با یک بار نام‌بردن قبول نمی‌شوند.
+ */
+function bridgeVerify_(ep, links, curName) {
   var out = { used: [], missed: [] };
   if (!links || !links.length) return out;
   var rawText = '';
   try { rawText = specialNarration_(ep); } catch (e) { rawText = ''; }
-  var norm = function (t) {
-    try { t = txNorm(stripTashkil_(String(t || ''))); }
-    catch (e2) { t = String(t || '').toLowerCase(); }
-    return t.replace(/[^\u0621-\u06FFa-z0-9]+/g, ' ');
+  var all = bridgeSents_(rawText), secs = (ep && ep.sections) || [], cut = [];
+  var sentsAt = function (i) {
+    if (i < 0) return all;
+    if (!cut[i]) cut[i] = bridgeSents_((secs[i] || {}).narration);
+    return cut[i];
   };
-  /* ══ عمق را جمله می‌سنجد، نه پنجرهٔ متن (۶٫۵۶) ══
-   * نسخهٔ ۶٫۵۵ یک پنجرهٔ ±۲۰۰ نویسه‌ای دورِ نام می‌گرفت — و روایت متنِ
-   * پیوسته است، پس آن پنجره تقریباً همیشه پُر بود و thin تقریباً هرگز true
-   * نمی‌شد: سنجه‌ای که همیشه «قبول» بدهد، همان «تحلیلِ وصل‌نشده به تصمیم»
-   * است، فقط این بار از روزِ اول. آنچه معنا دارد این است: جمله‌هایی که
-   * نامِ مرجع در آن‌هاست + جملهٔ پیروِ هرکدام (ارجاعِ واقعی از جملهٔ
-   * نام‌بردن سرریز می‌کند) روی هم چقدرند. هم‌پوشانیِ جمله‌های پیاپی عمداً
-   * دوباره شمرده می‌شود — سنجه محافظه‌کار می‌مانَد و «گذرا»ی دروغین
-   * نمی‌سازد. */
-  /* جمله‌های یک متن، آماده برای سنجش — یک بار برای کلِ درس و در صورتِ
-     لزوم یک بار برای هر بخش (نتیجه‌ها cache می‌شوند تا سه ارجاعِ یک بخش
-     سه بار جمله‌بندی نکنند). */
-  var cut = Object.create(null);
-  /* بسامد در کلِ قسمت شمرده می‌شود، نه در بخشِ تنگ‌شده: واژه‌ای که در کلِ
-     درس پربسامد است، در یک بخشِ کوتاه هم نام‌بَر نمی‌شود. */
-  var allN = [];
-  var sentsOf = function (txt) {
-    var ck = String(txt).length + ':' + String(txt).slice(0, 40);
-    if (cut[ck]) return cut[ck];
-    var a = [];
-    try { a = speakSentences_(txt); } catch (e3) { a = [String(txt)]; }
-    if (!a.length) a = [String(txt)];
-    var n = [];
-    for (var q = 0; q < a.length; q++) n.push(norm(a[q]));
-    cut[ck] = { s: a, n: n };
-    return cut[ck];
+  /* ══ عمق را جمله می‌سنجد، نه پنجرهٔ متن (۶٫۵۶) ══ جمله‌هایی که نامِ مرجع در آن‌هاست + دو جملهٔ پیروِ هرکدام: ارجاعِ
+     خوش‌ساخت نام را یک بار، اولِ بند می‌گوید و بقیهٔ بند بی‌نام ادامه می‌یابد. هم‌پوشانی عمداً دوباره شمرده می‌شود —
+     «گذرا»ی دروغین اعتمادِ به نشانه را می‌بَرد، «گذرا»ی ازقلم‌افتاده را داوریِ شبانهٔ مدل می‌گیرد. */
+  var depth = function (cs, says) {
+    var said = 0;
+    for (var q = 0; q < cs.n.length; q++) {
+      if (!says(cs.n[q])) continue;
+      for (var z = q; z < Math.min(q + 3, cs.s.length); z++) said += cs.s[z].length;
+    }
+    return said;
   };
-  allN = sentsOf(rawText).n;
-  for (var i = 0; i < links.length; i++) {
-    var terms = bridgeTerms_(links[i].seriesName);
-    // نامی که هیچ واژهٔ شاخصی ندارد، قابلِ داوری نیست: «نمی‌دانم» را نباید
-    // «نیامده» گزارش کرد.
-    if (!terms.length) { out.used.push(links[i]); continue; }
-    /* دامنه: همان بخشی که ارجاع برایش نوشته شده؛ اگر پیدا نشد، کلِ متن. */
-    var scope = '';
-    try { scope = bridgeSectionText_(ep, links[i].atHeading); } catch (eSc) { scope = ''; }
-    var cs = sentsOf(scope || rawText);
-    var sents = cs.s, nsents = cs.n;
-    /* ══ واژه‌ای که واژهٔ خودِ درس است، نامِ کتاب نیست (۶٫۸۳) ══
-     *
-     * سنجهٔ پیشین می‌گفت: اگر **هر کدام** از واژه‌های شاخصِ نامِ مرجع
-     * جایی از متن باشد، ارجاع «گفته شد». مرجعِ واقعیِ این سامانه
-     * «معرفت شناسی مجتبی مصباح» است و درسِ جاری هم معرفت‌شناسی — پس
-     * «معرفت» و «شناسی» واژه‌های روزمرهٔ خودِ متن‌اند. نتیجه در قسمتِ ۲۷
-     * دیده شد: سیاهه و پروندهٔ قسمت گفتند ارجاع «گفته شد» و `thin:false`،
-     * در حالی که در کلِ ۸٬۴۹۱ نویسهٔ متن واژهٔ «مصباح» **یک بار هم**
-     * نیامده بود. دقیقاً همان دروغی که این تابع برای جلوگیری‌اش نوشته شد،
-     * از درِ دیگر — و چون دروغ گفت، هشدارِ `bridge-ignored` که همین‌جا
-     * آماده بود هرگز بلند نشد.
-     *
-     * مرز: واژه‌ای نام‌بَر است که در **خودِ این درس کمیاب** باشد. «مصباح»
-     * در یک درسِ معرفت‌شناسی صفر بار می‌آید مگر نامِ کتاب گفته شود؛
-     * «معرفت» ده‌ها بار. پس بسامدِ هر واژه در جمله‌های همین قسمت شمرده
-     * می‌شود و واژه‌های پربسامد از سنجه بیرون می‌روند. آستانه نسبی است نه
-     * ثابت: در متنِ بلندتر، «چند بار» معنای دیگری دارد.
-     *
-     * و اگر **هیچ** واژهٔ کمیابی نماند — یعنی نامِ مرجع تماماً از واژگانِ
-     * خودِ درس ساخته شده — سنجه به نردبانِ دوم می‌رود: دستِ‌کم نیمی از
-     * واژه‌ها (گِرد به بالا) در یک جمله. سوگیری همچنان محافظه‌کار است:
-     * «نمی‌دانم» نباید «نیامده» گزارش شود. */
-    var dfMax = Math.max(1, Math.floor(allN.length *
-                 (Number(CFG.BRIDGE_TERM_DF_PCT) || 0.03)));
-    var rare = [];
-    for (var d = 0; d < terms.length; d++) {
-      var df = 0;
-      for (var dz = 0; dz < allN.length; dz++) {
-        if (allN[dz].indexOf(terms[d]) !== -1) df++;
-      }
-      if (df <= dfMax) rare.push(terms[d]);
+  var minSay = Number(CFG.BRIDGE_MIN_SAY) || 240, minOv = Number(CFG.BRIDGE_MOVED_MIN) || 0.36;
+  var taken = Object.create(null), got = [], ask = [], i;
+  for (i = 0; i < links.length; i++) {
+    var b = links[i], others = [];
+    for (var o = 0; o < links.length; o++) {
+      if (links[o].seriesName !== b.seriesName) others.push(bridgeShown_(links[o]));
     }
-    var probe = rare.length ? rare : terms;
-    var need = rare.length ? 1 : Math.max(1, Math.ceil(terms.length / 2));
-    var hit = false, said = 0;
-    for (var sx = 0; sx < nsents.length; sx++) {
-      var got = 0;
-      for (var k = 0; k < probe.length; k++) {
-        if (nsents[sx].indexOf(probe[k]) !== -1) got++;
-      }
-      if (got < need) continue;
-      hit = true;
-      /* جمله + دو پیرو: ارجاعِ خوش‌ساخت نام را یک بار، اولِ بند می‌گوید و
-         بقیهٔ بند بی‌نام ادامه می‌یابد — با یک پیرو، دقیقاً همان جریمه
-         می‌شد. سوگیری عمداً به سمتِ «نگفتنِ thin» است: thinِ دروغین
-         اعتمادِ به نشانه را می‌بَرد، thinِ ازقلم‌افتاده را داوریِ شبانهٔ
-         مدل می‌گیرد. */
-      said += sents[sx].length;
-      if (sx + 1 < sents.length) said += sents[sx + 1].length;
-      if (sx + 2 < sents.length) said += sents[sx + 2].length;
-    }
-    if (hit) {
-      links[i].thin = said < (Number(CFG.BRIDGE_MIN_SAY) || 240);
-      out.used.push(links[i]);
-    } else out.missed.push(links[i]);
+    var spoken = String(b.spoken || bridgeSpoken_(b.seriesName) || '');
+    /* بی نامِ گفتاری (لاتین و بی‌معادل): اگر همان لاتین در متن باشد گفته شده؛ وگرنه نبودنِ نام شهادتی نیست، چون گوینده
+       نمی‌توانست بگویدش — پس فقط حرفِ ارجاع داوری می‌کند. */
+    ask[i] = { at: bridgeSectionIndex_(ep, b.atHeading), latin: !spoken,
+               says: bridgeNamer_(spoken || b.seriesName, curName, others, all.n) };
+    // نامی که هیچ واژهٔ شاخصی ندارد، قابلِ داوری نیست: «نمی‌دانم» را نباید «نیامده» گزارش کرد.
+    if (!ask[i].says) { got[i] = true; continue; }
+    if (ask[i].at < 0) continue;
+    var here = sentsAt(ask[i].at), d1 = depth(here, ask[i].says);
+    /* نامِ نصفه («مصباح می‌گوید») وقتی شاهد است که حرفِ ارجاع هم همان‌جا باشد. */
+    if (!d1 && bridgeOverlap_(b, secs[ask[i].at].narration) >= minOv) {
+      d1 = depth(here, ask[i].says.hint);
+      if (!d1 && !ask[i].latin) continue;
+    } else if (!d1) continue;
+    b.thin = d1 > 0 && d1 < minSay;
+    got[i] = true; taken[b.seriesName + '\u0000' + ask[i].at] = 1;
   }
+  for (i = 0; i < links.length; i++) {
+    if (got[i]) continue;
+    var m = links[i], a = ask[i], best = -1, bestOv = minOv, d2 = 0;
+    for (var s = 0; s < secs.length; s++) {
+      if (s === a.at || taken[m.seriesName + '\u0000' + s]) continue;
+      if (!a.latin && !depth(sentsAt(s), a.says)) continue;
+      var ov = bridgeOverlap_(m, secs[s].narration);
+      if (ov >= bestOv && (best < 0 || ov > bestOv)) { best = s; bestOv = ov; }
+    }
+    // سرتیتری که در متن نیست «نیامده» نیست: عمقش از کلِ متن سنجیده می‌شود، مثلِ پیش.
+    if (a.at < 0 || best >= 0) d2 = depth(a.at < 0 ? all : sentsAt(best), a.says);
+    if (best < 0 && !d2) continue;
+    if (best >= 0) {
+      m.plannedAt = m.atHeading; m.atHeading = String(secs[best].heading || '').slice(0, 160);
+      taken[m.seriesName + '\u0000' + best] = 1;
+    }
+    m.thin = d2 > 0 && d2 < minSay;
+    got[i] = true;
+  }
+  for (i = 0; i < links.length; i++) (got[i] ? out.used : out.missed).push(links[i]);
   return out;
 }
 
@@ -1209,7 +1289,7 @@ function bridgeFor_(hub, reg, rec, ctx) {
     out.block = bridgeBlock_(plan, ctx.seriesName);
     if (plan.links.length) {
       logLine_('ارجاع: ' + plan.links.length + ' ارجاع به ' +
-               plan.links.map(function (b) { return '«' + b.seriesName + '» (' + b.kind + ')'; })
+               plan.links.map(function (b) { return '«' + bridgeShown_(b) + '» (' + b.kind + ')'; })
                  .join('، ') + '.');
       /* نسبتِ نوشته‌نشده ارجاع را باطل نمی‌کند — `say` هنوز همان چیزی است که
          شنونده می‌شنود — ولی ستونِ جزوه و ورودیِ داوری را خالی می‌گذارد. پس
@@ -1289,7 +1369,7 @@ function bridgeRecapBlock_(list) {
            'این‌ها جزوِ محتوای همین مجموعه‌اند و باید در متن بیایند، نه اینکه',
            'حذف شوند:'];
   for (var i = 0; i < list.length; i++) {
-    L.push('• «' + list[i].refSeries + '» (' + list[i].kind + '): ' +
+    L.push('• «' + (bridgeSpoken_(list[i].refSeries) || list[i].refSeries) + '» (' + list[i].kind + '): ' +
            list[i].claim + (list[i].relation ? ' — ' + list[i].relation : ''));
   }
   return L.join('\n');
@@ -1388,8 +1468,9 @@ function bridgeSnap_(epNum, seriesName, links, ep) {
     auditPutJson_(bridgeSnapName_(epNum), {
       at: nowStr_(), epNum: Number(epNum) || 0, seriesName: String(seriesName || ''),
       links: links.map(function (b) {
-        return { seriesKey: b.seriesKey, seriesName: b.seriesName, kind: b.kind,
-                 claim: b.claim, quote: b.quote || '', relation: b.relation, atHeading: b.atHeading };
+        return { seriesKey: b.seriesKey, seriesName: b.seriesName, spoken: bridgeShown_(b), kind: b.kind,
+                 claim: b.claim, quote: b.quote || '', relation: b.relation, atHeading: b.atHeading,
+                 plannedAt: b.plannedAt || '' };
       }),
       text: String(txt).slice(0, 24000)
     });
@@ -1442,6 +1523,32 @@ function bridgeStrictBump_(seriesKey, bad) {
   } catch (e) { return false; }
 }
 
+/**
+ * شاهدِ هر ارجاع در کدام بخشِ کتاب است؟ — تا داورِ شبانه اصلِ همان متن را ببیند (۲۳.۳).
+ * کتابِ آئودی ۲۸۵ بخش دارد و فهرستش فقط عنوان است؛ داوری که از کتاب جز عنوان ندیده، به هر ادعایی «در کتابش نیست» می‌گوید —
+ * همان ایرادی که سنجهٔ محتوا ۳۵ روز داشت.
+ */
+function bridgeQuotePicks_(links, books) {
+  var out = [], byKey = Object.create(null), cut = Object.create(null);
+  (books || []).forEach(function (bk) { byKey[bk.key] = bk; });
+  (links || []).forEach(function (b) {
+    var k = String(b.seriesKey || ''), bk = byKey[k];
+    if (!b.quote || !bk) return;
+    if (!cut[k]) {                                         // هر کتاب یک بار هنجار می‌شود، نه برای هر ارجاع
+      cut[k] = [];
+      ((bk.book && bk.book.chapters) || []).forEach(function (ch) {
+        (ch.sections || []).forEach(function (sc) {
+          cut[k].push({ id: String(sc.id || ''), text: bridgeBookNorm_({ chapters: [{ title: '', sections: [sc] }] }) });
+        });
+      });
+    }
+    for (var i = 0; i < cut[k].length; i++) {
+      if (bridgeQuoteFound_(b.quote, cut[k][i].text)) { out.push({ seriesKey: k, sectionId: cut[k][i].id }); return; }
+    }
+  });
+  return out;
+}
+
 function bridgeAuditPrompt_(snap, books) {
   var L = ['کارِ تو: **داوریِ کیفیتِ ارجاع‌های میان‌مجموعه‌ای** در یک قسمتِ پادکست.',
            '',
@@ -1453,14 +1560,20 @@ function bridgeAuditPrompt_(snap, books) {
            String(snap.text || '').slice(0, 16000),
            ''];
   for (var i = 0; i < books.length; i++) {
-    L.push('── کتابِ مرجع: «' + books[i].name + '» (منبعِ حقیقت) ──');
+    L.push('── کتابِ مرجع: «' + (bridgeSpoken_(books[i].name) || books[i].name) + '» (منبعِ حقیقت) ──');
     L.push(books[i].text);
+    L.push('');
+  }
+  var deep = bridgeDeepText_(books, bridgeQuotePicks_(snap.links, books), 6000);
+  if (deep.n) {
+    L.push('══ متنِ کاملِ همان بخش‌هایی از کتاب که شاهدِ ارجاع‌ها از آن‌هاست ══');
+    L.push(deep.text);
     L.push('');
   }
   L.push('── ارجاع‌هایی که ادعا شده داده شده ──');
   for (var j = 0; j < (snap.links || []).length; j++) {
     var b = snap.links[j];
-    L.push('• به «' + b.seriesName + '» — نسبت: ' + b.kind);
+    L.push('• به «' + bridgeShown_(b) + '» — نسبت: ' + b.kind);
     L.push('  ادعا شده آنجا گفته: ' + b.claim);
     if (b.quote) L.push('  شاهدی که از کتاب آورده: «' + b.quote + '»');
     L.push('  و نسبتش با این درس: ' + b.relation);
@@ -1474,6 +1587,8 @@ function bridgeAuditPrompt_(snap, books) {
   L.push('   هست؟ کتابِ مرجع بالا آمده؛ همان منبعِ حقیقت است. «بله» فقط وقتی');
   L.push('   که بتوانی جایش را در کتاب نشان بدهی. اگر حرفی به آن نسبت داده');
   L.push('   شده که در کتاب نیست — حتی اگر حرفِ درستی باشد — «خیر».');
+  L.push('   فهرستِ بالا از کتابِ بلند فقط عنوان‌ها را دارد: نبودن در فهرست دلیلِ «خیر»');
+  L.push('   نیست. متنِ کاملِ بخش را بخوان؛ اگر متنی برای سنجیدن نبود، «نامعلوم».');
   L.push('');
   L.push('۲) `depth` — نسبت واقعی است یا سطحی؟ «سطحی» یعنی چیزی جز');
   L.push('   «هر دو دربارهٔ یک موضوع حرف زده‌اند» نمی‌گوید. «عمیق» یعنی نبودنش،');
@@ -1486,6 +1601,7 @@ function bridgeAuditPrompt_(snap, books) {
   L.push('و `natural`: «طبیعی» اگر در دلِ حرف نشسته، «چسبانده» اگر تکه‌ای');
   L.push('وصله‌شده به نظر می‌رسد.');
   L.push('');
+  L.push('در `series` نامِ مجموعهٔ مرجع را عیناً مثلِ فهرستِ ارجاع‌ها بنویس.');
   L.push('در `why` در یک جمله بگو چرا. سخت‌گیر باش: این داوری برای بهترشدن است،');
   L.push('نه برای تأیید. اگر ارجاعی اصلاً در متن پیدا نکردی، `faithful` را');
   L.push('«نامعلوم» بگذار و در `why` بنویس که پیدایش نکردی.');
@@ -1521,12 +1637,13 @@ function bridgeAuditOne_(hub, file, reg) {
   var block = [];
   for (var i = 0; i < r.verdicts.length; i++) {
     var v = r.verdicts[i] || {};
-    var name = String(v.series || '');
+    /* نام با نیم‌فاصله یا اعرابِ دیگر برمی‌گردد؛ سنجشِ حرف‌به‌حرف حکم را دور می‌ریخت (۲۳.۳). */
+    var name = bridgeQuoteNorm_(v.series).replace(/ /g, '');
     var link = null;
     for (var k = 0; k < snap.links.length; k++) {
-      if (snap.links[k].seriesName === name || snap.links[k].seriesKey === name) {
-        link = snap.links[k]; break;
-      }
+      var lk = snap.links[k];
+      if ([lk.seriesName, lk.seriesKey, bridgeShown_(lk)].some(function (nm) {
+        return name && bridgeQuoteNorm_(nm).replace(/ /g, '') === name; })) { link = lk; break; }
     }
     if (!link) continue;                       // داوریِ مجموعه‌ای که ارجاعش نبود
     var faithful = String(v.faithful || '');

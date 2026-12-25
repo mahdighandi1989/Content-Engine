@@ -150,6 +150,7 @@ let specialPrompt = '', curriculumPrompt = '', ttsVoices = [], ttsStyles = [];
 let judgePrompts = [];
 let TRUNCATE = false;   // شبیه‌سازیِ پاسخِ بریدهٔ مدل
 let GAPPY = false;      // پاسخِ بلند ولی سوراخ‌سوراخ: قطعهٔ اول و آخر، وسط هیچ
+let SAYREF = null;      // {شمارهٔ بخش: جمله}: نویسنده در این بخش‌ها از مجموعهٔ دیگری نقل می‌کند (۲۳.۳)
 global.__STUB = function (url, body) {
   if (url.indexOf('api.telegram.org') !== -1) {
     TG.push({ method: url.split('/').pop(), text: (body && body.text) || (body && body.caption) || '[file]' });
@@ -213,6 +214,7 @@ global.__STUB = function (url, body) {
                : (GAPPY ? (k === 0 ? [nos[0]] : (k === 5 ? [nos[nos.length - 1]] : []))
                         : nos.slice(k * per, (k + 1) * per)),
       enrichIds: k === 0 ? eids.slice(0, 1) : [] });
+    for (const k in (SAYREF || {})) secs[k].narration = SAYREF[k] + ' ' + secs[k].narration;
     if (TRUNCATE) secs.length = 1;
     return { code: 200, json: { candidates: [{ content: { parts: [{ text: JSON.stringify({
       title: 'مفهوم‌های پایه', hook: CFG.SPECIAL_SHOW_NAME + '. سلام. امروز ' + W.weekday +
@@ -1074,6 +1076,40 @@ console.log('\n=== شناسه‌ای که بلند خوانده شد، و ارج
   const srcSp = fs.readFileSync('src/14_Special.gs', 'utf8');
   ok('و هیچ «__all»ی دیگر به عکسِ محتوا نمی‌رسد',
      srcSp.indexOf('bridgeSecIdx.__all') === -1);
+})();
+
+console.log('\n=== ارجاع از نقشه تا عکسِ داور، در خودِ مسیرِ تولید (۲۳.۳) ===');
+(() => {
+  /* سنجه‌های تابع‌به‌تابع همه سبز بودند و ارجاعِ آئودی در هر نُه درسِ ۱۲۱ تا ۱۲۹ گم می‌شد. این‌جا یک درسِ کامل ساخته
+     می‌شود و فقط **فایلِ نهایی** نگاه می‌شود. */
+  const AUDI = 'Audi (2011) Epistemology A Contemporary Introduction to the Theory of Knowledge';
+  const mk = (h, claim, quote) => ({ seriesKey: 'kA', seriesName: AUDI, spoken: bridgeSpoken_(AUDI), kind: 'تأیید', claim, quote,
+    chapter: 'فصلِ یک', relation: 'همان را از راهِ دیگری نشان می‌دهد', atHeading: h, say: 'یادت هست در آن مجموعه این را گفتیم؟', strength: 'قوی' });
+  const links = [
+    mk('بخشِ ۳', 'باورِ صادقِ تصادفی معرفت نیست و به توجیهِ عقلانی نیاز دارد', 'باور صادق تصادفی بدون توجیه عقلانی معرفت به شمار نمی‌آید'),
+    mk('بخشِ ۵', 'حافظه منبعِ مستقلِ دانش نیست بلکه نگهدارندهٔ آن است', 'حافظه دانش را نگه می‌دارد و خودش منبع مستقلی نیست')];
+  SAYREF = { 2: 'یادت هست در معرفت‌شناسی رابرت آئودی گفتیم باورِ صادقِ تصادفی معرفت نیست؟ آن‌جا روشن شد که چنین باوری به توجیهِ عقلانی نیاز دارد و بدونِ آن معرفت به شمار نمی‌آید.' };
+  const keep = global.bridgeFor_; let given = 0;
+  global.bridgeFor_ = () => { given++; return { links: JSON.parse(JSON.stringify(links)), block: 'ارجاع', why: '' }; };
+  un = quiet();
+  const tabs = global.__SS[SRC.trading.id].getSheetByName('Video Analysis');
+  for (let i = 1; i <= 9; i++) tabs._d.push(tradeRow('LIVEG', '01_DowrehErja_Ostad.mp4', i, 9, when(380 + i)));
+  tabs._max = tabs._d.length + 20;
+  global.__PROPS[PK.SERIES_SCAN_AT] = '2020-01-01 00:00'; scanSeries(true); clearSeriesPin_();
+  const r = produceSpecialEpisode({ manual: true });
+  let g = 0; while (global.__PROPS[PK.SP_PENDING] && g++ < 60) produceSpecialContinue();
+  props_().deleteProperty(PK.SP_PENDING);
+  un(); global.bridgeFor_ = keep; SAYREF = null;
+  ok('درس با نقشهٔ ارجاع ساخته شد', r.ok === true && given === 1, JSON.stringify(r).slice(0, 90));
+  const it = auditFolder_().getFilesByName(auditSnapName_('special', r.episode));
+  const snap = it.hasNext() ? auditReadJson_(it.next()) : null;
+  const where = snap ? snap.sections.map(s => s.ids.filter(x => /^BRIDGE/.test(x)).join('+')) : [];
+  ok('بخشی که از آئودی گفته منبعش را در عکسِ داور دارد، و هیچ بخشِ دیگری نه', JSON.stringify(where) === JSON.stringify(['', '', 'BRIDGE0', '', '', '']), JSON.stringify(where));
+  ok('و آن منبع عینِ کتاب را دارد، با نامی که گوینده گفت', snap.sources.BRIDGE0.body.indexOf(links[0].quote) !== -1 &&
+     snap.sources.BRIDGE0.topic.indexOf('معرفت‌شناسی رابرت آئودی') !== -1);
+  const log = hub.getSheetByName(CFG.BRIDGE_TAB || 'ارجاع‌های میان‌مجموعه‌ای');
+  const rows = log ? log._d.slice(1).filter(x => String(x[1]) === String(r.episode)) : [];
+  ok('سیاههٔ ارجاع‌ها یک ردیف دارد: گفته‌شده آمد، نگفته نیامد', rows.length === 1 && rows[0].indexOf(AUDI) !== -1, rows.length + ' ردیف');
 })();
 
 console.log('\n✅ هر ' + pass + ' آزمونِ درس‌نامه گذشت.');

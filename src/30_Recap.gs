@@ -1045,7 +1045,7 @@ function runRecapEpisode(opt) {
   var bUsed = [], bMissed = [];
   try {
     if (fresh.links.length) {
-      var bv = bridgeVerify_(ep, fresh.links);
+      var bv = bridgeVerify_(ep, fresh.links, pick.name);
       bUsed = bv.used; bMissed = bv.missed;
       if (bUsed.length) {
         try { bridgeLog_(hub, epNum, pick.name, bUsed, pick.rec && pick.rec.key); } catch (eL1) {}

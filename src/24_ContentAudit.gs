@@ -103,7 +103,8 @@ function auditCut_(s, n) {
 function auditSnap_(show, meta, ep, items, lex) {
   if (CFG.AUDIT_ENABLED === false) return null;
   meta = meta || {};
-  var bodyMax = Number(CFG.AUDIT_BODY_MAX) || 1200;
+  /* هرگز کمتر از آنچه نویسنده دید (۲۳.۳): سقفِ عکس ۱۲۰۰ بود و سقفِ نویسنده ۱۶۰۰، و همان تفاوت «فراتر از خام» می‌ساخت. */
+  var bodyMax = Math.max(Number(CFG.AUDIT_BODY_MAX) || 0, ITEM_SEEN_.body);
   var narrMax = Number(CFG.AUDIT_NARR_MAX) || 4000;
 
   var used = {}, secs = [];
@@ -135,10 +136,13 @@ function auditSnap_(show, meta, ep, items, lex) {
     var whole = it.whole === true;
     var bMax = whole ? Math.max(bodyMax, Number(CFG.AUDIT_LESSON_BODY_MAX) || 16000) : bodyMax;
     var bodyS = String(it.body === null || it.body === undefined ? '' : it.body);
-    src[iid] = { kind: String(it.kind || ''), topic: auditCut_(it.topic, 300),
-                 msg: auditCut_(it.msg, 300), summary: auditCut_(it.summary, bodyMax),
+    src[iid] = { kind: String(it.kind || ''), topic: auditCut_(it.topic, ITEM_SEEN_.topic),
+                 msg: auditCut_(it.msg, ITEM_SEEN_.msg), summary: auditCut_(it.summary, bodyMax),
                  body: auditCut_(bodyS, bMax), len: bodyS.length };
     if (whole) src[iid].whole = true;
+    /* ۲۳.۳: عینِ متنی که نویسنده از این منبع در پرسشِ خودش دید — نه بازسازیِ آن. نویسندهٔ درس‌نامه قلم‌های بانک را از
+       جای دیگری و کوتاه‌تر می‌بیند، پس برای آن همان فیلدهای بالا بس است. */
+    else if (used[iid] && String(show) !== ENRICH_SHOW_SPECIAL) src[iid].seen = itemSeenText_(it);
   }
 
   var snap = {
@@ -281,21 +285,63 @@ function auditLessonText_(snap) {
   return out;
 }
 
-/** کدام بخش‌ها دستِ‌کم یک قطعهٔ درس را بریده دیدند (همان `cut`ِ بالا). */
+/** عکسِ پیش از ۲۳.۳ کمتر از آنچه نویسندهٔ «از همه جا» دید ذخیره می‌کرد (موضوع و پیام ۳۰۰، متن ۱۲۰۰ نویسه). کم آمده؟ */
+function auditStoredCut_(s) {
+  if (!s || s.seen) return false;
+  var b = String(s.body || '').length;
+  var len = Number(s.len) > 0 ? Number(s.len) : (b >= 1200 ? ITEM_SEEN_.body : b);
+  return b < Math.min(len, ITEM_SEEN_.body) ||
+         String(s.topic || '').length === 300 || String(s.msg || '').length === 300;
+}
+
+/**
+ * متنِ منبع‌های غیرِدرس، همان‌قدر که نویسنده دید (۲۳.۳). برمی‌گرداند `{text:{id}, cut:{id}}`.
+ *
+ * تا ۲۳.۲ موضوع + پیام + خلاصه + متنِ فایل به هم می‌چسبید و سرِ ۹۰۰ نویسه بریده می‌شد؛ متنِ خودِ فایل آخرِ صف است، پس
+ * همان می‌افتاد. قسمتِ ۱۲۲: «فراتر از خام: ۴»، و هر چهار جزئیات در متنِ همان فایل‌ها بود. حالا کاملِ آنچه ذخیره شده
+ * می‌رود، زیرِ یک سقفِ کل؛ و اگر جایی کم آمد `cut` می‌گوید تا «فراتر»ِ آن بخش «نسنجیده» شمرده شود.
+ */
+function auditItemTexts_(snap, shown) {
+  var out = { text: Object.create(null), cut: Object.create(null) };
+  var src = (snap && snap.sources) || {}, secs = (snap && snap.sections) || [];
+  var lesson = String((snap && snap.show) || '') === ENRICH_SHOW_SPECIAL;
+  var full = Object.create(null), total = 0;
+  for (var i = 0; i < secs.length; i++) {
+    var ids = secs[i].ids || [];
+    for (var k = 0; k < ids.length; k++) {
+      var s = src[ids[k]];
+      if (!s || (shown && shown[ids[k]])) continue;
+      if (full[ids[k]] === undefined) {
+        full[ids[k]] = s.seen ? String(s.seen)
+          : [s.topic, s.msg, s.summary, s.body].filter(function (x) { return x; }).join(' — ');
+      }
+      total += full[ids[k]].length;
+    }
+  }
+  var cap = Number(CFG.AUDIT_LESSON_PROMPT_MAX) || 48000;
+  for (var id in full) {
+    var room = total > cap ? Math.floor(cap * full[id].length / total) : full[id].length;
+    out.text[id] = full[id].slice(0, room);
+    if (room < full[id].length || (!lesson && auditStoredCut_(src[id]))) out.cut[id] = true;
+  }
+  return out;
+}
+
+/** کدام بخش‌ها دستِ‌کم یک منبع را بریده دیدند — قطعهٔ درس (`auditLessonText_`) یا آیتم (`auditItemTexts_`). */
 function auditCutSecs_(snap) {
-  var lt = auditLessonText_(snap), out = [];
+  var lt = auditLessonText_(snap), tx = auditItemTexts_(snap, lt.shown), out = [];
   var secs = (snap && snap.sections) || [];
   for (var i = 0; i < secs.length; i++) {
     var ids = secs[i].ids || [], c = false;
-    for (var k = 0; k < ids.length; k++) if (lt.cut[ids[k]]) c = true;
+    for (var k = 0; k < ids.length; k++) if (lt.cut[ids[k]] || tx.cut[ids[k]]) c = true;
     out.push(c);
   }
   return out;
 }
 
 /** متنِ خامِ یک بخش، همان‌طور که به مدلِ داور نشان داده می‌شود. */
-function auditSourceText_(snap, ids, shown) {
-  var out = [];
+function auditSourceText_(snap, ids, shown, texts) {
+  var out = [], tx = texts || auditItemTexts_(snap, shown);
   for (var i = 0; i < ids.length; i++) {
     var s = (snap.sources || {})[ids[i]];
     if (!s) { out.push('• ' + ids[i] + ' — [این شناسه در منابع نیست]'); continue; }
@@ -303,9 +349,8 @@ function auditSourceText_(snap, ids, shown) {
       out.push('• ' + ids[i] + ' — [قطعه‌ای از متنِ خودِ درس؛ متنش بالا در «متنِ خامِ درس» آمده]');
       continue;
     }
-    var bits = [s.topic, s.msg, s.summary, s.body].filter(function (x) { return x; });
-    out.push('• ' + ids[i] + (s.kind ? ' (' + s.kind + ')' : '') + ': ' +
-             auditCut_(bits.join(' — '), 900));
+    out.push('• ' + ids[i] + (s.kind ? ' (' + s.kind + ')' : '') +
+             (tx.cut[ids[i]] ? ' [بریده: همهٔ این منبع دیده نمی‌شود]' : '') + ':\n' + tx.text[ids[i]]);
   }
   return out.join('\n');
 }
@@ -314,7 +359,8 @@ function auditModel_(snap) {
   var secs = (snap.sections || []);
   if (!secs.length) return null;
 
-  var lt = auditLessonText_(snap);
+  var lt = auditLessonText_(snap), tx = auditItemTexts_(snap, lt.shown);
+  var narrMax = Number(CFG.AUDIT_NARR_MAX) || 4000;   // همهٔ آنچه ذخیره شده؛ ۲۵۰۰ درسِ ۱۲۵ را بریده نشان می‌داد (۲۳.۳)
   var blocks = [];
   if (lt.text) {
     blocks.push('### متنِ خامِ درس (همهٔ قطعه‌ها، یک بار)\n' + lt.text);
@@ -324,8 +370,8 @@ function auditModel_(snap) {
     blocks.push(
       '### بخش ' + i + ' — «' + (secs[i].heading || '—') + '»\n' +
       'متنِ خامی که این بخش از آن ساخته شده:\n' +
-      (ids.length ? auditSourceText_(snap, ids, lt.shown) : '[هیچ منبعی به این بخش اِسناد داده نشده]') +
-      '\n\nمتنِ نهایی که گوینده خوانده:\n' + auditCut_(secs[i].narration, 2500));
+      (ids.length ? auditSourceText_(snap, ids, lt.shown, tx) : '[هیچ منبعی به این بخش اِسناد داده نشده]') +
+      '\n\nمتنِ نهایی که گوینده خوانده:\n' + auditCut_(secs[i].narration, narrMax));
   }
 
   /* درس‌نامه «آموزش» است و برنامهٔ ترکیبی «گزارش». یک معیار برای هر دو،
@@ -374,6 +420,8 @@ function auditModel_(snap) {
     '   متنِ خامِ درس یک بار در بالا آمده؛ پیش از «فراتر» همهٔ آن را بگرد، نه فقط',
     '   آغازِ قطعه را — مثال‌های کتاب اغلب در میانه یا پایانِ قطعه‌اند. قطعه‌ای که',
     '   «[بریده]» دارد کامل دیده نمی‌شود؛ نبودنِ مطلب در آن دلیلِ «فراتر» نیست.',
+    '   اگر بخشی منبعی با شناسهٔ BRIDGE دارد، آن هم متنِ خامِ همان بخش است: ارجاعی به یک',
+    '   مجموعهٔ درسیِ دیگر که در موتور کشف و با کتابِ آن مجموعه سنجیده شده.',
     ''
   ] : [
     '۱) fit — آیا این موادِ خام برای این بخش انتخابِ درستی بوده‌اند؟',
@@ -391,6 +439,10 @@ function auditModel_(snap) {
     '   «وفادار» یعنی هر ادعا در خام ریشه دارد. «فراتر» یعنی حرف، انگیزه،',
     '   احساس، علت یا شرایطی به آن نسبت داده شده که در خام نبوده.',
     '   توصیفِ روان و بازنویسیِ ادبی ایراد نیست؛ افزودنِ ادعا ایراد است.',
+    '   پیش از «فراتر» همهٔ متنِ منبعِ همان بخش را تا آخر بگرد — جزئیات اغلب در «خلاصه» و',
+    '   «متن/گفتار داخل فایل»اند، نه در موضوع. منبعی که «[بریده]» دارد کامل دیده نمی‌شود؛',
+    '   نبودنِ مطلب در آن دلیلِ «فراتر» نیست. ولی «ژانر»، «نقش در روایت» و «خوانشِ سردبیر»',
+    '   برداشتِ سردبیرند، نه متنِ خام: ادعایی که فقط در آن‌هاست، در خام نیست.',
     ''
   ]).concat([
     'قاعده‌ها:',
@@ -539,6 +591,7 @@ function auditFindings_(hub, snap, det, tal, judged) {
         title: 'سنجهٔ محتوا در ' + head + ' — ' + bits.join('، '),
         detail: auditCut_(tal.worst, 500),
         instruction: instr,
+        refresh: true,      // تکرارِ همین کلید، متنِ ردیف را هم تازه می‌کند — وگرنه توصیهٔ ۳۱ اوت تا دسامبر تزریق می‌شد (۲۳.۳)
         owner: ROWNER_ENGINE, episode: snap.episode
       });
     } catch (e) {}
@@ -749,6 +802,49 @@ function auditMarkDone_(file) {
 }
 
 /**
+ * وقتی خودِ سنجه درست شد: حکم‌های قبلی یک بار پس گرفته و عکس‌های نام‌برده دوباره داوری می‌شوند (۲۳.۳).
+ *
+ * حکمِ غلط خودبه‌خود درست نمی‌شود. قسمتِ ۱۲۲ با متنِ بریده «فراتر: ۴» گرفته بود و همان عدد در `_STATUS` و «ایرادِ مزمن»
+ * می‌ماند؛ و دستورِ همان حکم‌ها هر روز به‌عنوانِ «قاعدهٔ سخت» به نویسنده می‌رسید. پس برای هر نامِ تازه در
+ * `CFG.AUDIT_REJUDGE` («variety-122») یک بار: ۱) عکس از فهرستِ داوری‌شده‌ها بیرون می‌آید تا همان شب دوباره داوری شود
+ * (عکسی که هرس شده هم «انجام‌شده» است)؛ ۲) ردیف‌های بازِ `audit-<برنامه>-…` بسته می‌شوند. ایرادی که واقعی باشد گم
+ * نمی‌شود: `logSelfFinding_` ردیفِ بسته را با نخستین دیده‌شدنِ دوباره باز می‌کند، این بار با متنِ همان قسمت.
+ */
+function auditRejudge_(hub) {
+  var want = (CFG.AUDIT_REJUDGE || []).map(String).filter(String);
+  var raw = props_().getProperty(PK.AUDIT_REJUDGED) || '';
+  var was = raw ? raw.split('|') : [];
+  var todo = want.filter(function (x) { return was.indexOf(x) === -1; });
+  if (!todo.length) return 0;
+  var ids = Object.create(null), n = 0, folder = auditFolder_();
+  for (var i = 0; i < todo.length; i++) {
+    var m = /^(.+)-(\d+)$/.exec(todo[i]);
+    if (!m) continue;
+    var it = folder.getFilesByName(auditSnapName_(m[1], Number(m[2])));
+    while (it.hasNext()) { ids[String(it.next().getId())] = 1; n++; }
+  }
+  if (n) {
+    var done = props_().getProperty(PK.AUDIT_DONE) || '';
+    props_().setProperty(PK.AUDIT_DONE, done.split('|').filter(function (x) { return x && !ids[x]; }).join('|'));
+  }
+  var st = loadReportRows_(hub), shut = 0;
+  for (var r = 0; r < st.rows.length; r++) {
+    var v = st.rows[r].vals, s = String(v[RC.STATUS - 1]);
+    if (!/^k: audit (variety|special) [fls]+ $/.test(String(v[RC.FP - 1] || ''))) continue;
+    if (s !== RST.NEW && s.indexOf('تکرار') === -1) continue;
+    st.sheet.getRange(st.rows[r].row, RC.STATUS, 1, 3).setValues([[RST.CLOSED,
+      'پس گرفته شد (نسخهٔ ' + CFG.CODE_VERSION + ') — سنجه‌ای که این را گفته بود متنِ منبع را بریده می‌دید؛ ' +
+      'اگر با سنجهٔ درست دوباره دیده شود، خودش باز می‌شود', nowStr_()]]);
+    shut++;
+  }
+  // فقط نام‌های امروزِ پیکربندی می‌مانند، پس این ویژگی هرگز بزرگ نمی‌شود.
+  props_().setProperty(PK.AUDIT_REJUDGED, want.join('|'));
+  logLine_('سنجهٔ محتوا درست شد: ' + n + ' قسمت دوباره داوری می‌شود (' + todo.join('، ') + ') و ' +
+           shut + ' دستورِ کهنه پس گرفته شد.');
+  return n;
+}
+
+/**
  * یک دورِ داوری. از کارِ شبانه صدا زده می‌شود.
  * برمی‌گرداند {done, skipped, results:[…]}
  */
@@ -759,6 +855,7 @@ function auditRun_(maxN, deadline) {
   var hub;
   try { hub = getHub_(); } catch (eH) { return res; }
 
+  try { auditRejudge_(hub); } catch (eRj) { logLine_('داوریِ دوباره آماده نشد: ' + eRj.message); }
   var files = auditPending_();
   for (var i = 0; i < files.length && res.done < cap; i++) {
     /* متنِ کاملِ درس پرسش را بزرگ‌تر کرد (۸.۶۶)؛ پس قسمتِ بعدی فقط وقتی شروع

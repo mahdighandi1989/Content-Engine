@@ -618,29 +618,72 @@ function specialEnrichIdsBack_(ep, enrich) {
  *
  * حالا: بخشی که نامِ مجموعهٔ مرجع (بیشترِ واژه‌هایش) در متنش هست؛ وگرنه همان
  * سرتیتر؛ وگرنه هیچ بخشی — ارجاعِ بی‌جا، منبعِ هیچ بخشی نیست.
+ *
+ * ۲۳.۳: «نام» یعنی نامِ گفتاری، با همان سنجهٔ `bridgeVerify_` (`bridgeNamer_`). «Audi (2011) …» در هیچ متنِ فارسی‌ای نیست،
+ * پس ارجاعِ آئودی به هیچ بخشی نمی‌چسبید. نامی که واژهٔ ویژه‌ای ندارد همان سنجهٔ پیشین را می‌گیرد. سرتیترِ ارجاعِ گفته‌شده
+ * همیشه جزوِ جواب است (همان‌جا سنجیده شده)؛ `namedOnly` برای ارجاعِ نیامده است: فقط بخشی که نام می‌بَرد.
  */
-function specialBridgeSecs_(ep, blg) {
+function specialBridgeSecs_(ep, blg, curName, others, namedOnly) {
   var norm = function (t) {
     try { t = txNorm(stripTashkil_(String(t || ''))); } catch (e) { t = String(t || '').toLowerCase(); }
     return ' ' + t.replace(/[‌‏‎]/g, ' ').replace(/[^ء-ۿa-z0-9]+/g, ' ')
                   .replace(/\s+/g, ' ').trim() + ' ';
   };
-  var name = norm(blg && blg.seriesName);
+  var shown = String((blg && blg.seriesName) || ''), says = null;
+  try {
+    shown = bridgeShown_(blg);
+    says = bridgeNamer_(shown, curName, others, bridgeSents_(specialNarration_(ep)).n);
+  } catch (eNm) { says = null; }
+  var name = norm(shown);
   var toks = name.trim().split(' ').filter(function (w) { return w.length >= 3; });
   var need = Math.max(1, Math.ceil(toks.length * 0.6));
   var out = [], secs = (ep && ep.sections) || [];
   for (var i = 0; i < secs.length && toks.length; i++) {
+    if (says && says.sure) {
+      if (bridgeSents_(secs[i].narration).n.some(says)) out.push(i);
+      continue;
+    }
     var nar = norm(secs[i].narration);
     if (name.trim() && nar.indexOf(name) !== -1) { out.push(i); continue; }
     var hit = 0;
     for (var t = 0; t < toks.length; t++) if (nar.indexOf(' ' + toks[t] + ' ') !== -1) hit++;
     if (hit >= need) out.push(i);
   }
-  if (!out.length) {
+  if (!namedOnly) {
     var at = -1;
     try { at = bridgeSectionIndex_(ep, blg && blg.atHeading); } catch (eAt) { at = -1; }
-    if (at >= 0) out.push(at);
+    if (at >= 0 && out.indexOf(at) === -1) out.push(at);
   }
+  return out;
+}
+
+/**
+ * ارجاع‌های یک درس به شکلِ منبع برای سنجهٔ محتوا: `{items, bySec:{شمارهٔ بخش: [شناسه]}}` (۷٫۰۷ و ۲۳.۳؛ چرایش در
+ * `produceSpecialEpisode`). ارجاعِ گفته‌شده به بخش‌هایی می‌چسبد که از آن گفته‌اند؛ ارجاعِ «نیامده» فقط به بخشی که آن مجموعه را
+ * نام می‌بَرد و منبعِ گفته‌شده‌ای از آن ندارد.
+ */
+function specialBridgeSources_(ep, used, missed, curName) {
+  var out = { items: [], bySec: Object.create(null) }, has = Object.create(null);
+  var said = used || [], all = said.concat(missed || []);
+  all.forEach(function (b, n) {
+    var told = n < said.length, id = 'BRIDGE' + n;
+    var others = all.filter(function (x) { return x.seriesName !== b.seriesName; }).map(bridgeShown_);
+    var at = specialBridgeSecs_(ep, b, curName, others, !told).filter(function (s) {
+      return told || !has[b.seriesName + '§' + s];
+    });
+    if (!at.length) return;
+    out.items.push({
+      id: id, topic: 'ارجاع به مجموعهٔ «' + bridgeShown_(b) + '»',
+      msg: 'آن مجموعه گفته: ' + String(b.claim || ''), summary: String(b.relation || ''),
+      body: (b.chapter ? 'فصل: ' + b.chapter + '\n' : '') +
+            (b.quote ? 'عینِ متنِ آن کتاب: «' + b.quote + '»\n' : '') +
+            'متنِ پیشنهادی به نویسنده: ' + String(b.say || '')
+    });
+    at.forEach(function (s) {
+      if (told) has[b.seriesName + '§' + s] = 1;           // دو ارجاعِ نیامده به یک کتاب: هر دو، چون معلوم نیست حرفِ کدام است
+      out.bySec[s] = (out.bySec[s] || []).concat([id]);
+    });
+  });
   return out;
 }
 
@@ -947,7 +990,7 @@ function produceSpecialEpisode(opt) {
     var hub = getHub_();
     try { ingestReports_(hub, new Date().getTime() + 45000); } catch (eIn) {}
     var orders = [];
-    try { orders = openInstructions_(hub); } catch (eOr) { orders = []; }
+    try { orders = openInstructions_(hub, 0, ENRICH_SHOW_SPECIAL); } catch (eOr) { orders = []; }
 
     runStage_('متن: اسکن و داوریِ مجموعه‌ها');
     // رجیستری تازه؟ اگر مجموعهٔ تازه‌ای آمده یا قسمتی به مجموعهٔ تمام‌شده اضافه
@@ -1449,12 +1492,12 @@ function produceSpecialEpisode(opt) {
      * واقعاً گفته‌شده را به‌عنوانِ منبع بشناسد؛ پایین‌تر ببین. */
     runStage_('متن: وارسیِ ارجاع‌ها و سنجه‌های پس از نوشتن');   // ۱۷.۶: پس از وفاداری هم مرحله
     try {
-      var bv = bridgeVerify_(ep, ctx.__bridges || []);
+      var bv = bridgeVerify_(ep, ctx.__bridges || [], seriesName);
       ctx.__bridgesUsed = bv.used;
       ctx.__bridgesMissed = bv.missed;
       if (bv.missed.length) {
         logLine_('ارجاع: ' + bv.missed.length + ' ارجاع در متنِ نهایی نیامد (' +
-                 bv.missed.map(function (b) { return b.seriesName; }).join('، ') + ').');
+                 bv.missed.map(bridgeShown_).join('، ') + ').');
       }
       /* یک ارجاعِ نیامده تصمیمِ ویراستاریِ نویسنده است؛ **همه‌شان نیامدن**
          یعنی بلوکِ ارجاع اصلاً خوانده نشده — و آن یک ایرادِ ساختاری است.
@@ -1494,23 +1537,14 @@ function produceSpecialEpisode(opt) {
      * هر ارجاعِ *واقعاً گفته‌شده* (ctx.__bridgesUsed) یک شناسهٔ منبع می‌گیرد
      * و به بخش‌هایی وصل می‌شود که واقعاً از آن حرف زده‌اند (`specialBridgeSecs_`).
      * تا ۸.۵۴ ارجاعِ بی‌سرتیتر به **همهٔ** بخش‌ها داده می‌شد، و همین «پرگیری»
-     * بود که داور را به «پیوندِ ساختگی» در بخش‌های بی‌ارجاع رساند (درسِ ۶۰). */
-    var bridgeSrcItems = [];
-    var bridgeSecIdx = Object.create(null);
-    for (var bg = 0; bg < (ctx.__bridgesUsed || []).length; bg++) {
-      var blg = ctx.__bridgesUsed[bg];
-      var bid = 'BRIDGE' + bg;
-      bridgeSrcItems.push({
-        id: bid, topic: 'ارجاع به مجموعهٔ «' + (blg.seriesName || '') + '»',
-        msg: '', summary: String(blg.relation || ''),
-        body: 'آن مجموعه گفته: ' + String(blg.claim || '') +
-              (blg.chapter ? ' (فصل: ' + blg.chapter + ')' : '')
-      });
-      var bsis = specialBridgeSecs_(ep, blg);
-      for (var bq = 0; bq < bsis.length; bq++) {
-        bridgeSecIdx[bsis[bq]] = (bridgeSecIdx[bsis[bq]] || []).concat([bid]);
-      }
-    }
+     * بود که داور را به «پیوندِ ساختگی» در بخش‌های بی‌ارجاع رساند (درسِ ۶۰).
+     *
+     * ۲۳.۳: منبع، همان است که نویسنده دیده — ادعا، نسبت، عینِ کتاب و متنِ پیشنهادی؛ نه فقط ادعا. و ارجاعی که «نیامده»
+     * شمرده شد هم، **فقط** به بخشی که آن مجموعه را نام می‌بَرد و منبعِ دیگری از آن ندارد: حرفی که در آن بخش به آن کتاب
+     * نسبت داده شده از همین نقشه آمده، و داورِ بی‌منبع جز «فراتر از خام» جوابی ندارد. */
+    var bridgeSrc = { items: [], bySec: Object.create(null) };
+    try { bridgeSrc = specialBridgeSources_(ep, ctx.__bridgesUsed, ctx.__bridgesMissed, seriesName); }
+    catch (eBs0) { logLine_('منبعِ ارجاع‌ها برای سنجهٔ محتوا ساخته نشد: ' + eBs0.message); }
 
     // عکسِ محتوا — همان کاری که «از همه جا از همه رنگ» می‌کند، با همان تابع.
     // «دسته»ی درس‌نامه نامِ مجموعه است؛ متنِ خامش قطعه‌های همان درس (fakeItems).
@@ -1563,7 +1597,7 @@ function produceSpecialEpisode(opt) {
           var ev3 = String(eid3[ea] || '').trim();
           if (ev3) sids.push(ev3);
         }
-        sids = sids.concat(bridgeSecIdx[sa] || []);
+        sids = sids.concat(bridgeSrc.bySec[sa] || []);
         snapSecs.push({ heading: sec3.heading, narration: sec3.narration,
                         sourceIds: sids });
       }
@@ -1573,7 +1607,7 @@ function produceSpecialEpisode(opt) {
                    targetMin: specialTargetMin_() },
                  { hook: ep.hook, outro: ep.outro, connection: ep.recap,
                    sections: snapSecs },
-                 fakeItems.concat(bridgeSrcItems), fid);
+                 fakeItems.concat(bridgeSrc.items), fid);
     } catch (eSn) { logLine_('عکسِ محتوای درس‌نامه گرفته نشد: ' + eSn.message); }
 
     // ── وارسیِ افشای مکمل ──

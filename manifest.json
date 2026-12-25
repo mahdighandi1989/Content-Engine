@@ -1,14 +1,16 @@
 {
-  "version": "23.2",
+  "version": "23.3",
   "codeFile": "engine.gs",
-  "sha256": "c585c0f2a28df5606fc6bbb5f9af11da36d2516821481ca1527aa84826823d2f",
-  "releasedAt": "2026-12-25T17:02:57Z",
-  "summary": "بلندیِ گفتار یکنواخت شد: گفتارساز تکه‌های بلند را آرام‌آرام ضعیف می‌کرد و سرِ تکهٔ بعد صدا یک‌باره بلند می‌شد؛ هر تکه حالا یک خطِ گینِ آهسته می‌گیرد و نتیجه هر روز گزارش می‌شود.",
+  "sha256": "30ef01a51d8c7492c0a991c77b3de472b236d16008ce4daf3ede00dfdc4ee9b0",
+  "releasedAt": "2026-12-25T19:44:45Z",
+  "summary": "ایرادِ مزمنِ «فراتر از خام» از خودِ سنجه بود: داور متنِ منبع را بریده می‌دید و ارجاع‌های مجموعهٔ لاتین‌نام را گم می‌کرد. حالا داور همان متنی را می‌بیند که نویسنده دید، و هر نویسنده فقط دستورِ برنامهٔ خودش را می‌گیرد.",
   "fixes": [
-    "src/03_Producer.gs speakLevel_ و speakLevelLine_: خطِ بلندیِ هر تکهٔ گفتار سنجیده و وارونه‌اش زده می‌شود (مبنا ‎−۱۹، سقفِ ‎+۹/−۶)؛ تکهٔ سالم بیت‌به‌بیت همان می‌مانَد",
-    "src/03_Producer.gs synthesizeStep_: این گام روی خامِ گفتارساز، پیش از سرعت و مکث؛ خطا یا مهلتِ تمام‌شده ⇒ همان تکهٔ خام، و شمرده می‌شود",
-    "src/03_Producer.gs speakLevelStatus_ و speakLevelGates_: `_STATUS.speakLevel`، خطِ ایمیلِ ۱۰، و یافته پس از دو قسمتِ پیاپیِ یک برنامه",
-    "tests/run_v232_test.js + tests/fixtures/speech_levels.json"
+    "src/03_Producer.gs itemSeenText_: متنِ هر آیتم برای نویسنده و داور یک تعریف دارد؛ groundEpisode_ دیگر تهِ منبع را نمی‌بُرد",
+    "src/24_ContentAudit.gs auditItemTexts_ و auditSnap_: داور کاملِ همان متن را می‌بیند؛ منبعی که کم آمده «نسنجیده» می‌سازد؛ auditRejudge_ یک بار حکم‌های قسمتِ ۱۲۲ و دو دستورِ کهنه را پس می‌گیرد",
+    "src/31_Bridge.gs bridgeSpoken_، bridgeNamer_، bridgeVerify_: ارجاع با نامی سنجیده می‌شود که گوینده می‌گوید، و جابه‌جایی‌اش گم نمی‌شود؛ داورِ ارجاع متنِ کاملِ بخشِ شاهد را دارد",
+    "src/14_Special.gs specialBridgeSources_: منبعِ هر ارجاع به همان بخشی می‌رسد که از آن گفته",
+    "src/12_Reports.gs orderShow_ و refresh: دستورِ هر برنامه به نویسندهٔ خودش، با متنِ همان قسمت",
+    "tests/run_v233_test.js + tests/fixtures/lesson128.json + run_special_test.js (یک درسِ کامل)"
   ],
   "sourceReportIds": [],
   "answers": {
@@ -77,6 +79,9 @@
     ],
     "22.5": [
       "RPT-202612251214#1"
+    ],
+    "23.3": [
+      "bridge-ignored"
     ]
   },
   "promptImpact": []

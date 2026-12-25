@@ -850,10 +850,25 @@ function checkCodeUpdate_(hub) {
 // ------------------------------------------- تزریق دستورها به پرامپت قسمت
 
 /**
+ * این ایراد مالِ متنِ کدام برنامه است؟ '' یعنی هر دو (۲۳.۳).
+ *
+ * تا ۲۳.۲ هر دستورِ باز به هر برنامه‌ای می‌رسید که زودتر نوبتش بود، و همان‌جا «اعمال شد» می‌خورد: دستورِ `fidelity`ِ قسمتِ
+ * ۱۱۹ «از همه جا» در درس‌نامهٔ ۱۲۵ تزریق و بسته شد و نویسندهٔ «از همه جا» هرگز ندیدش؛ و برعکس، «مثالِ تازه جزوِ درس
+ * نیست» به‌عنوانِ قاعدهٔ سخت به نویسندهٔ «از همه جا» می‌رفت. صاحبِ ایراد از کلیدِ خودِ یافته معلوم است.
+ */
+function orderShow_(fp) {
+  var k = String(fp || '');
+  if (/^k: (sp|special|audit special) /.test(k)) return ENRICH_SHOW_SPECIAL;
+  if (/^k: (variety|fidelity|misfiled|narr id leak|truncated episode|audit variety) /.test(k)) return ENRICH_SHOW_VARIETY;
+  return '';
+}
+
+/**
  * موارد بازِ مربوط به مدل. خروجی همان چیزی است که به پرامپت تزریق می‌شود.
  * موارد «نیازمند تعویض کد» این‌جا نمی‌آیند — مدل نمی‌تواند کاری‌شان بکند.
+ * `show` که بیاید، دستورِ برنامهٔ دیگر کنار می‌ماند (و باز، تا نوبتِ برنامهٔ خودش).
  */
-function openInstructions_(hub, max) {
+function openInstructions_(hub, max, show) {
   var out = [];
   try {
     var st = loadReportRows_(hub);
@@ -864,6 +879,8 @@ function openInstructions_(hub, max) {
       if (String(v[RC.OWNER - 1]) === ROWNER_CODE) continue;
       var instr = String(v[RC.INSTR - 1] || '').trim();
       if (!instr) continue;
+      var whose = orderShow_(v[RC.FP - 1]);
+      if (show && whose && whose !== show) continue;
       out.push({ row: st.rows[i].row, id: String(v[RC.ID - 1]),
                  pri: String(v[RC.PRI - 1]), cat: String(v[RC.CAT - 1]),
                  title: String(v[RC.TITLE - 1]), instruction: instr,
@@ -2076,6 +2093,15 @@ function logSelfFinding_(hub, f) {
           }
         }
       } catch (eOw) {}
+      /* ══ متنِ ردیف هم با ایراد جلو می‌رود (۲۳.۳) ══ تکرار فقط شمارنده را بالا می‌برد، پس «سنجهٔ محتوا» چهار ماه همان
+         توصیهٔ قسمتِ ۲۴ را («در نقلِ اعداد … اندرو تیت») به نویسندهٔ قسمتِ ۱۲۲ می‌داد. یافته‌ای که متنش مالِ همان قسمت
+         است `refresh` می‌دهد. ردیفِ صفِ کد دست نمی‌خورد: نسخه‌ای دارد از روی همان متن ساخته می‌شود. */
+      if (f.refresh === true && String(prev.vals[RC.OWNER - 1]) !== ROWNER_CODE) {
+        prev.vals[RC.PRI - 1] = String(f.priority || prev.vals[RC.PRI - 1]);
+        prev.vals[RC.TITLE - 1] = String(f.title || '').slice(0, 300);
+        prev.vals[RC.DETAIL - 1] = String(f.detail || '').slice(0, 2000);
+        prev.vals[RC.INSTR - 1] = String(f.instruction || '').slice(0, 1500);
+      }
       sh.getRange(prev.row, 1, 1, REPORT_HEADERS.length).setValues([prev.vals]);
       return;
     }

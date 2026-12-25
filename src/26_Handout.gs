@@ -1249,7 +1249,7 @@ function handoutHtml_(book) {
     for (var x = 0; x < book.bridges.length; x++) {
       var X = book.bridges[x];
       h.push('<tr><td>' + esc_(faDigitsOut_(String(X.ep || ''))) + '</td>' +
-             '<td>' + esc_(X.refSeries || '') + '</td>' +
+             '<td>' + esc_(bridgeSpoken_(X.refSeries) || X.refSeries || '') + '</td>' +
              '<td>' + esc_(X.kind || '') + '</td>' +
              '<td>' + esc_(X.claim || '') + '</td>' +
              /* خالی یعنی «مدل نسبت را ننوشت» و باید همان‌طور دیده شود؛ تا

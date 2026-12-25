@@ -8945,7 +8945,9 @@ function groundEpisode_(ep, items, opt) {
   if (!ep || !ep.sections) return out;
   var byId = {};
   (items || []).forEach(function (it) {
-    byId[String(it.id)] = '[' + it.id + '] ' + [it.topic, it.msg, it.summary, it.body].filter(String).join(' · ').slice(0, 2600);
+    // ۲۳.۳: هرگز کمتر از آنچه نویسنده از همین منبع دید (۲۶۰۰ بود)
+    byId[String(it.id)] = '[' + it.id + '] ' + [it.topic, it.msg, it.summary, it.body].filter(String).join(' · ')
+      .slice(0, ITEM_SEEN_.topic + ITEM_SEEN_.msg + ITEM_SEEN_.summary + ITEM_SEEN_.body + 20);
   });
   var allSrc = Object.keys(byId).map(function (k) { return byId[k]; }).join('\n');
   // ۱) ارجاعِ گذشته — قطعی
@@ -8992,7 +8994,9 @@ function groundEpisode_(ep, items, opt) {
   ep.sections.forEach(function (sec, si) {
     var src = (sec.sourceIds || []).map(function (x) { return byId[String(x)] || ''; }).filter(String).join('\n') || allSrc;
     L.push('### بخش ' + (si + 1) + ' — منبع:');
-    L.push(src.slice(0, 5000));
+    /* ۲۳.۳: ۵۰۰۰ بود. بخشِ سه‌چهارمنبعی از آن بلندتر است (قسمت‌های ۱۱۰ و ۱۲۱: ۵٬۶۳۵ و ۵٬۸۵۲ نویسه)، و داوری که تهِ منبعِ
+       آخر را ندیده، جملهٔ وفادار را «ادعا» می‌خوانَد — و این‌جا «ادعا» یعنی جمله **حذف می‌شود**. */
+    L.push(src.slice(0, Math.max(5000, Number(CFG.GROUND_SRC_CHARS) || 24000)));
     L.push('جمله‌ها:');
     addSent('s', si, sec.narration, src);
     L.push('');
@@ -9308,33 +9312,42 @@ function varietyFormatLines_(mode) {
     'خبر خبری، و تلخ با احترام. یک قالبِ تحلیلی روی همه نکش.', ''];
 }
 
+/* ══ آنچه نویسنده از هر آیتم می‌بیند — یک تعریف، دو خواننده (۲۳.۳) ══
+ * داورِ شبانه («سنجهٔ محتوا»، بخشِ ۲۴) متنِ نهایی را با منبع می‌سنجد، ولی از هر منبع فقط ۹۰۰ نویسه می‌دید، در حالی که
+ * نویسنده از همان آیتم تا ۳۷۰۰ نویسه دیده بود. نتیجه ۳۵ روز «فراتر از خام» بود برای جزئیاتی که در خودِ فایل بودند
+ * (سنجیده روی یازده قسمتِ واقعی: داور ۱۹ تا ۴۲ درصدِ متنِ فایل را می‌دید)، و هر روز دستوری به نویسنده که کمتر بگوید.
+ * حالا هر دو از همین تابع می‌خوانند: سقفِ نویسنده عوض شود، عکسِ داور هم با آن عوض می‌شود. */
+var ITEM_SEEN_ = { topic: 500, msg: 500, summary: 900, body: 1600, vibe: 200 };
+
+function itemSeenText_(it) {
+  it = it || {};
+  var cut = function (k) { return String(it[k] === null || it[k] === undefined ? '' : it[k]).slice(0, ITEM_SEEN_[k]); };
+  return 'نوع: ' + it.kind + '\n' +
+    // فایل‌های بلند تکه‌تکه تحلیل شده‌اند و این خلاصه از سراسرشان جمع شده،
+    // نه از ابتدایشان. نویسنده باید بداند با یک اثرِ بلند طرف است.
+    (it.parts ? 'حجم منبع: ' + it.parts + ' (خلاصه از سراسر فایل)\n' : '') +
+    (it.role ? 'نقش در روایت: ' + it.role + '\n' : '') +
+    /* خوانشِ سردبیر (۸.۹۹) — این آیتم واقعاً چیست و اگر طنز است شوخی‌اش کجاست. نویسنده پیش‌تر
+       فقط برچسبِ دسته را داشت و طنز را با عینکِ «اجتماعی» و «معنوی» می‌خواند. */
+    (it.genre ? 'ژانر: ' + it.genre + '\n' : '') +
+    (it.reading ? 'خوانشِ سردبیر: ' + it.reading + '\n' : '') +
+    (it.reused ? 'این آیتم پیش‌تر در قسمتِ ' + it.used + ' آمده؛ این‌جا عضوِ کاملِ سیر است.\n' : '') +
+    'تاریخ: ' + (it.date === null || it.date === undefined ? '' : it.date) + '\n' +
+    'موضوع: ' + cut('topic') + '\n' +
+    'پیام کلیدی: ' + cut('msg') + '\n' +
+    'خلاصه: ' + cut('summary') + '\n' +
+    /* ۹.۱۱: از ۷۰۰ — گفتارِ یک کلیپِ یک‌دقیقه‌ای بیش از ۷۰۰ نویسه است و نیمهٔ بریده را نویسنده حدس می‌زد. */
+    (it.body ? 'متن/گفتار داخل فایل: ' + cut('body') + '\n' : '') +
+    (it.vibe ? 'حال‌وهوا: ' + cut('vibe') + '\n' : '');
+}
+
 function buildPrompt_(cat, items, theme, connection, refs, when, orders, route, mode) {
   mode = mode || varietyMode_(items, cat);
   var comedy = mode === 'comedy', story = comedy || mode === 'eerie';
   function block(list, label) {
     var out = [];
     for (var i = 0; i < list.length; i++) {
-      var it = list[i];
-      out.push(
-        '### ' + label + ' ' + (i + 1) + '\n' +
-        'شناسه: ' + it.id + '\n' +
-        'نوع: ' + it.kind + '\n' +
-        // فایل‌های بلند تکه‌تکه تحلیل شده‌اند و این خلاصه از سراسرشان جمع شده،
-        // نه از ابتدایشان. نویسنده باید بداند با یک اثرِ بلند طرف است.
-        (it.parts ? 'حجم منبع: ' + it.parts + ' (خلاصه از سراسر فایل)\n' : '') +
-        (it.role ? 'نقش در روایت: ' + it.role + '\n' : '') +
-        /* خوانشِ سردبیر (۸.۹۹) — این آیتم واقعاً چیست و اگر طنز است شوخی‌اش کجاست. نویسنده پیش‌تر
-           فقط برچسبِ دسته را داشت و طنز را با عینکِ «اجتماعی» و «معنوی» می‌خواند. */
-        (it.genre ? 'ژانر: ' + it.genre + '\n' : '') +
-        (it.reading ? 'خوانشِ سردبیر: ' + it.reading + '\n' : '') +
-        (it.reused ? 'این آیتم پیش‌تر در قسمتِ ' + it.used + ' آمده؛ این‌جا عضوِ کاملِ سیر است.\n' : '') +
-        'تاریخ: ' + it.date + '\n' +
-        'موضوع: ' + String(it.topic).slice(0, 500) + '\n' +
-        'پیام کلیدی: ' + String(it.msg).slice(0, 500) + '\n' +
-        'خلاصه: ' + String(it.summary).slice(0, 900) + '\n' +
-        /* ۹.۱۱: از ۷۰۰ — گفتارِ یک کلیپِ یک‌دقیقه‌ای بیش از ۷۰۰ نویسه است و نیمهٔ بریده را نویسنده حدس می‌زد. */
-        (it.body ? 'متن/گفتار داخل فایل: ' + String(it.body).slice(0, 1600) + '\n' : '') +
-        (it.vibe ? 'حال‌وهوا: ' + String(it.vibe).slice(0, 200) + '\n' : ''));
+      out.push('### ' + label + ' ' + (i + 1) + '\n' + 'شناسه: ' + list[i].id + '\n' + itemSeenText_(list[i]));
     }
     return out.join('\n');
   }
@@ -9793,7 +9806,7 @@ function produceEpisode(opt) {
     runStage_('متن: برداشتِ گزارش‌ها');                          // ۱۶.۶: کجا مُرد — مسیرِ نوشتن هم
     try { ingestReports_(hub); } catch (eIn) { logLine_('برداشت گزارش‌ها ناموفق: ' + eIn.message); }
     var orders = [];
-    try { orders = openInstructions_(hub); } catch (eOr) { orders = []; }
+    try { orders = openInstructions_(hub, 0, ENRICH_SHOW_VARIETY); } catch (eOr) { orders = []; }
     if (orders.length) {
       logLine_('گزارش: ' + orders.length + ' دستورِ باز از بازبینی، به این قسمت اعمال می‌شود.');
     }
