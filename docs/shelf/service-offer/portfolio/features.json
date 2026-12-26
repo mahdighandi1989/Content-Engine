@@ -13,7 +13,7 @@
       "what": "Source compiles clean, .ex5 comes from it",
       "check": "MetaEditor log on the committed source shows 0 errors, 0 warnings; .ex5 built from that source, both hashes written down",
       "passes": true,
-      "evidence": "ساخت نهایی ۱٫۰۱: هر پنج برنامه در متاتریدر ۵ با ۰ خطا و ۰ هشدار کامپایل شد. اثر انگشت سه ربات و فایل تنظیم در robot/SHA256SUMS است و با فایل‌ها می‌خواند"
+      "evidence": "ساخت نهایی ۱٫۰۱: کد منبع از درون بستهٔ خود مشتری بیرون آمد و در پوشهٔ خالی متاتریدر ۵ کامپایل شد؛ هر پنج برنامه ۰ خطا و ۰ هشدار. هر دو دوره با همان ساخت تازه دوباره اجرا شد و هر ۱٬۲۶۰ سفارش و ۱٬۲۶۲ ردیف اجرا همان گزارش بسته است. اثر انگشت سه ربات و فایل تنظیم در robot/SHA256SUMS است و با فایل‌ها می‌خواند"
     },
     {
       "id": "P03",
@@ -55,7 +55,7 @@
       "what": "Freeze before the second period",
       "check": "the commit with code and settings is pushed before 2021-2026 is loaded into the tester; the main setting is run on it once",
       "passes": true,
-      "evidence": "کد و تنظیم در کامیت 2827194 ساعت ۰۸:۴۷ UTC پوش شد و گزارش دورهٔ دوم بعد از آن ساخته شد (results/freeze.json). عدد گزارش نتیجهٔ همان اجرای اول است. نسخهٔ ۱٫۰۱ پس از دیدن نتیجه فقط شروع به کار ربات را محکم کرد؛ هر دو دوره دوباره اجرا شد و هر سفارش و هر معامله همان ماند: results/version-1.01.csv"
+      "evidence": "کد و تنظیم در کامیت 2827194 ساعت ۰۸:۴۷ UTC پوش شد و گزارش دورهٔ دوم بعد از آن ساخته شد (results/freeze.json). عدد گزارش نتیجهٔ همان اجرای اول است. نسخهٔ ۱٫۰۱ پس از دیدن نتیجه شروع به کار ربات را محکم کرد و یک پیام و دو وارسی تنظیم اضافه کرد؛ هر دو دوره دوباره اجرا شد و هر سفارش و هر معامله همان ماند: results/version-1.01.csv"
     },
     {
       "id": "P09",
@@ -159,22 +159,22 @@
       "id": "P23",
       "what": "Sample label everywhere, full file list",
       "check": "check by code; README lists every file with its path and use",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "tools/check.py، ردیف «نمونه‌کارها»: هر ۶۸ فایل مشتری در README.md و هر ۲۴۵ فایل با مسیر و کاربرد در FILES.md است؛ هر متن، PDF، اکسل و CSV برچسب دارد، حتی درون بسته‌ها. ۴۶ فایل خام متاتریدر، کد و داده در دو بستهٔ ربات دست‌نخورده‌اند و START.txt همان بسته برچسب دارد. برچسب در ۱۶ قاب از ۱۶ و ۸ قاب از ۸ ریلزها خوانده شد و روی تصویرها با چشم دیده شد"
     },
     {
       "id": "P24",
       "what": "Separate self-check",
       "check": "fresh clone from GitHub: files opened, checks run, result written in SELFCHECK.md",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "SELFCHECK.md: رونوشت تازه از گیت‌هاب روی کامیت 34dbf2f، همه چیز از نو ساخته و اجرا شد؛ بخش‌های عوض‌شده روی رونوشت دیگری از c28ecc5 دوباره سنجیده شد. در آن برگه نوشته شده چه چیزی خراب بود و چه چیزی سنجیده نشد"
     },
     {
       "id": "P25",
       "what": "Clean repo",
       "check": "diff only inside docs/shelf and shelf; no personal detail; branch pushed",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "git diff با نقطهٔ جدا شدن از main: همهٔ فایل‌ها داخل docs/shelf و shelf هستند. در فایل‌ها، درون بسته‌ها و در پیام کامیت‌ها نام، ایمیل، مسیر شخصی و لینک درایو گشته شد و نبود. شاخه پوش شده و با گیت‌هاب یکی است"
     }
   ]
 }

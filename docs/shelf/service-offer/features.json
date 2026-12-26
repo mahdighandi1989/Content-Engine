@@ -153,14 +153,14 @@
       "what": "No private data",
       "check": "check.py: no name, email, phone, Drive link or id, or personal facts of the owner in the pack",
       "passes": true,
-      "evidence": "check.py S22: 123 files including metadata"
+      "evidence": "check.py S22: 368 files including metadata"
     },
     {
       "id": "S23",
       "what": "Links work",
       "check": "check.py: every relative link in the pack points to an existing file",
       "passes": true,
-      "evidence": "check.py S23: 122 internal links"
+      "evidence": "check.py S23: 528 internal links"
     },
     {
       "id": "S24",
