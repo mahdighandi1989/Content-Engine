@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25 20:08",
+ "updatedAt": "2026-12-26 06:32",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -15069,6 +15069,203 @@
     "fade": 25
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130-cover.jpg"
+  },
+  "special:131": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-131.mp4",
+   "bytes": 45281703,
+   "parts": 2,
+   "at": "2026-12-26 06:22",
+   "mode": "scenes",
+   "scenes": 38,
+   "want": 38,
+   "snapped": 31,
+   "seconds": 1063,
+   "qa": {
+    "n": 38,
+    "matched": 38,
+    "miss": [],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 10,
+       "t": 182.1,
+       "own": 0.6,
+       "nb": 0.2,
+       "ok": true,
+       "heard": "در معرفت شناسی رابیرد آودی فصل اقل بداحت و گزاراهای تحلیلی آمده که گزاره هیچ شی..."
+      },
+      {
+       "n": 20,
+       "t": 336.2,
+       "own": 0.31,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "ایندیشیدن در باری مفاهم پیوند زروری شنرا آشکارا میبینیم.  دیدن استعاری به معنی شهود، نتحجربه بینائی."
+      },
+      {
+       "n": 29,
+       "t": 624.8,
+       "own": 0.56,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "این اول، تفکی که مستدل سیز ده گزاره به تحلیلی یا حمنگویی و ترکیبیست.  حمه قوها سفیدند."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 14,
+    "placed": 8,
+    "busy": 6,
+    "failed": 0,
+    "kinds": {
+     "points": 6,
+     "quote": 1,
+     "steps": 1
+    },
+    "moved": 1
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 32,
+   "xf": {
+    "smoothright": 19,
+    "fade": 15
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-131-cover.jpg"
+  },
+  "variety:123": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-123.mp4",
+   "bytes": 32061574,
+   "parts": 1,
+   "at": "2026-12-26 06:32",
+   "mode": "media",
+   "media": {
+    "clips": 0,
+    "photos": 24,
+    "found": 0,
+    "notFound": 0,
+    "failed": 0,
+    "why": [],
+    "layouts": {
+     "fill": 10,
+     "scroll": 14
+    },
+    "teaserTiles": 5,
+    "teaserSec": 44.3,
+    "teaser": 4,
+    "cropped": 14,
+    "cardFlat": 8,
+    "moments": {
+     "asked": 0,
+     "placed": 0,
+     "made": 0
+    },
+    "fit": {
+     "mb": 30.6,
+     "how": "زیرِ سقف"
+    }
+   },
+   "scenes": 28,
+   "want": 28,
+   "snapped": 20,
+   "seconds": 582,
+   "qa": {
+    "n": 28,
+    "matched": 26,
+    "miss": [
+     14,
+     23
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 11,
+       "t": 166.4,
+       "own": 0.53,
+       "nb": 0.21,
+       "ok": true,
+       "heard": "ویدیدو ووم پاسخ منفی میدهد و معامای سند پترز بورگ و فرزیه مطلوبیت مورد انتظار را پیش می کشد.  تبقه انسانت..."
+      },
+      {
+       "n": 21,
+       "t": 356.8,
+       "own": 0.61,
+       "nb": 0.26,
+       "ok": true,
+       "heard": "وقت ابور بدهی ملی از سقف قانونی نزدیک می شود  پرسشین بود که آیا کنگر سقفر بالامی برد  یا ایالات موتهد برای نظر"
+      },
+      {
+       "n": 22,
+       "t": 399.5,
+       "own": 0.61,
+       "nb": 0.17,
+       "ok": true,
+       "heard": "از اصناد تصویر روشنی میصازد.  اگر کسری بوجه آبی باشد که از لب سد سر ریز میشهد  بدحی ملی..."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    },
+    "freeze": [],
+    "clipSound": {
+     "clips": 0,
+     "asked": 0,
+     "made": 0,
+     "heard": 0,
+     "quiet": [],
+     "why": ""
+    }
+   },
+   "ov": {
+    "asked": 11,
+    "placed": 11,
+    "busy": 0,
+    "failed": 0,
+    "kinds": {
+     "points": 8,
+     "headline": 3
+    },
+    "forced": 8
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "clip": {
+    "asked": 28,
+    "used": 28,
+    "why": []
+   },
+   "xf": {
+    "circleopen": 4,
+    "fade": 3,
+    "wiperight": 4,
+    "zoomin": 2,
+    "slideright": 3,
+    "radial": 3,
+    "dissolve": 3,
+    "smoothright": 3
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/variety-123-cover.jpg",
+   "notes": [
+    "صحنهٔ 7: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 9: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 12: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 14: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 17: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
+    "صحنهٔ 19: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
+   ]
   }
  },
  "art": {
@@ -20649,8 +20846,8 @@
   }
  },
  "release": {
-  "assets": 718,
-  "gb": 4.51,
-  "at": "2026-12-25 20:08"
+  "assets": 722,
+  "gb": 4.58,
+  "at": "2026-12-26 06:32"
  }
 }
