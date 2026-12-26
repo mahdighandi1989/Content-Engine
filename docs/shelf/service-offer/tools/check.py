@@ -60,8 +60,9 @@ def s01():
         if "](http" not in r and "نتیجه" not in r: bad.append("قانون بی لینک: " + r[:40])
     urls = re.findall(r"\]\((https?://[^)]+)\)", t)
     for u in urls:
-        try: urllib.parse.unquote(u, errors="strict")
-        except UnicodeDecodeError: bad.append("لینک بریده: " + u[-40:])
+        try: x = urllib.parse.unquote(u, errors="strict")
+        except UnicodeDecodeError: bad.append("لینک بریده: " + u[-40:]); continue
+        if re.search(r"['\"«»\s]", u + x): bad.append("نشانهٔ اضافی در لینک: " + x[-40:])
     if "که از تحقیق خودت آمده و من ندیده‌ام" not in t: bad.append("عددهای تحقیق صاحب برنامه جدا نیست")
     row("S01", bad, f"{n} ردیف قیمت و همهٔ قانون‌ها لینک دارند؛ {len(set(urls))} لینک، هیچ‌کدام بریده نیست")
 
@@ -89,8 +90,11 @@ def s03_06():
         for t in o["tiers"][1:]:
             if f"ارتقا به بستهٔ {t['name']}: {toman(t['price'] - base['price'])} تومان، {fa(t['days'] - base['days'])} روز بیشتر" not in add: b4.append(f"{p}: ارتقا به {t['name']}")
         for a in o["addons"]:
-            x = f"{fa(a['percent'])} درصد" if "percent" in a else f"{toman(a['price'])} تومان"
-            if not any(l.startswith(a["name"]) and x in l for l in add.split("\n")): b4.append(f"{p}: افزودنی «{a['name']}»")
+            l = next((l for l in add.split("\n") if l.startswith(a["name"])), "")
+            x = [f"{fa(a['percent'])} درصد قیمت بسته" if "percent" in a else f"{toman(a['price'])} تومان"]
+            if a["name"] == "تحویل سریع": x.append("، ".join(f"{t['name']} {fa(t['fast'])} روز" for t in o["tiers"]))
+            elif a["days"]: x.append((f"هر {fa(a['per'])} محصول " if "محصول" in a["name"] else "") + f"{fa(a['days'])} روز بیشتر")
+            if any(y not in l for y in x) or not a.get("days") and a["name"] != "تحویل سریع" and "روز" in l: b4.append(f"{p}: افزودنی «{l or a['name']}»")
         q = [x for x in "\n".join(B["پرسش‌های پرتکرار"]).split("\n\n") if len(x.split("\n")) >= 2]; faqs.append(len(q))
         if len(q) < 8: b5.append(f"{p}: {len(q)} پرسش")
         for h, L in B.items():
@@ -100,7 +104,7 @@ def s03_06():
                 if w: b6.append(f"{p} «{h}»: {w[:3]}")
         if "هوش مصنوعی" not in d: b6.append(f"{p}: کمک هوش مصنوعی گفته نشده")
     row("S03", b3, "هر دو فایل برای هر ۸ خانهٔ فرم جعبه دارند")
-    row("S04", b4, "نام، شمار، قیمت، روز و اصلاح سه بسته، بودجهٔ پایه، ارتقاها و افزودنی‌ها در هر دو آگهی همان offer.json است")
+    row("S04", b4, "نام، شمار، قیمت، روز و اصلاح سه بسته، بودجهٔ پایه، ارتقاها، و مبلغ و روز هر افزودنی در هر دو آگهی همان offer.json است")
     row("S05", b5, " و ".join(map(str, faqs)) + " پرسش")
     row("S06", b6, "نویسهٔ عربی، راه تماس، نام برنامه‌ها و واژهٔ اغراق در هیچ جعبه‌ای نیست؛ کمک هوش مصنوعی در توضیح هر دو هست")
 
@@ -123,8 +127,8 @@ def s07():
 
 
 def s08_10():
-    need = ["عنوان", "وصف الخدمة", "ما أحتاجه من المشتري", "الكلمات المفتاحية", "الترقيات", "أسئلة شائعة"]
-    b8, b9, b10, sums = [], [], [], []
+    need = ["عنوان", "وصف الخدمة", "ما أحتاج إليه من المشتري", "الكلمات المفتاحية", "الترقيات", "أسئلة شائعة"]
+    b8, b9, b10, sums, per = [], [], [], [], []
     for svc, p in KHA.items():
         t, B, o = read(p), boxes(p), OFFER["khamsat"][svc]
         q = t.split("## عنوان")[0]
@@ -134,6 +138,9 @@ def s08_10():
         if o["base"]["price"] != 5 or len(up) > 5 or max(u["price"] for u in up) > 100 or tot > 255: b9.append(f"{svc}: از سقف فروشنده بیرون است")
         m = o["monthly"]; same = [u for u in up if any(v in m["from"] or u["price"] in (50, 100) for v in u["gets"].values())]
         if m["price"] != 150 or sum(u["price"] for u in up if u["price"] in (50, 100)) != 150: b9.append(f"{svc}: ماهانه جمع دو ترقیه نیست")
+        two = [u for u in up if u["price"] in (50, 100)]; days = o["base"]["days"] + sum(u["days"] for u in two); n = sum(next(iter(x["gets"].values())) for x in two + [o["base"]])
+        month = B["الترقيات"][1] if len(B["الترقيات"]) > 1 else ""; per.append(f"{n} در {days} روز")
+        if not re.search(rf"\b{n} (?:منتجًا|مقطعًا)", month) or "مقابل 155 دولارًا" not in month or f"خلال {days} يومًا" not in month or f"{fa(n)} " not in t.split("**ماهانه")[1][:260] or f"در {fa(days)} روز" not in t.split("**ماهانه")[1][:260]: b9.append(f"{p}: متن ماهانه با {n} تا، ۱۵۵ دلار و {days} روز نمی‌خواند")
         if "مقابل 5 دولارات" not in B["وصف الخدمة"][0]: b9.append(f"{p}: پایهٔ ۵ دلار در وصف نیست")
         lines = B["الترقيات"][0].split("\n")
         if len(lines) != len(up): b9.append(f"{p}: {len(lines)} ترقیه، offer.json {len(up)}")
@@ -150,20 +157,23 @@ def s08_10():
                 if w: b10.append(f"{p} «{h}»: {w[:3]}")
         if "الذكاء الاصطناعي" not in B["وصف الخدمة"][0]: b10.append(f"{p}: کمک هوش مصنوعی گفته نشده")
     row("S08", b8, "هشدار، لینک شاهد و پرسش عربی بالای هر دو فایل است و هر دو «هنوز آمادهٔ ثبت نیست»اند")
-    row("S09", b9, f"پایه ۵ دلار؛ ۵ ترقیه، جمع {sums[0]} و {sums[1]} دلار؛ ماهانه ۱۵۰ = ۵۰ + ۱۰۰؛ خط‌های آگهی همان offer.json")
+    row("S09", b9, f"پایه ۵ دلار؛ ۵ ترقیه، جمع {sums[0]} و {sums[1]} دلار؛ ماهانه ۱۵۰ = ۵۰ + ۱۰۰، با پایه ۱۵۵ برای {' و '.join(per)}؛ قیمت، شمار و روز هر خط همان offer.json")
     row("S10", b10, "هر ۶ خانه در هر دو فایل جعبه دارد؛ نویسه و رقم فارسی، لینک و راه تماس در هیچ‌کدام نیست")
 
 
 def s11():
-    bad = []
+    bad, links = [], []
     for n in ("content", "reels"):
         w, h, *_ = probe(PACK / f"images/khamsat-{n}-cover.jpg")
         if w < 1700 or h < 970: bad.append(f"کاور {n} {w}×{h}")
         g = [probe(f)[:2] for f in sorted((PACK / "images").glob(f"{n}-ar-*"))]
         if len(g) < 4 or any(w < 800 or h < 460 for w, h in g): bad.append(f"گالری {n}: {g}")
-    v = [probe(f) for f in sorted((PACK / "samples/3-ai-reel/ar").glob("*/reel-16x9.mp4"))]
+        L = re.findall(r"\]\((\.\./(?:images|samples)/[^)]+)\)", read(KHA[n]).split("## تصویرها")[1])
+        if not {f"{n}-ar-{i}" for i in range(1, len(g) + 1)} <= {Path(x).stem for x in L}: bad.append(f"گالری {n} در آگهی کامل نیامده")
+        links += [x for x in L if x.endswith(".mp4")]
+    v = [probe((PACK / "khamsat" / x).resolve()) for x in links]
     if len(v) < 3 or any(x[0] <= x[1] or not x[3] for x in v): bad.append(f"ویدئوی افقی: {v}")
-    row("S11", bad, f"دو کاور ≥ ۱۷۰۰×۹۷۰، دو گالری چهارتایی ≥ ۸۰۰×۴۶۰، {len(v)} ویدئوی افقی با صدا")
+    row("S11", bad, f"دو کاور ≥ ۱۷۰۰×۹۷۰، گالری چهار و پنج تصویری ≥ ۸۰۰×۴۶۰، {len(v)} ویدئوی افقی با صدا؛ همه در آگهی نشانی دارند")
 
 
 def s12_14():
@@ -184,14 +194,18 @@ def s12_14():
                 if src[e["k"]]["caption"] not in e["text"] or src[e["k"]]["cover"] not in e["text"] or src[e["k"]]["hook"] not in e["text"]: bad.append(e["k"] + " با متن موتور یکی نیست")
     row("S13", bad, f"{len(src)} نوشتهٔ موتور در نسخهٔ فارسی کلمه‌به‌کلمه همان engine-posts.json است؛ هر دو نسخه فروشگاه را فرضی خوانده‌اند")
     bad, secs = [], []
-    for d in [PACK / "samples/3-ai-reel/fa"] + sorted((PACK / "samples/3-ai-reel/ar").iterdir()):
+    for d in [PACK / "samples/3-ai-reel/fa", PACK / "samples/3-ai-reel/fa-product"] + sorted((PACK / "samples/3-ai-reel/ar").iterdir()):
         gone = [x for x in ("reel.mp4", "cover.jpg", "reel.srt", "caption.txt", "reel.json", "shot-plan.pdf", "storyboard.jpg") if not (d / x).exists()]
         if gone: bad.append(f"{d.name}: {'، '.join(gone)} نیست"); continue
         w, h, s, a, whole = probe(d / "reel.mp4"); secs.append(f"{s:.0f}")
         if (w, h) != (1080, 1920) or not a or not whole or s > 60.5: bad.append(f"{d.name}: {w}×{h}, {s:.0f} ث، صدا {a}")
         t = " ".join(words_in(d / x) for x in ("shot-plan.pdf", "reel.srt", "caption.txt", "reel.json"))
         if re.search(r"درس‌?نامه|از همه جا|@\w+", t): bad.append(d.name + ": نام یا نشان کانال")
-    row("S14", bad, "ریلزها " + "، ".join(secs) + " ثانیه، ۱۰۸۰×۱۹۲۰ با صدا؛ متن، نقشهٔ نماها و استوری‌برد کنار هر کدام؛ نام کانال در هیچ متنی نیست")
+        R = json.loads((d / "reel.json").read_text(encoding="utf-8")); own = [x for x in R["images"] if not x.startswith("scene")]
+        if ("lantern" in d.name or "product" in d.name) != bool(own): bad.append(f"{d.name}: عکس محصول {'نیست' if not own else 'در نمونهٔ موضوعی است'}")
+        if not R.get("label") or not re.search("هوش مصنوعی|الذكاء الاصطناعي", R.get("note", "")): bad.append(d.name + ": برچسب یا جملهٔ هوش مصنوعی در نقشهٔ نماها نیست")
+        if d.parent.name == "ar" and d.name[0] != "1" and s > 29: bad.append(f"{d.name}: {s:.0f} ثانیه؛ اندازهٔ خدمت ۵ دلاری نیست")
+    row("S14", bad, "ریلزها " + "، ".join(secs) + " ثانیه، ۱۰۸۰×۱۹۲۰ با صدا؛ متن، نقشهٔ نماها و استوری‌برد کنار هر کدام؛ دو ریلز عکس محصول دارند؛ نام کانال در هیچ متنی نیست")
 
 
 def s15_16():
@@ -201,8 +215,8 @@ def s15_16():
             n += 1
             if not labelled(f): bad.append(str(f.relative_to(PACK / "samples")) + " برچسب ندارد")
     t = read("samples/README.md")
-    if t.count("| تکه | از کجا |") != 3: bad.append("برای هر سه نمونه نوشته نشده چه چیزی کار موتور است")
-    row("S15", bad, f"{n} فایل متنی برچسب دارند؛ README سه جدول «از کجا» دارد (برچسب تصویر و ویدئو با چشم)")
+    if t.count("| تکه | از کجا |") != 4: bad.append("برای هر سه نمونه و ریلز محصول نوشته نشده چه چیزی کار موتور است")
+    row("S15", bad, f"{n} فایل متنی برچسب دارند؛ README چهار جدول «از کجا» دارد (برچسب تصویر و ویدئو با چشم)")
     bad, n = [], 0
     for f in sorted((PACK / "samples").rglob("*")):
         if f.suffix == ".csv":
@@ -257,10 +271,36 @@ def client_files():
         elif Image.open(r[1]["file"]).getpixel((5, 5)) != (255, 255, 255): bad.append("زمینهٔ شفاف سفید نمی‌شود")
         js = ("const R=require(process.argv[1]),K=require(process.argv[2]),L=R.ownLogo(process.argv[3]),m={logo:L.data};"
               "for(const h of [K.hookHtml('x','',m,[]),K.endHtml({l1:'x'},m,''),K.coverHtml('x','',m,'')]) if(!h.includes(L.data)||/mix-blend/.test(L.fix(h))) process.exit(1);"
-              "R.place(1000,1500,[3],'',false)")
+              "R.place(1000,1500,[3],'',0);if(R.place(1000,1500,[0],'',R.COVER_TOP).y<R.COVER_TOP)process.exit(1)")
         x = sh("node", "-e", js, str(HERE / "reel.js"), str(ROOT / "tools/reelkit.js"), f"{t}/logo.png")
         if x.returncode: bad.append("لوگوی مشتری یا جای عکس با رندرگیر موتور نمی‌خواند: " + next((l for l in x.stderr.split("\n") if "Error:" in l), "رنگ یا شکل لوگو")[:160])
-    row("ابزار", bad, "عکس گوشی درست می‌چرخد، زمینهٔ شفاف سفید می‌شود، لوگو در سه جای رندرگیر موتور شکل خودش را نگه می‌دارد")
+    row("ابزار", bad, "عکس گوشی درست می‌چرخد، زمینهٔ شفاف سفید می‌شود، لوگو در سه جای رندرگیر موتور شکل خودش را نگه می‌دارد و روی کاور به عکس نمی‌خورد")
+
+
+def rules():
+    """قاعدهٔ «هر عدد و قول از حرف مشتری» و سه فایل پس از اصلاح، روی سفارشی کوچک در پوشهٔ موقت"""
+    from words import unsaid
+    said, bad = "آویز ۸ گرم. ساخت ۲ روز کاری. گارانتی ندارد. ضد آب.", []
+    for t, s, l, no in (("آویز هشت گرم است و ساختش دو روز کاری", said, "fa", 0), ("وزن ۷۵۰ گرم", said, "fa", 1), ("دو سال ضمانت", said, "fa", 1), ("ضد خش است", said, "fa", 1), ("ارسال رایگان", said, "fa", 1),
+                        ("يصلك خلال يومين، ووزنه خمسة وعشرون غرامًا", "التوصيل 2 يوم، الوزن 25 غرام", "ar", 0), ("رسم يلخّص ما مرّ", "x", "ar", 0), ("مع الخصم", "x", "ar", 1), ("مقاوم للخدش", "مقاوم للماء", "ar", 1)):
+        if bool(unsaid(t, s, l)) != bool(no): bad.append(("گذشت: " if no else "بی‌دلیل رد شد: ") + t)
+    import contextlib, io
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+        d = Path(d); o = json.loads(read("samples/1-product-descriptions/fa/order.json")); o = {k: v for k, v in o.items() if k not in ("label", "note", "facts_table")}; o["dir"] = d; A, B, X = o["products"]
+        if not any("client.txt" in x for x in C.check(o)): bad.append("بی حرف مشتری پذیرفته شد")
+        (d / "client.txt").write_text("\n".join(p["facts"] for p in o["products"]), encoding="utf-8"); bad += ["سفارش سالم رد شد: " + x for x in C.check(o)]
+        keep = A["facts"]; A["facts"] += " ۷۷۷ عدد"; bad += [] if any("777" in x for x in C.check(o)) else ["عدد ساختگی در facts پذیرفته شد"]; A["facts"] = keep
+        head = lambda k: list(csv.reader(open(d / k, encoding="utf-8-sig")))
+        for k, f in (("new", "n.csv"), ("update", "u.csv"), ("specs", "s.csv")): C.write_csv(o, d / f, k)
+        if not (d / "n.csv").exists() or (d / "u.csv").exists() or (d / "s.csv").exists(): bad.append("تحویل اول باید فقط products.csv داشته باشد")
+        (d / "sent.json").write_text(json.dumps({"0": {p["sku"]: [p["attrs"], p["cat"], p["tags"]] for p in o["products"]}}, ensure_ascii=False), encoding="utf-8")
+        o["round"] = 1; A["attrs"] = [[k, v + " تازه"] for k, v in A["attrs"]]; B["cat"] += " تازه"
+        for k, f in (("update", "u.csv"), ("specs", "s.csv")): C.write_csv(o, d / f, k)
+        u, s = head("u.csv"), head("s.csv")
+        if len(u) != 4 or any(re.search("price|Published|Attribute|Categories", x) for x in u[0]): bad.append("products-update.csv خانه‌ای دارد که فروشگاه مشتری را عوض می‌کند")
+        if [x[0] for x in s[1:]] != [A["sku"]] or any(x != "SKU" and not x.startswith("Attribute") for x in s[0]): bad.append("products-specs.csv باید فقط محصول اصلاح‌شده و ویژگی‌هایش باشد")
+        if C.changes(o)[1] != [B["sku"]]: bad.append("محصولی که دسته‌اش عوض شد در پیام مشتری نمی‌آید")
+    row("قاعده‌ها", bad, "عدد و قول نگفته، چه در متن چه در facts، و سفارش بی حرف مشتری رد می‌شود؛ پس از اصلاح، متن در یک فایل، ویژگی‌ها در فایل جدا و دسته در پیام می‌آید")
 
 
 def s22_24():
@@ -292,7 +332,7 @@ def s22_24():
     row("S24", bad, "فهرست قفسه پک تازه، موج دوم ناتمام و پک چاپی لغو را دارد؛ آگهی قدیم به پک تازه نشانی می‌دهد")
 
 
-for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, s17_20, client_files, s22_24):
+for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, s17_20, client_files, rules, s22_24):
     try: f()
     except Exception as e: OUT.append((f.__name__, False, f"خود سنجش شکست: {type(e).__name__} {e}"))
 for i, ok, why in OUT: print(("✓" if ok else "✗"), i, "·", why)

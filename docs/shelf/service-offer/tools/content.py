@@ -4,14 +4,18 @@
     python3 tools/content.py <پوشهٔ سفارش>             همه را می‌سازد؛ خروجی در <پوشه>/out
     python3 tools/content.py <پوشهٔ سفارش> --first 3   فقط سه محصول اول، برای تأیید مشتری: out/approval.pdf
 
-اگر حتی یک محصول از سنجش رد شود، هیچ فایلی ساخته نمی‌شود. مهم‌ترین سنجش: هر عددی که در متن آمده
-باید در facts همان محصول (چیزی که مشتری داده) هم باشد. نمونهٔ order.json در پوشهٔ samples است.
+اگر حتی یک محصول از سنجش رد شود، هیچ فایلی ساخته نمی‌شود. مهم‌ترین سنجش: هر عدد و قولی که در متن آمده
+باید در facts همان محصول باشد، و هر چه در facts آمده در حرف خود مشتری (client.txt). قاعده‌اش در words.py است.
+نمونهٔ order.json در پوشهٔ samples است؛ نمونه‌کار label دارد و client.txt نمی‌خواهد.
 محصولی که از قبل در سایت مشتری هست "exists": true می‌گیرد و فقط در products-update.csv می‌آید.
 """
 import csv, html, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from words import client, unsaid
+
 LIM = {"fa": {"words": (300, 600), "faq": 3, "cat": (200, 300), "guide": (600, 900)},
        "ar": {"words": (120, 250), "faq": 2, "cat": (100, 220), "guide": (350, 700)}}
 BAN = {"fa": ["بهترین", "بی‌نظیر", "بی نظیر", "فوق‌العاده", "معجزه", "تضمین", "درمان", "ارزان‌ترین", "صد در صد", "شگفت‌انگیز"],
@@ -24,12 +28,10 @@ T = {"fa": {"faq": "پرسش‌های پرتکرار", "google": "آنچه در 
             "cat": "وصف القسم", "guide": "دليل الشراء", "caps": "المنشورات", "stories": "القصص", "cattag": "القسم والوسوم", "facts": "مصدر الأرقام", "claim": "الرقم أو المعلومة", "src": "المصدر",
             "sheet": "المنتجات", "posts": "المنشورات", "shop": "محتوى المتجر", "texts": "وصف الأقسام والدليل", "tcols": ["النوع", "الاسم", "عنوان جوجل", "وصف جوجل", "النص", "النص نفسه بصيغة HTML، للحقول التي تقبلها"], "sep": "، ", "from": "ما كتبه المحرك", "given": "ما قدّمه المتجر",
             "cols": ["الرمز", "اسم المنتج", "عنوان جوجل", "وصف جوجل", "الرابط المختصر", "الكلمة المفتاحية", "وصف مختصر", "الوصف الكامل", "الأسئلة", "المواصفات", "القسم", "الوسوم", "نص الصورة 1", "نص الصورة 2", "نص الصورة 3", "السعر (تضيفه أنت)"]}}
-LATIN = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 E = lambda s: html.escape(str(s), quote=False)
 num = lambda n, lang: str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if lang == "fa" else str(n)
 norm = lambda s: re.sub(r"[\s‌]+", " ", s)
 whole = lambda s: s.replace(",", "\\,")      # ووکامرس ویژگی، دسته و برچسب را سر ویرگول لاتین دو تکه می‌کند: «10,000» می‌شد ۱۰ و ۰۰۰
-nums = lambda s: set(re.findall(r"\d+(?:[.:/]\d+)?", re.sub(r"(?<=\d)[٬,](?=\d{3})", "", s.translate(LATIN)).replace("٫", ".")))
 
 
 def blocks(bs):
@@ -44,12 +46,15 @@ def blocks(bs):
 
 
 faq_html = lambda fs: "".join(f"<p><strong>{E(q)}</strong><br>{E(a)}</p>" for q, a in fs)
+short_html = lambda xs: "<ul>" + "\n".join(f"<li>{E(x)}{'' if x[-1:] in '.؟?!…' else '.'}</li>" for x in xs) + "</ul>"      # پوستهٔ پیش‌فرض وردپرس تگ‌ها را می‌اندازد؛ بی نقطه و فاصله، سه خط به هم می‌چسبند
 text_of = lambda h: html.unescape(re.sub(r"<[^>]+>", " ", h))
 page_html = lambda p, t: blocks(p["desc"]) + f"<h3>{t['faq']}</h3>" + faq_html(p["faq"])
 
 
 def check(o):
     lang, L, t, bad = o["lang"], LIM[o["lang"]], T[o["lang"]], []
+    said = "" if o.get("label") else client(o["dir"])
+    if not said and not o.get("label"): return ["client.txt نیست؛ حرف مشتری را دست‌نخورده در پوشهٔ سفارش بگذار تا متن با آن سنجیده شود"]
     seen = {}
     count = {k: [p[k].strip() for p in o.get("products", [])] for k in ("sku", "seo_title")}
     for p in o.get("products", []):
@@ -68,8 +73,7 @@ def check(o):
             if norm(p["kw"]) not in norm(x): err.append(f"کلمهٔ کلیدی در {w} نیست")
         if len(p["short"]) != 3 or len(p["alts"]) != 3 or len(p["faq"]) != L["faq"]: err.append("شمار توضیح کوتاه، متن تصویر یا پرسش درست نیست")
         if lang == "fa" and not any(b[0] == "table" for b in p["desc"]): err.append("جدول مشخصات ندارد")
-        stray = nums(full) - nums(p["facts"])
-        if stray: err.append("عددی که مشتری نداده: " + ", ".join(sorted(stray)))
+        err += unsaid(full, p["facts"], lang) + (unsaid(p["facts"], said, lang, "facts: ") if said else [])
         err += [f"واژهٔ ممنوع: {w}" for w in BAN[lang] if w in full]
         g = norm(body).split()
         for i in range(len(g) - 7):
@@ -86,8 +90,8 @@ def check(o):
     if o.get("given"):
         shop = " ".join([f'{c["name"]} {c.get("seo_title", "")} {c.get("meta", "")} {text_of(blocks(c["text"]))}' for c in o.get("categories", []) + ([o["guide"]] if o.get("guide") else [])] +
                         [c["text"] for c in o.get("captions", [])] + o.get("stories", []) + [x for q in o.get("faq", []) for x in q])
-        stray = nums(shop) - nums(" ".join(b for _, b in o["given"]))
-        if stray: bad.append("محتوای فروشگاه: عددی که مشتری نداده: " + ", ".join(sorted(stray)))
+        given = " ".join(b for _, b in o["given"])
+        bad += unsaid(shop, given, lang, "محتوای فروشگاه: ") + (unsaid(given, said, lang, "given: ") if said else [])
         bad += [f"محتوای فروشگاه: واژهٔ ممنوع: {w}" for w in BAN[lang] if w in shop]
     whole = json.dumps({k: v for k, v in o.items() if k not in ("facts_table", "engine", "dir", "round")}, ensure_ascii=False)
     wrong = re.findall(r"\S*[يكۀ]\S*", whole) if lang == "fa" else re.findall(r"\S*[یکگچپژۀ۰-۹]\S*", whole)
@@ -98,30 +102,43 @@ def check(o):
 META = ["Meta: _yoast_wpseo_title", "Meta: _yoast_wpseo_metadesc", "Meta: _yoast_wpseo_focuskw", "Meta: rank_math_title", "Meta: rank_math_description", "Meta: rank_math_focus_keyword"]
 
 
-def write_csv(o, path, update=False):
-    """update: فایل دوم، برای محصولی که از قبل در سایت هست. فقط متن دارد، چون ووکامرس خانهٔ خالی را هم می‌نویسد:
-    همان فایل کامل، قیمت محصول منتشرشده را پاک و خودش را پیش‌نویس می‌کند (روی ووکامرس ۱۱.۴.۱ آزموده شد).
-    در تحویل اول فقط محصول‌های موجود در سایت. پس از اصلاح همه، چون محصول‌های تازه هم حالا وارد شده‌اند؛ ویژگی‌هایشان هم
-    می‌آید تا غلط مشخصاتی که اصلاح شد به فروشگاه برسد."""
+def changes(o):
+    """پس از اصلاح، در برابر آخرین تحویل (sent.json که pack.py می‌نویسد): محصول‌هایی که مشخصاتشان عوض شده،
+    و شناسهٔ آن‌ها که تغییرشان با هیچ فایلی وارد نمی‌شود (دسته، برچسب، و مشخصات محصولی که مشتری خودش ساخته)."""
+    f, now = o["dir"] / "sent.json", o.get("round", 0)
+    if not now: return [], []
+    sent = {int(k): v for k, v in (json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}).items() if int(k) < now}
+    was = sent[max(sent)] if sent else None
+    if was is None: return [p for p in o["products"] if not p.get("exists")], []                    # بی سابقه نمی‌شود فهمید چه عوض شده؛ همه
+    spec = lambda p: p["sku"] in was and [list(a) for a in p["attrs"]] != was[p["sku"]][0]
+    return ([p for p in o["products"] if spec(p) and not p.get("exists")],
+            [p["sku"] for p in o["products"] if p["sku"] in was and ([p["cat"], p["tags"]] != was[p["sku"]][1:] or spec(p) and p.get("exists"))])
+
+
+def write_csv(o, path, kind="new"):
+    """new: محصول تازه، با همهٔ خانه‌ها؛ پیش‌نویس وارد می‌شود.
+    update: محصولی که در سایت هست. فقط متن دارد، چون ووکامرس خانهٔ خالی را هم می‌نویسد: همان فایل کامل، قیمت محصول منتشرشده را
+    پاک و خودش را پیش‌نویس می‌کند. در تحویل اول فقط محصول‌های موجود در سایت؛ پس از اصلاح همه، چون تازه‌ها هم حالا وارد شده‌اند.
+    specs: پس از اصلاح، فقط محصولی که مشخصاتش عوض شده. جداست، چون وارد کردن ویژگی، رنگ و سایزی را که مشتری در سایت برای همان
+    محصول ساخته از کار می‌اندازد. هر سه رفتار روی ووکامرس ۱۱.۴.۱ آزموده شد."""
     t = T[o["lang"]]
     old = [p for p in o["products"] if p.get("exists")]
-    ps = (old if old and not o.get("round") else o["products"]) if update else [p for p in o["products"] if not p.get("exists")]
+    ps = {"new": [p for p in o["products"] if not p.get("exists")], "update": o["products"] if o.get("round") or o.get("label") else old, "specs": changes(o)[0]}[kind]
     if not ps: return
     na = max(len(p["attrs"]) for p in ps)
     head = ["Type", "SKU", "Name", "Published", "Visibility in catalog", "Short description", "Description", "In stock?", "Regular price", "Categories", "Tags", "Images"]
-    for i in range(1, na + 1): head += [f"Attribute {i} name", f"Attribute {i} value(s)", f"Attribute {i} visible", f"Attribute {i} global"]
-    if update: head = ["SKU", "Name", "Short description", "Description"] + ([h for h in head if h.startswith("Attribute")] if o.get("round") and any(not p.get("exists") for p in ps) else [])
-    head += META
+    attrs = [f"Attribute {i} {x}" for i in range(1, na + 1) for x in ("name", "value(s)", "visible", "global")]
+    head = {"new": head + attrs + META, "update": ["SKU", "Name", "Short description", "Description"] + META, "specs": ["SKU"] + attrs}[kind]
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, head, extrasaction="ignore"); w.writeheader()
         for p in ps:
             r = dict.fromkeys(head, "")
-            r.update({"Type": "simple", "SKU": p["sku"], "Name": (o["label"] + ": " if update and o.get("label") else "") + p["name"], "Published": "-1", "Visibility in catalog": "visible", "In stock?": "1",
-                      "Short description": "<ul>" + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + "</ul>", "Description": page_html(p, t),
+            r.update({"Type": "simple", "SKU": p["sku"], "Name": (o["label"] + ": " if kind == "update" and o.get("label") else "") + p["name"], "Published": "-1", "Visibility in catalog": "visible", "In stock?": "1",
+                      "Short description": short_html(p["short"]), "Description": page_html(p, t),
                       "Categories": (o["label"] + " > " if o.get("label") else "") + whole(p["cat"]), "Tags": ", ".join(map(whole, p["tags"]))})
             for a, b in (("_yoast_wpseo_title", "seo_title"), ("rank_math_title", "seo_title"), ("_yoast_wpseo_metadesc", "meta"), ("rank_math_description", "meta"), ("_yoast_wpseo_focuskw", "kw"), ("rank_math_focus_keyword", "kw")):
                 r["Meta: " + a] = p[b]
-            for i, (k, v) in enumerate([] if update and p.get("exists") else p["attrs"], 1):         # ویژگی محصولی که مشتری خودش ساخته دست نمی‌خورد
+            for i, (k, v) in enumerate(p["attrs"], 1):
                 r[f"Attribute {i} name"], r[f"Attribute {i} value(s)"], r[f"Attribute {i} visible"], r[f"Attribute {i} global"] = k, whole(v), "1", "0"
             w.writerow(r)
 
@@ -221,7 +238,7 @@ def main(d, first=0):
     if first:
         pdf(products_html({**o, "facts_table": None}, o["products"][:first]), out / "approval.pdf"); print("out/approval.pdf"); return 0
     if o.get("products"):
-        write_csv(o, out / "products.csv"); write_csv(o, out / "products-update.csv", True); pdf(products_html(o, o["products"]), out / "products.pdf")
+        write_csv(o, out / "products.csv"); write_csv(o, out / "products-update.csv", "update"); write_csv(o, out / "products-specs.csv", "specs"); pdf(products_html(o, o["products"]), out / "products.pdf")
         write_xlsx(o, out / "products.xlsx")
     if any(o.get(k) for k in ("categories", "guide", "captions", "stories", "faq", "engine")):
         pdf(shop_html(o), out / "shop-content.pdf")

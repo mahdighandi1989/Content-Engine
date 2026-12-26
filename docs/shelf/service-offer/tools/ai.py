@@ -2,7 +2,7 @@
 """کارهایی که مدل انجام می‌دهد: صدا، صحنه، و زمان هر واژه.
 
     python3 ai.py say   <reel.json> <out.wav>        متن را گفتارساز می‌خواند (همان مدل موتور). هر ریلز یک درخواست
-    python3 ai.py scene "<English prompt>" <out.jpg>  یک صحنهٔ عمودی می‌سازد. هر صحنه یک درخواست پولی
+    python3 ai.py scene "<English prompt>" <پوشه>/scene1.jpg   یک صحنهٔ عمودی می‌سازد. هر صحنه یک درخواست پولی
     python3 ai.py align <wav> <req.json> <fa|ar>     زمان هر واژه از خود صدا؛ روی همین دستگاه، بی هزینه
     python3 ai.py photos <پوشهٔ موقت> <عکس>...        عکس مشتری همان‌طور که دیده می‌شود، با اندازه‌اش؛ بی هزینه
 
@@ -42,6 +42,8 @@ def say(req, out):
 
 
 def scene(prompt, out):
+    if not os.path.basename(out).startswith('scene'):
+        sys.exit('نام فایل صحنه باید با scene شروع شود؛ هر نام دیگری عکس مشتری حساب می‌شود')
     body = {'contents': [{'role': 'user', 'parts': [{'text': prompt + ' No text, no letters, no logos, no watermark.'}]}],
             'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '9:16'}}}
     mime, data, usage = ask(IMG, body)

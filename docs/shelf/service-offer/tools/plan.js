@@ -9,17 +9,17 @@ const { execFileSync } = require('child_process');
 const page = require('./page.js');
 const T = {
   fa: { title: 'متن و نقشهٔ نماها', idea: 'ایده', len: 'طول', sec: 'ثانیه', hook: 'جملهٔ آغاز', cover: 'عنوان کاور', cap: 'کپشن', n: 'نما', time: 'ثانیه', say: 'گوینده می‌گوید', see: 'دیده می‌شود', move: 'حرکت و گذر',
-    in: 'آرام نزدیک می‌شود', out: 'آرام دور می‌شود', end: 'کارت پایانی', est: 'زمان‌ها تخمینی‌اند و پس از ساخت دقیق می‌شوند.', real: 'زمان‌ها از خود ویدئوی ساخته‌شده خوانده شده‌اند.', then: 'سپس ', to: ' تا ',
+    in: 'آرام نزدیک می‌شود', out: 'آرام دور می‌شود', end: 'کارت پایانی', ai: 'هوش مصنوعی', madeby: 'تصویر هوش مصنوعی', dot: '. ', est: 'زمان‌ها تخمینی‌اند و پس از ساخت دقیق می‌شوند.', real: 'زمان‌ها از خود ویدئوی ساخته‌شده خوانده شده‌اند.', then: 'سپس ', to: ' تا ',
     tr: { fade: 'محو', slideleft: 'لغزش به چپ', circleopen: 'باز شدن دایره‌ای', smoothup: 'بالا رفتن نرم', slideright: 'لغزش به راست', dissolve: 'درهم شدن', smoothleft: 'لغزش نرم به چپ', radial: 'چرخش عقربه‌ای', zoomin: 'فرو رفتن در تصویر', wipeleft: 'پرده به چپ', wiperight: 'پرده به راست', smoothdown: 'پایین آمدن نرم', fadeblack: 'تاریک و روشن' } },
   ar: { title: 'النص وخطة المشاهد', idea: 'الفكرة', len: 'المدة', sec: 'ثانية', hook: 'الجملة الأولى', cover: 'عنوان الغلاف', cap: 'نص المنشور', n: 'المشهد', time: 'الثواني', say: 'النص المنطوق', see: 'ما يظهر', move: 'الحركة والانتقال',
-    in: 'اقتراب بطيء', out: 'ابتعاد بطيء', end: 'البطاقة الختامية', est: 'الأوقات تقديرية، وتُضبط بعد التنفيذ.', real: 'الأوقات مأخوذة من الفيديو نفسه بعد تنفيذه.', then: 'ثم ', to: ' إلى ',
+    in: 'اقتراب بطيء', out: 'ابتعاد بطيء', end: 'البطاقة الختامية', ai: 'الذكاء الاصطناعي', madeby: 'صورة بالذكاء الاصطناعي', dot: '. ', est: 'الأوقات تقديرية، وتُضبط بعد التنفيذ.', real: 'الأوقات مأخوذة من الفيديو نفسه بعد تنفيذه.', then: 'ثم ', to: ' إلى ',
     tr: { fade: 'تلاشٍ', slideleft: 'انزلاق إلى اليسار', circleopen: 'انفتاح دائري', smoothup: 'صعود ناعم', slideright: 'انزلاق إلى اليمين', dissolve: 'تداخل', smoothleft: 'انزلاق ناعم إلى اليسار', radial: 'دوران', zoomin: 'دخول في الصورة', wipeleft: 'مسح إلى اليسار', wiperight: 'مسح إلى اليمين', smoothdown: 'نزول ناعم', fadeblack: 'تعتيم' } } };
 const E = s => String(s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function main(dir) {
   const R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8')), t = T[R.lang], out = path.join(dir, 'out');
   const num = s => R.lang === 'fa' ? String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫') : String(s);
-  fs.mkdirSync(out, { recursive: true });
+  page.words(dir); fs.mkdirSync(out, { recursive: true });
   const f = path.join(out, 'shots.json');
   let D = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
   const now = page.src(dir, R);
@@ -33,7 +33,8 @@ function main(dir) {
       if (last && last.img === l.img) { last.t1 = at + d; last.text.push(l.text); } else shots.push({ img: l.img, t0: at, t1: at + d, text: [l.text] }); at += d; });
     D = { seconds: Math.round(at + (R.tail === undefined ? 3.2 : R.tail)), endCard: Math.round(at), shots: shots.map((s, k) => ({ n: k + 1, t0: Math.round(s.t0), t1: Math.round(s.t1), text: s.text, img: s.img, move: k % 3 ? 'out' : 'in', trans: '' })) };
   }
-  const scene = s => (R.scenes || [])[s.img !== undefined ? s.img : R.images.indexOf(R.images.find(x => path.basename(x) === s.image))] || '';
+  const scene = s => { const i = s.img !== undefined ? s.img : R.images.findIndex(x => path.basename(x) === s.image), x = (R.scenes || [])[i] || '';      // مشتری باید بداند کدام صحنه ساختگی است
+    return page.isScene(R.images[i]) && !x.includes(t.ai) ? x + (x ? t.dot : '') + t.madeby : x; };
   const rows = D.shots.map((s, i) => {
     const end = i === D.shots.length - 1 && D.endCard ? D.endCard : s.t1;
     return '<tr><td>' + num(s.n) + '</td><td class="n">' + num(s.t0) + t.to + num(end) + '</td><td>' + s.text.map(E).join('<br>') + '</td><td>' + E(scene(s)) + '</td><td>' + t[s.move] + (s.trans ? (R.lang === 'fa' ? '؛ ' : '، ') + t.then + (t.tr[s.trans] || s.trans) : '') + '</td></tr>'; }).join('') +

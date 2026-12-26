@@ -7,15 +7,17 @@
  * کانال‌ها و ریلیز عمومی کاری ندارد. اگر reel.json فایل صدا نداشته باشد، ai.py آن را می‌سازد.
  *
  * reel.json: { lang:"fa"|"ar", hook, kicker, coverTitle, emph:[], images:["a.jpg"],
- *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, cover?, card?:[i], tail?, speed?, logo?, label?, wide?, crf?,
+ *              lines:[{text, img, say?}], voice:{file, trim?} | {name}, end:{l1,l2}, cover?, tail?, speed?, logo?, label?, wide?, crf?, no_product?,
  *              title, idea, scenes:[] (آنچه در هر عکس images دیده می‌شود), caption, tags:[] }      سطر آخر برای نقشهٔ نماها و کپشن
  *   img   شمارهٔ عکس در images، از صفر                 say  همان جمله با اعراب، فقط برای خواندن گفتارساز
  *   tail  چند ثانیه کارت پایانی بی‌صدا پس از حرف (۳٫۲)   end  نام و نشانی فروشگاه روی همان کارت
  *   cover شمارهٔ عکس کاور و کارت پایانی در images؛ اگر نباشد، عکس جملهٔ اول
  *   speed ۰٫۸۵ تا ۱٫۲۵: تندتر یا کندتر، بی آنکه صدا از نو ساخته شود
  *   label فقط برای نمونه‌کار: «نمونه» یا «نموذج»         wide نسخهٔ افقی ۱۹۲۰×۱۰۸۰ هم ساخته شود
+ *   no_product مشتری محصولی برای نشان دادن ندارد (کافه، آموزشگاه)؛ بی آن، pack.py ریلز بی عکس مشتری را رد می‌کند
  *
- * عکسی که عمودی نیست (عکس محصول مشتری) بریده نمی‌شود: کامل و مثل یک کارت، در جایی که نوشته روی آن نمی‌افتد.
+ * عکس مشتری، هر شکلی که باشد، بریده نمی‌شود: کامل و مثل یک کارت، در جایی که نوشته روی آن نمی‌افتد. فقط صحنهٔ هوش مصنوعی
+ * تمام‌صفحه است و نام فایلش باید با scene شروع شود.
  */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -38,16 +40,19 @@ const sha = x => crypto.createHash('sha1').update(x).digest('hex');
 const dataUrl = f => 'data:image/' + (/png$/i.test(f) ? 'png' : 'jpeg') + ';base64,' + fs.readFileSync(f).toString('base64');
 
 /* جای نوشته‌ها را رندرگیر موتور تعیین می‌کند: جملهٔ i در POS[i % 3] می‌نشیند و جملهٔ اول، قلاب، در ۳۰۰. از خود همان فایل خوانده می‌شود. */
-const POS = (fs.readFileSync(path.join(ROOT, 'tools/reelkit.js'), 'utf8').match(/const POS = \[(\d+), (\d+), (\d+)\]/) || []).slice(1).map(Number);
-if (POS.length !== 3) throw new Error('جای نوشته‌ها در tools/reelkit.js پیدا نشد؛ چیدن عکس محصول را با آن هماهنگ کن');
+const KIT = fs.readFileSync(path.join(ROOT, 'tools/reelkit.js'), 'utf8');
+const POS = (KIT.match(/const POS = \[(\d+), (\d+), (\d+)\]/) || []).slice(1).map(Number);
+const LOGO = (KIT.match(/top:(\d+)px;left:0;right:0;text-align:center">' \+ logoImg\(mark, (\d+)\)/) || []).slice(1).map(Number);   // لوگوی کاور: از کجا و به چه بلندی
+if (POS.length !== 3 || LOGO.length !== 2) throw new Error('جای نوشته‌ها یا لوگوی کاور در tools/reelkit.js پیدا نشد؛ چیدن عکس محصول را با آن هماهنگ کن');
+const COVER_TOP = LOGO[0] + LOGO[1] + 30;
 const ZOOM = 1.16, MID = 960;                                 // بزرگ‌نمایی آرام رندرگیر، دور مرکز قاب
 const above = y => y <= MID ? y : MID + (y - MID) / ZOOM;     // پایین‌ترین جایی که پس از بزرگ‌نمایی هم بالای y می‌ماند
 const below = y => y >= MID ? y : MID - (MID - y) / ZOOM;
 
-/** بزرگ‌ترین جای خالی برای عکس w×h وقتی نوشته‌های این جمله‌ها روی قاب‌اند. */
+/** بزرگ‌ترین جای خالی برای عکس w×h وقتی نوشته‌های این جمله‌ها روی قاب‌اند. روی کاور، title جایی است که عکس از آن شروع می‌شود: زیر لوگو. */
 function place(w, h, idx, hook, title) {
   const bands = title ? [[1130, 1920]] : idx.map(i => i === 0 && hook ? [280, 330 + 112 * Math.ceil(hook.length / 26)] : [POS[i % 3] - 20, POS[i % 3] + 250]);
-  let free = [[184, 1640]];
+  let free = [[title || 184, 1640]];
   bands.forEach(([p, q]) => { free = [].concat.apply([], free.map(([a, b]) => [[a, Math.min(b, above(p))], [Math.max(a, below(q)), b]])).filter(([a, b]) => b - a > 60); });
   const best = free.map(([a, b]) => { const k = Math.min(880 / w, (b - a) / h); return { w: w * k, h: h * k, y: (a + b) / 2 - h * k / 2 }; }).sort((x, y) => y.w - x.w)[0];
   if (!best || best.w * best.h < 130000) throw new Error('عکس محصول کنار نوشته جا نشد؛ برای هر جمله یک عکس بگذار');
@@ -99,7 +104,7 @@ function ownLogo(file) {
 
 function main(dir) {
   const t00 = Date.now(), R = JSON.parse(fs.readFileSync(path.join(dir, 'reel.json'), 'utf8'));
-  R.lines.filter(l => l.say).forEach(sameWords);
+  R.lines.filter(l => l.say).forEach(sameWords); page.words(dir);
   if (!String((R.end || {}).l1 || '').trim()) throw new Error('end.l1 خالی است؛ نام فروشگاه را بگذار، وگرنه کارت پایانی متن خود موتور را نشان می‌دهد');
   const out = path.join(dir, 'out'); fs.mkdirSync(out, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
@@ -128,16 +133,16 @@ function main(dir) {
     if (tail > 0) lines.push({ text: (R.end && R.end.l1) || '…', img: lines[lines.length - 1].img, cta: true, t0: spoken, t1: dur });
     const exe = CK.chromeExe();
     const pics = JSON.parse(py(['photos', tmp].concat(R.images.map(f => path.resolve(dir, f)))).trim().split('\n').pop())
-      .map((p, i) => Object.assign(p, { tall: p.w / p.h > 0.53 && p.w / p.h < 0.6 && !(R.card || []).includes(i) }));      // فقط ۹:۱۶ تمام‌صفحه می‌شود
-    /* هر نما تصویر خودش را دارد: صحنهٔ ۹:۱۶ همان که هست، عکس محصول کامل روی کارت. تصویر صفر، زمینهٔ کاور و کارت پایانی است. */
+      .map((p, i) => Object.assign(p, { tall: page.isScene(R.images[i]) && p.w / p.h > 0.53 && p.w / p.h < 0.6 }));
+    /* هر نما تصویر خودش را دارد: صحنهٔ هوش مصنوعی همان که هست، عکس مشتری کامل روی کارت. تصویر صفر، زمینهٔ کاور و کارت پایانی است. */
     const view = (k, idx, title, name) => { const p = pics[k]; if (p.tall) return p;
       const s = pics.find((x, j) => x.tall && Math.abs(j - k) === 1) || pics.find(x => x.tall);
       return { file: card(exe, p.file, place(p.w, p.h, idx, R.hook, title), s && s.file, path.join(tmp, name + '.png')), w: 1080, h: 1920 }; };
-    const imgs = [view(R.cover === undefined ? lines[0].img : R.cover, [0], true, 'cover0')];
+    const imgs = [view(R.cover === undefined ? lines[0].img : R.cover, [0], R.logo ? COVER_TOP : 184, 'cover0')];
     lines.forEach((l, i) => { l.orig = l.img;
       if (i && lines[i - 1].orig === l.orig) { l.img = lines[i - 1].img; return; }
       const idx = []; for (let j = i; j < said.length && said[j].img === said[i].img; j++) idx.push(j);
-      l.img = imgs.push(view(l.orig, idx, false, 'view' + i)) - 1; });
+      l.img = imgs.push(view(l.orig, idx, 0, 'view' + i)) - 1; });
     /* رندر با ماژول موتور. خط کارت پایانی باید متن داشته باشد؛ reelkit خط بی‌متن را دور می‌ریزد و کارت روی جملهٔ آخر می‌افتد */
     const reel = { lines: lines, hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: R.emph || [], end: R.end || {}, short: false };
     const logo = R.logo ? ownLogo(path.resolve(dir, R.logo)) : null;
@@ -171,7 +176,7 @@ function main(dir) {
     console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-module.exports = { ownLogo, place };                           // برای tools/check.py
+module.exports = { ownLogo, place, COVER_TOP };                           // برای tools/check.py
 if (require.main === module) {
   if (!process.argv[2]) { console.error('node tools/reel.js <پوشهٔ ریلز>'); process.exit(2); }
   main(path.resolve(process.argv[2]));
