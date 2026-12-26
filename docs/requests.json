@@ -268,7 +268,7 @@
       "at": "2026-10-16",
       "ask": "دوبار شنیدنِ دیالوگ (گوینده بازگو می‌کند و کلیپ هم پخش می‌کند) درست شود",
       "done": "در renders.json نمونهٔ variety:73-4-نمونه دست‌کم یک insert با cut>0 دارد و media.moments.replaced≥1؛ در متنِ شنیده‌شدهٔ ویدئو هیچ دیالوگی پیش و پس از کلیپِ خودش تکرار نمی‌شود",
-      "how": "docs/renders.json → items[variety:*].inserts/cut و media.moments.replaced",
+      "how": "docs/renders.json → items[variety:*].inserts/cut و media.moments.replaced · از ۲۳.۷ در `_STATUS` → varietyMedia.line: «… ثانیه از حرفِ کلیپ را گوینده هم می‌گوید» نباشد",
       "ver": "9.14"
     },
     {
@@ -877,7 +877,7 @@
     {
       "id": "R-20261025-07",
       "ask": "گزارشِ ناظر: «از همه جا» ۸۳ — ثانیهٔ ۴۸۸ تا ۵۱۲ فقط پس‌زمینهٔ تار است و خودِ عکس نیست؛ QA ۴ قابِ خالی",
-      "done": "ساختِ دوبارهٔ variety:83 و قسمت‌های تازهٔ فقط‌عکس `qa.blank` خالی دارند و `qa.ok` درست است",
+      "done": "قسمت‌های تازهٔ فقط‌عکس `qa.blank` خالی دارند و `qa.ok` درست است (خودِ variety:83 از نو ساخته نمی‌شود: از ۱۱.۲ قسمت‌های زیرِ ۸۴ به خواستِ صاحبِ کانال خصوصی‌اند و دست نمی‌خورند)",
       "how": "`docs/renders.json` ← `variety:83.qa` و `media.cardFlat`",
       "ver": "10.8",
       "owner": false
@@ -1964,8 +1964,8 @@
     {
       "id": "R-20261225-03",
       "ask": "قسمتِ ۱۳۰ «از همه جا» با همان قابِ ثابتِ ۴۹ ثانیه‌ای همین‌طور بماند — بازسازی نشود، ویدیوی تازه ساخته نشود؛ اصلاحِ زنجیرهٔ تصویر از قسمتِ بعدی",
-      "done": "special:130 در تبِ «انتشار در یوتیوب» هنوز mDBGjTBaYMc و عمومی است، در _STATUS.youtube.replace.items نیست و docs/renders.json رندرِ تازه‌تری از ۲۵ دسامبر ۰۷:۴۴ UTC برایش ندارد؛ در قسمت‌های پس از آن هیچ نقاشی‌ای بیش از ۴۵ ثانیه نمی‌ماند. این قابِ ثابت ایراد نیست و دوباره گزارش نمی‌شود",
-      "how": "_STATUS.youtube.keep · تبِ «انتشار در یوتیوب» · docs/renders.json · tests/run_v229_test.js ۷",
+      "done": "special:130 در تبِ «انتشار در یوتیوب» هنوز mDBGjTBaYMc و عمومی است، در _STATUS.youtube.replace.items نیست و docs/renders.json رندرِ تازه‌تری از ۲۵ دسامبر ۰۷:۴۴ UTC برایش ندارد؛ در «از همه جا»ی پس از آن هیچ نقاشی‌ای بیش از ۴۵ ثانیه نمی‌ماند و در درس‌نامه بیش از ۱۰٪ بالای سقفِ سطحِ خودش (_STATUS.lessonVisuals.line: «بلندترین نقاشی‌اش … ثانیه می‌مانَد»، بی ⚠️). این قابِ ثابت ایراد نیست و دوباره گزارش نمی‌شود",
+      "how": "_STATUS.youtube.keep · تبِ «انتشار در یوتیوب» · docs/renders.json · _STATUS.lessonVisuals.line · tests/run_v229_test.js ۷",
       "ver": "22.9"
     }
   ]

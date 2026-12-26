@@ -918,6 +918,31 @@ console.log('\n=== ی) صفِ تعویضِ کد — چرا خالی نمی‌ش�
      String(rowOf('ENG-20260902-1002#tts-pin-drift')[RC.STATUS-1]) === RST.NEEDS_CODE,
      rowOf('ENG-20260902-1001#tts-pin-drift')[RC.STATUS-1] + ' / ' + rowOf('ENG-20260902-1002#tts-pin-drift')[RC.STATUS-1]);
 
+  // ── ک.۵-ج پرسشی که شرطش رفت، پس گرفته می‌شود (۲۳.۷) ──────────────
+  /* ردیفِ واقعیِ ۲۶ دسامبر: «مدلِ صوتی دگرگون شده — تصمیمِ شما»، ۵۳ بار دیده‌شده، از ۱۸ اکتبر باز. شکلِ ردیف از خودِ
+     `reportRow_` می‌آید، نه از دست: آن‌جا صاحبِ «کاربر» به «موتور» نوشته می‌شود و شرطی که دنبالِ «کاربر» بگردد هرگز نمی‌رسد. */
+  const a1c = rt.getLastRow() + 1;
+  const asAsk = (id, st) => { const z = reportRow_({ reportId: 'x', at: nowStr_() }, { priority: 'جدی', category: 'مدلِ صوتی', key: 'tts-pin-drift',
+      title: 'تصمیمِ شما', detail: 'd', instruction: '', owner: 'کاربر' }, 0, 'k: tts pin drift '); z[RC.ID-1] = id; if (st) z[RC.STATUS-1] = st; return z; };
+  const rAskCode = mkR('ENG-20260904-1002#tts-pin-drift', RST.NEEDS_CODE, '');
+  const rNoWd = mkR('ENG-20260904-1003#night-starve', RST.NEW + ' (تکرار)', ''); rNoWd[RC.OWNER-1] = ROWNER_ENGINE;
+  rt.getRange(a1c, 1, 4, REPORT_HEADERS.length).setValues([asAsk('ENG-20260904-1000#tts-pin-drift', RST.NEW + ' (تکرار)'),
+    asAsk('ENG-20260904-1001#tts-pin-drift', RST.SKIPPED), rAskCode, rNoWd]);
+  const calm = (full, d) => Object.assign({}, stOff, { ttsModel: { drift: d || 0, pinMissing: false, base: { full } } });
+  const stOf = (id) => String(rowOf(id)[RC.STATUS-1]);
+  let un2c = quiet(); selfVerifySweep_(hub, calm(true, 3)); un2c();
+  const keptAsk = stOf('ENG-20260904-1000#tts-pin-drift');
+  un2c = quiet(); const swQ = selfVerifySweep_(hub, calm(false)); un2c();
+  ok('ک.۵-ج شرط که برقرار است پرسش باز می‌ماند؛ شرط که رفت، پس گرفته می‌شود — با علتِ راست در خودِ ردیف',
+     /تکرار/.test(keptAsk) && stOf('ENG-20260904-1000#tts-pin-drift') === RST.CLOSED && swQ.withdrawn === 1 &&
+     /پرسش پس گرفته شد: هشدار از مرجعِ تک‌برداشت بود/.test(String(rowOf('ENG-20260904-1000#tts-pin-drift')[RC.DONE-1])) &&
+     /پس گرفته شد: ۱/.test(swQ.line), keptAsk + ' ⇒ ' + stOf('ENG-20260904-1000#tts-pin-drift') + ' · ' + swQ.line);
+  ok('ک.۵-د فقط همان: ردیفِ کد، تصمیمِ دستیِ شما، و کلیدِ بی‌پرسش دست نمی‌خورند',
+     stOf('ENG-20260904-1002#tts-pin-drift') === RST.NEEDS_CODE && stOf('ENG-20260904-1001#tts-pin-drift') === RST.SKIPPED &&
+     /تکرار/.test(stOf('ENG-20260904-1003#night-starve')) && selfVerifyOne_('night-starve', stOff).still === false,
+     [1, 2, 3].map((k) => stOf('ENG-20260904-100' + k + (k === 3 ? '#night-starve' : '#tts-pin-drift'))).join(' / '));
+  ok('ک.۵-ه مدلی که از حساب رفته «همان‌طور می‌خوانَد» نمی‌گیرد', selfVerifyOne_('tts-pin-drift', { ttsModel: { drift: 0, pinMissing: true } }).withdraw === '' );
+
   // ── ک.۶ دروازهٔ نصب: ادعا در برابرِ شرطِ زنده می‌بازد ─────────────
   const a2 = rt.getLastRow() + 1;
   rt.getRange(a2, 1, 2, REPORT_HEADERS.length).setValues([
@@ -1083,7 +1108,7 @@ console.log('\n=== 8.92) دفترِ درخواست‌های صاحبِ برنا�
     try { return fn(); } finally { global.Date = RealDate; }
   };
   const PR = global.__PROPS;
-  delete PR[PK.REQ_CHECKS];
+  Object.keys(PR).filter(k => k.indexOf(PK.REQ_CHECKS) === 0).forEach(k => { delete PR[k]; });
   const ev = 'نشانِ ویدئوی special:72 «@truth_trace1» است';
   // ۱) دو «درست» در یک روز یک روز است؛ روزِ دوم «انجام و سنجیده»
   onDay(-1, () => reqIngest_({ requests: [{ id: 'R-20261014-01', verdict: 'درست', evidence: ev }] }));
@@ -1185,7 +1210,7 @@ console.log('\n=== 8.92) دفترِ درخواست‌های صاحبِ برنا�
   ok('8.92-12 تازه‌ترین دستورِ ناظر «requests» با id/verdict/evidence و `docs/requests.json` را دارد',
      /"requests":\[\{"id":"R-\d{8}-\d{2}","verdict":"درست\|نادرست\|نشد","evidence"/.test(mon) &&
      mon.indexOf('docs/requests.json') !== -1, mons[0][0]);
-  delete PR[PK.REQ_CHECKS];
+  Object.keys(PR).filter(k => k.indexOf(PK.REQ_CHECKS) === 0).forEach(k => { delete PR[k]; });
 }
 
 console.log('\n=== 8.93) صفِ «نیازمندِ کد» با نام، نه فقط شمار ===');

@@ -201,6 +201,7 @@ console.log('=== ۴) راه‌هایی که نباید به نگهبان دست 
   ok('۴.۶ سقفِ تریگر پر است ⇒ بی نگهبان، ولی قسمت ساخته می‌شود', nf.ok === true && !guard(V + ':write').armed);
 }
 
+const wipeReq = () => Object.keys(P()).filter(k => k.indexOf(PK.REQ_CHECKS) === 0).forEach(k => { delete P()[k]; });   // ۲۳.۷: دفتر چند خانه دارد
 console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متنش همراهش است ===');
 {
   const day = (n) => setClock(new B(B.parse('2026-08-18T06:08:00Z') + n * 86400000).toISOString());
@@ -209,7 +210,7 @@ console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متن�
   const defs = []; for (let i = 1; i <= 40; i++) defs.push(mk('0701', i));
   for (let i = 1; i <= 6; i++) defs.push(mk('0705', i, { how: 'docs/renders.json → qa' }));
   defs.push(mk('0701', 90, { owner: true }), mk('0701', 91, { closed: true }), mk('0701', 92, { ver: '99.0' }), mk('0816', 1), mk('0817', 1), mk('0818', 1));
-  P()[PK.REQ_CHECKS] = '{}'; global.reqDefs_ = () => ({ ok: true, list: defs });
+  wipeReq(); global.reqDefs_ = () => ({ ok: true, list: defs });
   const bad = [id('0701', 1), id('0701', 2), id('0701', 3)], cant = [4, 5, 6, 7, 8, 9].map(i => id('0701', i));
   day(-4); reqIngest_({ requests: bad.map(x => ({ id: x, verdict: 'نادرست', evidence: 'باز ۵ تاست' })).concat(cant.map(x => ({ id: x, verdict: 'نشد', evidence: 'شاهد پیدا نشد' }))) });
   day(-3); reqIngest_({ requests: [{ id: id('0701', 40), verdict: 'درست', evidence: 'یک روز دیده شد' }] }); day(0); const s = reqStatus_();
@@ -227,7 +228,7 @@ console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متن�
   ok('۵.۴-ب و کارِ صاحبِ برنامه، بسته، و در راهِ نصب در هیچ روزی نیامد', [90, 91, 92].every(n => !turn[id('0701', n)]), J([90, 91, 92].map(n => turn[id('0701', n)] || 0)));
   ok('۵.۵ و هیچ روزی بیش از دو سطرِ «دفتر» در ایرادها نبود، نه یک سطر برای هر ردیف', lines <= 2, lines);
   /* صفی که نمی‌چرخد */
-  P()[PK.REQ_CHECKS] = '{}'; day(0); reqIngest_({ requests: cant.map(x => ({ id: x, verdict: 'نشد', evidence: 'شاهد پیدا نشد' })) }); day(1);
+  wipeReq(); day(0); reqIngest_({ requests: cant.map(x => ({ id: x, verdict: 'نشد', evidence: 'شاهد پیدا نشد' })) }); day(1);
   const st = reqStatus_(), row = st.problems.filter(x => /نمی‌چرخد/.test(x));
   ok('۵.۶ ناظر هیچ ردیفی را داوری نکرد ⇒ یک ایراد، با شمار و علتِ خودش و قدیمی‌ترین ردیف', st.ok === false && row.length === 1 && /۶ تا «نشد»/.test(row[0]) && /شاهد پیدا نشد/.test(row[0]) && /R-20260701-01/.test(row[0]), row[0]);
   reqIngest_({ requests: [1, 2, 3, 4].map(i => ({ id: id('0701', 20 + i), verdict: 'درست', evidence: 'عددِ واقعی' })) });
@@ -239,7 +240,7 @@ console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متن�
      c.todayItems.length === c.today.length && c.todayItems.every((x, i) => x.id === c.today[i] && x.ask && x.done && /_STATUS/.test(x.how) && x.last) && bytes <= 8000 && /…$/.test(c.todayItems[0].done), bytes);
   ok('۵.۹ و سهمِ ریپو، طولِ دور و شمارِ هر دو صف هم', c.todayRepo.length === 4 && c.turn > 0 && c.openMon > 0 && c.openRepo === 6, J([c.turn, c.openMon, c.openRepo]));
   /* دو روزِ جدا درست */
-  P()[PK.REQ_CHECKS] = '{}'; const A = id('0701', 30), rq = (v, e) => reqIngest_({ requests: [{ id: A, verdict: v, evidence: e || 'شاهدِ واقعی' }] }), okD = () => JSON.parse(P()[PK.REQ_CHECKS])[A].okDays;
+  wipeReq(); const A = id('0701', 30), rq = (v, e) => reqIngest_({ requests: [{ id: A, verdict: v, evidence: e || 'شاهدِ واقعی' }] }), okD = () => JSON.parse(P()[PK.REQ_CHECKS])[A].okDays;
   day(-1); rq('درست'); day(0); rq('نشد'); day(1); rq('نشد'); day(2); rq('درست'); const two = okD(); day(3); rq('نادرست'); day(4); rq('درست');
   ok('۵.۱۰ «نشد» — حتی دو بار پشتِ هم — میانِ دو «درست» شمار را صفر نمی‌کند؛ «نادرست» می‌کند', two === 2 && okD() === 1, J([two, okD()]));
   day(5); rq('درست'); rq('درست'); ok('۵.۱۱ دو داوری در یک روز یک روز است', okD() === 2); day(6);
@@ -247,9 +248,9 @@ console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متن�
   const inRepo = () => { const q = reqStatus_(); return q.openRepo; }, o1 = inRepo(); day(7); reqIngest_({ requests: [{ id: Z, verdict: 'درست', evidence: 'در ریپو دیده شد' }] });
   ok('۵.۱۲ «به ریپو دسترسی ندارم» ردیف را برای همیشه به صفِ ریپو می‌بَرد', o1 === 7 && inRepo() === 7, J([o1, inRepo()]));
   const no = (n, ev) => ({ id: id('0701', n), verdict: 'نشد', evidence: ev });
-  P()[PK.REQ_CHECKS] = '{}'; day(0); reqIngest_({ requests: [no(1, 'در _REPORT-20260818.json و reports.openWriter نبود'), no(2, 'the repo is not reachable')] });
+  wipeReq(); day(0); reqIngest_({ requests: [no(1, 'در _REPORT-20260818.json و reports.openWriter نبود'), no(2, 'the repo is not reachable')] });
   ok('۵.۱۳ نامِ فایلِ گزارش «ریپو» نیست: فقط ردیفِ دوم به صفِ ریپو رفت', inRepo() === 7, inRepo());
-  P()[PK.REQ_CHECKS] = '{}'; reqIngest_({ requests: [1, 2, 3].map(n => no(n, 'این اجرا به ریپو دسترسی ندارد')).concat([no(4, 'شاهد در وضعیت نبود')]) });
+  wipeReq(); reqIngest_({ requests: [1, 2, 3].map(n => no(n, 'این اجرا به ریپو دسترسی ندارد')).concat([no(4, 'شاهد در وضعیت نبود')]) });
   const wy = reqStatus_().problems.filter(x => /نمی‌چرخد/.test(x))[0] || '';
   ok('۵.۱۴ علتِ گفته‌شده مالِ همان صف است، نه مالِ ردیف‌هایی که از آن بیرون رفتند', /۱ تا «نشد» خورد \(بیشتر: «شاهد در وضعیت نبود»\)/.test(wy) && !/دسترسی ندارد/.test(wy), wy.slice(0, 160));
 }
@@ -258,7 +259,7 @@ console.log('=== ۶) قراردادِ ناظر (v121): هر کلید و هر ع�
 {
   const p = fs.readFileSync('docs/prompts/_PROMPT-monitor-v121.md', 'utf8'), hist = fs.readFileSync('docs/prompts/monitor_history.md', 'utf8');
   ok('۶.۱ برای نسخهٔ موتور ۲۳.۶ است و نامِ فایلِ بعدی درست', /^> نسخه: 121 /m.test(p) && /^> برای نسخهٔ موتور: 23\.6$/m.test(p) && /_PROMPT-monitor-v122\.md/.test(p));
-  P()[PK.REQ_CHECKS] = '{}'; P()[PK.EP_GUARD] = '{}'; setClock('2026-08-18T06:08:00Z');
+  wipeReq(); P()[PK.EP_GUARD] = '{}'; setClock('2026-08-18T06:08:00Z');
   global.reqDefs_ = () => ({ ok: true, list: [1, 2, 3].map(i => ({ id: 'R-20260701-0' + i, ask: 'خواسته', done: 'معیار', how: i === 3 ? 'docs/renders.json' : '_STATUS.json', ver: '1.0' })) });
   reqStatusSave_(reqStatus_()); const c = reqStatusCached_(), g = epGuardStatus_(), cal = calStatus_(), en = enrichStatus_();
   const named = { 'requests.todayItems': c.todayItems, 'requests.todayRepo': c.todayRepo, 'requests.turn': c.turn, 'epGuard.line': g.line, 'epGuard.kills30': g.kills30, 'epGuard.ok': g.ok, 'enrich.lastUsedAt': en.lastUsedAt, 'calendar.shows[].last': cal.shows[0].last };

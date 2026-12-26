@@ -262,6 +262,11 @@ function ttsCueSwitch_() {
  *    `TTS_PROFILE_VER` (یا عوض شدنِ سنجاق) تنها درِ گرفتنِ دوباره است.
  * ۳) **«نسنجیده» ناهم‌خوان نیست** (۷٫۴۰): بی مرجع یا بی آزمون، ترتیب همان
  *    می‌مانَد که بود و همین گفته می‌شود.
+ * ۴) **هیچ داوری‌ای از یک برداشت نیست** (۲۳.۷). مرجع میانهٔ `TTS_BASE_TAKES`
+ *    برداشت در چند شب است و داوری میانهٔ `TTS_KEEP_TAKES` برداشتِ آخر. مرجعِ
+ *    تک‌برداشتِ ۵ اکتبر ده هفته هشدارِ دروغ داد و جانشینی را «آماده» نشان داد
+ *    که ۴٫۷ نیم‌پرده بم‌تر می‌خوانَد. و برای اینکه مرجعِ تازه بی‌صدا از سلیقهٔ
+ *    او دور نشود، با زیروبمِ فایل‌هایی که خودش پسندید (`TTS_LIKED`) سنجیده می‌شود.
  *
  * و هیچ مدلی خودکار جای سنجاقِ زنده را نمی‌گیرد، حتی اگر سنجاق دگرگون شده
  * باشد: آن تصمیمِ گوشِ اوست. موتور می‌گوید، یافته می‌سازد، و نمونه را می‌دهد.
@@ -279,6 +284,35 @@ function ttsProfileRead_() {
   } catch (e) { return null; }
 }
 function ttsProfileSave_(p) { props_().setProperty(PK.TTS_PROFILE, JSON.stringify(p)); }
+
+/** میانهٔ چند برداشت؛ هر برداشت [تندی، زیروبم، سهمِ مکث، مکث در دقیقه، ثانیه] (۲۳.۷). */
+function ttsTakesMed_(ts) {
+  var mid = function (i, d) {
+    var v = [];
+    for (var k = 0; k < (ts || []).length; k++) { var x = Number(ts[k][i]); if (x > 0) v.push(x); }
+    if (!v.length) return 0;
+    v.sort(function (a, b) { return a - b; });
+    var h = v.length >> 1;
+    return Math.round((v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2) * d) / d;
+  };
+  return { rate: mid(0, 100), f0: mid(1, 10), pause: mid(2, 1000), ppm: mid(3, 10), secs: mid(4, 100) };
+}
+
+/** این مرجع مالِ همین سنجاق و همین نسخهٔ مرجع است؟ */
+function ttsBaseMine_(p) {
+  return !!(p && p.model === String(CFG.TTS_MODEL_PIN || '').trim() &&
+            Number(p.ver || 0) === (Number(CFG.TTS_PROFILE_VER) || 1));
+}
+/** …و برداشت‌هایش کامل است؟ پیش از آن هیچ «دگرگون شد»ی گفته نمی‌شود. */
+function ttsBaseFull_(p) {
+  return ttsBaseMine_(p) && (p.takes || []).length >= Math.max(1, Number(CFG.TTS_BASE_TAKES) || 10);
+}
+
+/** آزمونِ بعدیِ سنجاق چند روزِ دیگر؟ شبِ مشکوک ⇒ همان فردا: یک شبِ بد را فقط شبِ دیگری روشن می‌کند. */
+function ttsPinGap_(p) {
+  var d = Number(p && p.drift) || 0, runs = Math.max(1, Number(CFG.TTS_DRIFT_RUNS) || 2);
+  return (d < runs && (d > 0 || (p && p.odd))) ? 0.7 : (Number(CFG.TTS_AUDIT_DAYS) || 6);
+}
 
 /** رقمِ فارسی — همان کارِ `faDigitsOut_`، ولی آن در بخشِ ۲۵ است و این‌جا ۰۶:
     صدا زدنِ رو به جلو یعنی هر بارکنندهٔ جزئی در `tests/` با ReferenceError
@@ -428,8 +462,8 @@ function ttsAuditionPcm_(model) {
 function ttsFitOf_(a, p) {
   var out = { fit: null, dRate: null, dF0: null, why: '', dist: Infinity };
   if (!a || !p || !(a.rate > 0) || !(p.rate > 0)) { out.why = 'نسنجیده'; return out; }
-  var rt = Math.max(0.1, Number(CFG.TTS_FIT_RATE_PCT) || 7);
-  var ft = Math.max(0.1, Number(CFG.TTS_FIT_F0_ST) || 1.5);
+  var rt = Math.max(0.1, Number(CFG.TTS_FIT_RATE_PCT) || 8);
+  var ft = Math.max(0.1, Number(CFG.TTS_FIT_F0_ST) || 3);
   out.dRate = Math.round((a.rate - p.rate) / p.rate * 1000) / 10;
   if (a.f0 > 0 && p.f0 > 0) out.dF0 = Math.round(12 * Math.log(a.f0 / p.f0) / Math.LN2 * 10) / 10;
   var why = [];
@@ -493,7 +527,7 @@ function ttsAuditClipSave_(model, b64, len) {
 function ttsAuditionRun_(opt) {
   opt = opt || {};
   var t0 = new Date().getTime();
-  var budget = Number(opt.budgetMs) || 240000;
+  var budget = Number(opt.budgetMs) || 200000;      // پس از این برداشتِ تازه‌ای شروع نمی‌شود (سقفِ اجرا شش دقیقه است)
   var out = { tried: [], failed: [], base: '', drift: '', notes: [], due: 0 };
   var m = null;
   try { m = resolveModels_(false); } catch (eM) {}
@@ -504,10 +538,11 @@ function ttsAuditionRun_(opt) {
   var prof = ttsProfileRead_();
   var au = ttsAuditRead_();
   var pinLive = !!pin && avail.indexOf(pin) !== -1;
-  var needBase = pinLive && (!prof || prof.model !== pin || Number(prof.ver || 0) !== ver);
+  var needBase = pinLive && !ttsBaseFull_(prof);
+  var per = Math.max(1, Number(CFG.TTS_AUDIT_TAKES) || 2), keep = Math.max(per, Number(CFG.TTS_KEEP_TAKES) || 6);
   var due = [];
   if (pinLive && (needBase || opt.force ||
-      ttsAgeDays_(au[pin] && au[pin].at) >= (Number(CFG.TTS_AUDIT_DAYS) || 6))) due.push(pin);
+      ttsAgeDays_(au[pin] && au[pin].at) >= ttsPinGap_(prof))) due.push(pin);
   var maxAge = Number(CFG.TTS_AUDIT_MAX_AGE_DAYS) || 30;
   for (var i = 0; i < avail.length; i++) {
     var x = avail[i];
@@ -521,62 +556,64 @@ function ttsAuditionRun_(opt) {
   for (var j = 0; j < due.length; j++) {
     if (out.tried.length + out.failed.length >= cap) { out.notes.push('سقفِ این اجرا پر شد'); break; }
     if (new Date().getTime() - t0 > budget) { out.notes.push('وقتِ این اجرا تمام شد'); break; }
-    var md = due[j];
-    try {
-      var got = ttsAuditionPcm_(md);
-      var pr = ttsPcmProfile_(got.bytes, sr, letters);
-      if (!(pr.rate > 0)) throw new Error('صوتِ آزمون گفتاری نداشت (' + got.bytes.length + ' بایت)');
-      var rec = { at: nowStr_(), rate: pr.rate, f0: pr.f0, pause: pr.pauseShare, ppm: pr.ppm, secs: pr.secs };
-      try { rec.clip = ttsAuditClipSave_(md, got.b64, got.bytes.length); } catch (eC) {}
+    var md = due[j], got = [], clip = '', err = '';
+    /* ══ چند برداشت، نه یکی (۲۳.۷) ══ گفتارسازِ گوگل همان متن را هر بار ~۱٫۴ نیم‌پرده و ~۴٪ جابه‌جا می‌خوانَد.
+       ۱۳.۷ برداشتِ دور را یک بار تکرار می‌کرد و **نزدیک‌تر** را داوری می‌کرد؛ آن هم هشدار را ساکت نکرد (مرجع خودش
+       یک برداشت بود) و هم دگرگونیِ واقعی را پنهان می‌کرد. حالا همهٔ برداشت‌ها می‌مانند و میانه‌شان داوری می‌شود. */
+    for (var q = 0; q < per; q++) {
+      if (q && new Date().getTime() - t0 > budget) break;
+      try {
+        var g = ttsAuditionPcm_(md), pr = ttsPcmProfile_(g.bytes, sr, letters);
+        if (!(pr.rate > 0)) throw new Error('صوتِ آزمون گفتاری نداشت (' + g.bytes.length + ' بایت)');
+        got.push([pr.rate, pr.f0, pr.pauseShare, pr.ppm, pr.secs]);
+        if (!clip) { try { clip = ttsAuditClipSave_(md, g.b64, g.bytes.length); } catch (eC) {} }
+      } catch (e) {
+        err = String((e && e.message) || e).slice(0, 160);
+        if (isModelGoneError_(err)) break;             // نبودنِ مدل با تکرار درست نمی‌شود
+      }
+    }
+    var old = au[md] || {}, now = nowStr_();
+    if (got.length) {
+      if (md === pin && !ttsBaseMine_(prof)) {         // سنجاقِ تازه، یا نسخهٔ تازهٔ مرجع ⇒ از صفر
+        prof = { model: pin, ver: ver, at: now, takes: [], drift: 0 };
+        old = {};
+      }
+      var tk = (old.takes || []).concat(got).slice(-keep), rec = ttsTakesMed_(tk);
+      rec.at = now; rec.takes = tk; rec.clip = clip || old.clip || '';
       if (md === pin && needBase) {
-        prof = { model: pin, ver: ver, at: rec.at, rate: rec.rate, f0: rec.f0, pause: rec.pause,
-                 ppm: rec.ppm, secs: rec.secs, drift: 0 };
-        needBase = false;
-        out.base = pin;
-      } else if (md === pin && prof) {
-        /* دگرگونیِ خودِ سنجاق — زنجیرهٔ پیاپی، چون یک آزمونِ بد می‌تواند
-           یک آزمونِ بد بماند (گفتارسازِ گوگل هر بار کمی فرق می‌خوانَد). */
-        var ftP = ttsFitOf_(rec, prof);
-        /* ══ یک برداشت، یک داوری نیست (۱۳.۷) ══ گفتارسازِ گوگل هر بار کمی فرق می‌خوانَد و مرجع خودش **یک** برداشت
-           است. پس برداشتِ دور از مرجع همان‌جا یک بار دیگر گرفته می‌شود (فقط همین وقت، یک فراخوانِ گفتارساز) و نزدیک‌ترِ
-           آن دو داوری می‌شود: اگر یکی هم‌خوان بود، مدل هنوز می‌تواند همان صدا را بدهد و «دگرگون شد» گفته نمی‌شود. */
-        if (ftP.fit === false && new Date().getTime() - t0 < budget) {
-          try {
-            var g2 = ttsAuditionPcm_(md), pr2 = ttsPcmProfile_(g2.bytes, sr, letters);
-            if (pr2.rate > 0) {
-              var rec2 = { at: nowStr_(), rate: pr2.rate, f0: pr2.f0, pause: pr2.pauseShare, ppm: pr2.ppm, secs: pr2.secs };
-              var ft2 = ttsFitOf_(rec2, prof);
-              rec.take2 = { rate: rec2.rate, f0: rec2.f0, fit: ft2.fit, why: ft2.why };
-              if (ft2.fit === true || ft2.dist < ftP.dist) {
-                try { rec2.clip = ttsAuditClipSave_(md, g2.b64, g2.bytes.length); } catch (eC2) { rec2.clip = rec.clip; }
-                rec2.take2 = { rate: rec.rate, f0: rec.f0, fit: false, why: ftP.why };
-                rec = rec2; ftP = ft2;
-              }
-            }
-          } catch (eT2) { rec.take2 = { err: String((eT2 && eT2.message) || eT2).slice(0, 80) }; }
-        }
+        prof.takes = (prof.takes || []).concat(got);
+        var bm = ttsTakesMed_(prof.takes);
+        for (var bk in bm) prof[bk] = bm[bk];
+        prof.drift = 0; prof.driftWhy = ''; prof.odd = '';
+        out.base = prof.takes.length + ' از ' + (Number(CFG.TTS_BASE_TAKES) || 10) + ' برداشت';
+      } else if (md === pin) {
+        /* دگرگونیِ خودِ سنجاق: میانهٔ چند شبِ آخر در برابرِ مرجع، در چند آزمونِ پیاپی. شبی که فقط برداشت‌های
+           خودش دور است (`odd`) هنوز دگرگونی نیست؛ فقط آزمونِ بعدی را به فردا می‌آورد (`ttsPinGap_`). */
+        var ftP = ttsFitOf_(rec, prof), ftN = ttsFitOf_(ttsTakesMed_(got), prof);
         prof.drift = (ftP.fit === false) ? (Number(prof.drift) || 0) + 1 : 0;
         prof.driftWhy = ftP.why || '';
-        prof.checkedAt = rec.at;
+        prof.odd = (ftN.fit === false) ? ftN.why : '';
+        prof.checkedAt = now;
         if (ftP.fit === false) out.drift = ftP.why;
+        else if (prof.odd) out.notes.push('برداشت‌های امشب دور بود (' + prof.odd + ')؛ فردا دوباره سنجیده می‌شود');
       }
       au[md] = rec;
       out.tried.push(md);
-    } catch (e) {
-      var prev = au[md] || {};
-      prev.errAt = nowStr_();
-      prev.err = String((e && e.message) || e).slice(0, 160);
-      au[md] = prev;
-      out.failed.push(md + ': ' + prev.err);
+    } else {
+      old.errAt = now;
+      old.err = err;
+      au[md] = old;
+      out.failed.push(md + ': ' + err);
       /* ══ آزمون خودش رفتنِ سنجاق را می‌فهمد، نه قسمتِ فردا ══
          کشِ مدل‌ها هفت روز عمر دارد و ممکن است هنوز سنجاق را «هست» بداند.
          اگر همین آزمون «مدل نیست» گرفت، جانشین همین حالا انتخاب می‌شود —
          وگرنه نخستین خبرش خطای صداسازیِ قسمتِ فرداست (۸.۳۹). */
-      if (md === pin) { try { if (isModelGoneError_(prev.err)) out.pinGone = true; } catch (eG) {} }
+      if (md === pin && isModelGoneError_(err)) out.pinGone = true;
     }
+    /* پس از هر مدل، نه در پایان: اجرایی که سرِ شش دقیقه بمیرد نباید برداشت‌های همان شب را هم ببرد */
+    try { if (prof) ttsProfileSave_(prof); } catch (eP) {}
+    try { ttsAuditSave_(au); } catch (eS) {}
   }
-  try { if (prof) ttsProfileSave_(prof); } catch (eP) {}
-  try { ttsAuditSave_(au); } catch (eS) {}
   /* سنجاق که رفته، داوریِ تازه همین حالا اثر کند، نه هفت روزِ بعد (عمرِ کش) */
   if (pin && (!pinLive || out.pinGone)) { try { resolveModels_(true); } catch (eRr) {} }
   return out;
@@ -591,10 +628,9 @@ function ttsAuditDue_() {
   var pin = String(CFG.TTS_MODEL_PIN || '').trim();
   var prof = ttsProfileRead_();
   var au = ttsAuditRead_();
-  var ver = Number(CFG.TTS_PROFILE_VER) || 1;
   if (pin && avail.indexOf(pin) !== -1) {
-    if (!prof || prof.model !== pin || Number(prof.ver || 0) !== ver) return true;
-    if (ttsAgeDays_(au[pin] && au[pin].at) >= (Number(CFG.TTS_AUDIT_DAYS) || 6)) return true;
+    if (!ttsBaseFull_(prof)) return true;              // مرجع شب‌به‌شب کامل می‌شود
+    if (ttsAgeDays_(au[pin] && au[pin].at) >= ttsPinGap_(prof)) return true;
   }
   var maxAge = Number(CFG.TTS_AUDIT_MAX_AGE_DAYS) || 30;
   for (var i = 0; i < avail.length; i++) {
@@ -629,7 +665,7 @@ function ttsAuditionLater() {
     try { clearRetryTriggers_('ttsAuditionLater'); } catch (e0) {}
     var r = ttsAuditionRun_({});
     note = 'آزمونِ مدلِ صوتی: ' + (r.tried.length ? r.tried.join('، ') : 'هیچ') +
-           (r.base ? ' · مرجع از «' + r.base + '» گرفته شد' : '') +
+           (r.base ? ' · مرجعِ سنجاق: ' + r.base : '') +
            (r.drift ? ' · سنجاق دگرگون شده: ' + r.drift : '') +
            (r.failed.length ? ' · ناموفق: ' + r.failed.join(' | ') : '') +
            (r.notes.length ? ' · ' + r.notes.join('، ') : '');
@@ -660,7 +696,9 @@ function ttsModelStatus_() {
   out.live = (pin && out.pinOk !== false) ? pin : String((c && c.tts) || '');
   var prof = ttsProfileRead_();
   var au = ttsAuditRead_();
-  if (prof) out.base = { model: prof.model, at: prof.at, rate: prof.rate, f0: prof.f0 };
+  var mine = ttsBaseMine_(prof), full = ttsBaseFull_(prof), needN = Math.max(1, Number(CFG.TTS_BASE_TAKES) || 10);
+  if (prof) out.base = { model: prof.model, at: prof.at, rate: prof.rate, f0: prof.f0,
+                         n: (prof.takes || []).length || 1, of: needN, full: full };
   /* کدام مدل‌ها صوت را در بستهٔ WAV (و برچسبِ C2PA) داده‌اند (۸.۳۸) — تا ناظر،
      که به Script Properties دسترسی ندارد، همین را از `_STATUS.json` بخوانَد. */
   try {
@@ -669,34 +707,50 @@ function ttsModelStatus_() {
       return { model: k, day: wr[k].day || '', tags: wr[k].tags || '' };
     });
   } catch (eW) { out.wrapped = []; }
-  out.drift = prof ? (Number(prof.drift) || 0) : 0;
+  /* مرجعِ نیمه‌کاره (یا کهنهٔ تک‌برداشتِ پیش از ۲۳.۷) داوری نمی‌کند — همان مرجع بود که دروغ می‌گفت. */
+  out.drift = full ? (Number(prof.drift) || 0) : 0;
+  var runs = Math.max(1, Number(CFG.TTS_DRIFT_RUNS) || 2), why = full ? String(prof.driftWhy || '') : '';
+  /* ══ مرجعِ تازه در برابرِ گوشِ او (۲۳.۷) ══ مرجع از صدای **امروزِ** سنجاق گرفته می‌شود؛ بی این سد، دگرگونی‌ای که پیش از
+     گرفتنِ مرجع رخ داده باشد خودش مرجع می‌شد. زیروبمِ فایل‌هایی که او پسندید با همین ابزار سنجیده شده و همان معیار است. */
+  var lk = CFG.TTS_LIKED || {}, off = false;
+  if (full && lk.model === pin && Number(lk.f0) > 0 && prof.f0 > 0) {
+    out.base.dLiked = Math.round(12 * Math.log(prof.f0 / Number(lk.f0)) / Math.LN2 * 10) / 10;
+    if (Math.abs(out.base.dLiked) > (Number(CFG.TTS_FIT_F0_ST) || 3)) {
+      out.drift = Math.max(out.drift, runs);
+      off = true;
+      why = ttsFaNum_(String(Math.abs(out.base.dLiked))) + ' نیم‌پرده ' + (out.base.dLiked > 0 ? 'زیرتر' : 'بم‌تر') +
+            ' از فایل‌هایی که خودتان پسندیدید';
+    }
+  }
+  /* مرجعِ کهنهٔ تک‌برداشت جانشینی را «آماده» یا «ناهم‌خوان» نمی‌نامد (۲۳.۷)؛ فقط وقتی سنجاق رفته و جز آن چیزی نیست. */
+  var ref = (mine || out.pinMissing) ? prof : null;
   for (var k in au) {
     if (!Object.prototype.hasOwnProperty.call(au, k)) continue;
     var a = au[k] || {};
     if (a.at && (!out.auditAt || String(a.at) > out.auditAt)) out.auditAt = String(a.at);
     var ft = (prof && k === prof.model) ? { fit: true, dRate: 0, dF0: 0, why: '', dist: 0 }
-                                         : ttsFitOf_(a, prof);
+                                         : ttsFitOf_(a, ref);
     /* ۱۳.۷: ردیفِ خودِ سنجاق در فهرست «هم‌خوان، ۰٪، ۰ نیم‌پرده» نشان داده می‌شد — درست کنارِ «۳ آزمونِ پیاپی ۴٫۴
        نیم‌پرده زیرتر». جانشینی همان «هم‌خوان با خودش» را لازم دارد (`liveFit`)، ولی آنچه **خوانده** می‌شود باید عددِ
        آخرین آزمونِ واقعی در برابرِ مرجع باشد، نه صفرِ قراردادی. */
     var shown = ft;
-    if (prof && k === prof.model && a.at && String(a.at) !== String(prof.at)) shown = ttsFitOf_(a, prof);
+    if (prof && k === prof.model && a.at && String(a.at) !== String(prof.at)) shown = ttsFitOf_(a, ref);
     out.audits.push({ model: k, at: a.at || '', fit: shown.fit, dRate: shown.dRate, dF0: shown.dF0,
-                      why: shown.why, clip: a.clip || '', err: a.err || '', self: k === (prof && prof.model) ? true : undefined,
-                      take2: a.take2 || undefined });
+                      why: shown.why, n: (a.takes || []).length || (a.rate > 0 ? 1 : 0), clip: a.clip || '', err: a.err || '',
+                      self: k === (prof && prof.model) ? true : undefined });
     if (k === out.live) out.liveFit = ft.fit;
     if (k === pin) continue;
     if (avail && avail.indexOf(k) === -1) continue;    // رفته‌ها جانشین نیستند
     if (ft.fit === true) out.fitAlt.push({ model: k, d: ft.dist, dRate: ft.dRate });
-    else if (ft.fit === false) out.unfit.push({ model: k, why: ft.why });
+    else if (ft.fit === false) out.unfit.push({ model: k, why: ft.why, d: ft.dist });
   }
   out.fitAlt.sort(function (x, y) { return x.d - y.d; });
+  out.unfit.sort(function (x, y) { return x.d - y.d; });          // نزدیک‌ترین اول: همان که اگر سنجاق برود می‌نشیند
   if (avail) {
     for (var u = 0; u < avail.length; u++) {
       if (avail[u] !== pin && !au[avail[u]]) out.unknown.push(avail[u]);
     }
   }
-  var runs = Math.max(1, Number(CFG.TTS_DRIFT_RUNS) || 2);
   var pct = function (v) {
     return v === null || v === undefined ? '' :
       (v === 0 ? 'هم‌اندازه' : ttsFaNum_(String(Math.abs(v))) + '٪ ' + (v > 0 ? 'تندتر' : 'کندتر'));
@@ -716,26 +770,31 @@ function ttsModelStatus_() {
   } else if (pin) {
     parts.push('مدلِ صوتی: سنجاق روی «' + pin + '»، همان که گوشِ شما پسندید');
     if (!prof) parts.push('هنوز آزموده نشده (نخستین آزمون در همین روزها)');
+    else if (!mine) parts.push('مرجعِ تازه از همین شب‌ها گرفته می‌شود (میانهٔ ' + ttsFaNum_(String(needN)) + ' برداشت)؛ تا آن وقت «دگرگون شد» داوری نمی‌شود');
     else {
-      parts.push('مرجع: ' + ttsFaNum_(String(prof.rate)) + ' حرف در ثانیه، ' +
+      parts.push((full ? 'مرجع: ' : 'مرجع در حالِ ساخت: ') + ttsFaNum_(String(prof.rate)) + ' حرف در ثانیه، ' +
                  (prof.f0 ? ttsFaNum_(String(prof.f0)) + ' هرتز' : 'زیروبم نسنجیده') +
-                 ' (از ' + String(prof.at).slice(0, 10) + ')');
+                 ' (میانهٔ ' + ttsFaNum_(String(out.base.n)) + (full ? '' : ' از ' + ttsFaNum_(String(needN))) + ' برداشت، از ' +
+                 String(prof.at).slice(0, 10) +
+                 (lk.model === pin && Number(lk.f0) > 0 ? '؛ فایل‌هایی که پسندیدید ' + ttsFaNum_(String(lk.f0)) + ' هرتز' : '') + ')');
       if (out.drift >= runs) {
         out.ok = false;
-        parts.push('⚠ **خودِ این مدل دگرگون شده**: ' + ttsFaNum_(String(out.drift)) +
-                   ' آزمونِ پیاپی دور از مرجع (' + (prof.driftWhy || '') + ')');
+        parts.push('⚠ **خودِ این مدل دگرگون شده**: ' + (off ? '' : 'میانهٔ آزمون‌های اخیر ') + why + (off ? '' : ' از مرجع'));
       } else if (out.drift > 0) {
-        parts.push('آزمونِ آخرش دور از مرجع بود (' + (prof.driftWhy || '') + ')؛ یک بار دیگر سنجیده می‌شود');
+        parts.push('میانهٔ آزمون‌ها ' + why + ' از مرجع شد؛ فردا دوباره سنجیده می‌شود');
+      } else if (full && prof.odd) {
+        parts.push('برداشت‌های شبِ آخر دور بود (' + prof.odd + ')؛ فردا دوباره سنجیده می‌شود');
       }
     }
   } else {
     parts.push('مدلِ صوتی: بی سنجاق، «' + (out.live || '—') + '»');
   }
-  if (!out.pinMissing && prof) {
+  if (!out.pinMissing && mine) {
     if (out.fitAlt.length) {
       parts.push('جانشینِ آماده اگر برود: «' + out.fitAlt[0].model + '» (' + pct(out.fitAlt[0].dRate) + ')');
     } else {
-      parts.push('هنوز **هیچ جانشینِ هم‌خوانی** نیست؛ اگر این مدل برود، نزدیک‌ترین جایش می‌نشیند و به شما خبر داده می‌شود');
+      parts.push('هنوز **هیچ جانشینِ هم‌خوانی** نیست؛ اگر این مدل برود، نزدیک‌ترین' +
+                 (out.unfit.length ? ' («' + out.unfit[0].model + '»)' : '') + ' جایش می‌نشیند و به شما خبر داده می‌شود');
     }
   }
   if (out.unfit.length) {
@@ -792,7 +851,7 @@ function ttsModelGates_(hub, st) {
            نویسنده نمی‌تواند صدایی گوش کند. پرسش در `detail` و در تلگرام است. */
         detail: st.line + ' — تصمیمِ شما: نمونهٔ تازه' + (selfA && selfA.clip ? ' (' + selfA.clip + ')' : '') +
                 ' را گوش کنید؛ اگر هنوز همان صدایی است که می‌پسندید، بگویید «مرجعِ صدا تازه شود» (TTS_PROFILE_VER یکی ' +
-                'بالا می‌رود)، وگرنه بگویید تا جانشین پیشنهاد شود. موتور خودکار عوض نمی‌کند.',
+                'بالا می‌رود و TTS_LIKED عددِ همین صدا می‌شود)، وگرنه بگویید تا جانشین پیشنهاد شود. موتور خودکار عوض نمی‌کند.',
         instruction: '',
         owner: 'کاربر'
       });

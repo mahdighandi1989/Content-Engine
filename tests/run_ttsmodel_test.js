@@ -52,7 +52,7 @@ const asWav = (pcm) => {
 const VOICE = {};
 VOICE[PIN] = () => synth(8, 1.50, 120, 0.4);
 VOICE[FIT] = () => synth(8, 1.53, 121, 0.4);       // ۲٪ کندتر — هم‌خوان
-VOICE[BAD] = () => synth(8, 1.30, 105, 0.3);       // ۱۵٪ تندتر و ۲٫۳ نیم‌پرده بم‌تر
+VOICE[BAD] = () => synth(8, 1.30, 105, 0.3);       // ۱۵٪ تندتر و ۲٫۳ نیم‌پرده بم‌تر (۲۳.۷: زیرِ مرزِ میانه‌ها، پس فقط تندی‌اش)
 let LISTED = [PIN, FIT, BAD];
 const bodies = [];
 const realFetch = global.geminiFetch_;
@@ -132,9 +132,16 @@ const ageAudit = (model, days) => {
   ok('۲.۱ ۱۲٪ تندتر ⇒ ناهم‌خوان، با علتِ نام‌دار',
      ttsFitOf_({ rate: 11.2, f0: 120 }, p).fit === false && /تندتر/.test(ttsFitOf_({ rate: 11.2, f0: 120 }, p).why));
   ok('۲.۲ ۳٪ تندتر ⇒ هم‌خوان', ttsFitOf_({ rate: 10.3, f0: 121 }, p).fit === true);
-  ok('۲.۳ ۲ نیم‌پرده بم‌تر ⇒ ناهم‌خوان', ttsFitOf_({ rate: 10, f0: 107 }, p).fit === false);
+  ok('۲.۳ ۴ نیم‌پرده بم‌تر ⇒ ناهم‌خوان، با علتِ نام‌دار', ttsFitOf_({ rate: 10, f0: 95 }, p).fit === false &&
+     /۴ نیم‌پرده بم‌تر/.test(ttsFitOf_({ rate: 10, f0: 95 }, p).why), ttsFitOf_({ rate: 10, f0: 95 }, p).why);
+  ok('۲.۳-ب ۲ نیم‌پرده درونِ پراکندگیِ خودِ مدل است (۲۳.۷)، نه ناهم‌خوانی', ttsFitOf_({ rate: 10, f0: 107 }, p).fit === true);
   ok('۲.۴ بی مرجع «نمی‌دانیم» است، نه «ناهم‌خوان»', ttsFitOf_({ rate: 13, f0: 100 }, null).fit === null);
 }
+
+/* مرجع چند شب ساخته می‌شود (۲۳.۷): هر شب یک اجرا از همان درِ تولید تا کامل شود. */
+const NIGHTS = Math.ceil(CFG.TTS_BASE_TAKES / CFG.TTS_AUDIT_TAKES);
+const profNow = () => JSON.parse(global.__PROPS[PK.TTS_PROFILE] || 'null');
+const fillBase = () => { let n = 0; while (!ttsBaseFull_(profNow()) && n < 20) { ttsAuditionLater(); n++; } return n; };
 
 /* ═══ ۳) آزمون از درِ خودِ تریگر ═══ */
 reset();
@@ -151,14 +158,24 @@ reset();
      au[BAD] && Math.abs((au[BAD].rate - prof.rate) / prof.rate * 100 - 15.4) < 2,
      au[BAD] ? String(au[BAD].rate) : '—');
   const bodyTexts = bodies.map((b) => JSON.stringify(b.body));
-  ok('۳.۴ آزمون بی دستورِ لحن و با متنِ ثابت رفت (هیچ پیشوند و فیلدی)',
-     bodies.length === 3 && bodies.every((b) => !b.body.systemInstruction && !b.body.instructions) &&
+  ok('۳.۴ هر مدل دو بار خوانده شد، بی دستورِ لحن و با متنِ ثابت (هیچ پیشوند و فیلدی)',
+     bodies.length === 3 * CFG.TTS_AUDIT_TAKES && bodies.every((b) => !b.body.systemInstruction && !b.body.instructions) &&
      bodyTexts.every((t) => t.indexOf(CFG.TTS_AUDITION_TEXT.slice(0, 40)) !== -1),
      bodies.length + ' درخواست');
   ok('۳.۵ قالبِ ترجیحیِ تولید دست نخورد', global.__PROPS[PK.TTS_MODE] === modeBefore,
      String(global.__PROPS[PK.TTS_MODE]));
   ok('۳.۶ هر آزمون نمونهٔ شنیدنی دارد', [PIN, FIT, BAD].every((m) => au[m] && au[m].clip),
      [PIN, FIT, BAD].map((m) => au[m] && au[m].clip ? '✓' : '✗').join(''));
+
+  const half = ttsModelStatus_();
+  ok('۳.۶-ب پس از شبِ اول مرجع «در حالِ ساخت» است و همین گفته می‌شود — نه «مرجع»، نه «دگرگون»',
+     half.base.n === CFG.TTS_AUDIT_TAKES && half.base.of === CFG.TTS_BASE_TAKES && half.base.full === false && half.ok &&
+     /مرجع در حالِ ساخت/.test(half.line) && !/دگرگون/.test(half.line), half.line);
+  const more = fillBase();
+  ok('۳.۶-ج مرجع در پنج شب کامل شد، و جانشین‌ها در آن شب‌ها دوباره آزموده نشدند',
+     more === NIGHTS - 1 && profNow().takes.length === CFG.TTS_BASE_TAKES &&
+     bodies.filter((b) => b.model === PIN).length === CFG.TTS_BASE_TAKES &&
+     bodies.filter((b) => b.model !== PIN).length === 2 * CFG.TTS_AUDIT_TAKES, more + ' شبِ دیگر · ' + bodies.length + ' درخواست');
 
   const st = ttsModelStatus_();
   ok('۳.۷ سطرِ روزانه: سنجاق، مرجع، جانشینِ هم‌خوان، و ناهم‌خوان به نام',
@@ -225,23 +242,40 @@ reset();
   ok('۵.۴ و جابه‌جاییِ تازه یک خبرِ تازه دارد', tgSent.length === 1, tgSent.length + ' پیام');
 }
 
-/* ═══ ۶) دگرگونیِ خودِ سنجاق: گفته می‌شود، خودکار عوض نمی‌شود ═══ */
+/* ═══ ۶) دگرگونیِ خودِ سنجاق: گفته می‌شود، خودکار عوض نمی‌شود ═══
+   از ۲۳.۷ داوری از میانهٔ شش برداشتِ آخر است: شبِ اولِ دگرگونی هنوز دو برداشت از شش است (فقط «شبِ مشکوک»)، شبِ دوم
+   میانه می‌رود (۱)، شبِ سوم دومِ پیاپی است ⇒ هشدار. یک شبِ بد هرگز به هشدار نمی‌رسد. */
 {
   LISTED = [PIN, FIT, BAD];
   resolveModels_(true);
   findings = [];
-  const prof0 = JSON.parse(global.__PROPS[PK.TTS_PROFILE]);
+  const prof0 = profNow();
+  const night = (days) => { ageAudit(PIN, days); ttsAuditionLater(); return profNow(); };
+  /* یک شبِ بدِ تنها */
   VOICE[PIN] = () => synth(8, 1.28, 120, 0.4);       // همان مدل، حالا ۱۷٪ تندتر
-  ageAudit(PIN, 10); ttsAuditionLater();
-  const p1 = JSON.parse(global.__PROPS[PK.TTS_PROFILE]);
-  ok('۶.۱ یک آزمونِ دور هنوز یافته نیست (یک شبِ بد، شبِ بد می‌مانَد)',
-     p1.drift === 1 && ttsModelStatus_().ok === true, 'drift ' + p1.drift);
-  ageAudit(PIN, 10); ttsAuditionLater();
-  const p2 = JSON.parse(global.__PROPS[PK.TTS_PROFILE]);
+  const p1 = night(10);
+  const s1 = ttsModelStatus_();
+  ok('۶.۱ یک شبِ دور هنوز دگرگونی نیست (یک شبِ بد، شبِ بد می‌مانَد) — ولی فردا دوباره سنجیده می‌شود',
+     p1.drift === 0 && /تندتر/.test(p1.odd) && s1.ok === true && /فردا دوباره سنجیده می‌شود/.test(s1.line) && !/دگرگون/.test(s1.line),
+     'drift ' + p1.drift + ' · ' + s1.line);
+  ageAudit(PIN, 1);
+  ok('۶.۱-ب … و همان فردا نوبت دارد، نه شش روزِ بعد', ttsAuditDue_() === true);
+  VOICE[PIN] = () => synth(8, 1.50, 120, 0.4);
+  const p1b = night(1);
+  ok('۶.۱-ج شبِ بعدش که خوب بود، شک می‌رود و نوبت به شش روز برمی‌گردد', p1b.drift === 0 && p1b.odd === '' &&
+     (ageAudit(PIN, 1), ttsAuditDue_() === false) && (ageAudit(PIN, 7), ttsAuditDue_() === true), JSON.stringify([p1b.drift, p1b.odd]));
+
+  /* دگرگونیِ واقعی: شب‌به‌شب می‌مانَد */
+  night(7); night(7);
+  VOICE[PIN] = () => synth(8, 1.28, 120, 0.4);
+  const d1 = night(7), d2 = night(1);
+  ok('۶.۲ شبِ دوم میانه هم رفته: هنوز یکی از دو', d1.drift === 0 && d2.drift === 1 && ttsModelStatus_().ok === true,
+     d1.drift + ' ⇒ ' + d2.drift);
+  const p2 = night(1);
   const st = ttsModelStatus_();
-  ok('۶.۲ دو آزمونِ پیاپی ⇒ ایراد با علتِ نام‌دار', p2.drift === 2 && st.ok === false &&
-     /دگرگون/.test(st.line) && /تندتر/.test(st.line), st.line);
-  ok('۶.۳ مرجع بی‌صدا تازه نشد — همان عددِ پسندیده ماند', p2.rate === prof0.rate && p2.at === prof0.at,
+  ok('۶.۲-ب دو میانهٔ پیاپی ⇒ ایراد با علتِ نام‌دار', p2.drift === 2 && st.ok === false &&
+     /دگرگون شده\*\*: میانهٔ آزمون‌های اخیر [۰-۹٫]+٪ تندتر از مرجع/.test(st.line), st.line);
+  ok('۶.۳ مرجع بی‌صدا تازه نشد — همان عددِ پسندیده ماند', p2.rate === prof0.rate && p2.at === prof0.at && p2.takes.length === CFG.TTS_BASE_TAKES,
      prof0.rate + ' ⇒ ' + p2.rate);
   ok('۶.۴ و مدلِ تولید عوض نشد: تصمیمِ گوشِ اوست', ttsModel_() === PIN, ttsModel_());
   ttsModelGates_(null, st);
@@ -252,20 +286,107 @@ reset();
   ok('۶.۶ سنجنده‌اش', vd && vd.still({ ttsModel: st }) === true &&
      vd.still({ ttsModel: { drift: 0 } }) === false);
   VOICE[PIN] = () => synth(8, 1.50, 120, 0.4);
-  ageAudit(PIN, 10); ttsAuditionLater();
-  ok('۶.۷ برگشتنِ مدل به حالتِ خودش زنجیره را می‌بُرد',
-     JSON.parse(global.__PROPS[PK.TTS_PROFILE]).drift === 0 && ttsModelStatus_().ok === true);
+  let back = 0;
+  ageAudit(PIN, 1);
+  const calm = ttsAuditDue_();                       // هشدار که داده شد، پرسش پیشِ اوست؛ آزمونِ هرشب لازم نیست
+  do { night(7); back++; } while (profNow().drift && back < 5);
+  ok('۶.۷ برگشتنِ مدل به حالتِ خودش زنجیره را می‌بُرد (دو آزمونِ عادی)',
+     calm === false && profNow().drift === 0 && back === 2 && ttsModelStatus_().ok === true, back + ' آزمون');
 
   /* درِ آگاهانهٔ گرفتنِ دوبارهٔ مرجع */
   const keepVer = CFG.TTS_PROFILE_VER;
   CFG.TTS_PROFILE_VER = Number(keepVer) + 1;
+  const sOld = ttsModelStatus_();
+  ok('۶.۷-ب مرجعِ نسخهٔ پیشین هیچ داوری‌ای نمی‌کند: نه «دگرگون»، نه «جانشینِ آماده»', sOld.ok && sOld.drift === 0 &&
+     !sOld.fitAlt.length && !sOld.unfit.length && /مرجعِ تازه از همین شب‌ها گرفته می‌شود/.test(sOld.line) && ttsAuditDue_() === true, sOld.line);
   VOICE[PIN] = () => synth(8, 1.40, 120, 0.4);
-  ttsAuditionLater();
-  const p3 = JSON.parse(global.__PROPS[PK.TTS_PROFILE]);
+  fillBase();
+  const p3 = profNow();
   ok('۶.۸ بالا بردنِ TTS_PROFILE_VER مرجع را از نو از سنجاق می‌گیرد',
-     p3.ver === CFG.TTS_PROFILE_VER && p3.rate > prof0.rate, prof0.rate + ' ⇒ ' + p3.rate);
+     p3.ver === CFG.TTS_PROFILE_VER && p3.rate > prof0.rate && p3.takes.length === CFG.TTS_BASE_TAKES, prof0.rate + ' ⇒ ' + p3.rate);
   CFG.TTS_PROFILE_VER = keepVer;
   VOICE[PIN] = () => synth(8, 1.50, 120, 0.4);
+}
+
+/* ═══ ۶-ب) هشدارِ ده‌هفته‌ای که از یک برداشت آمد (۲۳.۷) ═══
+   عددها همه واقعی‌اند: مرجعِ ۵ اکتبر (یک برداشت) و نُه برداشتِ ۲۴ نوامبر تا ۲۵ دسامبر که از خودِ فایل‌های آزمون با همین
+   `ttsPcmProfile_` سنجیده شدند. زیروبمِ گویندهٔ درس‌نامه در همان مدت عوض نشده بود (۴۱ درس، میانه ۱۴۰ هرتز). */
+reset();
+{
+  LISTED = [PIN, FIT];
+  resolveModels_(true);
+  const REAL = [[9.58, 125], [10.18, 102.6], [10.63, 117.6], [9.98, 106.7], [9.65, 127], [10.38, 119.4], [9.29, 121.2], [9.84, 131.1], [10.13, 121.2]];
+  const CAND = [[9.57, 93], [9.72, 92]];             // 2.5-flash-preview: ۴٫۷ نیم‌پرده بم‌تر از صدای امروز
+  const keepP = global.ttsPcmProfile_, q = {};
+  let seq = [], ci = 0;
+  q.pin = () => seq.shift(); q.fit = () => CAND[ci++ % 2];
+  let who = PIN;
+  const keepA = global.ttsAuditionPcm_;
+  global.ttsAuditionPcm_ = (m) => { who = m; return { b64: 'AAAA', bytes: [0, 0] }; };
+  global.ttsPcmProfile_ = () => { const v = who === PIN ? q.pin() : q.fit(); return { rate: v[0], f0: v[1], pauseShare: 0.1, ppm: 20, secs: 60, voiced: 50 }; };
+
+  /* همان چیزی که امروز در حافظهٔ موتور است: مرجعِ تک‌برداشت، دو بار «دگرگون»، جانشینِ «آماده» */
+  global.__PROPS[PK.TTS_PROFILE] = JSON.stringify({ model: PIN, ver: 1, at: '2026-10-05 02:36', rate: 9.79, f0: 100, drift: 3, driftWhy: '۳٫۳ نیم‌پرده زیرتر' });
+  global.__PROPS[PK.TTS_AUDITS] = JSON.stringify({ [PIN]: { at: '2026-12-25 02:35', rate: 10.13, f0: 121.2 }, [FIT]: { at: '2026-12-05 02:35', rate: 9.72, f0: 92 } });
+  const s0 = ttsModelStatus_();
+  ok('۶-ب.۱ همان لحظهٔ نصب: مرجعِ کهنه نه هشدار می‌دهد نه جانشینی را «آماده» می‌نامد', s0.ok === true && s0.drift === 0 && !s0.fitAlt.length &&
+     !/دگرگون شده/.test(s0.line) && !/جانشینِ آماده/.test(s0.line), s0.line);
+  const vq = selfVerifyOne_('tts-pin-drift', { ttsModel: s0 });
+  ok('۶-ب.۲ پرسشِ «تصمیمِ شما» همان روز پس گرفته می‌شود، با علتِ راست (مرجعِ تازه هنوز ساخته نشده)', vq.still === false && /تک‌برداشت/.test(vq.withdraw), vq.withdraw);
+
+  /* پنج شب مرجع از همان نُه برداشتِ واقعی (دهمی، میانهٔ همان‌ها)؛ شبِ آخر عمداً بم‌ترین‌هاست، تا «میانهٔ همه» با «شبِ آخر» یکی نباشد */
+  seq = [[9.98, 121.2]].concat(REAL.slice(4), REAL.slice(0, 4));
+  const nn = fillBase();
+  const pr = profNow();
+  ok('۶-ب.۳ مرجع از برداشت‌های واقعی ۱۲۱ هرتز است، نه ۱۰۰ — نیم‌پرده‌ای دور از فایل‌هایی که پسندید', nn === NIGHTS && Math.abs(pr.f0 - 121.2) < 0.2 && Math.abs(pr.rate - 9.98) < 0.1 &&
+     Math.abs(ttsModelStatus_().base.dLiked) <= 0.5, JSON.stringify([pr.f0, pr.rate, ttsModelStatus_().base.dLiked]));
+  const s1 = ttsModelStatus_();
+  ok('۶-ب.۴ 2.5-flash-preview جانشینِ آماده نیست: ۴٫۷ نیم‌پرده بم‌تر می‌خوانَد', !s1.fitAlt.length && s1.unfit[0] && s1.unfit[0].model === FIT &&
+     /بم‌تر/.test(s1.unfit[0].why) && /هیچ جانشینِ هم‌خوانی\*\* نیست/.test(s1.line) && s1.line.indexOf('نزدیک‌ترین («' + FIT) !== -1, s1.line);
+  /* نزدیک‌ترین واقعاً نزدیک‌ترین است، نه نخستینِ فهرست (3.8-flash: ۱۶٪ تندتر، عددِ واقعیِ دسامبر) */
+  const keepA0 = global.__PROPS[PK.TTS_AUDITS];
+  global.__PROPS[PK.TTS_AUDITS] = JSON.stringify(Object.assign({ [BAD]: { at: '2026-12-05 02:35', rate: 11.57, f0: 101.3 } }, JSON.parse(keepA0)));
+  LISTED = [PIN, FIT, BAD]; resolveModels_(true);
+  const s1b = ttsModelStatus_();
+  ok('۶-ب.۴-ب از دو ناهم‌خوان، نزدیک‌تر اول و به‌نام گفته می‌شود', s1b.unfit.length === 2 && s1b.unfit[0].model === FIT &&
+     s1b.line.indexOf('نزدیک‌ترین («' + FIT) !== -1, s1b.unfit.map((u) => u.model + ' ' + u.why).join(' | '));
+  LISTED = [PIN, FIT]; resolveModels_(true);
+  global.__PROPS[PK.TTS_AUDITS] = keepA0;
+  const vq2 = selfVerifyOne_('tts-pin-drift', { ttsModel: s1 });
+  ok('۶-ب.۵ با مرجعِ کامل، علتِ پس‌گرفتن «همان‌طور می‌خوانَد که پسندیدید» است', vq2.still === false && /همان‌طور می‌خوانَد که پسندیدید/.test(vq2.withdraw), vq2.withdraw);
+
+  /* همان نُه برداشت، به هر ترتیبِ چرخشی، دیگر هیچ‌وقت هشدار نمی‌سازند */
+  let worst = 0;
+  const keepProf = global.__PROPS[PK.TTS_PROFILE], keepAu = global.__PROPS[PK.TTS_AUDITS];
+  for (let sft = 0; sft < REAL.length; sft++) {
+    global.__PROPS[PK.TTS_PROFILE] = keepProf; global.__PROPS[PK.TTS_AUDITS] = keepAu;
+    seq = []; for (let z = 0; z < 24; z++) seq.push(REAL[(z + sft) % REAL.length]);
+    for (let k = 0; k < 12; k++) { ageAudit(PIN, 7); ttsAuditionLater(); worst = Math.max(worst, ttsModelStatus_().drift); }
+  }
+  ok('۶-ب.۶ دوازده آزمون با برداشت‌های واقعی، از نُه نقطهٔ آغاز: هیچ «دگرگون شد»ی', worst < CFG.TTS_DRIFT_RUNS, 'بیشترین ' + worst);
+  global.__PROPS[PK.TTS_PROFILE] = keepProf; global.__PROPS[PK.TTS_AUDITS] = keepAu;
+
+  /* و صدایی که واقعاً عوض شود پنهان نمی‌ماند، حتی اگر همان وقت مرجع گرفته شود */
+  seq = []; for (let z = 0; z < 8; z++) seq.push([9.98, 121.2 * Math.pow(2, 4.7 / 12)]);
+  let n7 = 0; do { ageAudit(PIN, n7 ? 1 : 7); ttsAuditionLater(); n7++; } while (ttsModelStatus_().drift < 2 && n7 < 4);
+  ok('۶-ب.۷ دگرگونیِ واقعی (۴٫۷ نیم‌پرده) در سه آزمونِ شب‌به‌شب هشدار می‌شود', n7 === 3 && /زیرتر/.test(ttsModelStatus_().line), n7 + ' آزمون');
+  delete global.__PROPS[PK.TTS_PROFILE]; delete global.__PROPS[PK.TTS_AUDITS];
+  seq = []; for (let z = 0; z < 10; z++) seq.push([9.98, 124 * Math.pow(2, 4 / 12)]);
+  fillBase();
+  const s2 = ttsModelStatus_();
+  ok('۶-ب.۸ مرجعی که از صدای عوض‌شده گرفته شود خودش ایراد است: از فایل‌هایی که پسندید دور است', s2.ok === false && s2.drift >= 2 &&
+     /دگرگون شده\*\*: ۴ نیم‌پرده زیرتر از فایل‌هایی که خودتان پسندیدید/.test(s2.line), s2.line);
+
+  /* اجرایی که وسطِ کار بمیرد برداشت‌های همان شب را نمی‌برد */
+  delete global.__PROPS[PK.TTS_PROFILE]; delete global.__PROPS[PK.TTS_AUDITS];
+  seq = [[10, 121], [10, 122]];
+  const keepR = global.resolveModels_;
+  global.ttsAuditionPcm_ = (m) => { if (m !== PIN) throw { killed: true, get message() { throw new Error('اجرا کشته شد'); } }; who = m; return { b64: 'AAAA', bytes: [0, 0] }; };
+  try { ttsAuditionRun_({}); } catch (eK) {}
+  ok('۶-ب.۹ برداشت‌های سنجاق پیش از رفتن سراغِ مدلِ بعدی ذخیره شده‌اند', profNow() && profNow().takes.length === 2, JSON.stringify(profNow()));
+  global.resolveModels_ = keepR;
+  global.ttsAuditionPcm_ = keepA; global.ttsPcmProfile_ = keepP;
+  LISTED = [PIN, FIT, BAD];
 }
 
 /* ═══ ۷) زمان‌بندی: یک بار در روز، و فقط وقتی لازم است ═══ */
@@ -279,7 +400,9 @@ reset();
   ok('۷.۲ یک تریگرِ یک‌باره، و بارِ دوم در همان روز هیچ', a1 === true && a2 === false && n === 1,
      a1 + ' / ' + a2 + ' · ' + n);
   ttsAuditionLater();
-  ok('۷.۳ پس از آزمونِ کامل، فردا کاری نیست', ttsAuditDue_() === false);
+  ok('۷.۳ مرجع که هنوز کامل نیست، فردا هم نوبت دارد', ttsAuditDue_() === true);
+  fillBase();
+  ok('۷.۳-ب پس از مرجعِ کامل، فردا کاری نیست', ttsAuditDue_() === false);
   ok('۷.۴ تریگرِ یک‌باره خودش را پاک کرد',
      !global.__TRIGGERS.some((t) => t.getHandlerFunction() === 'ttsAuditionLater'));
 }

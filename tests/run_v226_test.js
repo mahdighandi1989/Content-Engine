@@ -32,7 +32,7 @@ ok('۱.۸ بدنهٔ تهی خطا نمی‌دهد', vmReadable_(null)('مَتن
 
 console.log('=== ۲) تیترِ کارت مالِ بخشِ خودش است ===');
 /* صحنهٔ ۹۹ تا ۲۴۷ِ قسمتِ ۱۲۲؛ بخشِ دو از ۱۴۲ آغاز می‌شود. */
-const mk = (withSec) => { const s = []; for (let t = 99; t < 262; t += 6.4) { const r = Math.round(t * 10) / 10; s.push(withSec ? [r, 'جملهٔ ثانیهٔ ' + Math.round(t), t < 142 ? 1 : 2] : [r, 'جملهٔ ثانیهٔ ' + Math.round(t)]); } return s; };
+const mk = (withSec) => { const s = []; for (let t = 99; t < 262; t += 6.4) { const r = Math.round(t * 10) / 10; const w = 'مغز در ثانیهٔ ' + Math.round(t) + ' خطِ تازه‌ای می‌بیند.'; s.push(withSec ? [r, w, t < 142 ? 1 : 2] : [r, w]); } return s; };
 const scenes = () => [{ n: 1, t0: 99, fileId: 'A', media: { kind: 'photo' }, ov: { kind: 'headline', title: 'خطای دید و الگوی موآره', lines: [] } },
                       { n: 2, t0: 247, fileId: 'B', media: { kind: 'photo' } }];
 const cardsOf = (sents) => vmCards_(scenes(), sents, [], 262, 'COVER').scenes.filter(x => x.media.card);

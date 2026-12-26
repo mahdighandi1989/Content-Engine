@@ -4505,6 +4505,7 @@ function lvGenStatus_() {
         out.pace = { allow: Math.round(pc.allow * 100) / 100, ceil: Math.round(pc.ceil * 100) / 100,
                      max: pc.max, last: lp ? { key: String(lp.key || ''), natural: Number(lp.natural) || 0,
                                                used: Number(lp.used) || 0, paced: !!lp.paced,
+                                               long: Number(lp.long) || 0, longMax: Number(lp.longMax) || 0,
                                                by: String(lp.by || '') } : null };
         out.line += '\n💵 سقفِ ماه سقف است، نه هدف: هر درس به اندازهٔ محتوایش تصویر می‌گیرد. ' +
           'سهمِ میانگینِ هر درس ~' + pc.allow.toFixed(2) + ' دلار؛ درسِ پرتصویر تا ~' +
@@ -4516,6 +4517,12 @@ function lvGenStatus_() {
             (lp.paced ? ' و سقفِ همان روز ' + faDigitsOut_(String(lp.used)) + ' صحنه داد — ' +
                         'اگر این زیاد تکرار شود، سقف برای محتوا کم است'
                       : ' و همان ساخته شد') + '.';
+          /* ۲۳.۷: شمارِ صحنه‌ها می‌گفت «همه آماده»، ماندگاریِ هیچ‌کدام را نه. */
+          if (Number(lp.long)) {
+            out.line += ' بلندترین نقاشی‌اش ' + faDigitsOut_(String(lp.long)) + ' ثانیه می‌مانَد' +
+              (Number(lp.longMax) && lp.long > lp.longMax * 1.1 ? ' — ⚠️ بیش از سقفِ ' + faDigitsOut_(String(lp.longMax)) + ' ثانیه (صحنهٔ ' +
+               faDigitsOut_(String(lp.longN)) + ')' : '') + '.';
+          }
         }
       }
       /* کلیپِ آغاز (۸.۵۱) — هر روز، حتی وقتی هنوز هیچ کلیپی ساخته نشده: سکوت با «ساخته
@@ -6114,8 +6121,9 @@ function lvSceneArt_(styleKey) {
  * درونِ هر تکه زمان به نسبتِ نویسه پخش می‌شود (سرعتِ گفتار تقریباً ثابت
  * است)؛ مرزِ تکه‌ها دقیق است، و پایانِ هر تکه پایانِ گفتارِ خودش — پس
  * صحنه روی پلِ موسیقی از جملهٔ دیگری جلو نمی‌زند.
+ * `maxSec` (۲۳.۷، فقط درس‌نامه): جمله‌ای که به‌تنهایی بلندتر است در مکث‌های خودش پاره می‌شود (`lvSentClauses_`).
  */
-function lvSceneSents_(chunks) {
+function lvSceneSents_(chunks, maxSec) {
   var out = [];
   for (var i = 0; i < (chunks || []).length; i++) {
     var txt = String((chunks[i] && chunks[i].text) || '').replace(/\s+/g, ' ').trim();
@@ -6127,13 +6135,50 @@ function lvSceneSents_(chunks) {
     for (var k = 0; k < ss.length; k++) tot += ss[k].length + 1;
     var pos = 0;
     for (var k2 = 0; k2 < ss.length; k2++) {
-      out.push({ t: Math.round((a + (b - a) * (tot ? pos / tot : 0)) * 10) / 10,
-                 text: ss[k2], ci: i,
-                 sec: (Number(chunks[i].secIndex) >= 0) ? Number(chunks[i].secIndex) + 1 : 0 });
-      pos += ss[k2].length + 1;
+      var ps = Number(maxSec) > 0 && tot ? lvSentClauses_(ss[k2], Math.ceil((b - a) * ss[k2].length / tot / Number(maxSec))) : [ss[k2]];
+      for (var k3 = 0; k3 < ps.length; k3++) {
+        out.push({ t: Math.round((a + (b - a) * (tot ? pos / tot : 0)) * 10) / 10,
+                   text: ps[k3], ci: i,
+                   sec: (Number(chunks[i].secIndex) >= 0) ? Number(chunks[i].secIndex) + 1 : 0 });
+        pos += ps[k3].length + 1;
+      }
     }
   }
   return out;
+}
+
+/**
+ * یک جمله ⇒ تا `n` پاره، هر برش سرِ قوی‌ترین مکثِ نزدیکِ نقطهٔ برابر: «؛» بعد «:» بعد «،» بعد فاصله (۲۳.۷).
+ * صحنه فقط روی شروعِ «جمله» عوض می‌شود؛ پس فهرستِ منابع و تمرین‌ها — یک جملهٔ ۹۸ ثانیه‌ای پر از «؛» — هیچ مرزی نداشت و سقفِ
+ * ۶۰ ثانیهٔ `LV_CUT_MAX_HIGH` هم جایی برای بریدن نمی‌یافت: در special:131 سه نقاشی ۹۸، ۹۸ و ۱۰۵ ثانیه ماندند. هیچ نویسه‌ای کم نمی‌شود.
+ */
+function lvSentClauses_(text, n) {
+  var L = text.length, out = [], from = 0;
+  if (!(n > 1) || L < 80) return [text];
+  for (var p = 1; p < n; p++) {
+    var aim = L * p / n, win = L / n * 0.45, cut = -1;
+    ['؛', ':', '،', ' '].some(function (m) {
+      var bd = Infinity;
+      for (var i = Math.max(from + 20, Math.ceil(aim - win)); i <= Math.min(L - 20, aim + win); i++) {
+        if (text.charAt(i) !== ' ' || (m !== ' ' && text.charAt(i - 1) !== m)) continue;
+        if (Math.abs(i - aim) < bd) { bd = Math.abs(i - aim); cut = i; }
+      }
+      return cut > 0;
+    });
+    if (cut > 0) { out.push(text.slice(from, cut)); from = cut + 1; }
+  }
+  out.push(text.slice(from));
+  return out;
+}
+
+/** بلندترین نقاشیِ نقشه (۲۳.۷): «۳۸ نقاشی، همه آماده» هیچ‌وقت نمی‌گفت یکی‌شان ۱۰۵ ثانیه می‌مانَد. */
+function lvSceneLongest_(scenes) {
+  var best = { n: 0, sec: 0 };
+  (scenes || []).forEach(function (s) {
+    var d = Math.round(Number(s.t1) - Number(s.t0));
+    if (d > best.sec) best = { n: s.n, sec: d };
+  });
+  return best;
 }
 
 /** پایانِ گروهِ q (شروعِ بعدی، یا پایانِ صوت). روی گروه‌های خام (متنْ آرایه). */
@@ -8260,7 +8305,8 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
       /* ۹.۶۵: نبودنِ `_times.json` **منتظرماندنی** است، نه نهایی — صدا ممکن است هنوز در ساخت باشد (special:76). */
       if (!rp.chunks.length) return planFail(rp.why || 'زمانِ تکه‌ها با متنِ گفتار جور نشد', !/_times\.json/.test(String(rp.why || '')));
       var secs = Number(rp.secs) || 0;
-      var sents = lvSceneSents_(rp.chunks);
+      var lim = lvSceneCutSec_(ctx.level);
+      var sents = lvSceneSents_(rp.chunks, lim.max * 0.4);   // «بلندتر از یک صحنه» را باید بتوان در چند جا برید، نه فقط نصف کرد
       if (sents.length < 3) return planFail('جمله‌ای برای صحنه نماند (' + rp.chunks.length + ' تکه)', true);
       /* سقفِ این درس از بودجهٔ ماه (۸.۴۸/۸.۴۹) — **سقف، نه شمار**. */
       var pace = lvScenePace_((lvGenModel_() || {}).id);
@@ -8271,7 +8317,6 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
       }
       /* شمار از **محتوا** (۸.۴۹): تدوین‌گر می‌گوید تصویر کجا عوض شود. نشد ⇒ همان
          برشِ زمانیِ قبلی، و گفته می‌شود. */
-      var lim = lvSceneCutSec_(ctx.level);
       var cut = lvSceneCuts_(sents, ctx, lim);
       var groups = null, by = 'محتوا';
       if (cut.starts) {
@@ -8359,12 +8404,17 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
     d.scenes = kept;
     /* میانگینِ واقعی، نه عددِ تخته — گزارشِ «هر ~N ثانیه» از آنچه محتوا ساخت. */
     d.target = Math.round((Number(d.secs) || 0) / Math.max(1, kept.length));
+    var lg = d.longest = lvSceneLongest_(kept), lgMax = lvSceneCutSec_(d.level).max;
+    try {
+      var pl = JSON.parse(props_().getProperty(PK.LV_PACE_LAST) || 'null');
+      if (pl && pl.key === key) { pl.long = lg.sec; pl.longN = lg.n; pl.longMax = lgMax; props_().setProperty(PK.LV_PACE_LAST, JSON.stringify(pl)); }
+    } catch (eLg) {}
     d.cover = { scene: (d.cover && d.cover.scene) || (kept[0] && kept[0].scene) || '', fileId: '' };
     delete d.asking; delete d.askAt; delete d.retried; delete d.mute;
     d.at = nowStr_();
     if (!lvSceneWrite_(folder, d)) return planFail('`_scenes.json` نوشته نشد');
     logLine_('صحنه‌های مصورِ ' + key + ': نقشهٔ ' + kept.length + ' صحنه (برش از ' + d.cutBy +
-             '، میانگینِ هر صحنه ~' + d.target + ' ثانیه، سبکِ «' + art.key + '»).' +
+             '، میانگینِ هر صحنه ~' + d.target + ' ثانیه، بلندترین ' + lg.sec + ' (صحنهٔ ' + lg.n + ')، سبکِ «' + art.key + '»).' +
              (d.holds.length ? ' ⚠️ ' + d.holds.map(function (h) {
                return 'نقاشیِ صحنهٔ ' + h.n + '، ' + h.sec + ' ثانیه می‌مانَد (' + h.miss.length + ' صحنهٔ بعدش سه بار پرسیده شد و توصیف نیامد)';
              }).join(' · ') : ''));
@@ -8585,7 +8635,7 @@ function lvScenesBuild_(folder, meta, plan, ctx) {
                nature: String(d.nature || ''), ovGenre: Number(d.ovGenre) || 0,
                beats: d.scenes.filter(function (x) { return x.beat === 'روایت'; }).length,
                paced: !!(d.pace && d.pace.paced), natural: Number(d.natural) || d.scenes.length,
-               cutBy: String(d.cutBy || ''),
+               cutBy: String(d.cutBy || ''), longest: d.longest || lvSceneLongest_(d.scenes),
                capHit: !!d.capHit,
                mv: items.filter(function (x) { return !!x.mv; }).length,
                clip: d.clip ? String(d.clip.state || '') : '' };

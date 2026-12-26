@@ -134,7 +134,13 @@ console.log('=== ۳) سیم‌کشیِ رانر ===');
   const td = R.reelsTodo(q, map);
   ok('۳.۱ فقط ریلزِ ساخته‌نشده یا با امضای تازه، و فقط آن‌که صدا دارد', td.length === 1 && td[0].key === 'ig:special:2', JSON.stringify(td.map(x => x.key)));
   ok('۳.۲ پروب ریلز را «کار» می‌شمرد', R.probeWork({ items: [], reels: q.reels }, map, {}, new Date()) === '1');
+  const rw = R.reelRow({ key: 'ig:special:2', sig: 's2', kicker: 'معرفت‌شناسیِ آئودی' }, { seconds: 61.2, shortSeconds: 57, phrases: 30, trans: 4, segs: 5, subs: 33 },
+                       { url: 'u', cover: 'c', short: '', bytes: 9, align: 'whisper', imgs: ['a', '', 'b'] });
+  ok('۳.۲-ب ردیفِ ریلز برچسبِ روی کاور را هم ثبت می‌کند، کنارِ همان فیلدهای پیشین', rw.kicker === 'معرفت‌شناسیِ آئودی' && rw.sig === 's2' && rw.url === 'u' && rw.cover === 'c' && rw.short === '' &&
+     rw.seconds === 61.2 && rw.shortSeconds === 57 && rw.bytes === 9 && rw.align === 'whisper' && rw.imgs === 2 && rw.phrases === 30 && rw.trans === 4 && rw.segs === 5 && rw.subs === 33 &&
+     /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(rw.at) && R.reelRow({ sig: 1 }, {}, { imgs: [] }).kicker === '', JSON.stringify(rw));
   const rj = fs.readFileSync('tools/render.js', 'utf8');
+  ok('۳.۲-پ سازندهٔ ریلز همان ردیف را می‌نویسد', /map\.reels\[r\.key\] = reelRow\(r, res, \{ url: url, cover: cover, short: short/.test(rj));
   ok('۳.۳ اجرای اصلی ریلزها را می‌سازد و نقشه را می‌نویسد', /rlMade = buildReels\(rlTodo, map, tmp\)/.test(rj) && /if \(made \|\| plMade \|\| bnMade \|\| rlMade( \|\| muMade)?( \|\| mpMade)?\) writeMap\(map\)/.test(rj));
 }
 

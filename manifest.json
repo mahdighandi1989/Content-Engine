@@ -1,16 +1,24 @@
 {
-  "version": "23.6",
+  "version": "23.7",
   "codeFile": "engine.gs",
-  "sha256": "0859f1ab1e07c3acb21fdc92db008ce54e6c349a7b7897e03ef2baecaa58503d",
-  "releasedAt": "2026-12-26T07:24:10Z",
-  "summary": "نوشتنِ قسمت هم نگهبان دارد: اجرای کشته‌شده هفت دقیقه بعد دوباره می‌رود، و «از همه جا»ی کم‌آمده همان دقیقه دستهٔ بعدی را می‌آزماید — پس قسمت سرِ وقت و با غنی‌سازی می‌رسد. دفترِ درخواست‌ها می‌چرخد و متنِ سهمِ ناظر در خودِ وضعیت است.",
+  "sha256": "bc175496e25bb0016354476ffaf9119ea380f82d7a568890794eea20227f6112",
+  "releasedAt": "2026-12-26T09:27:04Z",
+  "summary": "نوشتهٔ روی قابِ «از همه جا» یک جملهٔ کامل است، زیرِ تیترِ همان بخش و کنارِ خودِ همان عکس — نه تکه‌های شماره‌دارِ یک جمله روی کاورِ قسمت. یک عکس در چند صحنه یک حرکتِ پیوسته دارد. در درس‌نامه هیچ نقاشی‌ای ۱۰۰ ثانیه نمی‌ماند و بلندترینش هر روز گفته می‌شود. حرفِ کلیپی که گوینده در دو تکه بازمی‌گوید دیگر دو بار شنیده نمی‌شود، و هر روز سنجیده می‌شود. جوابِ بی‌داوریِ مدل دیگر «همه برش از فیلم بودند» خوانده نمی‌شود. دفترِ درخواست‌ها چند خانه دارد و با پر شدن یخ نمی‌زند؛ هر ذخیره‌ای که گوگل نپذیرد یا نیمه‌بریده بماند از این به بعد در وضعیت و ایمیلِ ۱۰ صبح است. هشدارِ «مدلِ صوتی دگرگون شده» از یک برداشتِ بم می‌آمد: صدا همان است که بود؛ مرجع و داوری حالا از چند برداشت در چند شب است.",
   "fixes": [
-    "src/03_Producer.gs، src/14_Special.gs epWriteGuardBegin_/End_/Done_: نگهبانِ نوشتن برای هر دو برنامه؛ `epGuard.kills30` و `fails`",
-    "src/03_Producer.gs epFewChain_، vgFewMail_؛ src/25_Calendar.gs: دستهٔ بعدی همان دقیقه؛ یک خبر با شمارِ همهٔ دسته‌ها",
-    "src/12_Reports.gs reqStatus_، reqShare_، reqNeedsRepo_، reqStatusSave_: صفی که می‌چرخد، `todayItems` و `todayRepo`؛ یک سطرِ ایراد به‌جای یکی برای هر ردیف",
-    "src/08_Health.gs mailQueue_/mailQueueDrop_: خبرِ تازه جای خبرِ پیشینِ همان موضوع"
+    "src/37_VarietyMedia.gs vmCardSent_، vmCardNotes_، vmCardChunks_، vmHeads_، vmCards_: جملهٔ کامل و خودبسنده زیرِ تیترِ همان بخش؛ نوشتهٔ مدل فقط با شاهد",
+    "tools/overlay.js `say`: کارتِ یک‌جمله‌ای، متنِ پیوسته و بی شماره؛ پارهٔ اول با خودِ کارت می‌آید",
+    "tools/mediakit.js photoChains، photoClip؛ tools/render.js prepMedia؛ tools/scenekit.js: کارت کنارِ عکسِ همان بخش، یک حرکت و گذارِ محو برای کلِ زنجیره",
+    "src/27_YouTube.gs lvSentClauses_، lvSceneSents_، lvSceneLongest_: جملهٔ بلند سرِ «؛» و «،» پاره می‌شود؛ بلندترین نقاشی در خطِ روزانهٔ `lessonVisuals.line`",
+    "src/37_VarietyMedia.gs vmReciteSpan_، vmReciteLeft_، vmStatus_: کلیپ جای هر دو تکهٔ بازگویی می‌نشیند؛ ثانیه‌های دوبارشنیده در خطِ روزانه",
+    "src/37_VarietyMedia.gs vmBuild_: جوابِ بی‌داوریِ حقِ نشر همان لحظه دوباره پرسیده می‌شود و علتِ راستش نوشته می‌شود",
+    "src/12_Reports.gs reqLoad_، reqSave_: دفترِ درخواست‌ها در چند Property، هر کدام زیرِ سقف؛ شکستِ ذخیره در ایرادِ روز",
+    "src/00_Config.gs props_، propRefused_؛ src/08_Health.gs propsRoom_، propProbe_: ردِ هر نوشتنِ نپذیرفته، خانهٔ نیمه‌بریده و سقفِ کل در `_STATUS.props`؛ سقفِ واقعیِ هر خانه یک بار از خودِ گوگل پرسیده می‌شود",
+    "tools/render.js reelRow: برچسبِ روی کاورِ ریلز در docs/renders.json ← reels[].kicker",
+    "src/06_Models.gs ttsAuditionRun_، ttsTakesMed_، ttsBaseFull_، ttsPinGap_، ttsModelStatus_: مرجعِ مدلِ صوتی میانهٔ ده برداشت در پنج شب، داوری میانهٔ شش برداشتِ آخر، لنگر به فایل‌هایی که صاحبِ برنامه پسندید؛ src/12_Reports.gs selfVerifySweep_: پرسشی که شرطش رفت پس گرفته می‌شود"
   ],
-  "sourceReportIds": [],
+  "sourceReportIds": [
+    "chronic-06d3af48"
+  ],
   "answers": {
     "18.8": [
       "chronic-34dc8629",
@@ -115,12 +123,10 @@
       "promptimpact-217",
       "promptimpact-235",
       "promptimpact-236"
+    ],
+    "23.7": [
+      "chronic-06d3af48"
     ]
   },
-  "promptImpact": [
-    "ناظر: متنِ سهمِ روزِ دفتر از `requests.todayItems` (بی ریپو)، سهمِ ریپو در `todayRepo`؛ `epGuard` نوشتن را هم می‌پاید (`kills30`)؛ «کم آمد» در تقویم با شمارِ دسته‌ها (v121)"
-  ],
-  "promptImpactKinds": [
-    "monitor"
-  ]
+  "promptImpact": []
 }

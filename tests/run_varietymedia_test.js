@@ -423,7 +423,7 @@ console.log('=== ۱۲) نمونهٔ چهارم، همان عددها (۹.۰۱): 
   const T = [59.7, 174.6, 309.9, 335.8, 374.9, 396.8, 438.6, 460.9, 488.4, 522.6, 544.8, 604.1];
   const ready = T.map((t, i) => ({ n: i + 1, t0: t, fileId: 'F' + i, caption: '', say: '', media: { kind: i % 3 ? 'video' : 'photo', quote: '' } }));
   const music = [[0, 18], [47.8, 57], [76.4, 88.4], [286.3, 298.3], [470.4, 478.9], [626.9, 656]];
-  const sl = []; for (let t = 1; t < 656; t += 6.5) sl.push([Math.round(t * 10) / 10, 'جملهٔ گوینده در ثانیهٔ ' + Math.round(t) + ' دَربارهٔ همین ماجرا']);
+  const sl = []; for (let t = 1; t < 656; t += 6.5) sl.push([Math.round(t * 10) / 10, 'خبرِ ثانیهٔ ' + Math.round(t) + ' دَربارهٔ یک ماجرای تازه است.']);
   const r = vmCards_(ready, sl, music, 655.98, 'COVER');
   const sc = r.scenes;
   const at = t => sc.filter(x => x.t0 <= t).pop();
@@ -458,7 +458,7 @@ console.log('=== ۱۲) نمونهٔ چهارم، همان عددها (۹.۰۱): 
   ok('۱۲.۹ صحنهٔ بلند با رسانه‌ای که قبلاً دیده شده نصف نمی‌شود', vs.scenes.filter(x => x.id === 'A').length === 1 &&
      vs.scenes.filter(x => x.id === 'B').length <= 2, JSON.stringify(vs.scenes.map(x => x.id + '@' + x.t0)));
   const e = fs.readFileSync('src/37_VarietyMedia.gs', 'utf8');
-  ok('۱۲.۱۰ vmBuild_ کارت‌ها را بعد از آغاز می‌چیند', /var cards = vmCards_\(ready, d\.sents \|\| \[\], d\.music \|\| \[\], Number\(d\.secs\) \|\| 0, d\.cover && d\.cover\.fileId\);/.test(e) &&
+  ok('۱۲.۱۰ vmBuild_ کارت‌ها را بعد از آغاز می‌چیند', /var cards = vmCards_\(ready, d\.sents \|\| \[\], d\.music \|\| \[\], Number\(d\.secs\) \|\| 0, d\.cover && d\.cover\.fileId, vmHeads_\(meta && meta\.ep, d\.sents\), d\.cards\);/.test(e) &&
      /sents: sents\.map\(function \(z\)/.test(e));
   ok('۱۲.۱۱ لحظه‌ها: سقفِ ۸ و ۴۵ ثانیه، کلیپِ تا ۶۰ ثانیه کامل (۹.۱۱)', CFG.VM_MOMENT_MAX === 8 && CFG.VM_MOMENT_SEC === 45 && CFG.VM_MOMENT_WHOLE === 60 && CFG.VM_MOMENT_GAP === 20);
 }

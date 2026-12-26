@@ -247,7 +247,7 @@ function srcBackfillStamps_(audit) {
     added++;
   }
   if (added) {
-    PropertiesService.getScriptProperties().setProperty(PK.SRCSCRIPT_INST, JSON.stringify(have));
+    props_().setProperty(PK.SRCSCRIPT_INST, JSON.stringify(have));
     logLine_('مُهرِ زمانِ نصبِ ' + added + ' تحلیلگرِ منبع از روی اثرانگشت بازسازی شد.');
   }
   return added;
@@ -256,7 +256,7 @@ function srcBackfillStamps_(audit) {
 /** مُهرِ زمانِ نصبِ کدِ یک تحلیلگر را نگه می‌دارد. */
 function srcStampInstall_(key, version, sha, extra) {
   extra = extra || {};
-  var p = PropertiesService.getScriptProperties();
+  var p = props_();
   var all = {};
   try { all = JSON.parse(p.getProperty(PK.SRCSCRIPT_INST) || '{}') || {}; } catch (e) {}
   all[key] = { version: String(version || ''), sha: String(sha || ''),
@@ -273,8 +273,7 @@ function srcStampInstall_(key, version, sha, extra) {
 
 /** آنچه تا حالا نصب شده. */
 function srcInstalls_() {
-  try { return JSON.parse(PropertiesService.getScriptProperties()
-           .getProperty(PK.SRCSCRIPT_INST) || '{}') || {}; } catch (e) { return {}; }
+  try { return JSON.parse(props_().getProperty(PK.SRCSCRIPT_INST) || '{}') || {}; } catch (e) { return {}; }
 }
 
 /**

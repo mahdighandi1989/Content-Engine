@@ -244,6 +244,8 @@ var VM_SCHEMA = {
     rights: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
       item: { type: 'STRING' }, broadcast: { type: 'STRING' }, what: { type: 'STRING' } },
       required: ['item', 'broadcast'] } },
+    cards: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+      from: { type: 'STRING' }, text: { type: 'STRING' } }, required: ['from', 'text'] } },
     cover: { type: 'STRING' }
   },
   required: ['placements', 'rights']
@@ -278,6 +280,10 @@ function vmPrompt_(sents, items, ctx) {
   L.push('   (یوتیوب تصویرِ این آثار را با Content-ID می‌شناسد و ویدئو را مسدود می‌کند — «از همه جا» ۸۲ با «متهم گریخت» همین شد.)');
   L.push('۶) cover: یک جملهٔ انگلیسی برای **کاورِ** این قسمت — صحنه‌ای نمادین و چشم‌گیر از کلِ حالِ قسمت؛');
   L.push('   بی هیچ نوشته، بی هیچ آدمِ واقعیِ شناختنی، بی نشان و آرم. (تنها تصویری که ساخته می‌شود همین است.)');
+  L.push('۸) cards: جملهٔ کوتاهی که وقتی یک رسانه طولانی می‌ماند روی قاب نوشته می‌شود. برای هر بخش دو تا چهار ردیف {from, text}. text یک');
+  L.push('   جملهٔ کامل و خودبسنده است (۵ تا ۱۴ واژه، با فعل) که حرفِ اصلیِ همان چند جمله را می‌گوید — با واژه‌های خودِ گوینده و فقط از آنچه');
+  L.push('   همان‌جا می‌گوید؛ اگر او چیزی را رد می‌کند، text هم ردش کند. با «این/آن/او/اما/اولی» آغاز نشود، از «تصویر، سند، صفحه، ویدیو،');
+  L.push('   آرشیو» نام نبَرد، «…» نداشته باشد و پرسش نباشد. from = شمارهٔ جمله‌ای که این حرف آن‌جا گفته می‌شود.');
   L.push('');
   L.push('جمله‌های گفتار (شماره · ثانیه · بخش):');
   for (var i = 0; i < sents.length; i++) {
@@ -351,8 +357,15 @@ function vmReciteScore_(text, clipSet) {
  * بازهٔ بازگویی: پیوسته‌ترین دنبالهٔ جمله‌هایی کنارِ لحظه که دیالوگِ کلیپ را بازمی‌گویند (یک جملهٔ میانیِ
  * صحنه‌آرایی مجاز است — «زن دوباره ژست می‌گیرد»). فقط درونِ همان بخش، و فقط اگر واقعاً بازگویی است
  * (دست‌کم دو جمله یا شش ثانیه). تابعِ خالص. ⇒ {a, b} اندیسِ صفرپایه، یا null.
+ *
+ * ۲۳.۷ — بازگوییِ دوتکه. قسمتِ ۱۲۲ با گوش سنجیده شد: گوینده در ۴۲۹ تا ۴۴۷ نیمهٔ اولِ حرفِ کلیپ را خواند (امتیازها ۰٫۸۰،
+ * ۰٫۷۸، ۰٫۶۵)، دو جملهٔ «این توصیف‌ها بخشی از یک ویدیوی … است» و «… چه می‌گویند؟» گفت (۰٫۴۵ و ۰٫۴۰)، و بقیه‌اش را از ۴۶۲ خواند.
+ * دنباله سرِ آن دو جمله می‌ایستاد: لحظه فقط جای نیمهٔ دوم نشست و کلیپ همان حرف‌ها را از اول گفت — «دو بار شنیده می‌شود»،
+ * همان که ۹.۱۴ برایش ساخته شد. حالا از روی حداکثر دو جملهٔ **نیمه‌بازگو** رد می‌شود، اگر آن‌سو دست‌کم دو جملهٔ پیاپیِ بازگفته
+ * باشد. فقط برای کلیپی که به‌اندازهٔ گفتارش همه‌اش پخش می‌شود (`VM_MOMENT_WHOLE`)؛ وگرنه بخشی از حرفِ گوینده بی جایگزین بریده
+ * می‌شد. `fromT` = آغازِ صحنهٔ خودِ کلیپ: پیش از آن رسانهٔ دیگری روی صفحه است.
  */
-function vmReciteSpan_(sents, k, clipWords, secs, secHint) {
+function vmReciteSpan_(sents, k, clipWords, secs, secHint, fromT) {
   var S = sents.length;
   if (k < 0 || k > S || !clipWords) return null;
   var set = {};
@@ -363,13 +376,14 @@ function vmReciteSpan_(sents, k, clipWords, secs, secHint) {
   var sec = secHint !== undefined && secHint !== null ? secHint : sents[Math.min(k, S - 1)].sec;
   var lo = Math.max(0, k - 12), hi = Math.min(S - 1, k + 10);
   var th = Math.max(0.3, Number(CFG.VM_RECITE_MIN) || 0.5);
-  var hitAt = {};
+  var hitAt = {}, score = {};
   /* ۹.۲۷: نخستین جملهٔ بخش تیترِ آن است، نه بازگویی — «نشستِ خبریِ حلِ بحران با دستِ خالی» با گفتارِ کاملِ کلیپ
      درست ۰٫۵ می‌گرفت و لحظهٔ کلیپِ سخنگو از تیتر آغاز می‌شد، ۱۵ ثانیه پس از لحظهٔ قبلی، و سدِ فاصله دورش انداخت. */
   var head = function (j) { return j <= 0 || sents[j - 1].sec !== sec; };
   for (var i = lo; i <= hi; i++) {
     if (sents[i].sec !== sec || head(i)) continue;
-    hitAt[i] = vmReciteScore_(sents[i].text, set) >= th;
+    score[i] = vmReciteScore_(sents[i].text, set);
+    hitAt[i] = score[i] >= th;
   }
   /* دنباله‌ای که از k می‌گذرد یا **پیش از آن** تمام شده: مدل لحظه را اغلب پس از پایانِ بازگویی می‌گذارد
      («… و در نهایت یک صندلی پرتاب می‌شود» ⇒ کلیپ) — نمونهٔ چهارمِ ۷۳ هر دو لحظه‌اش همین بود و بی این، نزدیک‌ترین
@@ -377,13 +391,56 @@ function vmReciteSpan_(sents, k, clipWords, secs, secHint) {
   var seed = hitAt[k] ? k : (hitAt[k + 1] ? k + 1 : -1);
   for (var bk = k - 1; seed < 0 && bk >= Math.max(lo, k - 4); bk--) if (hitAt[bk]) seed = bk;
   if (seed < 0) return null;
-  var a = seed, b = seed;
-  while (a - 1 >= lo && sents[a - 1].sec === sec && (hitAt[a - 1] || (hitAt[a - 2] && sents[a - 2].sec === sec))) a -= hitAt[a - 1] ? 1 : 2;
-  while (b + 1 <= hi && sents[b + 1].sec === sec && (hitAt[b + 1] || (hitAt[b + 2] && sents[b + 2].sec === sec))) b += hitAt[b + 1] ? 1 : 2;
-  var endT = b + 1 < S ? Number(sents[b + 1].t) : Number(secs) || 0;
-  var dur = endT - Number(sents[a].t);
-  if ((b - a + 1 < 2 && dur < 6) || dur <= 0 || dur > Math.max(20, Number(CFG.VM_RECITE_MAX_SEC) || 90)) return null;
-  return { a: a, b: b, at: Math.round(Number(sents[a].t) * 10) / 10, cut: Math.round(dur * 10) / 10 };
+  var max = Math.max(20, Number(CFG.VM_RECITE_MAX_SEC) || 90);
+  var same = function (j) { return j >= lo && j <= hi && sents[j].sec === sec; };
+  var durOf = function (r) { return (r.b + 1 < S ? Number(sents[r.b + 1].t) : Number(secs) || 0) - Number(sents[r.a].t); };
+  var fits = function (r) { return durOf(r) <= max && !(Number(sents[r.a].t) < Number(fromT) - 0.05); };
+  var grow = function (r, lim) {
+    var g = { a: r.a, b: r.b }, st;
+    while (same(g.a - 1) && (hitAt[g.a - 1] || (hitAt[g.a - 2] && same(g.a - 2)))) {
+      st = hitAt[g.a - 1] ? 1 : 2;
+      if (lim && !fits({ a: g.a - st, b: g.b })) break;
+      g.a -= st;
+    }
+    while (same(g.b + 1) && (hitAt[g.b + 1] || (hitAt[g.b + 2] && same(g.b + 2)))) {
+      st = hitAt[g.b + 1] ? 1 : 2;
+      if (lim && !fits({ a: g.a, b: g.b + st })) break;
+      g.b += st;
+    }
+    return g;
+  };
+  var leap = function (r, d) {
+    var j = (d < 0 ? r.a : r.b) + d;
+    for (var n = 0; n < 2 && same(j) && !hitAt[j] && score[j] >= th * 0.7; n++) j += d;
+    if (!same(j) || !hitAt[j] || !same(j + d) || !hitAt[j + d]) return null;
+    var g = d < 0 ? { a: j, b: r.b } : { a: r.a, b: j };
+    return fits(g) ? grow(g, true) : null;
+  };
+  var r = grow({ a: seed, b: seed }, false);
+  if (vmNorm_(clipWords).length <= 14 * (Number(CFG.VM_MOMENT_WHOLE) || 0)) {
+    for (var u = 0, r2; u < 3 && (r2 = leap(r, -1) || leap(r, 1)); u++) r = r2;
+  }
+  var dur = durOf(r);
+  if ((r.b - r.a + 1 < 2 && dur < 6) || dur <= 0 || dur > max) return null;
+  return { a: r.a, b: r.b, at: Math.round(Number(sents[r.a].t) * 10) / 10, cut: Math.round(dur * 10) / 10 };
+}
+
+/**
+ * ۲۳.۷ — سنجهٔ همان ایراد، بی گوش‌دادن: چند ثانیه از حرفِ این کلیپ را گوینده **بیرونِ** لحظه هم می‌گوید. فقط بخشِ خودِ کلیپ،
+ * بی تیتر، و فقط جمله‌هایی با دست‌کم سه واژه (جملهٔ یک‌دوواژه‌ای تصادفی هم‌واژه می‌شود). در ۱۲۲: ۱۸ ثانیه، و هیچ‌کجا گفته نشد.
+ */
+function vmReciteLeft_(sents, mo, sec, clipWords, secs) {
+  var set = {}, S = sents.length, th = Math.max(0.3, Number(CFG.VM_RECITE_MIN) || 0.5), sum = 0;
+  vmToks_(clipWords).forEach(function (w) { set[w] = 1; });
+  if (Object.keys(set).length < 4) return 0;
+  var a = Number(mo.at), z = a + (Number(mo.cut) || 0);
+  for (var i = 1; i < S; i++) {
+    var t0 = Number(sents[i].t);
+    if (sents[i].sec !== sec || sents[i - 1].sec !== sec || (t0 > a - 0.1 && t0 < z - 0.1)) continue;
+    if (vmToks_(sents[i].text).length < 3 || vmReciteScore_(sents[i].text, set) < th) continue;
+    sum += (i + 1 < S ? Number(sents[i + 1].t) : Number(secs) || 0) - t0;
+  }
+  return Math.round(sum);
 }
 
 function vmNum_(v) {
@@ -444,7 +501,7 @@ function vmScenes_(raw, sents, items, secs, music, opt) {
     if (kind && ovLeft > 0 && c.ovTitle) {
       var lines = c.ovLines.split('|').map(function (z) { return z.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
       if (kind !== 'points' || lines.length) {
-        s0.ov = { kind: kind, title: c.ovTitle.slice(0, kind === 'quote' ? 140 : 60), lines: lines.slice(0, 3) };
+        s0.ov = { kind: kind, title: vmCut_(c.ovTitle, kind === 'quote' ? 140 : 60), lines: lines.slice(0, 3) };
         ovLeft--;
       }
     }
@@ -454,7 +511,7 @@ function vmScenes_(raw, sents, items, secs, music, opt) {
       var T = aft < S ? Number(sents[aft].t) : Number(secs) || 0;
       var mo0 = { id: c.id, at: Math.round(T * 10) / 10, quote: c.quote, sn: aft };
       /* ۹.۱۴: اگر گوینده همین دیالوگ را بازگو می‌کند، لحظه جای بازگویی می‌نشیند (نه کنارش). */
-      var rs = vmReciteSpan_(sents, aft, itm.allWords || itm.words, secs, sents[c.n - 1].sec);
+      var rs = vmReciteSpan_(sents, aft, itm.allWords || itm.words, secs, sents[c.n - 1].sec, s0.t0);
       if (rs && rs.at >= s0.t0 - 0.05) { mo0.at = rs.at; mo0.cut = rs.cut; mo0.sn = rs.a; mo0.recite = rs.b - rs.a + 1; }
       out.moments.push(mo0);
     }
@@ -516,7 +573,7 @@ function vmScenes_(raw, sents, items, secs, music, opt) {
       var secA = secOfSn(sv.sn), span = null;
       for (var kk = sv.sn - 1; kk < S && !span; kk++) {
         if (sents[kk].sec !== secA) break;
-        span = vmReciteSpan_(sents, kk, words, secs, secA);
+        span = vmReciteSpan_(sents, kk, words, secs, secA, sv.t0);
       }
       if (!span || span.at < sv.t0 - 0.05) continue;
       var cset = {}, bestQ = '', bestS = -1;
@@ -563,6 +620,9 @@ function vmScenes_(raw, sents, items, secs, music, opt) {
     if (mm.length && mo.at - prevEnd < gapNeed) { out.dropped++; (out.momentDrops = out.momentDrops || []).push(mo.id + '@' + mo.at + ': فاصله'); continue; }
     mo.max = Math.max(3, Number(CFG.VM_MOMENT_SEC) || 12);
     mo.whole = Math.max(mo.max, Number(CFG.VM_MOMENT_WHOLE) || 0);
+    var im = byId[mo.id] || {}, zs = 0;
+    while (zs < sc.length - 1 && sc[zs].id !== mo.id) zs++;
+    mo.twice = sc.length ? vmReciteLeft_(sents, mo, secOfSn(sc[zs].sn), im.allWords || im.words, secs) : 0;
     mm.push(mo);
   }
   out.moments = mm;
@@ -756,6 +816,131 @@ function vmReadable_(ep) {
 }
 
 /**
+ * بریدن سرِ واژه (۲۳.۷). «… در بازار ثانویه و بازده تا سررسی» روی ویدئوی ۱۲۳ نشست: تیترِ مدل ۶۲ نویسه بود و `slice(0, 60)`
+ * «سررسید» را نصف کرد. واژهٔ ربطیِ آویزان («… و بازده تا») هم می‌رود.
+ */
+function vmCut_(text, max) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!(max > 0) || t.length <= max) return t;
+  t = t.slice(0, max + 1).replace(/\s+\S*$/, '').slice(0, max);
+  for (var i = 0; i < 3; i++) t = t.replace(/[،؛:\-—\s]+$/, '').replace(/\s(و|در|به|از|با|تا|که|را|برای|یا|هر|بر|یک|این|آن)$/, '');
+  return t;
+}
+
+/** کلیدِ سنجشِ متنِ کارت: بی اعراب، نیم‌فاصله، همزهٔ «هٔ» و نشانه. */
+function vmCardKey_(s) {
+  return String(s || '').replace(/[\u064B-\u0654\u0670\u200c]/g, '').replace(/[^\u0621-\u06D3\u06F0-\u06F90-9A-Za-z]+/g, ' ').trim();
+}
+
+/**
+ * ══ کدام جمله روی کارت می‌رود (۲۳.۷) ══
+ * ۲۶ دسامبر، ویدئوی ۱۲۳: هشت کارت از یازده، جملهٔ گوینده بود که با شمردنِ واژه تکه شده و شماره خورده بود — «۱. پیامد صفر، وزن یک‌سوم
+ * دارد؛ چون ‖ ۲. احتمالش دو برابر بقیه است.» — یکی «تصویر این صفحه در سند قسمت …» می‌گفت که بیننده آن سند را ندارد، و یکی وسطِ جمله
+ * با «…» تمام می‌شد (۱۳ کارتِ ۱۲۲ هم همین). علت: کارت جملهٔ **نزدیک به میانهٔ صحنه** را برمی‌داشت، هرچه بود. نوشتهٔ روی قاب باید
+ * به‌تنهایی معنا بدهد؛ پس نزدیک‌ترین جمله‌ای که کامل، کوتاه و خودبسنده است.
+ * heads: تیترِ بخش‌ها — خودِ تیتر جمله نیست (بالای کارت نوشته می‌شود).
+ * ⇒ {text, pen} یا null. `pen`: ثانیه‌هایی که می‌ارزد از میانه دورتر برویم تا جملهٔ بهتری بیاید.
+ */
+function vmCardSent_(text, heads) {
+  var t = String(text || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/\s+/g, ' ').trim();
+  var k = vmCardKey_(t), pen = 0;
+  if (!k) return null;
+  for (var h = 0; h < (heads || []).length; h++) if (heads[h] && vmCardKey_(heads[h]) === k) return null;
+  /* واژهٔ ربطِ آغازِ جمله می‌رود و خودِ جمله کامل می‌ماند («اما متن هشدار می‌دهد …» ⇒ «متن هشدار می‌دهد …»). «حالا که» و «پس از» ربط نیستند. */
+  for (var q = 0; q < 2; q++) {
+    var cut = t.replace(/^(و|اما|ولی|البته|مثلا|حالا|سپس|همچنین|خب|پس|یعنی|در واقع|با این حال|به هر حال)(،\s*|\s+)(?!که\s|از\s)/, '');
+    if (cut === t) break;
+    t = cut; pen = 4;
+  }
+  k = vmCardKey_(t);
+  /* ارجاع به چیزی که در ویدئو نیست، سلام و خداحافظ، و «برویم سراغِ …» برای گوش است، نه برای قاب. */
+  if (/ (سند (این )?(قسمت|برنامه)|(تصویر|عکس)\S* (این |آن |همین )?(صفحه|فرمول)|توضیحات|لینک|یادآوری میکنم|سلام|خداحافظ|تا فردا|روزگارتان|خوش آمدید|برویم|بریم|میرویم|بیایید|همراه ما|(قسمت|برنامه) (بعد|بعدی|قبل|قبلی|پیش|آینده|فردا)|مرور (کردیم|میکنیم)|گوش (کنید|بدهید)|از همه رنگ) /.test(' ' + k + ' ')) return null;
+  if (/^(اولی|دومی|سومی|چهارمی|اولین|دومین) /.test(k)) return null;      // نهاد ندارد: «اولی، از جدا کردنِ … ساخته می‌شود»
+  if (t.length > 120) {
+    /* جملهٔ بلند: فقط اگر تا نخستین «؛» خودش جمله‌ای تمام است. بریدنِ جای دیگر همان ایراد بود. و اگر ادامه‌اش «اما …» است، نیمهٔ اول
+       نیمی از حرف است («… مقعر است؛ اما در سطوح بالاتر محدب می‌شود») — روی قاب خلافِ گفته می‌شد. */
+    var c = t.indexOf('؛');
+    if (c < 28 || c > 118 || /^\s*(اما|ولی|البته|مگر|هرچند|گرچه)\s/.test(t.slice(c + 1))) return null;
+    t = t.slice(0, c).trim() + '.';
+    k = vmCardKey_(t);
+    pen += 6;
+  }
+  var n = t.split(' ').length;
+  if (n < 4 || t.length < 14) return null;
+  if (n < 6) pen += 6;
+  if (t.length > 95) pen += 3;
+  if (/؟/.test(t)) pen += 4;
+  /* سری که به جملهٔ پیش بند است («اما…»، «اولی…»، «در این حالت…») بی آن جمله لنگ می‌زند. */
+  if (/^(بلکه|چون|زیرا|بعد|حالا|اینجا|آنجا|در اینجا|نتیجه|بنابراین|همین|همان|این|آن|آنها|او|به همین|دقیقا به همین|در عوض|در این|در آن|از این|با این) /.test(k + ' ')) pen += 16;
+  else if (/ (این|آن|همین) (کار|عدد|اتفاق|حالت|مورد|وضعیت|موضوع|مسئله|رفتار|روش|موقعیت)\S* /.test(' ' + k + ' ')) pen += 14;
+  else if (/ (این|آن|همین|همان) /.test(' ' + k + ' ')) pen += 7;
+  if (/^(فرض کنید|تصور کنید|برای مثال) /.test(k)) pen += 8;
+  if (/ (سند|اسناد|صفحه|صفحات|تصویر|تصاویر|عکس|ویدیو|ویدئو|کلیپ|آرشیو|گوینده)\S* /.test(' ' + k + ' ')) pen += 14;
+  if (pen >= 20) return null;                             // دو ایراد با هم: تیترِ بخش بهتر است
+  /* «…» مکثِ گوینده است؛ روی قاب «بریده» خوانده می‌شود. */
+  return { text: t.replace(/\s*…$/, '.'), pen: pen };
+}
+
+/** تیترِ هر بخش به شمارهٔ بخشِ جمله‌ها (از ۱). بی ep: نخستین جملهٔ هر بخش، چون گفتارِ بخش با تیترش آغاز می‌شود. */
+function vmHeads_(ep, rows) {
+  var out = [''];
+  ((ep && ep.sections) || []).forEach(function (x, i) { out[i + 1] = String((x && x.heading) || ''); });
+  if (out.length < 2) (rows || []).forEach(function (z) { if (Number(z[2]) > 0 && out[z[2]] === undefined) out[z[2]] = String(z[1] || ''); });
+  return out;
+}
+
+/**
+ * جمله‌هایی که مدل برای کارت نوشت (۲۳.۷) ⇒ [[ثانیه، متن، بخش]، …]. مدل خلاصه می‌کند، کد شاهد می‌خواهد: هفتاد درصدِ واژه‌های کارت
+ * باید در گفتهٔ همان‌جا (جملهٔ پیش تا سه جملهٔ بعد) باشد، و هر عدد و هر نفی **عیناً** — «هشت درصد» یا «نمی‌کند»ی که گوینده نگفته، ادعای
+ * تازه است روی قابِ عمومی. همان سدِ `vmCardSent_` هم سرِ همین در است. تابعِ خالص.
+ */
+var VM_CARD_EXACT = /^(\d+|[۰-۹]+|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده|پانزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|هزار|میلیون|میلیارد|تریلیون|درصد|نصف|نیمی|برابر|نمی|نیست|نیستند|ندارد|ندارند|نبود|نشد|هیچ|هرگز|همیشه|همه|بدون|بی)$/;
+function vmCardNotes_(list, sents, heads) {
+  var out = [], seen = {};
+  for (var i = 0; i < (list || []).length && out.length < 24; i++) {
+    var k = vmNum_(list[i] && list[i].from) - 1;
+    if (!(k >= 0 && k < sents.length)) continue;
+    var c = vmCardSent_(list[i].text, heads);
+    if (!c || c.pen >= 12 || seen[vmCardKey_(c.text)]) continue;
+    var set = {};
+    for (var j = Math.max(0, k - 1); j <= Math.min(sents.length - 1, k + 3); j++) vmToks_(sents[j].text).forEach(function (w) { set[w] = 1; });
+    var bare = c.text.replace(/[:：«»]/g, ' ');
+    if (vmReciteScore_(bare, set) < 0.7) continue;
+    if (vmToks_(bare).some(function (w) { return VM_CARD_EXACT.test(w) && !set[w]; })) continue;
+    seen[vmCardKey_(c.text)] = 1;
+    out.push([Math.round(Number(sents[k].t) * 10) / 10, c.text, sents[k].sec === undefined ? null : sents[k].sec]);
+  }
+  return out;
+}
+
+/**
+ * همان جمله در یک تا سه پاره که پشتِ‌هم پیدا می‌شوند (۹.۰۴) — ولی پاره‌ها سرِ جای طبیعیِ جمله‌اند (۲۳.۷): پس از «،» و «؛»، و هرگز پس
+ * از حرفِ اضافه یا پیش از «را/است». سرِ هم، همان جمله‌اند؛ رانر آن‌ها را یک متنِ پیوسته می‌نویسد، نه فهرستِ شماره‌دار.
+ */
+function vmCardChunks_(text) {
+  var w = String(text || '').split(' ').filter(Boolean);
+  var n = w.length <= 7 ? 1 : (w.length <= 15 ? 2 : 3), at = [], tot = w.join(' ').length;
+  var pos = [0];
+  for (var i = 0; i < w.length; i++) pos.push(pos[i] + w[i].length + 1);
+  var last = 0;
+  for (var k = 1; k < n; k++) {
+    var aim = tot * k / n, best = -1, bv = Infinity;
+    for (var j = last + 2; j <= w.length - 2; j++) {
+      var v = Math.abs(pos[j] - aim), a = w[j - 1], b = w[j];
+      if (/[،؛:؟!—]$/.test(a)) v -= tot * 0.3;
+      if (/^(و|در|به|از|با|تا|که|برای|یا|هر|بر|یک|این|آن|چه|نه|هم|بی|چون|اگر|بلکه|یعنی)$/.test(a)) v += tot;
+      if (/^(را|است|بود|شد|هستند|نیست|می\S*|نمی\S*)[.،؛؟!…]*$/.test(b) || /(های|هٔ)$/.test(a)) v += tot * 0.5;
+      if (v < bv) { bv = v; best = j; }
+    }
+    if (best < 0) break;
+    at.push(best); last = best;
+  }
+  var out = [], from = 0;
+  at.concat([w.length]).forEach(function (x) { if (x > from) out.push(w.slice(from, x).join(' ')); from = x; });
+  return out;
+}
+
+/**
  * کارتِ نوشته روی کاورِ محو — جایی که رسانهٔ تازه‌ای برای نشان دادن نیست (۹.۰۱). تابعِ خالص.
  *
  * نمونهٔ چهارمِ قسمتِ ۷۲ را صاحبِ برنامه دید و سه چیز گفت که هر سه از یک ریشه بود: صحنه تا رسانهٔ
@@ -767,31 +952,30 @@ function vmReadable_(ep) {
  *     سرِ جملهٔ میانه‌اش کارت می‌گیرد: همان جمله‌ای که گوینده آن لحظه می‌گوید، نوشتهٔ برداری روی کاورِ
  *     محو — «حالت برداری کم استفاده شده بود».
  *   • ۹.۰۳: کارت کوتاه است و پس از آن همان کلیپ از جایی که ایستاد ادامه می‌یابد؛ پل‌های میانه کاور نمی‌گیرند.
+ *   • ۲۳.۷: متنِ کارت جمله‌ای است که مدل برای همان‌جا نوشته (`notes`، با شاهد)، وگرنه جملهٔ گوینده به گزینشِ `vmCardSent_` — نه هر
+ *     جمله‌ای که به میانه نزدیک‌تر بود؛ بالایش تیترِ همان ماجرا یا همان بخش (`heads`). `by`: چندتا از کدام.
  * کاور نبود ⇒ همان صحنه‌ها، دست‌نخورده.
  */
-function vmCards_(ready, sents, music, secs, coverId) {
-  var out = { scenes: ready.slice(), added: 0 };
+function vmCards_(ready, sents, music, secs, coverId, heads, notes) {
+  var out = { scenes: ready.slice(), added: 0, by: { note: 0, sent: 0, head: 0 } };
   if (!coverId || CFG.VM_CARDS === false || !ready.length) return out;
   var total = Number(secs) || 0;
   var cardSec = Math.max(4, Number(CFG.VM_CARD_SEC) || 7);
   var plain = function (t) {
     return String(t || '').replace(/[ً-ْٰ]/g, '').replace(/\s+/g, ' ').trim();
   };
-  /* ۹.۰۴: کارت عکس‌نوشتهٔ متحرک است، نه یک نقلِ ثابت — تیترِ همان ماجرا و جملهٔ گوینده در سه پاره که یکی‌یکی
-     می‌آیند (`points`، همان سازوکارِ مرحله‌ایِ `overlay.js`)؛ رانر زمینه‌اش را تصویرِ محوِ **همان رسانه** می‌گذارد. */
+  /* ۹.۰۴: کارت عکس‌نوشتهٔ متحرک است، نه یک نقلِ ثابت — تیترِ همان ماجرا و جملهٔ گوینده در چند پاره که یکی‌یکی
+     می‌آیند (`points`، همان سازوکارِ مرحله‌ایِ `overlay.js`)؛ رانر زمینه‌اش را تصویرِ محوِ **همان رسانه** می‌گذارد.
+     `say` (۲۳.۷): پاره‌ها یک جمله‌اند، نه چند نکته ⇒ بی شماره و بی برچسبِ «نکته‌ها». متنِ تهی ⇒ فقط تیتر. */
   var card = function (t0, text, title) {
-    var w = plain(text).split(' ').filter(Boolean), lines = [];
-    var per = w.length <= 7 ? w.length : Math.ceil(w.length / Math.min(3, Math.ceil(w.length / 7)));
-    for (var i0 = 0; i0 < w.length && lines.length < 3; i0 += per) {
-      var ln = w.slice(i0, i0 + per).join(' ');
-      if (ln.length > 60) ln = ln.slice(0, 57).replace(/\s+\S*$/, '') + '…';
-      lines.push(ln);
-    }
-    if (lines.length === 3 && w.length > per * 3) lines[2] = lines[2].replace(/…?$/, '…');
+    var tt = vmCut_(plain(title || '').replace(/[.…\s]+$/, ''), 60);
     return { t0: Math.round(t0 * 10) / 10, fileId: coverId, caption: '', say: '',
              media: { kind: 'photo', quote: '', card: true },
-             ov: { kind: 'points', title: plain(title || '').slice(0, 60), lines: lines } };
+             ov: text ? { kind: 'points', say: true, title: tt, lines: vmCardChunks_(text) }
+                      : { kind: 'headline', say: true, title: tt, lines: [] } };
   };
+  var headOf = function (sec) { return plain((heads || [])[Number(sec) || 0] || '').replace(/[.…\s]+$/, ''); };
+  var headDone = {}, used = {};
   var sc = out.scenes;
   /* ۲۲.۶: تیتر مالِ بخشی است که صحنه در آن آغاز شد. صحنهٔ ۹۹–۲۴۷ِ قسمتِ ۱۲۲ از مرزِ بخش گذشت و «خطای دید و الگوی موآره» روی
      جملهٔ آزمایشِ تستوسترون نشست. نقشهٔ پیش از ۲۲.۶ شمارهٔ بخش ندارد ⇒ رفتارِ قبلی. */
@@ -824,27 +1008,42 @@ function vmCards_(ready, sents, music, secs, coverId) {
       if (end - sc[z].t0 > maxSec) { hit = z; break; }
     }
     if (hit < 0) break;
-    var st = sc[hit].t0, en = hit + 1 < sc.length ? sc[hit + 1].t0 : total, mid = st + (en - st) / 2, best = null;
-    for (var y = 0; y < sents.length; y++) {
-      var ty = Number(sents[y][0]);
-      if (ty < st + 8 || ty > en - 8 - cardSec) continue;
+    var st = sc[hit].t0, en = hit + 1 < sc.length ? sc[hit + 1].t0 : total, mid = st + (en - st) / 2, best = null, near = null;
+    var fits = function (row) {
+      var ty = Number(row[0]);
+      if (ty < st + 8 || ty > en - 8 - cardSec) return false;
       /* کارت روی موسیقیِ میانه نمی‌نشیند: نوشتهٔ جملهٔ گوینده وقتی گوینده ساکت است، معنا ندارد. */
-      var onMus = false;
-      for (var mz = 0; mz < mus.length; mz++) if (ty < Number(mus[mz][1]) && ty + cardSec > Number(mus[mz][0])) onMus = true;
-      if (onMus) continue;
-      if (!best || Math.abs(ty - mid) < Math.abs(best.t - mid)) best = { t: ty, text: sents[y][1], sec: sents[y][2] };
+      return !mus.some(function (m) { return ty < Number(m[1]) && ty + cardSec > Number(m[0]); });
+    };
+    var offer = function (row, text, pen, by) {
+      var far = Math.abs(Number(row[0]) - mid) + pen, id = vmCardKey_(text);
+      if (!used[id] && (!best || far < best.far)) best = { t: Number(row[0]), text: text, sec: row[2], far: far, by: by, id: id };
+    };
+    (notes || []).forEach(function (z) { if (fits(z)) offer(z, String(z[1]), -10, 'note'); });
+    for (var y = 0; y < sents.length; y++) {
+      if (!fits(sents[y]) || sents[y][2] === 0) continue;      // بخشِ ۰: آغاز و پایانِ برنامه حرفِ قسمت نیست
+      if (!near || Math.abs(sents[y][0] - mid) < Math.abs(near.t - mid)) near = { t: Number(sents[y][0]), text: '', sec: sents[y][2], by: 'head' };
+      var cs = vmCardSent_(sents[y][1], heads);
+      if (cs) offer(sents[y], cs.text, cs.pen, 'sent');
     }
-    if (!best || !plain(best.text)) { sc[hit].media = Object.assign({}, sc[hit].media, { long: true }); continue; }
+    /* جمله‌ای که به‌تنهایی معنا بدهد نبود ⇒ تیترِ همان بخش، اگر تازه روی کارتی نیامده؛ وگرنه بی کارت (نیمه‌کاره یا تکراری نه). */
+    if (!best && near && headOf(near.sec) && !(Math.abs(near.t - headDone[near.sec]) < 45)) best = near;
+    if (!best) { sc[hit].media = Object.assign({}, sc[hit].media, { long: true }); continue; }
+    if (best.id) used[best.id] = 1;
+    out.by[best.by]++;
     var back = null;
     for (var y2 = 0; y2 < sents.length; y2++) {
       var t2 = Number(sents[y2][0]);
       if (t2 >= best.t + cardSec - 0.5 && t2 <= en - 6) { back = t2; break; }
     }
-    if (back === null) back = Math.min(en - 6, best.t + cardSec);
+    /* جملهٔ خیلی بلند (در ۱۲۲ تا ۴۰ ثانیه) کارت را تا جملهٔ بعد نگه نمی‌دارد: خواندنش ده ثانیه است؛ مرز را رانر روی مکث می‌نشاند. */
+    if (back === null || back > best.t + 16) back = Math.min(en - 6, best.t + Math.max(cardSec, 12));
     var cont = { t0: Math.round(back * 10) / 10, fileId: sc[hit].fileId, caption: '', say: '',
                  media: { kind: sc[hit].media.kind, quote: '', cont: true } };
     var sameSec = best.sec === undefined || best.sec === null || secAt(st) === best.sec;
-    sc.splice(hit + 1, 0, card(best.t, best.text, sameSec && sc[hit].ov && sc[hit].ov.title), cont);
+    var own = best.text && sameSec && sc[hit].ov && sc[hit].ov.kind !== 'quote' ? sc[hit].ov.title : '';
+    if (!own) headDone[best.sec] = best.t;
+    sc.splice(hit + 1, 0, card(best.t, best.text, own || headOf(best.sec)), cont);
     out.added += 2;
   }
   for (var n = 0; n < sc.length; n++) {
@@ -982,16 +1181,23 @@ function vmBuild_(folder, meta, plan, ctx) {
     if (!rp.chunks.length) return planFail(rp.why || 'زمانِ تکه‌ها با متنِ گفتار جور نشد', !/_times\.json/.test(String(rp.why || '')));
     var sents = lvSceneSents_(rp.chunks);
     if (sents.length < 3) return planFail('جمله‌ای برای صحنه نماند', true);
-    var raw = null;
-    try {
-      raw = geminiText_(vmPrompt_(sents, items, ctx), VM_SCHEMA,
-                        Math.max(2048, Number(CFG.VM_PLAN_TOKENS) || 12288), { exact: true });
-    } catch (eA) { return planFail('مدل جواب نداد: ' + String(eA.message).slice(0, 120)); }
+    var raw = null, askPlan = function () {
+      return geminiText_(vmPrompt_(sents, items, ctx), VM_SCHEMA, Math.max(2048, Number(CFG.VM_PLAN_TOKENS) || 12288), { exact: true });
+    };
+    try { raw = askPlan(); } catch (eA) { return planFail('مدل جواب نداد: ' + String(eA.message).slice(0, 120)); }
     /* ══ تصویرِ اثرِ حرفه‌ای هرگز در ویدئو (۱۴.۲) ══ «از همه جا» ۸۲ در یوتیوب «Video blocked globally» شد با ادعای **تصویری**
        «Motaham Gorikht E22»: هر چهار کلیپش برش از سریال و فیلم بود (شب‌های برره، متهم گریخت، …) که در اینستاگرام دوباره گذاشته شده
        بودند. رسانهٔ «broadcast» نه صحنه می‌شود نه لحظه — `vmScenes_` رسانهٔ جامانده را خودش به صحنه برمی‌گرداند، پس از خودِ فهرست
        بیرون می‌رود؛ صوتِ پادکست دست نمی‌خورد. خطای مدل یا جوابِ بی این فیلد ⇒ آن رسانه کنار (شک یعنی نه). */
     var bc = vmBroadcastSplit_(raw, items);
+    /* ۲۳.۷: «همهٔ رسانه‌ها برش از سریال/فیلم بودند ()» — ۲۶ دسامبر، برای شش عکس از یک کتابِ اقتصاد. جواب داوری نداشت، و «بی جواب ⇒ کنار»
+       که برای **یک** رسانه درست است، همه را کنار گذاشت؛ قسمت به نقاشی رفت و چهار تصویرِ بی‌مصرف خرید تا دورِ بعد همان پرسش هر شش را
+       نگه داشت. کنار رفتنِ همه، بی نامِ حتی یک اثر، جوابِ ناقص است نه حکم: همین حالا یک بارِ دیگر، و باز نشد ⇒ تلاشِ بعدی. */
+    var blank = function (b) { return !b.items.length && !b.what.length; };
+    if (blank(bc) && left() > 60000) {
+      try { raw = askPlan(); bc = vmBroadcastSplit_(raw, items); } catch (eA2) {}
+    }
+    if (blank(bc)) return planFail('مدل دربارهٔ حقِ نشرِ ' + items.length + ' رسانه داوریِ خوانا نداد (همه کنار رفت، بی نامِ هیچ اثری)');
     items = bc.items;
     if (!items.length) {
       out.fallback = true; out.none = true; out.why = 'همهٔ رسانه‌های این قسمت برش از سریال/فیلم/شبکه بودند (' + bc.what.join('، ') + ') — ویدئوی ساده';
@@ -1013,6 +1219,7 @@ function vmBuild_(folder, meta, plan, ctx) {
           scenes: vs.scenes, moments: vs.moments, music: rp.music, coverIdea: vs.cover,
           dropped: vs.dropped, added: vs.added, broadcast: bc.dropped, broadcastWhat: bc.what, autoMoments: vs.autoMoments || 0, momentDrops: vs.momentDrops || [], items: items.length, copies: {}, skipped: [],
           cover: { fileId: '', why: '' },
+          cards: vmCardNotes_(raw.cards, sents, vmHeads_(meta && meta.ep)), cardsAsked: ((raw && raw.cards) || []).length,
           sents: sents.map(function (z) { return [Math.round(Number(z.t) * 10) / 10, readable(z.text, 160), z.sec === undefined ? null : z.sec]; }),
           hookEnd: (function () { for (var h = 0; h < sents.length; h++) if (Number(sents[h].sec) >= 1) return Number(sents[h].t) || 0; return 0; })() };
     if (keepCp) { d.copies = keepCp.copies; d.cover = keepCp.cover; d.skipped = keepCp.skipped; }
@@ -1061,7 +1268,7 @@ function vmBuild_(folder, meta, plan, ctx) {
     ready = lead.concat(ready);
     for (var r = 0; r < ready.length; r++) ready[r].n = r + 1;
   }
-  var cards = vmCards_(ready, d.sents || [], d.music || [], Number(d.secs) || 0, d.cover && d.cover.fileId);
+  var cards = vmCards_(ready, d.sents || [], d.music || [], Number(d.secs) || 0, d.cover && d.cover.fileId, vmHeads_(meta && meta.ep, d.sents), d.cards);
   ready = cards.scenes;
   if (ready.length < Math.max(1, Number(CFG.VM_MIN_SCENES) || 3)) {
     return fail('فقط ' + ready.length + ' رسانه رونوشت شد' +
@@ -1077,6 +1284,7 @@ function vmBuild_(folder, meta, plan, ctx) {
       if (Number(m.cut) > 0) o.cut = Number(m.cut);
       return o; });
   var nClip = ready.filter(function (x) { return x.media.kind === 'video'; }).length;
+  var twice = (d.moments || []).reduce(function (p, m) { return p + (okIds[m.id] ? Number(m.twice) || 0 : 0); }, 0);
   out.done = true;
   /* ۹.۱۵: ژانر **یک‌جا** حساب می‌شود و هر درِ صفِ رندر همین را می‌برد. ۹.۱۴ آن را فقط به درِ انتشار داد؛ نمونهٔ
      چهارمِ ۷۳ از درِ نمونه (`vmSampleTick_`) رفت و کارت‌هایش همان لباسِ درس را گرفتند — دوقلویی که یک بار درست شد. */
@@ -1092,10 +1300,10 @@ function vmBuild_(folder, meta, plan, ctx) {
                moments: moments.length, ov: ready.filter(function (x) { return !!x.ov; }).length,
                items: Number(d.items) || 0, dropped: Number(d.dropped) || 0, added: Number(d.added) || 0,
                skipped: (d.skipped || []).length, cover: d.cover && d.cover.fileId ? 'ساخته شد' : String((d.cover || {}).why || 'نه'),
-               cards: cards.added,
-               align: String(d.align || '') };
+               cards: cards.added, cardBy: cards.by, cardsAsked: Number(d.cardsAsked) || 0,
+               align: String(d.align || ''), twice: twice };
   vmNote_(key, { ok: true, why: '', scenes: ready.length, clips: nClip, moments: moments.length, broadcast: (d.broadcast || []).length,
-                 cover: !!(d.cover && d.cover.fileId), skipped: (d.skipped || []).length });
+                 cover: !!(d.cover && d.cover.fileId), skipped: (d.skipped || []).length, cardBy: cards.by, twice: twice });
   return out;
 }
 
@@ -1153,9 +1361,13 @@ function vmStatus_() {
         ? faDigitsOut_(String(r.made)) + ' از ' + faDigitsOut_(String(r.moments || 0)) + ' لحظهٔ با صدای کلیپ ساخته شد' +
           (r.musicOut ? ' (' + faDigitsOut_(String(r.musicOut)) + ' به‌خاطرِ موسیقی در صدای کلیپ کنار رفت)' : '')
         : faDigitsOut_(String(r.moments || 0)) + ' لحظهٔ با صدای کلیپ در نقشه (ویدئو هنوز نرسیده)') +
+      /* ۲۳.۷: زیرِ شش ثانیه یک جملهٔ هم‌واژه است، نه بازگویی؛ و لحظه‌ای که ساخته نشد، دو بار شنیده نمی‌شود. */
+      (Number(r.twice) >= 6 && r.made !== 0 ? ' — ⚠️ ' + faDigitsOut_(String(r.twice)) + ' ثانیه از حرفِ کلیپ را گوینده هم می‌گوید (دو بار شنیده می‌شود)' : '') +
       '، کاور ' + (r.cover ? 'ساخته شد' : 'کارتی') +
       (r.skipped ? ' · ' + faDigitsOut_(String(r.skipped)) + ' رسانه رونوشت نشد' : '') +
-      (r.broadcast ? ' · ' + faDigitsOut_(String(r.broadcast)) + ' رسانهٔ برش از سریال/فیلم کنار رفت (Content-ID)' : '') + '.'
+      (r.broadcast ? ' · ' + faDigitsOut_(String(r.broadcast)) + ' رسانهٔ برش از سریال/فیلم کنار رفت (Content-ID)' : '') +
+      (r.cardBy ? ' · کارتِ میانه: ' + faDigitsOut_(String(r.cardBy.note || 0)) + ' نوشتهٔ مدل، ' + faDigitsOut_(String(r.cardBy.sent || 0)) +
+                  ' جملهٔ گوینده، ' + faDigitsOut_(String(r.cardBy.head || 0)) + ' فقط تیتر' : '') + '.'
     : '🎞 ❌ «از همه جا» (' + r.key + ') با رسانهٔ منبع ساخته نشد و ' +
       (r.final ? 'ویدئو با نقاشیِ صحنه‌ها می‌رود' : 'ویدئوی ساده رفت') + ' — علت: ' + String(r.why || 'بی علت');
   return { on: true, ok: !!r.ok, last: r, line: line };

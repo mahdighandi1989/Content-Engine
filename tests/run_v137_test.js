@@ -219,8 +219,9 @@ console.log('\n=== ۲) پنج ردیفِ پرتکرارِ صفِ کد ===');
   /* tts-pin-drift */
   const pin = CFG.TTS_MODEL_PIN;
   global.__PROPS[PK.MODELS] = JSON.stringify({ ttsAvail: [pin], tts: pin });
-  global.__PROPS[PK.TTS_PROFILE] = JSON.stringify({ model: pin, ver: Number(CFG.TTS_PROFILE_VER) || 1, at: '2026-10-05 02:36', rate: 9.79, f0: 100, drift: 3, driftWhy: '۴٫۴ نیم‌پرده زیرتر' });
-  global.__PROPS[PK.TTS_AUDITS] = JSON.stringify({ [pin]: { at: '2026-10-24 02:34', rate: 9.8, f0: 129, clip: 'https://drive/clip' } });
+  global.__PROPS[PK.TTS_PROFILE] = JSON.stringify({ model: pin, ver: Number(CFG.TTS_PROFILE_VER) || 1, at: '2026-10-05 02:36', rate: 9.79, f0: 124,
+    takes: new Array(CFG.TTS_BASE_TAKES).fill([9.79, 124, 0.1, 20, 60]), drift: 3, driftWhy: '۴٫۴ نیم‌پرده زیرتر' });   // ۲۳.۷: مرجعِ کامل، چندبرداشتی
+  global.__PROPS[PK.TTS_AUDITS] = JSON.stringify({ [pin]: { at: '2026-10-24 02:34', rate: 9.8, f0: 160, clip: 'https://drive/clip' } });
   const ts = ttsModelStatus_();
   const selfA = ts.audits.find(x => x.self);
   ok('۲.۱۳ ردیفِ خودِ سنجاق عددِ واقعیِ آخرین آزمون را نشان می‌دهد (۴٫۴ نیم‌پرده)، نه «هم‌خوان ۰/۰»',
@@ -236,9 +237,12 @@ console.log('\n=== ۲) پنج ردیفِ پرتکرارِ صفِ کد ===');
      fd && fd.owner === 'کاربر' && fd.instruction === '' && /مرجعِ صدا تازه شود/.test(fd.detail), JSON.stringify(fd || {}).slice(0, 200));
   ok('۲.۱۵ نمونه یک بار برای هر دورِ دگرگونی به تلگرام می‌رود، با پیوندِ نمونه', sent.length === 1 && /drive\/clip/.test(sent[0]), sent.length);
   global.logSelfFinding_ = keep; global.tgSend_ = keepT;
-  const mdl = src('06_');
-  ok('۲.۱۶ برداشتِ دور از مرجع همان‌جا یک بار دیگر گرفته و نزدیک‌تر داوری می‌شود',
-     /ftP\.fit === false && new Date\(\)\.getTime\(\) - t0 < budget/.test(mdl) && /ft2\.fit === true \|\| ft2\.dist < ftP\.dist/.test(mdl));
+  /* ۱۳.۷ برداشتِ دور را یک بار تکرار و «نزدیک‌ترِ دو برداشت» را داوری می‌کرد؛ همان گزینش دگرگونیِ واقعی را هم پنهان می‌کرد
+     و مرجع را که خودش یک برداشت بود، نمی‌دید. از ۲۳.۷ هیچ برداشتی برنده نیست: میانه. (رفتارِ کامل: `run_ttsmodel_test.js` ۶-ب) */
+  ok('۲.۱۶ از دو برداشت، نزدیک‌تر برنده نیست: میانه‌شان داوری می‌شود',
+     ttsTakesMed_([[10, 124, 0.1, 20, 60], [10, 186, 0.1, 20, 60]]).f0 === 155 &&
+     ttsTakesMed_([[9, 120], [10, 0], [11, 126], [0, 130]]).f0 === 126 && ttsTakesMed_([]).f0 === 0,
+     JSON.stringify(ttsTakesMed_([[9, 120], [10, 0], [11, 126], [0, 130]])));
 
   /* ردیفِ قدیمیِ صفِ کد با صاحبِ تازه بیرون می‌رود */
   const hub = getHub_();

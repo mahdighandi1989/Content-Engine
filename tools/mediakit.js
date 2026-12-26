@@ -254,6 +254,11 @@ function layoutOf(k) { return LAYOUTS[((k % LAYOUTS.length) + LAYOUTS.length) % 
  * - اسکرین‌شاتِ بلند: بزرگ (پهنای ۸۶۰) و **پیمایشِ آرام از بالا به پایین** — همان کاری که آدم با
  *   گوشی می‌کند؛ نوشته خوانا می‌شود، به‌جای اینکه کلِ صفحه ریز در وسط بنشیند؛
  * - بقیه: در جعبهٔ چیدمان، با نزدیک‌شدنِ آرام ۶٪ و سایه.
+ *
+ * `opt.chain` = {off, total} (۲۳.۷): همین عکس در چند صحنهٔ پشتِ‌هم است (صحنه ← کارت ← ادامه …). تا امروز هر صحنه پیمایش را از
+ * بالای صفحه آغاز می‌کرد و بیننده هر ده‌بیست ثانیه یک پرش می‌دید. حالا حرکت روی **کلِ زنجیره** یکی است — رفت‌وبرگشتِ نرم، هر
+ * رفت ۲۸ تا ۹۰ ثانیه — و هر صحنه از همان‌جایی می‌آید که پیشین ایستاد.
+ * `opt.beside`: عکس (حتی افقی) در نیمهٔ خودش می‌نشیند، چون نیمهٔ دیگر جای کارت است. ⇒ `at`: جعبهٔ عکس در قاب.
  */
 function photoClip(ff, file, out, len, opt) {
   const p = probe(ff, file) || { w: 0, h: 0 };
@@ -264,7 +269,12 @@ function photoClip(ff, file, out, len, opt) {
   const N = Math.max(2, Math.round(L * MK.fps));
   const ar = cw && ch ? cw / ch : 16 / 9;
   const layout = (opt && opt.layout) || 'center';
-  let fc, kind;
+  const beside = !!(opt && opt.beside && cw && ch), chn = opt && opt.chain && Number(opt.chain.total) > L ? opt.chain : null;
+  /* موجِ ۰→۱→۰ روی کلِ زنجیره؛ `v` متغیرِ زمان در همان فیلتر است (`t` یا `on/fps`). */
+  const wave = (v, sweep) => '(0.5-0.5*cos(PI*' + Math.max(1, Math.round(chn.total / sweep)) + '*min(1,(' + v + '+' +
+    Math.max(0, Number(chn.off) || 0).toFixed(2) + ')/' + Number(chn.total).toFixed(2) + ')))';
+  const zoomOf = a => chn ? '1+' + a + '*' + wave('on/' + MK.fps, 28) : '1+' + a + '*on/' + N;
+  let fc, kind, at = null;
   if (opt && opt.card) {
     /* کارتِ نوشته (۹.۰۱): کاورِ قسمت، محو و تیره‌تر، با زومِ آرام — نوشتهٔ برداری قهرمانِ قاب است. */
     kind = 'card';
@@ -277,10 +287,10 @@ function photoClip(ff, file, out, len, opt) {
          ',boxblur=40:3,eq=brightness=-0.16:saturation=0.8,scale=' + (MK.w * 2) + ':' + (MK.h * 2) +
          ",zoompan=z='1+" + zc + '*on/' + N + "':x='(iw-iw/zoom)*on/" + N + "':y='ih/2-(ih/zoom/2)':d=1:s=" + MK.w + 'x' + MK.h +
          ':fps=' + MK.fps + ',setsar=1,format=yuv420p[o]';
-  } else if (!cw || !ch || wideAr(ar) || ar > MK.wideMax) {
+  } else if (!beside && (!cw || !ch || wideAr(ar) || ar > MK.wideMax)) {
     kind = 'kb';
     fc = '[0:v]' + crop + 'scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,' +
-         "zoompan=z='1+0.08*on/" + N + "':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=" + MK.w + 'x' + MK.h +
+         "zoompan=z='" + zoomOf(0.08) + "':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=" + MK.w + 'x' + MK.h +
          ':fps=' + MK.fps + ',setsar=1,format=yuv420p[o]';
   } else {
     const Bx = BOX[layout] || BOX.center;
@@ -288,14 +298,17 @@ function photoClip(ff, file, out, len, opt) {
     if (ch / cw > 1.25 && fhS > 1000 * 1.12 && L >= 4) {
       kind = 'scroll';
       const x = ev(Bx.cx - fwS / 2), travel = fhS - 1000;
-      const yE = "'40-" + travel + '*(0.5-0.5*cos(PI*min(1,max(0,(t-1.0)/' + Math.max(0.5, L - 2.0).toFixed(2) + '))))' + "'";
+      at = { x: x, y: 0, w: fwS, h: MK.h };
+      const yE = chn ? "'40-" + travel + '*' + wave('t', Math.min(90, Math.max(28, travel / 8))) + "'"
+        : "'40-" + travel + '*(0.5-0.5*cos(PI*min(1,max(0,(t-1.0)/' + Math.max(0.5, L - 2.0).toFixed(2) + '))))' + "'";
       fc = '[0:v]' + crop + 'split=2[a][b];' + BG('a', 'g0') + ';' + SHADOW('g0', 'g', x, 0, fwS, MK.h) + ';' +
            '[b]scale=' + fwS + ':' + fhS + '[f];[g][f]overlay=x=' + x + ':y=' + yE + ':eval=frame,setsar=1,format=yuv420p[o]';
     } else {
       kind = 'kb';
       const g = placeIn(cw, ch, layout);
+      at = { x: g.x, y: g.y, w: g.fw, h: g.fh };
       fc = '[0:v]' + crop + 'split=2[a][b];' + BG('a', 'g0') + ';' + SHADOW('g0', 'g', g.x, g.y, g.fw, g.fh) + ';' +
-           '[b]scale=' + (g.fw * 2) + ':' + (g.fh * 2) + ",zoompan=z='1+0.06*on/" + N +
+           '[b]scale=' + (g.fw * 2) + ':' + (g.fh * 2) + ",zoompan=z='" + zoomOf(0.06) +
            "':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=" + g.fw + 'x' + g.fh + ':fps=' + MK.fps + '[f];' +
            '[g][f]overlay=' + g.x + ':' + g.y + ',setsar=1,format=yuv420p[o]';
     }
@@ -307,7 +320,31 @@ function photoClip(ff, file, out, len, opt) {
            '-pix_fmt', 'yuv420p', '-r', String(MK.fps), out]));
   const still = out.replace(/\.mp4$/, '') + '-first.jpg';
   run(ff, ['-i', out, '-frames:v', '1', '-q:v', '3', still]);
-  return { file: out, still: still, len: L, kind: kind, box: box, layout: kind === 'card' || wideAr(ar) ? 'fill' : layout };
+  return { file: out, still: still, len: L, kind: kind, box: box, at: at, layout: kind === 'card' || (wideAr(ar) && !beside) ? 'fill' : layout };
+}
+
+/**
+ * زنجیره‌های یک عکس در صحنه‌های پشتِ‌هم (۲۳.۷). تابعِ خالص.
+ * `rows` = [{n, t0, photo: نشانیِ عکسِ همین صحنه یا '', card, cont}] · `end` = پایانِ آخرین صحنه · `layOf` = {n: چیدمان}
+ * کارتِ پس از عکس، عکسِ همان زنجیره را نشان می‌دهد (`base`)؛ چیدمان در کلِ زنجیره یکی است و اگر کارتی در آن هست، چپ یا راست —
+ * به نوبت — تا نیمهٔ دیگر خالی بماند. ⇒ {n: {base, layout, chain|null}}
+ */
+function photoChains(rows, end, layOf) {
+  const out = {}, base = [];
+  let turn = 0;
+  rows.forEach((r, i) => { base[i] = r.card ? (i > 0 ? base[i - 1] : '') : (r.photo || ''); });
+  for (let i = 0; i < rows.length;) {
+    let j = i + 1;
+    while (base[i] && j < rows.length && base[j] === base[i] && (rows[j].card || rows[j].cont)) j++;
+    if (base[i]) {
+      const total = (j < rows.length ? rows[j].t0 : Math.max(end, rows[j - 1].t0 + 4)) - rows[i].t0;
+      let lay = layOf[rows[i].n];
+      if (lay === 'center' && rows.slice(i, j).some(r => r.card)) lay = turn++ % 2 ? 'left' : 'right';
+      for (let k = i; k < j; k++) out[rows[k].n] = { base: base[k], layout: lay, chain: j - i > 1 ? { off: rows[k].t0 - rows[i].t0, total: total } : null };
+    }
+    i = j;
+  }
+  return out;
 }
 
 /**
@@ -739,4 +776,4 @@ function freezes(ff, file, minSec) {
   return out.map(x => ({ s: Math.round(x.s * 10) / 10, e: Math.round(x.e * 10) / 10, d: Math.round((x.e - x.s) * 10) / 10 }));
 }
 
-module.exports = { cardLive, liveRun, cutLive, blankSecs, freezes, collage, teaserPlan, contentEnd, fillTail, MK, BOX, probe, contentBox, cardFlat, placeIn, layoutOf, frameFilter, photo, photoClip, clip, brightFrom, moment, find, placeMoments, splice };
+module.exports = { photoChains, cardLive, liveRun, cutLive, blankSecs, freezes, collage, teaserPlan, contentEnd, fillTail, MK, BOX, probe, contentBox, cardFlat, placeIn, layoutOf, frameFilter, photo, photoClip, clip, brightFrom, moment, find, placeMoments, splice };

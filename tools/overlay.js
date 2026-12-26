@@ -74,6 +74,8 @@ function ovNorm(ov) {
   const out = { kind: kind, title: cut(fa(ov.title), kind === 'quote' ? 140 : 60), lines: [],
                 a: cut(fa(ov.a), 28), b: cut(fa(ov.b), 28), side: String(ov.side || '').trim(),
                 keys: (Array.isArray(ov.keys) ? ov.keys : []).map(x => cut(fa(x), 30)).filter(Boolean).slice(0, 4) };
+  /* `say` (۲۳.۷): سطرها پاره‌های **یک جملهٔ** گوینده‌اند (کارتِ میانهٔ «از همه جا») ⇒ متنِ پیوسته زیرِ تیترِ بخش، بی شماره و بی «نکته‌ها». */
+  if (ov.say === true && (kind === 'points' || kind === 'headline')) out.say = true;
   if (kind === 'headline') { if (!out.title) return null; out.lines = lines.slice(0, 1); }
   if (kind === 'points') { out.lines = lines.slice(0, 3); if (!out.lines.length) return null; }
   if (kind === 'quote') { if (!out.title) return null; }
@@ -394,7 +396,7 @@ function html(ov, w, pal, n, calm, k, stage) {
   const vis = i => (st === -1 || st === i) ? 'visibility:visible;' : 'visibility:hidden;';
   const cardVis = (st === -1 || st === 0) ? '' : 'visibility:hidden;';
   const accInk = pal.dark ? '#0E1320' : '#FFFFFF';
-  const kicker = (pal.kick && pal.kick[ov.kind]) ||
+  const kicker = ov.say ? (ov.kind === 'headline' ? 'این بخش' : ov.title) : (pal.kick && pal.kick[ov.kind]) ||
     (ov.kind === 'headline' && /[؟?]\s*$/.test(ov.title) ? 'پرسش' : KICK[ov.kind]);
   const base = '.cd{position:relative;background:' + pal.panel + ';border:1px solid ' + pal.line +
     ';border-radius:26px;padding:26px 40px 30px 36px;box-shadow:0 18px 54px rgba(0,0,0,' + (pal.dark ? '.34' : '.18') + ');' +
@@ -417,13 +419,22 @@ function html(ov, w, pal, n, calm, k, stage) {
     : pal.skin === 'eerie'
       ? '.cd{border-radius:14px;box-shadow:0 0 70px rgba(224,102,46,.18),0 18px 54px rgba(0,0,0,.55)}.tt{letter-spacing:.01em}'
       : pal.skin === 'tender' ? '.cd{border-radius:30px}' : '';
-  const kick = '<div class="kk"><i></i>' + esc(kicker) + '</div>';
+  const kick = kicker ? '<div class="kk"><i></i>' + esc(kicker) + '</div>' : '';
   if (ov.kind === 'headline') {
     const len = ov.title.length;
     const fs = len > 30 ? 50 : len > 18 ? 58 : 66;
     const inner = '<div class="cd" style="' + cardVis + '">' + kick +
       '<div class="tt" style="font-size:' + fs + 'px">' + hl(ov.title, ov.keys, pal, 'color') + '</div>' +
       (ov.lines[0] ? '<div class="sb">' + hl(ov.lines[0], ov.keys, pal, 'color') + '</div>' : '') + '</div>';
+    return shell(inner, w, base + skinCss);
+  }
+  if (ov.kind === 'points' && ov.say) {
+    /* پاره‌ها `span`‌های پشتِ‌هم‌اند: سطربندی کارِ مرورگر است (خطِ نیمه‌پر در میانهٔ جمله نمی‌ماند) و هر پاره سرِ مرحلهٔ خودش پیدا می‌شود.
+       پارهٔ اول با خودِ کارت می‌آید (مرحلهٔ ۰): در ساختِ آزمایشیِ ۱۲۳ کارت یک ثانیه خالی باز می‌ماند. */
+    const n0 = ov.lines.join(' ').length;
+    const inner = '<div class="cd" style="' + cardVis + '">' + kick +
+      '<div class="tt" style="font-weight:700;line-height:1.6;font-size:' + (n0 <= 50 ? 50 : n0 <= 85 ? 44 : 39) + 'px">' +
+      ov.lines.map((l, i) => '<span style="' + vis(i ? i + 1 : 0) + '">' + hl(l, ov.keys, pal, 'color') + '</span>').join(' ') + '</div></div>';
     return shell(inner, w, base + skinCss);
   }
   if (ov.kind === 'points') {

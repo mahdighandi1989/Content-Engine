@@ -584,9 +584,10 @@ console.log('=== ۱۶) «از همه جا» ۸۳: کارت روی محوِ اس�
   const a = MKIT.cardFlat(FF, dark), b = MKIT.cardFlat(FF, col);
   ok('۱۶.۱ زمینهٔ محوِ اسکرین‌شاتِ تیره «یکدست» است؛ قابِ رنگیِ کلیپ نه', a.flat === true && b.flat === false, JSON.stringify({ dark: a, color: b }));
   const rj = fs.readFileSync('tools/render.js', 'utf8');
-  ok('۱۶.۲ رانر: کارتِ روی زمینهٔ یکدست، یا پس از یک عکس ⇒ خودِ عکسِ صحنه در چیدمانِ کناری، نه محو',
-     /const cf = afterPhoto \? \{ flat: false, sd: -1 \} : MKIT\.cardFlat\(FF, srcImg\);/.test(rj) &&
-     /if \(cf\.flat \|\| afterPhoto\) \{\s*isCard = false; srcImg = g\.file;/.test(rj) &&
+  /* ۲۳.۷: این سنجه تا ۲۳.۶ متنِ همان کدی را می‌خواند که کاور را به‌جای عکس نشان می‌داد («خودِ عکس» = `g.file` = کاورِ صحنهٔ کارت).
+     رفتارِ «پس از عکس» حالا با خودِ خروجی سنجیده می‌شود: `run_v237_test.js` §۷. */
+  ok('۱۶.۲ رانر: زمینهٔ یکدستِ کارت **پیش از** ساخت سنجیده می‌شود، نه پس از آن',
+     /const cf = MKIT\.cardFlat\(FF, srcImg\);\s*if \(cf\.flat\) \{\s*isCard = false; srcImg = g\.file;/.test(rj) &&
      rj.indexOf('MKIT.cardFlat(FF, srcImg)') < rj.indexOf("MKIT.photoClip(FF, srcImg, out + '.mp4', want, { layout: layOf[s.n], card: isCard,"));   // ۱۵.۷: + bgVideo
   const pd = MKIT.photoClip(FF, dark, P('dark-plain.mp4'), 6, { layout: 'left' });
   const g = require('../tools/scenekit.js');

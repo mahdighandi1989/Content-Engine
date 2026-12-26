@@ -745,7 +745,7 @@ function brandMarkSave(lg) {
 function prepMedia(it, scenes, dir, notes, placed) {
   const MKIT = require('./mediakit.js');
   const FF = ffmpegExe();
-  const got = {}, imgs = {}, clips = {}, full = {}, cardSc = {};
+  const got = {}, imgs = {}, clips = {}, full = {}, cardSc = {}, beside = {}, same = {};
   const st = { clips: 0, photos: 0, found: 0, notFound: 0, failed: 0, why: [] };
   const fileOf = url => {
     if (got[url] !== undefined) return got[url];
@@ -806,6 +806,13 @@ function prepMedia(it, scenes, dir, notes, placed) {
   let lay = 0;
   const layOf = {}, usedTo = {};
   scenes.forEach(s => { layOf[s.n] = MKIT.layoutOf(lay++); });
+  /* ۲۳.۷: یک عکس که کارت دو یا چند تکه‌اش کرده، یک چیدمان و یک حرکت دارد. */
+  const lastS = scenes[scenes.length - 1];
+  const chOf = MKIT.photoChains(scenes.map(s => {
+    const m = s.media || {}, g = got[s.url];
+    return { n: s.n, t0: s.t0, card: !!m.card, cont: !!m.cont, photo: g && g.kind === 'photo' && !m.intro && !m.teaser && !m.outro ? s.url : '' };
+  }), (lastS ? lastS.t0 : 0) + 30, layOf);
+  Object.keys(chOf).forEach(n => { layOf[n] = chOf[n].layout; if (chOf[n].chain && chOf[n].chain.off > 0) same[n] = true; });
   st.layouts = {};
   for (const m of moCut) {
     if (!m.ok) continue;
@@ -859,14 +866,18 @@ function prepMedia(it, scenes, dir, notes, placed) {
            صحنه در چیدمانِ کناری، و کارتِ برداری در نیمهٔ خالی (همان جایی که برای کارت کنار گذاشته شده). */
         /* و کارتی که پشتِ یک **عکس** می‌آید هم: محوِ همان عکس هیچ پیوستگی‌ای نمی‌سازد که خودِ عکس نسازد — ناظر در ۸۳
            «۴۸۸ تا ۵۱۲ فقط پس‌زمینهٔ تار» دید، روی اسکرین‌شاتِ روشن که QA ردش نمی‌کرد. محو فقط پس از کلیپ معنا دارد (۹.۰۴). */
-        if (isCard) {
-          const pg = i > 0 ? got[scenes[i - 1].url] : null;
-          const afterPhoto = !!(pg && pg.kind === 'photo');
-          const cf = afterPhoto ? { flat: false, sd: -1 } : MKIT.cardFlat(FF, srcImg);
-          if (cf.flat || afterPhoto) {
+        /* ۲۳.۷ — و «خودِ عکس» **نبود**: `g` این‌جا رسانهٔ همین صحنه است، و فایلِ صحنهٔ کارت همیشه کاورِ قسمت است. پس از ۱۰.۸ هر
+           کارتِ پس از عکس کاور را تمام‌قاب نشان می‌داد و یادداشت می‌گفت «خودِ عکس، کنارِ کارت» — در variety:123 هشت بار، ۹ قاب از ۲۲ قابِ
+           نمونه همان یک کاور. حالا عکسِ زنجیره (`photoChains`)، در نیمهٔ خودش، و کارت در نیمهٔ دیگر. */
+        const ch = chOf[s.n], own = isCard && ch ? got[ch.base] : null;
+        if (own) {
+          isCard = false; srcImg = own.file; st.cardPhoto = (st.cardPhoto || 0) + 1;
+        } else if (isCard) {
+          const cf = MKIT.cardFlat(FF, srcImg);
+          if (cf.flat) {
             isCard = false; srcImg = g.file;
             st.cardFlat = (st.cardFlat || 0) + 1;
-            notes.push('صحنهٔ ' + s.n + ': ' + (afterPhoto ? 'کارت پس از عکس' : 'زمینهٔ کارت یکدست بود (sd ' + cf.sd + ')') + ' ⇒ خودِ عکس، کنارِ کارت');
+            notes.push('صحنهٔ ' + s.n + ': زمینهٔ کارت یکدست بود (sd ' + cf.sd + ') ⇒ کاورِ قسمت زیرِ کارت');
           }
         }
         /* ۱۵.۷: کارتِ پس از کلیپ ⇒ زمینه خودِ همان کلیپ (محو، در حلقه)، نه قابِ آخرش — قابِ ساکنِ تیره «یخ زد» می‌خورد. */
@@ -879,18 +890,19 @@ function prepMedia(it, scenes, dir, notes, placed) {
           const lw = MKIT.cardLive(FF, bgv);
           if (!lw) {
             bgv = ''; isCard = false; srcImg = g.file; st.cardDark = (st.cardDark || 0) + 1;
-            notes.push('صحنهٔ ' + s.n + ': کلیپِ پیشین پس از محو تیره بود ⇒ خودِ عکس، کنارِ کارت');
+            notes.push('صحنهٔ ' + s.n + ': کلیپِ پیشین پس از محو تیره بود ⇒ کاورِ قسمت زیرِ کارت');
           } else if (lw.cut) {
             try { bgv = MKIT.cutLive(FF, bgv, lw, out + '-live.mp4'); st.cardTrim = (st.cardTrim || 0) + 1; } catch (eL) { /* کلِ کلیپ */ }
           }
         }
-        let pc = MKIT.photoClip(FF, srcImg, out + '.mp4', want, { layout: layOf[s.n], card: isCard, bgVideo: bgv });
+        let pc = MKIT.photoClip(FF, srcImg, out + '.mp4', want, { layout: layOf[s.n], card: isCard, bgVideo: bgv,
+                                                                  chain: ch && ch.chain, beside: !!own });
         /* و خودِ خروجی دیده می‌شود: کارتی که هنوز ثانیهٔ خالی دارد، با خودِ عکسِ صحنه از نو. */
         if (isCard) {
           const bl = MKIT.blankSecs(FF, pc.file);
           if (bl && bl.length) {
             isCard = false; bgv = ''; srcImg = g.file; st.cardBlank = (st.cardBlank || 0) + 1;
-            notes.push('صحنهٔ ' + s.n + ': کارت ' + bl.length + ' قابِ خالی داشت (از ' + bl[0] + 'ث) ⇒ خودِ عکس، کنارِ کارت');
+            notes.push('صحنهٔ ' + s.n + ': کارت ' + bl.length + ' قابِ خالی داشت (از ' + bl[0] + 'ث) ⇒ کاورِ قسمت زیرِ کارت');
             pc = MKIT.photoClip(FF, srcImg, out + '.mp4', want, { layout: layOf[s.n], card: false });
           }
         }
@@ -898,7 +910,10 @@ function prepMedia(it, scenes, dir, notes, placed) {
         if (isCard && srcImg !== g.file) st.cardOwn = (st.cardOwn || 0) + 1;
         if (pc.kind === 'card') { st.cards = (st.cards || 0) + 1; cardSc[String(s.n)] = true; }
         clips[String(s.n)] = pc.file; imgs[String(s.n)] = pc.still; full[String(s.n)] = true;
-        st.layouts[pc.kind === 'scroll' ? 'scroll' : pc.layout] = (st.layouts[pc.kind === 'scroll' ? 'scroll' : pc.layout] || 0) + 1;
+        /* نیمهٔ خالی را رانر می‌داند (خودش عکس را نشانده): کارت همان‌جا، و هرگز روی عکس. */
+        if (pc.at && (pc.layout === 'left' || pc.layout === 'right')) beside[String(s.n)] = { side: pc.layout === 'left' ? 'right' : 'left', box: pc.at };
+        /* صفحهٔ پیمایشی **و** جایش: variety:123 «scroll ۱۴» بود و «چپ و راست و وسط»ِ واقعی در شمار دیده نمی‌شد. */
+        (pc.kind === 'scroll' ? ['scroll', pc.layout] : [pc.layout]).forEach(k => { st.layouts[k] = (st.layouts[k] || 0) + 1; });
         if (pc.box) st.cropped = (st.cropped || 0) + 1;
         st.photos++;
         return;
@@ -961,7 +976,7 @@ function prepMedia(it, scenes, dir, notes, placed) {
     }
   });
   if (st.why.length) notes.push('برشِ کلیپ از آغاز: ' + st.why.slice(0, 4).join(' · '));
-  return { imgs: imgs, clips: clips, full: full, cards: cardSc, got: got, heard: heard, moCut: moCut, stat: st };
+  return { imgs: imgs, clips: clips, full: full, cards: cardSc, beside: beside, same: same, got: got, heard: heard, moCut: moCut, stat: st };
 }
 
 /**
@@ -1200,7 +1215,7 @@ function buildScenesVideo(it, scenes, wav, durSec, dest, dir, notes) {
   const moSec = mp ? mp.moCut.filter(c => c.ok).reduce((p, c) => p + (Number(c.len) || 0), 0) : 0;
   const r = SKIT.build(it, { ff: ffmpegExe(), ffRun: ff, exe: exe, wav: wav, durSec: durSec, vmaxSec: durSec + moSec, genre: String(it.genre || ''),
                              dest: dest, dir: dir, imgs: imgs, clips: clips, mark: mark, notes: notes,
-                             full: mp ? mp.full : null, cards: mp ? mp.cards : null,
+                             full: mp ? mp.full : null, cards: mp ? mp.cards : null, beside: mp ? mp.beside : null, same: mp ? mp.same : null,
                              kf: mp ? mp.moCut.filter(c => c.ok).map(c => c.m.at) : [],
                              keepSilent: !!(mp && mp.moCut.some(c => c.ok)) });
   stage('سنجشِ قاب‌ها');
@@ -1637,6 +1652,16 @@ function reelWordTimes(r, wav, dir) {
   } catch (e) { return { times: null, how: 'هم‌ترازی نشد: ' + String(e.message || e).split('\n')[0].slice(0, 120) }; }
 }
 
+/* ردیفِ یک ریلز در `docs/renders.json`. ۲۳.۷: `kicker` همان برچسبی است که روی کاور نشست — «برچسب فارسی باشد» (R-20261018-04)
+   را از همین‌جا می‌شود سنجید؛ پیش از این هیچ‌جا ثبت نمی‌شد و آن درخواست راهی برای سنجش نداشت. */
+function reelRow(r, res, a) {
+  return { url: a.url, cover: a.cover, sig: String(r.sig), seconds: res.seconds, bytes: a.bytes,
+           short: a.short || '', shortSeconds: res.shortSeconds || 0, align: a.align,
+           phrases: res.phrases || 0, trans: res.trans || 0,
+           imgs: a.imgs.filter(Boolean).length, segs: res.segs, subs: res.subs, kicker: String(r.kicker || ''),
+           at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+}
+
 function buildReels(todo, map, tmp) {
   if (!todo.length) return 0;
   const RKIT = require('./reelkit.js');
@@ -1678,11 +1703,7 @@ function buildReels(todo, map, tmp) {
       if (!url || !cover) throw new Error('نشانیِ فایلِ آپلودشده برنگشت');
       const short = res.short && fs.existsSync(res.short) ? uploadAsset(rel, res.short, slug + '-short.mp4') : '';
       map.reels = map.reels || {};
-      map.reels[r.key] = { url: url, cover: cover, sig: String(r.sig), seconds: res.seconds, bytes: size,
-                           short: short || '', shortSeconds: res.shortSeconds || 0, align: wordTimes.how,
-                           phrases: res.phrases || 0, trans: res.trans || 0,
-                           imgs: imgs.filter(Boolean).length, segs: res.segs, subs: res.subs,
-                           at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+      map.reels[r.key] = reelRow(r, res, { url: url, cover: cover, short: short, bytes: size, align: wordTimes.how, imgs: imgs });
       rel = JSON.parse(gh(['https://api.github.com/repos/' + REPO + '/releases/tags/' + TAG]));
       n++;
       try { writeMap(map); } catch (eWm) {}   // ۲۷ اکتبر: هر ریلز همان لحظه روی دیسک
@@ -2021,6 +2042,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+  reelRow: reelRow,
   pruneRelease, pruneTodo, musicGateOf, vocalsOf, clipSoundOf, meanDbAt, relStat, RELSTAT, isWav, isPng, sniffKind, wavSeconds, ffmpegExe, makeMp4,
   vmaxFor, timelineOf, visualsOf, buildSlideshow, buildVideo,
   specOf, buildSpecVideo, specBackdrops, visFilter, heldNow, readHold, buildScenesVideo, prepMedia, spliceMoments, fitSize,

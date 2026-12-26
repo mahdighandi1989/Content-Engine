@@ -1158,8 +1158,40 @@ function reqDefs_() {
   return _reqDefsMemo;
 }
 
+/* ══ دفتر در چند خانه (۲۳.۷) ══
+   همهٔ دفتر در یک Property بود. سنجیده با ۲۵۳ شمارهٔ واقعی: از ۷۲ ردیفِ داوری‌شده `propFit_` همهٔ شاهدها را خالی می‌کرد و
+   نزدیکِ ۱۰۰ ردیف متن از سقفِ رسمیِ ۹ کیلوبایت می‌گذشت — همان‌جا که سهمِ ناظر از ۳۱ اکتبر یخ زد. ۲۳.۶ که هر روز ردیف‌های تازه را
+   به نوبت می‌دهد، چند روزه به آن می‌رسید. حالا هر خانه یک JSONِ سالمِ جداست، تا ۸ کیلوبایت، ردیف‌ها به ترتیبِ شماره؛ خانهٔ اول همان کلیدِ پیشین است.
+   اجرایی که میانِ دو خانه کشته شود چیزی را خراب نمی‌کند: خواندن همه را جمع می‌کند و از دو نسخهٔ یک ردیف تازه‌ترش می‌ماند. */
+function reqKey_(k) { return PK.REQ_CHECKS + (k ? '_' + k : ''); }
+
 function reqLoad_() {
-  try { return JSON.parse(props_().getProperty(PK.REQ_CHECKS) || '{}') || {}; } catch (e) { return {}; }
+  var out = {}, P = props_();
+  for (var k = 0; k < 40; k++) {
+    var raw = P.getProperty(reqKey_(k)), m = {};
+    if (k && !raw) break;
+    try { m = JSON.parse(raw || '{}') || {}; } catch (e) {}      // یک خانهٔ خراب فقط همان خانه است
+    for (var id in m) if (m[id] && (!out[id] || String(m[id].at || '') >= String(out[id].at || ''))) out[id] = m[id];
+  }
+  return out;
+}
+
+function reqSave_(m) {
+  var P = props_(), size = function (t) { return Utilities.newBlob(t).getBytes().length; };
+  /* سقفِ همهٔ ویژگی‌های پروژه ۵۰۰ کیلوبایت است؛ سهمِ دفتر ۶۰. اول شاهدِ «انجام و سنجیده»ها کوتاه می‌شود، علتِ بازها آخر. */
+  [[true, 60], [true, 0], [false, 120], [false, 60], [false, 0]].forEach(function (s) {
+    if (size(JSON.stringify(m)) <= 60000) return;
+    for (var id in m) if (!!(m[id].doneAt && m[id].v !== 'نادرست') === s[0]) m[id].ev = String(m[id].ev || '').slice(0, s[1]);
+  });
+  var box = {}, used = 2, k = 0;
+  var put = function () { P.setProperty(reqKey_(k), JSON.stringify(box)); k++; box = {}; used = 2; };
+  Object.keys(m).sort().forEach(function (id) {
+    var b = size(JSON.stringify(id) + ':' + JSON.stringify(m[id]) + ',');
+    if (used > 2 && used + b > 8000) put();
+    box[id] = m[id]; used += b;
+  });
+  put();
+  for (; k < 40 && P.getProperty(reqKey_(k)); k++) P.deleteProperty(reqKey_(k));      // خانه‌ای که دیگر لازم نیست
 }
 
 /** «درست/سالم» → درست · «نادرست/ایراد» → نادرست · بقیه → نشد. داوریِ بی‌شاهد «درست» شمرده نمی‌شود. */
@@ -1204,8 +1236,11 @@ function reqIngest_(rep) {
     n++;
   }
   if (n) {
-    try { props_().setProperty(PK.REQ_CHECKS, propFit_(m, 'ev')); }
-    catch (e) { logLine_('داوری‌های دفترِ درخواست‌ها ذخیره نشد: ' + String(e.message).slice(0, 120)); }
+    try { reqSave_(m); if (props_().getProperty(PK.REQ_SAVE_ERR)) props_().deleteProperty(PK.REQ_SAVE_ERR); }
+    catch (e) {
+      logLine_('داوری‌های دفترِ درخواست‌ها ذخیره نشد: ' + String(e.message).slice(0, 120));
+      try { props_().setProperty(PK.REQ_SAVE_ERR, now + ' — ' + String(e.message).slice(0, 120)); } catch (e2) {}
+    }
   }
   return n;
 }
@@ -1315,6 +1350,9 @@ function reqStatus_() {
     out.problems.push('📒 ' + fa(q.repo.length) + ' درخواست که شاهدشان فقط در ریپوست یک هفته است داوری نشده — سهمِ سشنی است که ریپو دارد: ' + out.todayRepo.join('، ') + '.');
     out.stuck = true;
   }
+  /* ۲۳.۷: ذخیره‌نشدن فقط در سیاهه بود؛ دفتری که یخ می‌زند هر روز همان شمارِ دیروز را با اطمینان می‌گوید. */
+  var sErr = props_().getProperty(PK.REQ_SAVE_ERR);
+  if (sErr) { out.problems.push('📒 آخرین داوری‌های دفترِ درخواست‌ها ذخیره نشد (' + sErr + ') — شمارهای زیر از پیش از آن‌اند.'); out.stuck = true; }
   out.ok = !out.bad && !out.stuck;
   var parts = [];
   if (out.done) parts.push(fa(out.done) + ' انجام و سنجیده');
@@ -1869,7 +1907,12 @@ function selfVerifyMap_() {
       if (!o || typeof o !== 'object' || typeof o.pinMissing !== 'boolean') return null;
       return o.pinMissing;
     } },
-    'tts-pin-drift':       { what: 'ttsModel', still: function (st) {
+    'tts-pin-drift':       { what: 'ttsModel', withdraw: function (st) {
+      var o = st.ttsModel;
+      if (o.pinMissing) return '';                     // مدل رفته؛ آن خبر ردیفِ خودش را دارد
+      return (o.base && o.base.full) ? 'مدلِ صوتی همان‌طور می‌خوانَد که پسندیدید'
+                                     : 'هشدار از مرجعِ تک‌برداشت بود؛ مرجعِ چندبرداشتی در حالِ ساخت است';
+    }, still: function (st) {
       var o = st && st.ttsModel;
       if (!o || typeof o !== 'object' || typeof o.drift !== 'number') return null;
       return o.drift >= Math.max(1, Number(CFG.TTS_DRIFT_RUNS) || 2);
@@ -1999,6 +2042,7 @@ function selfVerifyOne_(key, st) {
     var v = ent.still(st);
     out.still = (v === true || v === false) ? v : null;
     if (out.still === null && !out.why) out.why = 'وضعیت خوانده نشد';
+    if (out.still === false && ent.withdraw) out.withdraw = String(ent.withdraw(st) || '');
   } catch (e) { out.why = e.message; }
   return out;
 }
@@ -2006,7 +2050,8 @@ function selfVerifyOne_(key, st) {
 /**
  * ردیفی که بسته شده ولی شرطش هنوز برقرار است، **باز می‌شود**.
  *
- * فقط همین یک جهت. هیچ ردیفی اینجا بسته نمی‌شود، و ردیفی که شما دستی
+ * فقط همین یک جهت. هیچ ردیفی اینجا از سکوت بسته نمی‌شود (دو استثنا، هر دو
+ * با مشاهده و به‌نام: ادعای نسخه در ۲۱.۴، پرسشِ بی‌شرط در ۲۳.۷)، و ردیفی که شما دستی
  * «نادیده گرفته شد» زده‌اید دست نمی‌خورد — تصمیمِ آدم بر مشاهدهٔ کد مقدم
  * است، همان مرزی که `touchExisting_` از قبل نگه می‌دارد.
  */
@@ -2074,6 +2119,20 @@ function selfVerifySweep_(hub, st) {
       } catch (eC) { out.ok = false; out.error = eC.message; }
       continue;
     }
+    /* ══ پرسشی که شرطش رفت، پس گرفته می‌شود (۲۳.۷) ══ پرسشِ «مدلِ صوتی دگرگون شده — تصمیمِ شما» از ۱۸ اکتبر روی میزِ
+       صاحبِ برنامه بود (۵۳ بار دیده شد) و هیچ‌چیز جمعش نمی‌کرد، حتی وقتی هشدارش از مرجعِ غلط درآمد. فقط کلیدی که نقشه
+       برایش `withdraw` دارد، و هرگز ردیفِ «کد»: آن همان قاعدهٔ ۷٫۴۲ را دارد، سکوت نمی‌بنددش. (`reportRow_` صاحبِ
+       «کاربر» را «موتور» می‌نویسد؛ پس مرز «کد نیست» است، نه نامِ کاربر.) */
+    if (v.still === false && v.withdraw && isOpen && String(r[RC.OWNER - 1] || '').indexOf('کد') === -1) {
+      r[RC.DONE - 1] = (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') +
+                       'پرسش پس گرفته شد: ' + v.withdraw + ' (' + v.what + ')';
+      try {
+        sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[RST.CLOSED, r[RC.DONE - 1], nowStr_()]]);
+        out.withdrawn = (out.withdrawn || 0) + 1;
+        if (out.keys.indexOf(key) === -1) out.keys.push(key);
+      } catch (eQ) { out.ok = false; out.error = eQ.message; }
+      continue;
+    }
     if (v.still !== true) continue;
     out.live++;
     if (out.keys.indexOf(key) === -1) out.keys.push(key);
@@ -2126,6 +2185,7 @@ function selfVerifyLine_(v) {
   bits.push('سنجیده: ' + fa(v.checked));
   if (v.reopened) bits.push('**بازگشایی: ' + fa(v.reopened) + '**');
   if (v.confirmed) bits.push('بسته با مشاهده (ادعای نسخه تأیید شد): ' + fa(v.confirmed));
+  if (v.withdrawn) bits.push('پرسشی که دیگر لازم نیست و پس گرفته شد: ' + fa(v.withdrawn));
   if (v.live) bits.push('شرطش هنوز برقرار: ' + fa(v.live));
   if (v.uncovered) bits.push('بی‌سنجنده (باز): ' + fa(v.uncovered));
   var line = 'سنجشِ ردیف‌های بسته — ' + bits.join(' · ');

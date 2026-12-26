@@ -125,6 +125,7 @@ function xfadeOf(prev, cur, k) {
      گذار با مدتِ همان `SK.xf` (حسابِ زمان به آن بسته است). از کلیپ به کلیپ «حل‌شدن» (برشِ تند
      میانِ دو تصویرِ متحرک چشم را می‌زند)، به عکس یا از عکس چرخشی از فهرست. */
   if (cur.media) {
+    if (cur.same) return 'fade';                 // ۲۳.۷: همان عکس، همان جا، همان حرکت — «دایره» و «لغزش» آن را عکسی تازه نشان می‌داد
     if (prev && prev.media && prev.media.kind === 'video' && cur.media.kind === 'video') return 'dissolve';
     const L = ['smoothright', 'circleopen', 'fade', 'wiperight', 'zoomin', 'slideright', 'radial', 'dissolve'];
     return L[k % L.length];
@@ -460,6 +461,13 @@ function build(it, ctx) {
   if (have.length < 3) throw new Error('کمتر از سه تصویرِ صحنه رسید');
   if (have.length < scenes.length) notes.push((scenes.length - have.length) + ' صحنه تصویر نگرفت و به قبلی پیوست');
   have[0].t0 = 0;
+  /* ۲۳.۷: کارت کنارِ عکس (`render.prepMedia`): سمتش نیمهٔ خالی است و جعبهٔ عکس سدِ جاگذاری — سنجهٔ شلوغی حاشیهٔ سفیدِ صفحه را
+     «جای خالی» می‌دید و کارت روی خودِ متن می‌نشست. */
+  have.forEach(s => {
+    const b = ctx.beside && ctx.beside[String(s.n)];
+    if (ctx.same && ctx.same[String(s.n)]) s.same = true;
+    if (b && s.ov) { s.ov = Object.assign({}, s.ov, { side: b.side }); s.photoBox = b.box; }
+  });
   const sil = silences(ctx.ff, ctx.wav);
   const tl = timeline(have, ctx.durSec, sil);
   const snapped = tl.filter((x, k) => k && Math.abs(x.t0 - have[x.i].t0) > 0.05).length;
@@ -532,6 +540,7 @@ function build(it, ctx) {
     /* کارت روی همان چیزی که گوینده درباره‌اش حرف می‌زند نمی‌نشیند (۸.۵۶). */
     const fbx = fbBox(s.fb);
     if (fbx) avoid.push(fbx);
+    if (s.photoBox) avoid.push(s.photoBox);
     return avoid;
   };
   const busyK = [];

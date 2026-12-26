@@ -388,7 +388,9 @@ global.PropertiesService = {
   getScriptProperties() {
     return {
       getProperty: k => (k in global.__PROPS ? global.__PROPS[k] : null),
-      setProperty: (k, v) => { global.__PROPS[k] = String(v); },
+      /* سقفِ رسمیِ گوگل (۲۳.۷). تا امروز بدَل هر اندازه‌ای را می‌پذیرفت، پس حافظه‌ای که در تولید از سقف بگذرد این‌جا همیشه سالم
+         بود. به نویسه، نه بایت: صفِ ایمیلِ ۳ نوامبر بیش از ۱۱ کیلوبایت بود (۶۵۴۴ نویسه) و گوگل همان را ذخیره کرد. */
+      setProperty: (k, v) => { if (String(v).length > 9216) throw new Error('Argument too large: value'); global.__PROPS[k] = String(v); },
       deleteProperty: k => { delete global.__PROPS[k]; },
       // نبودنش یعنی هر کدی که با getProperties کلیدها را می‌پیماید — مثلِ
       // شمارشِ شب‌های بدِ سنجهٔ محتوا — در آزمون بی‌صدا هیچ‌چیز پیدا نمی‌کرد

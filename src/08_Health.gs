@@ -594,6 +594,62 @@ function wsB_(name, fn, raw) {
     if (_wsCost) _wsCost[name] = (_wsCost[name] || 0) + (new Date().getTime() - t);
   }
 }
+/* ══ حافظهٔ موتور (۲۳.۷) ══
+   سقفِ رسمیِ هر Property «۹ کیلوبایت» است و همه با هم ۵۰۰. نوشتنِ بیش از سقف پرت می‌کند و بیشترِ نویسنده‌ها آن را در `catch`
+   می‌بلعند؛ یازده جای دیگر متنِ JSON را با `slice` می‌بُرند و آنچه می‌مانَد دیگر خوانده نمی‌شود. در هر دو حالت حافظه بی‌صدا به
+   دیروز یا به صفر برمی‌گردد (سهمِ ناظر از ۳۱ اکتبر). فقط نام و اندازه گفته می‌شود: مقدارها کلید و نشانی هم دارند.
+   `refused` ردِ نوشتن‌های نپذیرفته است (`props_`): آنکه از سقف گذشته ایراد است؛ خطای گذرای گوگل فقط در وضعیت. */
+var PROPS_NEAR = 8700, PROPS_FULL = 420000;
+
+/* سندِ گوگل نمی‌گوید «۹ کیلوبایت» بایت است یا نویسه، و گزارشِ مستقلی هست که اصلاً اعمال نمی‌شود. حدس لازم نیست: یک بار با
+   خانه‌ای موقت از خودش پرسیده می‌شود و جواب در `_STATUS.props.limit` می‌مانَد. */
+function propProbe_() {
+  var P = PropertiesService.getScriptProperties(), tmp = 'PROP_PROBE_TMP', r = [];
+  if (P.getProperty(PK.PROP_LIMIT)) return false;
+  try {
+    [['a', 9000], ['a', 9300], ['ی', 5000], ['ی', 9000], ['ی', 9300], ['ی', 20000]].forEach(function (s) {
+      var why = '';
+      try {
+        P.setProperty(tmp, new Array(s[1] + 1).join(s[0]));
+        if (String(P.getProperty(tmp) || '').length !== s[1]) why = 'کوتاه برگشت';
+      } catch (e) { why = String((e && e.message) || e).slice(0, 80); }
+      r.push((s[0] === 'a' ? 'لاتین ' : 'فارسی ') + s[1] + ': ' + (why || 'پذیرفت'));
+    });
+  } finally { try { P.deleteProperty(tmp); } catch (e2) {} }
+  P.setProperty(PK.PROP_LIMIT, nowStr_() + ' — ' + r.join(' · '));
+  return true;
+}
+
+function propsRoom_() {
+  try { propProbe_(); } catch (e0) {}
+  var all = props_().getProperties(), sz = [], out = { n: 0, chars: 0, bytes: 0, ok: true, broken: [], near: [], refused: [], top: [], line: '' };
+  out.limit = String(all[PK.PROP_LIMIT] || '');
+  for (var k in all) {
+    if (!Object.prototype.hasOwnProperty.call(all, k)) continue;
+    var v = String(all[k]), c = v.length;
+    out.n++; out.chars += c + k.length;
+    out.bytes += k.length + c + (v.match(/[\u0080-\u07ff\ud800-\udfff]/g) || []).length + 2 * (v.match(/[\u0800-\ud7ff\ue000-\uffff]/g) || []).length;
+    sz.push([k, c]);
+    if (c > PROPS_NEAR) out.near.push(k + ' (' + c + ')');
+    if (/^(\{"|\[[\[{"\d-])/.test(v)) { try { JSON.parse(v); } catch (e) { out.broken.push(k + ' (' + c + ')'); } }
+  }
+  sz.sort(function (x, y) { return y[1] - x[1]; });
+  out.top = sz.slice(0, 5).map(function (x) { return x[0] + ' (' + x[1] + ')'; });
+  var say = [], rf = {}, big = [];
+  try { rf = JSON.parse(all[PK.PROP_REFUSED] || '{}') || {}; } catch (eR) {}
+  Object.keys(rf).forEach(function (x) {
+    var t = parseWhen_(String(rf[x].at || ''));
+    if (isNaN(t) || new Date().getTime() - t > 26 * 3600000) return;
+    out.refused.push(x + ' (' + rf[x].at + '، ' + rf[x].len + ' نویسه، ' + rf[x].n + ' بار: ' + rf[x].why + ')');
+    if (/too large|quota|exceeded/i.test(rf[x].why)) big.push(x + ' (' + rf[x].len + ' نویسه)');
+  });
+  if (big.length) say.push(faDigitsOut_(String(big.length)) + ' ذخیره در یک روزِ گذشته از سقف گذشت و انجام نشد، پس آن حافظه روی مقدارِ پیشین مانده: ' + big.slice(0, 6).join('، '));
+  if (out.broken.length) say.push(faDigitsOut_(String(out.broken.length)) + ' خانه نیمه‌بریده ذخیره شده و دیگر خوانده نمی‌شود — هرچه باید به یاد می‌ماند از نو شروع می‌شود: ' + out.broken.slice(0, 6).join('، '));
+  if (out.chars > PROPS_FULL) say.push(faDigitsOut_(String(Math.round(out.chars / 1000))) + ' از ۵۰۰ کیلوبایت پر است و پس از آن هیچ‌چیز ذخیره نمی‌شود؛ بزرگ‌ترین‌ها: ' + out.top.join('، '));
+  if (say.length) { out.ok = false; out.line = '🧱 حافظهٔ موتور: ' + say.join(' · ') + '.'; }
+  return out;
+}
+
 /** جمعِ هزینه؛ `save` یعنی پایانِ واقعی (پس از نوشتنِ فایل) — آن‌وقت در Properties هم می‌نشیند. */
 function wsEnd_(save) {
   var out = { at: nowStr_(), totalSec: 0, top: [], line: '' };
@@ -780,6 +836,7 @@ function writeStatus_(hub, note) {
     /* دفترِ درخواست‌ها (۸.۹۲) — **نسخهٔ ذخیره‌شدهٔ وارسیِ سلامت**، نه خواندنِ ریپو: این‌جا داغ‌ترین مسیرِ
        موتور است و پس از هر تریگر می‌دود. نسخهٔ اول از همین‌جا ریپو را می‌خواند و v4 سرخ شد. */
     requests: (function () { try { return reqStatusCached_(); } catch (e) { return null; } })(),
+    props: wsB_('props', propsRoom_),
     tgResend: (function () { try { return JSON.parse(props_().getProperty(PK.VBR_RESEND_LOG) || 'null'); } catch (e) { return null; } })(),   // ۱۵.۸: رسیدِ ارسالِ دوبارهٔ نمونه‌ها
     srcQuality: (function () { try { return sqStatus_(); } catch (e) { return null; } })(),
     speakReview: (function () { try { return speakReviewStatus_(); } catch (e) { return null; } })(),
@@ -2826,6 +2883,7 @@ function healthCheck() {
     if (rqS && rqS.line) notes.push(rqS.line);
     if (rqS && rqS.problems) for (var rq = 0; rq < rqS.problems.length; rq++) problems.push(rqS.problems[rq]);
   } catch (eRq) {}
+  try { var prS = (st && st.props) || propsRoom_(); if (prS && prS.line) problems.push(prS.line); } catch (ePr) {}
   try {
     var mcS = monChecksStatus_(hub, true);
     if (mcS && mcS.line) { if (mcS.ok) notes.push(mcS.line); else problems.push(mcS.line); }
