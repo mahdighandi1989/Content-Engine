@@ -1,5 +1,5 @@
 {
-  "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files.",
+  "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files. S26 was added on 26 Dec 2026 with the owner's price decision, before that work began.",
   "features": [
     {
       "id": "S01",
@@ -175,6 +175,13 @@
       "check": "SELFCHECK.md written after production with real check output, including what failed first and was fixed",
       "passes": true,
       "evidence": "SELFCHECK.md: pasted output equals the last run; first failures are in sections 2, 4 and 5. Written by the building session; the separate eye is the reader in section 4"
+    },
+    {
+      "id": "S26",
+      "what": "Final Karlancer shop-content prices",
+      "check": "check.py: 990,000 / 3,900,000 / 8,900,000 toman stand as the owner's final prices in offer.json, listing 1, tools/pricing.md and evidence.md; no other price is called final",
+      "passes": false,
+      "evidence": ""
     }
   ]
 }
