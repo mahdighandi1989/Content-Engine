@@ -103,8 +103,8 @@ def build(lang):
     body = t['body'](values)
     out = HOME / f'client/report-{lang}.pdf'
     page = out.with_suffix('.tmp.html')
-    style = ('.k td:first-child, .k th:first-child{width:37%} .k td, .k th{padding-top:1.5pt;padding-bottom:1.5pt} .num{white-space:nowrap} figure{margin:8pt 0 10pt} figure img{width:78%;display:block;border:1px solid #cfd8de;border-radius:6pt} '
-             'figcaption{font-size:9.4pt;color:#46525e} h1{margin-top:6pt} h2.break{margin-top:0} .k + .keep h2{margin-top:10pt} td.ok{color:#006c10;font-weight:700;text-align:center;width:9%} .long td{font-size:9.6pt;line-height:1.65} '
+    style = ('.k td:first-child, .k th:first-child{width:37%} .k td, .k th{padding-top:1.2pt;padding-bottom:1.2pt;line-height:1.62} .num{white-space:nowrap} figure{margin:8pt 0 10pt} figure img{width:78%;display:block;border:1px solid #cfd8de;border-radius:6pt} '
+             'figcaption{font-size:9.4pt;color:#46525e} h1{margin-top:6pt} h2.break{margin-top:0} .k + .keep h2{margin-top:10pt} td.ok{color:#006c10;font-weight:700;text-align:center;width:9%} .long td{font-size:9.6pt;line-height:1.65} .long td:first-child{width:22%} '
              '.hash{font-family:"DejaVu Sans Mono",monospace;font-size:7.6pt;direction:ltr;text-align:left;word-break:break-all} svg{display:block;margin:2pt 0 6pt}')
     page.write_text(f'<!doctype html><html lang="{lang}" dir="rtl"><meta charset="utf-8"><title>{t["title"]}</title><link rel="stylesheet" href="{(TOOLS / "page.css").as_uri()}">'
                     f'<style>{style}</style><body>{body}', encoding='utf-8')

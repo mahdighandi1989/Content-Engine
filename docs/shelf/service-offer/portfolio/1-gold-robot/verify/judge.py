@@ -166,6 +166,18 @@ restarts = int(re.search(r'CHECK finished, (\d+) restarts', journal('restart'))[
 say('restart', A and A == T and restarts > 1000,
     f"terminal restarted {restarts} times: {len(T)} trades, {'identical to' if A == T else 'DIFFERENT from'} the run without restarts", restarts, len(T))
 
+# after every restart no money and no account number for 10 seconds and no price history for 20: a limit reached in that moment acts when the account is there.
+# Now and then the pause button is pressed in those 10 seconds, or just before the restart; the robot must be paused when the account is back
+T, L, J = run('empty')
+restarts, waits = int(re.search(r'CHECK finished, (\d+) restarts', journal('empty'))[1]), min(len(having(L, 'waiting for the account')), len(having(L, 'waiting for price history')))
+late = [b['x'] - a['x'] for a, b in zip(A, T)]
+early, kept_early, saved, kept_saved = map(int, re.search(r'CHECK pause pressed before the account was there: (\d+), kept (\d+); pause saved before a restart: (\d+), kept (\d+)', journal('empty')).groups())
+entered = [[a[k] for k in 'tsve'] for a in A] == [[a[k] for k in 'tsve'] for a in T]
+say('empty', A and entered and all(0 <= s <= 10 for s in late) and waits > 1000 and not having(L, 'equity 0.00') and early == kept_early > 100 and saved == kept_saved > 100,
+    f"no account for 10 seconds and no price history for 20 after each of {restarts} restarts: {len(T)} trades, entries {'identical to' if entered else 'DIFFERENT from'} the run without restarts, "
+    f'{sum(s > 0 for s in late)} closings later by {max(late, default=0)} s at most; pause pressed in that time {early} times, kept {kept_early}; pause saved before a restart {saved} times, kept {kept_saved}',
+    restarts, len(T), sum(s > 0 for s in late), max(late, default=0), early, saved)
+
 T, L, J = run('money')
 moved = having(L, 'account money changed')
 amounts = [int(float(re.search(r'by (-?[\d.]+)', x)[1].rstrip('.'))) for _, x in moved]

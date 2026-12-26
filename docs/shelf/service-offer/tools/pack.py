@@ -32,11 +32,11 @@ AR = {"products": ("منتج واحد", "منتجان", "منتجات", "منت�
 ABOUT = {"fa": {"products.csv": "محصول‌های تازه، برای «درون‌ریزی» ووکامرس. پیش‌نویس وارد می‌شوند.", "products-update.csv": "محصول‌هایی که در سایت دارید. فقط متنشان عوض می‌شود.",
                 "products-specs.csv": "محصول‌هایی که مشخصاتشان اصلاح شد. اگر در سایت برایشان رنگ یا سایز ساخته‌اید، این فایل را وارد نکنید و همان مشخصه را دستی عوض کنید.",
                 "products.xlsx": "همهٔ متن‌ها در اکسل", "products.pdf": "همهٔ متن‌ها برای خواندن", "posts.xlsx": "کپشن‌ها و متن‌ها در اکسل", "import-guide.pdf": "راهنمای یک‌صفحه‌ای وارد کردن فایل",
-                "reel.mp4": "ویدئوی عمودی", "reel-16x9.mp4": "نسخهٔ افقی", "cover.jpg": "کاور", "reel.srt": "زیرنویس جدا", "caption.txt": "کپشن و برچسب‌ها", "shot-plan.pdf": "متن و نقشهٔ نماها"},
+                "reel.mp4": "ویدئوی عمودی", "reel-16x9.mp4": "نسخهٔ افقی؛ همان ویدئو در وسط و کناره‌های تار", "cover.jpg": "کاور", "reel.srt": "زیرنویس جدا", "caption.txt": "کپشن و برچسب‌ها", "shot-plan.pdf": "متن و نقشهٔ نماها"},
          "ar": {"products.csv": "المنتجات الجديدة، للاستيراد في ووكومرس. تُستورد بحالة «مسودة».", "products-update.csv": "المنتجات الموجودة في متجرك. يتغيّر نصها فقط.",
                 "products-specs.csv": "المنتجات التي صُحّحت مواصفاتها. إذا أنشأت لها ألوانًا أو مقاسات في متجرك فلا تستورد هذا الملف، وغيّر المواصفة يدويًا.",
                 "products.xlsx": "النصوص كلها في Excel", "products.pdf": "النصوص كلها للقراءة", "posts.xlsx": "المنشورات والنصوص في Excel", "import-guide.pdf": "دليل الاستيراد في صفحة واحدة",
-                "reel.mp4": "الفيديو العمودي", "reel-16x9.mp4": "النسخة الأفقية", "cover.jpg": "الغلاف", "reel.srt": "ملف الترجمة", "caption.txt": "نص المنشور والوسوم", "shot-plan.pdf": "النص وخطة المشاهد"}}
+                "reel.mp4": "الفيديو العمودي", "reel-16x9.mp4": "النسخة الأفقية: المقطع نفسه في الوسط والجانبان مموّهان", "cover.jpg": "الغلاف", "reel.srt": "ملف الترجمة", "caption.txt": "نص المنشور والوسوم", "shot-plan.pdf": "النص وخطة المشاهد"}}
 SHOP = {"fa": [("categories", "متن دسته"), ("captions", "کپشن‌ها"), ("guides", "راهنمای خرید")], "ar": [("categories", "وصف القسم"), ("captions", "المنشورات"), ("guides", "دليل الشراء")]}
 HAND = {"fa": "این‌ها را در سایت دستی عوض کنید، چون دسته، برچسب یا مشخصاتشان با فایل وارد نمی‌شود: {}. مقدار تازه در اکسل است.", "ar": "عدّل هذه المنتجات يدويًا في متجرك، لأن الملف لا ينقل القسم أو الوسوم أو المواصفات: {}. القيم الجديدة في ملف Excel."}
 EMPTY_NAME = ("نام فروشگاه شما", "نشانی سایت یا پیج شما", "اسم متجرك هنا", "ومعه رابط")
@@ -180,7 +180,7 @@ def main(d, status):
         for f in sorted(d.rglob("*")):
             if f.is_file() and "out" not in f.relative_to(d).parts: z.write(f, f"{d.name}/{f.relative_to(d)}")
     seen = dict.fromkeys(n.split("/")[-1] for n, _ in files)
-    count = "، ".join(many(lang, k, n) for k, n in have.items() if n and k not in ("long", "over"))
+    count = [many(lang, k, n) for k, n in have.items() if n and k not in ("long", "over")]; count = (" و " if lang == "fa" else " و").join(["، ".join(count[:-1])] * (len(count) > 1) + count[-1:])
     about = {**ABOUT[lang], "shop-content.pdf": (" و " if lang == "fa" else " و").join([x for k, x in SHOP[lang] if have.get(k)])}      # فقط همان که در این سفارش هست
     text = message(job, "revised" if job.get("round") else "deliver", count=count, files="\n".join([f"• {n}: {about[n]}" for n in seen] + ["• " + HAND[lang].format("، ".join(hand))] * bool(hand)), left=fa(max(left, 0)) if lang == "fa" else max(left, 0))
     (out / "message.txt").write_text(text + "\n", encoding="utf-8")

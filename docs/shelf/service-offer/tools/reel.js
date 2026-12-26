@@ -76,9 +76,29 @@ function card(exe, file, box, scene, png) {
 }
 
 /** نوشتهٔ روی تصویر: نقطه و ویرگول آخر عبارت می‌افتد، و نوشتهٔ تیرهٔ روی کادر زرد سایه ندارد. */
-const neat = h => h.replace('.hl{', '.hl{text-shadow:none;-webkit-text-stroke:0;').replace(/[.،؛:,]+(<\/div><\/div>)$/, '$1');
-/** رندرگیر موتور عبارت‌ها را فقط پشت ویرگول و دونقطه می‌شکند؛ با این نشانه، پشت پایان جمله هم می‌شکند و واژهٔ جملهٔ بعد به جملهٔ قبل نمی‌چسبد. neat آن را برمی‌دارد. */
-const ends2 = s => s.replace(/([.؟?!])(?=\s)/g, '$1،');
+const neat = h => h.replace('.hl{', '.hl{text-shadow:none;-webkit-text-stroke:0;').replace(/\u2060\u0650/g, '').replace(/[.،؛:,]+(<\/div><\/div>)$/, '$1');
+/** عبارت‌های روی تصویر، ۲ تا ۵ واژه. رندرگیر موتور هر چهار واژه می‌شکند، حتی وسط «دو | عدد» یا پیش از «را»؛ این‌جا ارزان‌ترین شکست‌های هر جمله پیدا می‌شود و با دو نشانهٔ خودش به او گفته می‌شود:
+ *  «،» یعنی این‌جا بشکن، و کسرهٔ پنهان یعنی نشکن. neat هر دو را برمی‌دارد. */
+const STOP = /[،؛:,.؟?!]$/, COUNT = /^([\d۰-۹٠-٩]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|هزار|میلیون)$/;
+const HOLD = /^(روی|زیر|کنار|داخل|بالای|پشت|بدون|بین|میان|فقط|خیلی|پیش|پس|لا|لم|لن|ما|قد|غير|قبل|بعد|عند|ليس|ليست|فوق|تحت|أكثر)$/, TAIL = /^(را|است|نیست|هستند|نیستند|بود|شد|شود|کند|کنید|کنیم|باشد|باشید|دارد|دارید|می‌شود|می‌کند|می‌کنید|می‌کنیم)$/;
+const DANGLE = new RegExp((KIT.match(/const DANGLE = \/(.+)\/;/) || ['', '(?!)'])[1]), bareWord = x => x.replace(/[\u064B-\u0652\u0670«»"'،؛:,.!?؟…]/g, '');                 // رندرگیر پس از این واژه‌ها هرگز نمی‌شکند
+function phrases(s) {
+  const w = s.split(/\s+/).filter(Boolean), n = w.length, best = [0], from = [0], cut = new Set(), stop = w.map(x => STOP.test(x)), b = w.map(bareWord);
+  for (let j = 1; j <= n; j++) {
+    best[j] = Infinity;
+    for (let i = Math.max(0, j - 5); i < j; i++) {
+      const L = j - i, long = w.slice(i, j).join(' ').length, k = j - 1;
+      if (best[i] === Infinity || (L === 5 && long > 24) || (j < n && (L === 1 || DANGLE.test(b[k]))) || stop.slice(i + 1, k).includes(true)) continue;
+      const end = j === n ? 0 : stop[k] ? 0 : 4 + (HANG.test(b[k]) || HOLD.test(b[k]) || COUNT.test(b[k]) ? 9 : 0) + (/[ٔۀ\u0650]$/.test(w[k]) ? 4 : 0) + (TAIL.test(b[j]) ? 6 : 0) - (LINK.test(b[j]) || /^و[أ-ي]{3,}/.test(b[j]) ? 2 : 0);
+      const c = best[i] + [0, 9, 1, 0, 1, 3][L] + Math.max(0, long - 22) + (stop[i] && L > 1 ? 8 : 0) + end; if (c < best[j]) { best[j] = c; from[j] = i; }
+    }
+  }
+  if (best[n] === Infinity) return s;
+  for (let j = n; j > 0; j = from[j]) cut.add(j - 1);
+  let c = 0; return w.map((x, k) => { c++; if (cut.has(k)) { c = 0; return k === n - 1 || /[،؛:,]$/.test(x) ? x : x + '،'; } return c > 3 || (c === 3 && k + 2 === n) ? x + '\u2060\u0650' : x; }).join(' ');
+}
+/** واژهٔ برجسته‌ای که نشانهٔ «نشکن» وسطش افتاده هم باید برجسته بماند */
+const emphasis = L => [].concat.apply([], L.map(e => { const p = e.split(' '); return [e].concat(p.slice(1).map((_, i) => p.map((x, k) => k === i ? x + '\u2060\u0650' : x).join(' '))); }));
 /** کارت پایانی: عکس محصول، روشن و کامل، و زیرش لوگو، نام فروشگاه و یک سطر. کارت خود رندرگیر نوشته‌ای ریز روی زمینهٔ تقریباً سیاه است.
  *  p عکس مشتری است؛ اگر نباشد، نوشته پایین زمینهٔ bg می‌نشیند، چون صورت آدم‌ها در صحنه معمولاً نیمهٔ بالاست. */
 function endCard(exe, end, p, bg, logo, scene, png) {
@@ -177,7 +197,7 @@ function main(dir) {
       const idx = []; for (let j = i; j < said.length && said[j].img === said[i].img; j++) idx.push(j);
       l.img = imgs.push(view(l.orig, idx, 0, 'view' + i)) - 1; });
     /* رندر با ماژول موتور. خط کارت پایانی باید متن داشته باشد؛ reelkit خط بی‌متن را دور می‌ریزد و کارت روی جملهٔ آخر می‌افتد */
-    const reel = { lines: lines.map((l, i) => i && !l.cta ? Object.assign({}, l, { text: ends2(l.text) }) : l), hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: R.emph || [], end: R.end || {}, short: false };
+    const reel = { lines: lines.map((l, i) => i && !l.cta ? Object.assign({}, l, { text: phrases(l.text) }) : l), hook: R.hook, kicker: R.kicker || '', coverTitle: R.coverTitle, emph: emphasis(R.emph || []), end: R.end || {}, short: false };
     const logo = R.logo ? ownLogo(path.resolve(dir, R.logo)) : null; let ends = 0, last = '';
     /* عکس کارت پایانی: عکس کاور اگر مال مشتری است، وگرنه آخرین عکس مشتری که در ریلز آمده؛ کارت عدد و نوشته نه */
     const mine = i => i !== undefined && !page.isScene(R.images[i]) && !page.isCard(R.images[i]), use = [R.cover === undefined ? lines[0].orig : R.cover].concat(said.map(l => l.orig).reverse()).find(mine);
@@ -217,7 +237,7 @@ function main(dir) {
     console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, loud: rep.loud, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-module.exports = { ownLogo, place, COVER_TOP, loudness, level, srt, ends2 };                     // برای tools/check.py
+module.exports = { ownLogo, place, COVER_TOP, loudness, level, srt, phrases };                     // برای tools/check.py
 if (require.main === module) {
   if (!process.argv[2]) { console.error('node tools/reel.js <پوشهٔ ریلز>'); process.exit(2); }
   main(path.resolve(process.argv[2]));

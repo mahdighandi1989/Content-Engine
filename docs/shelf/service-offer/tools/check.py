@@ -297,19 +297,24 @@ def client_files():
         elif Image.open(r[1]["file"]).getpixel((5, 5)) != (255, 255, 255): bad.append("زمینهٔ شفاف سفید نمی‌شود")
         js = ("const R=require(process.argv[1]),K=require(process.argv[2]),L=R.ownLogo(process.argv[3]),m={logo:L.data};"
               "for(const h of [K.hookHtml('x','',m,[]),K.endHtml({l1:'x'},m,''),K.coverHtml('x','',m,'')]) if(!h.includes(L.data)||/mix-blend/.test(L.fix(h))) process.exit(1);"
-              "R.place(1000,1500,[3],'',0);if(R.place(1000,1500,[0],'',R.COVER_TOP).y<R.COVER_TOP)process.exit(1)")
+              "R.place(1000,1500,[3],'',0);if(R.place(1000,1500,[0],'',R.COVER_TOP).y<R.COVER_TOP)process.exit(1);"
+              "const q=x=>K.phrasesOf([{text:R.phrases(x),t0:0,t1:5}],null).map(p=>p.text.replace(/\\u2060\\u0650/g,'').replace(/[.،؛:,]+$/,'')).join('|');"
+              "if(q('در دستور سازنده، نسبت آب فقط دو عدد است: دو و چهار.')!=='در دستور سازنده|نسبت آب|فقط دو عدد است|دو و چهار'||q('ترازو را از فروشگاه ما بگیرید.')!=='ترازو را|از فروشگاه ما بگیرید')process.exit(2)")
         x = sh("node", "-e", js, str(HERE / "reel.js"), str(ROOT / "tools/reelkit.js"), f"{t}/logo.png")
-        if x.returncode: bad.append("لوگوی مشتری یا جای عکس با رندرگیر موتور نمی‌خواند: " + next((l for l in x.stderr.split("\n") if "Error:" in l), "رنگ یا شکل لوگو")[:160])
-    row("ابزار", bad, "عکس گوشی درست می‌چرخد، زمینهٔ شفاف سفید می‌شود، لوگو در سه جای رندرگیر موتور شکل خودش را نگه می‌دارد و روی کاور به عکس نمی‌خورد")
+        if x.returncode == 2: bad.append("عبارت‌های روی ویدئو جای بد می‌شکنند: «فقط دو | عدد است» یا «ترازو | را»؛ رندرگیر موتور عوض شده است")
+        elif x.returncode: bad.append("لوگوی مشتری یا جای عکس با رندرگیر موتور نمی‌خواند: " + next((l for l in x.stderr.split("\n") if "Error:" in l), "رنگ یا شکل لوگو")[:160])
+    row("ابزار", bad, "عکس گوشی درست می‌چرخد، زمینهٔ شفاف سفید می‌شود، لوگو در سه جای رندرگیر موتور شکل خودش را نگه می‌دارد و روی کاور به عکس نمی‌خورد؛ نوشتهٔ روی ویدئو وسط «دو عدد» و پیش از «را» نمی‌شکند")
 
 
 def rules():
     """قاعدهٔ «هر عدد و قول از حرف مشتری» و سه فایل پس از اصلاح، روی سفارشی کوچک در پوشهٔ موقت"""
-    from words import unsaid
+    from words import joined, unsaid
     said, bad = "آویز ۸ گرم. ساخت ۲ روز کاری. گارانتی ندارد. ضد آب.", []
     for t, s, l, no in (("آویز هشت گرم است و ساختش دو روز کاری", said, "fa", 0), ("وزن ۷۵۰ گرم", said, "fa", 1), ("دو سال ضمانت", said, "fa", 1), ("ضد خش است", said, "fa", 1), ("ارسال رایگان", said, "fa", 1),
                         ("يصلك خلال يومين، ووزنه خمسة وعشرون غرامًا", "التوصيل 2 يوم، الوزن 25 غرام", "ar", 0), ("رسم يلخّص ما مرّ", "x", "ar", 0), ("مع الخصم", "x", "ar", 1), ("مقاوم للخدش", "مقاوم للماء", "ar", 1)):
         if bool(unsaid(t, s, l)) != bool(no): bad.append(("گذشت: " if no else "بی‌دلیل رد شد: ") + t)
+    for t, no in (("پارچ هاریو RISE، ۸۴۰ میلی‌لیتر", 1), ("الرمز FIC-70-B، 650 مل", 1), ("پارچ ۸۴۰ میلی‌لیتری هاریو RISE، مشکی", 0), ("Server 600، سایز ۰۲", 0)):
+        if bool(joined(t)) != bool(no): bad.append(("ترتیب عدد و نام لاتین گذشت: " if no else "ترتیب درست رد شد: ") + t)
     import contextlib, io
     with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
         d = Path(d); o = json.loads(read("samples/1-product-descriptions/fa/order.json")); o = {k: v for k, v in o.items() if k not in ("label", "note", "facts_table")}; o["dir"] = d; A, B, X = o["products"]

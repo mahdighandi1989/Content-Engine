@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from words import client, unsaid
+from words import client, joined, unsaid
 
 LIM = {"fa": {"words": (300, 600), "faq": 3, "cat": (200, 300), "guide": (600, 900)},
        "ar": {"words": (120, 250), "faq": 2, "cat": (100, 220), "guide": (350, 700)}}
@@ -73,7 +73,7 @@ def check(o):
             if norm(p["kw"]) not in norm(x): err.append(f"کلمهٔ کلیدی در {w} نیست")
         if len(p["short"]) != 3 or len(p["alts"]) != 3 or len(p["faq"]) != L["faq"]: err.append("شمار توضیح کوتاه، متن تصویر یا پرسش درست نیست")
         if lang == "fa" and not any(b[0] == "table" for b in p["desc"]): err.append("جدول مشخصات ندارد")
-        err += unsaid(full, p["facts"], lang) + (unsaid(p["facts"], said, lang, "facts: ") if said else [])
+        err += joined(full) + unsaid(full, p["facts"], lang) + (unsaid(p["facts"], said, lang, "facts: ") if said else [])
         err += [f"واژهٔ ممنوع: {w}" for w in BAN[lang] if w in full]
         g = norm(body).split()
         for i in range(len(g) - 7):
@@ -91,7 +91,7 @@ def check(o):
         shop = " ".join([f'{c["name"]} {c.get("seo_title", "")} {c.get("meta", "")} {text_of(blocks(c["text"]))}' for c in o.get("categories", []) + ([o["guide"]] if o.get("guide") else [])] +
                         [c["text"] for c in o.get("captions", [])] + o.get("stories", []) + [x for q in o.get("faq", []) for x in q])
         given = " ".join(b for _, b in o["given"])
-        bad += unsaid(shop, given, lang, "محتوای فروشگاه: ") + (unsaid(given, said, lang, "given: ") if said else [])
+        bad += joined(shop) + unsaid(shop, given, lang, "محتوای فروشگاه: ") + (unsaid(given, said, lang, "given: ") if said else [])
         bad += [f"محتوای فروشگاه: واژهٔ ممنوع: {w}" for w in BAN[lang] if w in shop]
     whole = json.dumps({k: v for k, v in o.items() if k not in ("facts_table", "engine", "dir", "round")}, ensure_ascii=False)
     wrong = re.findall(r"\S*[يكۀ]\S*", whole) if lang == "fa" else re.findall(r"\S*[یکگچپژۀ۰-۹]\S*", whole)

@@ -27,6 +27,7 @@ PROTECTIONS = {
     'bad': dict(InpRisk='50.0'),
     'norestart': dict(InpDayLoss='0.5', InpBreakEven='1.0'),
     'restart': dict(InpDayLoss='0.5', InpBreakEven='1.0', InpCheck='0'),
+    'empty': dict(InpDayLoss='0.5', InpBreakEven='1.0', InpCheck='7'),
     'money': dict(InpTotalLoss='8.0', InpCheck='1', InpFrom=day(2015, 9, 1), InpUntil=day(2016, 3, 1)),
     'foreign': dict(InpCheck='2', InpFrom=day(2015, 5, 1), InpUntil=day(2015, 9, 1)),
     'netting': dict(InpCheck='3', InpFrom=day(2015, 5, 1), InpUntil=day(2015, 9, 1)),

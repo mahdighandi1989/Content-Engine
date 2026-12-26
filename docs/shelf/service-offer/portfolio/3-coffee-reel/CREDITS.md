@@ -2,14 +2,14 @@
 
 ## عکس آزاد به‌جای عکس مشتری
 
-در سفارش واقعی عکس‌ها را خود مشتری می‌فرستد. این‌جا دو عکس از foodiesfeed.com جایشان نشسته است. پروانه‌اش استفادهٔ تجاری، بی ذکر نام را آزاد می‌گذارد (هم‌ارز CC0) و فقط فروش دوبارهٔ خود عکس‌ها و نسبت دادن تأیید به عکاس یا آدم‌های عکس را منع می‌کند: [متن پروانه](https://www.foodiesfeed.com/license.md)، دیده‌شده در ۲۶ دسامبر ۲۰۲۶.
+در سفارش واقعی عکس‌ها را خود مشتری می‌فرستد. این‌جا دو عکس آزاد جایشان نشسته است؛ پروانهٔ هر دو استفادهٔ تجاری، بی ذکر نام را آزاد می‌گذارد. دیده‌شده در ۲۶ دسامبر ۲۰۲۶.
 
-| فایل | صفحهٔ عکس | عکاس |
-|---|---|---|
-| `fa/v60/photo-brewing.jpg` و `ar/v60/photo-brewing.jpg` | [foodiesfeed.com/free-food-photo/brewing-v60-filter-coffee](https://www.foodiesfeed.com/free-food-photo/brewing-v60-filter-coffee) | نام عکاس در صفحه نیامده؛ بارگذار «Foodiesfeed Admin» |
-| `fa/v60/photo-drippers.jpg` | [foodiesfeed.com/free-food-photo/glass-coffee-filter-v60](https://www.foodiesfeed.com/free-food-photo/glass-coffee-filter-v60) | همان |
+| فایل | صفحهٔ عکس | پروانه | عکاس |
+|---|---|---|---|
+| `fa/v60/photo-brewing.jpg` و `ar/v60/photo-brewing.jpg` | [wordpress.org/photos/photo/21065c2f63](https://wordpress.org/photos/photo/21065c2f63/)، فهرست عکس وردپرس | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Hardeep Asrani |
+| `fa/v60/photo-drippers.jpg` | [foodiesfeed.com/free-food-photo/glass-coffee-filter-v60](https://www.foodiesfeed.com/free-food-photo/glass-coffee-filter-v60) | [هم‌ارز CC0](https://www.foodiesfeed.com/license.md)؛ فقط فروش دوبارهٔ خود عکس و نسبت دادن تأیید به عکاس منع شده | نام عکاس در صفحه نیامده؛ بارگذار «Foodiesfeed Admin» |
 
-فقط اندازه‌شان کوچک شده است. در ریلز کامل و نبریده دیده می‌شوند و هیچ چیزی در آن‌ها عوض نشده.
+از عکس اول فقط بخش دریپر و سرور برداشته شده و ته‌رنگ سبز نور اتاق گرفته شده است؛ خود دریپر، کاغذ و قهوه دست نخورده‌اند. عکس دوم فقط کوچک شده است.
 
 ## صحنهٔ هوش مصنوعی
 
@@ -41,4 +41,4 @@
 
 ## درخواست‌های پولی
 
-سه درخواست به جمینای: یک تصویر و دو صدا. سقف این نمونه چهار بود. تصویر در جدول قیمت موتور ۰٫۰۳۴ دلار است؛ قیمت صدا در آن جدول نیست.
+چهار درخواست به جمینای: یک تصویر و سه صدا. صدای فارسی دو بار ساخته شد، چون پس از داوری دو جمله‌اش عوض شد؛ از صدای عربی فقط واژهٔ «فقط» بریده شد. سقف این نمونه همین چهار بود. تصویر در جدول قیمت موتور ۰٫۰۳۴ دلار است؛ قیمت صدا در آن جدول نیست.

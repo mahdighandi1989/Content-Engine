@@ -1,6 +1,6 @@
 # فهرست همهٔ فایل‌ها، با مسیر و کاربرد
 
-241 فایل. آنچه به مشتری می‌دهید در پوشه‌های `client/` و `screenshots/` است؛ بقیه پشت صحنه. این صفحه را [`files.py`](./files.py) می‌سازد.
+245 فایل. آنچه به مشتری می‌دهید در پوشه‌های `client/` و `screenshots/` است؛ بقیه پشت صحنه. این صفحه را [`files.py`](./files.py) می‌سازد.
 
 ## `docs/shelf/service-offer/portfolio/`
 
@@ -58,6 +58,7 @@
 | [`freeze.json`](./1-gold-robot/results/freeze.json) | کد کی قفل شد، پیش از دیدن دورهٔ دوم |
 | [`protections.json`](./1-gold-robot/results/protections.json) | نتیجهٔ هر آزمون محافظ |
 | [`unit-tests.txt`](./1-gold-robot/results/unit-tests.txt) | خروجی آزمون واحد |
+| [`version-1.01.csv`](./1-gold-robot/results/version-1.01.csv) | نسخهٔ ۱٫۰۱ کنار نسخهٔ ۱٫۰۰، گزارش به گزارش |
 
 ## `docs/shelf/service-offer/portfolio/1-gold-robot/robot/`
 
@@ -66,7 +67,7 @@
 | [`GoldChannel_ar.ex5`](./1-gold-robot/robot/GoldChannel_ar.ex5) | ربات آمادهٔ نصب، عربی |
 | [`GoldChannel_en.ex5`](./1-gold-robot/robot/GoldChannel_en.ex5) | ربات آمادهٔ نصب، انگلیسی |
 | [`GoldChannel_fa.ex5`](./1-gold-robot/robot/GoldChannel_fa.ex5) | ربات آمادهٔ نصب، فارسی |
-| [`SHA256SUMS`](./1-gold-robot/robot/SHA256SUMS) | اثر انگشت سه ربات |
+| [`SHA256SUMS`](./1-gold-robot/robot/SHA256SUMS) | اثر انگشت سه ربات و فایل تنظیم؛ در همان پوشه با sha256sum -c سنجیده می‌شود |
 
 ## `docs/shelf/service-offer/portfolio/1-gold-robot/screenshots/`
 
@@ -96,6 +97,7 @@
 | [`breakeven.set`](./1-gold-robot/settings/protections/breakeven.set) | تنظیم آزمون: حد ضرر به نقطهٔ ورود |
 | [`buttons.set`](./1-gold-robot/settings/protections/buttons.set) | تنظیم آزمون: دکمه‌های پنل |
 | [`dayloss.set`](./1-gold-robot/settings/protections/dayloss.set) | تنظیم آزمون: سقف زیان روزانه |
+| [`empty.set`](./1-gold-robot/settings/protections/empty.set) | تنظیم آزمون: شروع پیش از آماده شدن حساب و قیمت |
 | [`fixed.set`](./1-gold-robot/settings/protections/fixed.set) | تنظیم آزمون: حجم ثابت با سقف حجم |
 | [`fixed5.set`](./1-gold-robot/settings/protections/fixed5.set) | تنظیم آزمون: حجم ثابت |
 | [`foreign.set`](./1-gold-robot/settings/protections/foreign.set) | تنظیم آزمون: معامله‌ای که مال ربات نیست |
@@ -160,7 +162,8 @@
 | [`GoldChannel-2021-2026-mfemae.png`](./1-gold-robot/tester-reports/GoldChannel-2021-2026-mfemae.png) | نمودار همان گزارش، ۲۰۲۱ تا ۲۰۲۶: بیشترین سود و زیان هر معامله در راه |
 | [`GoldChannel-2021-2026.htm`](./1-gold-robot/tester-reports/GoldChannel-2021-2026.htm) | گزارش دست‌نخوردهٔ متاتریدر، ۲۰۲۱ تا ۲۰۲۶؛ با مرورگر باز کنید |
 | [`GoldChannel-2021-2026.png`](./1-gold-robot/tester-reports/GoldChannel-2021-2026.png) | نمودار همان گزارش، ۲۰۲۱ تا ۲۰۲۶: منحنی موجودی و سرمایه |
-| [`protections.zip`](./1-gold-robot/tester-reports/protections.zip) | گزارش متاتریدر برای هر آزمون محافظ |
+| [`languages.zip`](./1-gold-robot/tester-reports/languages.zip) | همان دو دوره با نسخهٔ فارسی و عربی ربات |
+| [`protections.zip`](./1-gold-robot/tester-reports/protections.zip) | گزارش و سیاههٔ متاتریدر برای هر آزمون محافظ |
 | [`stress.zip`](./1-gold-robot/tester-reports/stress.zip) | گزارش‌های فشار: هزینهٔ دو برابر، تأخیر، تنظیم‌های همسایه، تیک واقعی |
 
 ## `docs/shelf/service-offer/portfolio/1-gold-robot/verify/`
@@ -182,6 +185,7 @@
 | [`report.py`](./1-gold-robot/verify/report.py) | گزارش متاتریدر را می‌خواند |
 | [`settings.py`](./1-gold-robot/verify/settings.py) | همهٔ فایل‌های تنظیم را از روی کد می‌نویسد |
 | [`tester.ini`](./1-gold-robot/verify/tester.ini) | تنظیم متاتریدر برای اجرای اصلی |
+| [`versions.py`](./1-gold-robot/verify/versions.py) | گزارش‌های دو نسخهٔ ربات را معامله به معامله می‌سنجد |
 
 ## `docs/shelf/service-offer/portfolio/2-coffee-shop/`
 
@@ -203,10 +207,10 @@
 
 | فایل | کاربرد |
 |---|---|
-| [`CGP-2-B.jpg`](./2-coffee-shop/ar/img/CGP-2-B.jpg) | شکل ساده‌شدهٔ «مطحنة قهوة يدوية هاريو PRO بـ90 درجة طحن، أسود»، عربی |
+| [`CGP-2-B.jpg`](./2-coffee-shop/ar/img/CGP-2-B.jpg) | شکل ساده‌شدهٔ «مطحنة قهوة يدوية هاريو PRO بـ90 درجة طحن، سوداء»، عربی |
 | [`CST-2000-B.jpg`](./2-coffee-shop/ar/img/CST-2000-B.jpg) | شکل ساده‌شدهٔ «ميزان قهوة هاريو POLARIS بمؤقت، أسود»، عربی |
 | [`CTF-350-B.jpg`](./2-coffee-shop/ar/img/CTF-350-B.jpg) | شکل ساده‌شدهٔ «كوب قهوة مزدوج الجدار هاريو، 350 مل، أسود»، عربی |
-| [`FIC-70-B.jpg`](./2-coffee-shop/ar/img/FIC-70-B.jpg) | شکل ساده‌شدهٔ «زجاجة كولد برو هاريو مع مصفاة، 650 مل، أسود»، عربی |
+| [`FIC-70-B.jpg`](./2-coffee-shop/ar/img/FIC-70-B.jpg) | شکل ساده‌شدهٔ «زجاجة كولد برو هاريو مع مصفاة، 650 مل، سوداء»، عربی |
 | [`VDN-02-B.jpg`](./2-coffee-shop/ar/img/VDN-02-B.jpg) | شکل ساده‌شدهٔ «قمع تقطير هاريو V60 NEO مقاس 02، أسود»، عربی |
 
 ## `docs/shelf/service-offer/portfolio/2-coffee-shop/client/`
@@ -238,17 +242,17 @@
 
 | فایل | کاربرد |
 |---|---|
-| [`CBR-12-B.jpg`](./2-coffee-shop/fa/img/CBR-12-B.jpg) | شکل ساده‌شدهٔ «پارچ کلدبرو هاریو RISE، ۸۴۰ میلی‌لیتر، مشکی»، فارسی |
-| [`CGP-2-B.jpg`](./2-coffee-shop/fa/img/CGP-2-B.jpg) | شکل ساده‌شدهٔ «آسیاب دستی قهوه هاریو PRO، ۹۰ درجه، مشکی»، فارسی |
-| [`CMCB-2.jpg`](./2-coffee-shop/fa/img/CMCB-2.jpg) | شکل ساده‌شدهٔ «آسیاب قهوه چوبی هاریو Cube، ۲۴ گرم»، فارسی |
+| [`CBR-12-B.jpg`](./2-coffee-shop/fa/img/CBR-12-B.jpg) | شکل ساده‌شدهٔ «پارچ کلدبرو ۸۴۰ میلی‌لیتری هاریو RISE، مشکی»، فارسی |
+| [`CGP-2-B.jpg`](./2-coffee-shop/fa/img/CGP-2-B.jpg) | شکل ساده‌شدهٔ «آسیاب دستی قهوه هاریو PRO با ۹۰ درجه، مشکی»، فارسی |
+| [`CMCB-2.jpg`](./2-coffee-shop/fa/img/CMCB-2.jpg) | شکل ساده‌شدهٔ «آسیاب قهوه چوبی ۲۴ گرمی هاریو Cube»، فارسی |
 | [`CMG-470-W.jpg`](./2-coffee-shop/fa/img/CMG-470-W.jpg) | شکل ساده‌شدهٔ «ماگ دوجداره هاریو با در، ۴۷۰ میلی‌لیتر، سفید»، فارسی |
 | [`CST-2000-B.jpg`](./2-coffee-shop/fa/img/CST-2000-B.jpg) | شکل ساده‌شدهٔ «ترازوی قهوه هاریو POLARIS با تایمر، مشکی»، فارسی |
 | [`CTF-350-B.jpg`](./2-coffee-shop/fa/img/CTF-350-B.jpg) | شکل ساده‌شدهٔ «لیوان قهوه دوجداره هاریو، ۳۵۰ میلی‌لیتر، مشکی»، فارسی |
 | [`FIC-70-B.jpg`](./2-coffee-shop/fa/img/FIC-70-B.jpg) | شکل ساده‌شدهٔ «بطری کلدبرو هاریو با صافی، ۶۵۰ میلی‌لیتر، مشکی»، فارسی |
-| [`KAC-110-PGR.jpg`](./2-coffee-shop/fa/img/KAC-110-PGR.jpg) | شکل ساده‌شدهٔ «بطری قهوه سرد هاریو KA-KU، ۱ لیتری، خاکستری روشن»، فارسی |
+| [`KAC-110-PGR.jpg`](./2-coffee-shop/fa/img/KAC-110-PGR.jpg) | شکل ساده‌شدهٔ «بطری قهوه سرد ۱ لیتری هاریو KA-KU، خاکستری روشن»، فارسی |
 | [`MCPN-7-B.jpg`](./2-coffee-shop/fa/img/MCPN-7-B.jpg) | شکل ساده‌شدهٔ «قوری کلدبرو هاریو میزودشی مینی، ۶۰۰ میلی‌لیتر، مشکی»، فارسی |
 | [`O-VDM-02-HSV.jpg`](./2-coffee-shop/fa/img/O-VDM-02-HSV.jpg) | شکل ساده‌شدهٔ «دریپر استیل هاریو V60 سایز ۰۲، سری فضای باز»، فارسی |
-| [`O-VKB-70-HSV.jpg`](./2-coffee-shop/fa/img/O-VKB-70-HSV.jpg) | شکل ساده‌شدهٔ «کتری گردن غازی هاریو Buono، ۵۰۰ میلی‌لیتر، استیل»، فارسی |
+| [`O-VKB-70-HSV.jpg`](./2-coffee-shop/fa/img/O-VKB-70-HSV.jpg) | شکل ساده‌شدهٔ «کتری گردن غازی ۵۰۰ میلی‌لیتری هاریو Buono، استیل»، فارسی |
 | [`PED-02-T.jpg`](./2-coffee-shop/fa/img/PED-02-T.jpg) | شکل ساده‌شدهٔ «دریپر هاریو پگاسوس سایز ۰۲، شفاف»، فارسی |
 | [`PEF-02-100W.jpg`](./2-coffee-shop/fa/img/PEF-02-100W.jpg) | شکل ساده‌شدهٔ «فیلتر ذوزنقه‌ای پگاسوس سایز ۰۲، سفید، ۱۰۰ برگی»، فارسی |
 | [`PES-02-B.jpg`](./2-coffee-shop/fa/img/PES-02-B.jpg) | شکل ساده‌شدهٔ «سرور قهوه ۶۰۰ میلی‌لیتر هاریو پگاسوس، مشکی»، فارسی |
@@ -264,7 +268,7 @@
 | فایل | کاربرد |
 |---|---|
 | [`CREDITS.md`](./2-coffee-shop/photos/CREDITS.md) | سه عکس آزاد با پروانه و لینک؛ و آنچه نیاوردیم |
-| [`brewing-v60-filter-coffee.jpg`](./2-coffee-shop/photos/brewing-v60-filter-coffee.jpg) | عکس آزاد پست‌ها |
+| [`brewing-with-v60.jpg`](./2-coffee-shop/photos/brewing-with-v60.jpg) | عکس آزاد پست‌ها |
 | [`iced-black-coffee.jpg`](./2-coffee-shop/photos/iced-black-coffee.jpg) | عکس آزاد پست‌ها |
 | [`pouring-filtered-coffee-in-a-cup.jpg`](./2-coffee-shop/photos/pouring-filtered-coffee-in-a-cup.jpg) | عکس آزاد پست‌ها |
 

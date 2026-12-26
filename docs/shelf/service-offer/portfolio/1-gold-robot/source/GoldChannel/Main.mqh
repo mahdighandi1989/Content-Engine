@@ -23,6 +23,7 @@ double   g_dayEquity=0;         // equity at the start of the day
 double   g_base=0;              // balance the total loss limit is measured from
 long     g_counted=0;           // deposits and withdrawals up to this moment (ms) are already in both limits
 bool     g_dayBlocked=false,g_stopped=false,g_paused=false;
+bool     g_early=false;         // pause was pressed before the account was there; kept until it can be saved
 ulong    g_position=0;          // identifier of the open position, 0 when flat
 ulong    g_closed=0;            // position that has just gone and is not reported yet
 ulong    g_known=0;             // position whose first stop is in g_first
@@ -73,6 +74,29 @@ double Load(const string name,const double otherwise)
    return(GlobalVariableGet(g_key+name,v) ? v : otherwise);
   }
 
+//--- For a moment after the terminal starts the account can still be empty: no money and no number. A loss limit judged then
+//--- would close the position and stop the robot, and a name built then would not find what was saved. Until the account is
+//--- there, nothing is done. Balance and equity are both zero only then: a real loss leaves the balance until the position is closed.
+bool AccountReady()
+  {
+   if(AccountInfoDouble(ACCOUNT_BALANCE)==0 && AccountInfoDouble(ACCOUNT_EQUITY)==0)
+      return(false);
+   if(g_key!="")
+      return(true);
+   g_key=StringFormat("GC_%I64d_%s_%I64d_",AccountInfoInteger(ACCOUNT_LOGIN),_Symbol,InpMagic);
+   g_day=(int)Load("day",0);
+   g_dayEquity=Load("dayEquity",0);
+   g_dayBlocked=Load("dayBlocked",0)>0;
+   g_stopped=Load("stopped",0)>0;
+   g_paused=g_early || Load("paused",0)>0;
+   if(g_early)
+      Save("paused",1);
+   g_early=false;
+   g_base=Load("base",0);
+   g_counted=(long)Load("counted",0);
+   return(true);
+  }
+
 //+------------------------------------------------------------------+
 //| Start and stop                                                   |
 //+------------------------------------------------------------------+
@@ -85,7 +109,8 @@ int OnInit()
    else if(InpStopAtr<=0)                                         wrong="stop distance must be above zero";
    else if(InpFixedLot<0 || (InpFixedLot==0 && (InpRisk<=0 || InpRisk>10))) wrong="risk per trade must be between 0 and 10 percent";
    else if(InpHourFrom<0 || InpHourFrom>23 || InpHourTo<0 || InpHourTo>24)  wrong="hours must be between 0 and 24";
-   else if(InpDayLoss<0 || InpTotalLoss<0 || InpBreakEven<0 || InpTakeProfit<0 || InpMaxSpread<0) wrong="limits must not be negative";
+   else if(InpFridayHour<0 || InpFridayHour>23)                   wrong="Friday hour must be between 0 and 23";
+   else if(InpDayLoss<0 || InpTotalLoss<0 || InpBreakEven<0 || InpTakeProfit<0 || InpMaxSpread<0 || InpSlippage<0) wrong="limits must not be negative";
    else if(InpEntryWindow<1)                                      wrong="entry window must be 1 minute or more";
    else if(InpMaxLot<=0)                                          wrong="largest volume must be above zero";
    if(wrong!="")
@@ -99,14 +124,10 @@ int OnInit()
    trade.SetTypeFillingBySymbol(_Symbol);
    trade.LogLevel(LOG_LEVEL_ERRORS);
 
-   g_key=StringFormat("GC_%I64d_%s_%I64d_",AccountInfoInteger(ACCOUNT_LOGIN),_Symbol,InpMagic);
-   g_day=(int)Load("day",0);
-   g_dayEquity=Load("dayEquity",0);
-   g_dayBlocked=Load("dayBlocked",0)>0;
-   g_stopped=Load("stopped",0)>0;
-   g_paused=Load("paused",0)>0;
-   g_base=Load("base",0);
-   g_counted=(long)Load("counted",0);
+   g_key="";
+   g_day=0; g_dayEquity=0; g_base=0; g_counted=0;                 // nothing of another account stays in memory
+   g_dayBlocked=false; g_stopped=false; g_paused=g_early;
+   AccountReady();
    g_signal=0;                                                    // nothing is carried over when the settings are changed
    g_nextTry=0;
    g_trail=false;
@@ -207,22 +228,23 @@ bool ClosePosition(const string why)                              // true when t
 //+------------------------------------------------------------------+
 //| Market data                                                      |
 //+------------------------------------------------------------------+
+bool Synchronized(const ENUM_TIMEFRAMES tf)                       // after an outage there can be enough bars while the latest ones are still missing
+  {
+   return(SeriesInfoInteger(_Symbol,tf,SERIES_SYNCHRONIZED)!=0);
+  }
 bool ReadMarket()
   {
    MqlRates bars[];
+   double closes[];
    const int need=MathMax(MathMax(InpChannel+1,InpExitChannel),InpAtrPeriod+1);
-   if(CopyRates(_Symbol,InpTF,1,need,bars)<need || !ReadLevels(bars,InpChannel,InpExitChannel,InpAtrPeriod,g_levels))
+   const bool enough=CopyRates(_Symbol,InpTF,1,need,bars)>=need && (InpTrendDays==0 || CopyClose(_Symbol,PERIOD_D1,1,InpTrendDays,closes)>=InpTrendDays);
+   if(!enough || !Synchronized(InpTF) || (InpTrendDays>0 && !Synchronized(PERIOD_D1)) || !ReadLevels(bars,InpChannel,InpExitChannel,InpAtrPeriod,g_levels))
       return(false);
    g_trend=0;
+   for(int i=0; i<InpTrendDays; i++)
+      g_trend+=closes[i];
    if(InpTrendDays>0)
-     {
-      double closes[];
-      if(CopyClose(_Symbol,PERIOD_D1,1,InpTrendDays,closes)<InpTrendDays)
-         return(false);
-      for(int i=0; i<InpTrendDays; i++)
-         g_trend+=closes[i];
       g_trend/=InpTrendDays;
-     }
    return(true);
   }
 
@@ -255,6 +277,11 @@ void OnTick()
   {
    if(!SymbolInfoTick(_Symbol,g_tick))
       return;
+   if(!AccountReady())
+     {
+      Note("waiting for the account");
+      return;
+     }
    MqlDateTime now;
    TimeToStruct(TimeCurrent(),now);
 
@@ -269,7 +296,17 @@ void OnTick()
    Protect(now);
 
    const datetime bar=iTime(_Symbol,InpTF,0);
-   if(bar>0 && bar!=g_bar)
+   if(g_bar==0)                                                   // the price history was not there yet when the robot started
+     {
+      if(bar>0 && ReadMarket())
+        {
+         g_bar=bar;                                               // the bar that is already running is not traded
+         g_ready=true;
+        }
+      else
+         Note("waiting for price history");
+     }
+   else if(bar>0 && bar!=g_bar)
      {
       if(ReadMarket())
         {
@@ -305,9 +342,7 @@ void OnTick()
 
 void NewDay()
   {
-   if(AccountInfoDouble(ACCOUNT_EQUITY)<=0)
-      return;                                                     // the account is not loaded yet
-   if(g_base<=0)                                                  // first start: a price has arrived, so the account is connected
+   if(g_base<=0)                                                  // first start
      {
       g_base=AccountInfoDouble(ACCOUNT_BALANCE);
       g_counted=g_tick.time_msc;
@@ -336,7 +371,7 @@ void NewDay()
 //--- the account history, so an operation made while the terminal was closed is counted as well.
 void CountMoney()
   {
-   if(g_base<=0 || !HistorySelect((datetime)(g_counted/1000),TimeCurrent()+86400))
+   if(g_key=="" || g_base<=0 || !HistorySelect((datetime)(g_counted/1000),TimeCurrent()+86400))
       return;
    double money=0;
    long last=g_counted;
@@ -418,8 +453,11 @@ void Trail()
       return;
      }
    const double next=buy ? TrailLong(stop,level,g_tick.bid,MinGap()) : TrailShort(stop,level,g_tick.ask,MinGap());
-   if(g_trailRefused>0 && next==stop && (buy ? level>stop : stop<=0 || level<stop))
-      g_trail=true;                                               // too close to the price to be placed now: watched until it can be, or is passed
+   if(next==stop && (buy ? level>stop : stop<=0 || level<stop))   // too close to the price to be placed now, or already passed
+     {
+      Note(StringFormat("the stop stays at %s: the price is too close to %s or beyond it",DoubleToString(stop,_Digits),DoubleToString(level,_Digits)));
+      g_trail=g_trailRefused>0;                                   // after a refusal it is watched until it can be placed or is passed; otherwise the next bar decides
+     }
    else if(!MoveStop(next,stop) && ++g_trailRefused<RETRY_LIMIT)
       g_trail=true;
   }
@@ -547,7 +585,7 @@ string StateText()
    if(g_dayBlocked)                             return(TXT_STATE_DAY);
    if(g_position!=0 && FindPosition()!=0)       return(PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY ? TXT_STATE_BUY : TXT_STATE_SELL);
    if(g_paused)                                 return(TXT_STATE_PAUSED);
-   if(!g_ready)                                 return(TXT_STATE_DATA);
+   if(!g_ready || g_key=="")                    return(TXT_STATE_DATA);
    if(!InHours(now.hour,InpHourFrom,InpHourTo)) return(TXT_STATE_HOURS);
    return(TXT_STATE_WAIT);
   }
@@ -577,15 +615,19 @@ void OnTimer()
       ZeroMemory(g_tick);
    if(!g_ready)
       g_ready=ReadMarket();
+   AccountReady();                                                // on a weekend no tick comes, and the panel must still show a pause or a limit
    Refresh();
   }
 
 void Click(const string button)
   {
    ObjectSetInteger(0,button,OBJPROP_STATE,false);
+   const bool account=AccountReady();
    if(button==PANEL_PAUSE)
      {
-      if(g_stopped)                                               // start again: the total limit is measured from today's balance
+      if(g_stopped && !account)
+         Print("start again: waiting for the account");
+      else if(g_stopped)                                          // start again: the total limit is measured from today's balance
         {
          CountMoney();
          g_stopped=false;
@@ -597,13 +639,18 @@ void Click(const string button)
       else
         {
          g_paused=!g_paused;
-         Save("paused",g_paused);
+         if(g_key!="")
+            Save("paused",g_paused);
+         else
+            g_early=g_paused;
          Print(g_paused ? "paused by hand: no new entries, an open position keeps its stop" : "resumed by hand");
         }
      }
    if(button==PANEL_CLOSE)
      {
-      if(FindPosition()==0)
+      if(!account)
+         Print("close button: waiting for the account");
+      else if(FindPosition()==0)
          Print("close button: there is no open position");
       else if(GetTickCount64()>=g_ask)
          g_ask=GetTickCount64()+5000;                             // no message box: the loss limits must keep working while the question is open

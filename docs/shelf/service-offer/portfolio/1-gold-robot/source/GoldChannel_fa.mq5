@@ -3,7 +3,7 @@
 //| Copy this file and the GoldChannel folder into MQL5\Experts.      |
 //+------------------------------------------------------------------+
 #property copyright   "Portfolio sample"
-#property version     "1.00"
+#property version     "1.01"
 #property description "نمونه‌کار. ربات شکست کانال برای طلا، با حد ضرر روی سرور بروکر و سقف ضرر روزانه."
 #property description "گزارش بک‌تست کنار همین فایل است. هیچ سودی وعده داده نمی‌شود."
 

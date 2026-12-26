@@ -73,7 +73,7 @@ def pdf(lang, source, out, wide=False):
     """a Markdown file as PDF; the long table of the design log gets a landscape page and small print"""
     source, out = HOME / source, HOME / 'client' / out
     text, page = source.read_text(encoding='utf-8'), out.with_suffix('.tmp.html')
-    style = '@page{size:A4 landscape;margin:9mm 12mm} .guide{line-height:1.6} .guide h1{font-size:14pt} .guide p{margin-bottom:2pt} .guide table{font-size:7.6pt;break-inside:auto;margin-bottom:0} .guide tr{break-inside:avoid} .guide th,.guide td{padding:0 4pt;line-height:1.52}' if wide else ''
+    style = '@page{size:A4 landscape;margin:9mm 12mm} .guide{line-height:1.6} .guide h1{font-size:14pt} .guide p{margin-bottom:2pt} .guide table{font-size:7.6pt;break-inside:auto;margin-bottom:0} .guide tr{break-inside:avoid} .guide th,.guide td{padding:0 4pt;line-height:1.52}' if wide else '.guide figure img{width:64%}'
     page.write_text(f'<!doctype html><html lang="{lang}" dir="rtl"><meta charset="utf-8"><title>{re.search("# (.*)", text)[1]}</title><link rel="stylesheet" href="{(TOOLS / "page.css").as_uri()}">'
                     f'<style>{style}</style><body class="guide">{guide.convert(text, source.parent)}', encoding='utf-8')
     subprocess.run(['node', str(TOOLS / 'page.js'), str(page), str(out)], check=True)
@@ -109,7 +109,7 @@ def make(lang):
             assert name in inside or any(n.startswith(name + '/') for n in inside), name
         sums = dict(line.split()[::-1] for line in (HOME / 'robot/SHA256SUMS').read_text().splitlines())
         for name, right in sums.items():
-            assert hashlib.sha256(z.read(f'GoldChannel-{lang}/robot/{name}')).hexdigest() == right, name
+            assert hashlib.sha256(z.read(f'GoldChannel-{lang}/robot/{Path(name).name}')).hexdigest() == right, name
     print(out.name, len(inside), 'files', round(out.stat().st_size / 1048576, 1), 'MB')
     summary, _, _, _ = client_report.report.read(HOME / f'tester-reports/GoldChannel-{client_report.B}.htm')
     digits = str.maketrans('0123456789.', '۰۱۲۳۴۵۶۷۸۹٫') if lang == 'fa' else {}

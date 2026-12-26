@@ -3,7 +3,7 @@
 //| Copy this file and the GoldChannel folder into MQL5\Experts.      |
 //+------------------------------------------------------------------+
 #property copyright   "Portfolio sample"
-#property version     "1.00"
+#property version     "1.01"
 #property description "نموذج عمل. روبوت كسر القناة للذهب، بوقف خسارة على خادم الوسيط وحد للخسارة اليومية."
 #property description "تقرير الاختبار مرفق مع الملف. لا وعد بأي ربح."
 

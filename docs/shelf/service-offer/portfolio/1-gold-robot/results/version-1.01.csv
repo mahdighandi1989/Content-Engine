@@ -1,0 +1,49 @@
+report,compared with,orders before,orders now,orders,deals before,deals now,deals
+GoldChannel-2015-2020,version 1.00,598,598,same,599,599,same
+GoldChannel-2021-2026,version 1.00,662,662,same,663,663,same
+gc_bad,version 1.00,0,0,same,0,0,same
+gc_breakeven,version 1.00,224,224,same,225,225,same
+gc_buttons,version 1.00,206,206,same,207,207,same
+gc_dayloss,version 1.00,238,238,same,239,239,same
+gc_fixed,version 1.00,224,224,same,225,225,same
+gc_fixed5,version 1.00,224,224,same,225,225,same
+gc_foreign,version 1.00,226,226,same,227,227,same
+gc_friday,version 1.00,240,240,same,241,241,same
+gc_lost,version 1.00,224,224,same,225,225,same
+gc_money,version 1.00,224,224,same,227,227,same
+gc_netting,version 1.00,186,186,same,187,187,same
+gc_night,version 1.00,104,104,same,105,105,same
+gc_norestart,version 1.00,240,240,same,241,241,same
+gc_refuse,version 1.00,216,216,same,217,217,same
+gc_restart,version 1.00,240,240,same,241,241,same
+gc_sell,version 1.00,102,102,same,103,103,same
+gc_spread,version 1.00,76,76,same,77,77,same
+gc_target,version 1.00,266,266,same,267,267,same
+gc_tiny,version 1.00,0,0,same,1,1,same
+gc_totalloss,version 1.00,26,26,same,27,27,same
+gc_wait,version 1.00,86,86,same,87,87,same
+cost2-first,version 1.00,312,312,same,313,313,same
+cost2-second,version 1.00,636,636,same,637,637,same
+delay-1000-first,version 1.00,598,598,same,599,599,same
+delay-1000-second,version 1.00,662,662,same,663,663,same
+delay-random-first,version 1.00,598,598,"same entries, random seconds",599,599,"same entries, random seconds"
+delay-random-second,version 1.00,662,662,"same entries, random seconds",663,663,"same entries, random seconds"
+march-2026-made-ticks,version 1.00,6,6,same,7,7,same
+march-2026-minutes,version 1.00,6,6,same,7,7,same
+march-2026-real-ticks,version 1.00,6,6,same,7,7,same
+next-channel-100-first,version 1.00,442,442,same,443,443,same
+next-channel-100-second,version 1.00,460,460,same,461,461,same
+next-channel-40-first,version 1.00,824,824,same,825,825,same
+next-channel-40-second,version 1.00,884,884,same,885,885,same
+next-exit-30-first,version 1.00,536,536,same,537,537,same
+next-exit-30-second,version 1.00,598,598,same,599,599,same
+next-h4-first,version 1.00,222,222,same,223,223,same
+next-h4-second,version 1.00,198,198,same,199,199,same
+next-no-trend-first,version 1.00,886,886,same,887,887,same
+next-no-trend-second,version 1.00,932,932,same,933,933,same
+next-stop-2-first,version 1.00,544,544,same,545,545,same
+next-stop-2-second,version 1.00,718,718,same,719,719,same
+lang-fa-first,the English build,598,598,same,599,599,same
+lang-fa-second,the English build,662,662,same,663,663,same
+lang-ar-first,the English build,598,598,same,599,599,same
+lang-ar-second,the English build,662,662,same,663,663,same

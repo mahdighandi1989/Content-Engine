@@ -8,6 +8,7 @@
     neo.html  v60.html  mt.html  cgp.html  mizudashi.html      نشانی هر کدام در WEB
 هر سطر R سه چیز می‌گوید: عددها، جا، و نوشتهٔ سازنده. برنامه می‌سنجد که همان نوشته در همان صفحه باشد، عددها در همان نوشته باشند،
 حساب‌ها درست باشند، و هیچ عددی از facts بی سطر نمانده باشد. اگر یکی جور نباشد، می‌گوید و با خطا تمام می‌شود.
+سطرهای W مشخصه‌هایی‌اند که عدد نیستند و در جدول اندازه‌های کاتالوگ هم نیامده‌اند؛ هر کدام باید در facts هم نوشته شده باشد.
 """
 import csv, html, json, re, subprocess, sys, unicodedata
 from pathlib import Path
@@ -50,6 +51,13 @@ R = {
     "CTF-350-B": [("350", 20, "Practical capacity : 350mL"), ("74 77 149", 20, "W74・D77・H149mm"), ("74", 20, "Opening diameter top : 74mm"), ("470", 21, "Practical capacity : 470mL")],
     "CMG-470-W": [("470", 21, "Practical capacity : 470mL"), ("124 89 128", 21, "W124・D89・H128"), ("85", 21, "Opening diameter top : 85mm"), ("350", 21, "Practical capacity : 350mL"), ("103", 21, "W124・D89・H103mm"), ("2", "eye:21", "2 رنگ: CMG-470-W و CMG-470-B")],
 }
+W = {
+    "VCWN-60-OV": [("با همان شکل در و دسته", "eye:43", "عکس دو مدل VCWN-40-OV و VCWN-60-OV: در و دسته یک شکل است")],
+    "KAC-110-PGR": [("بدنهٔ چهارگوش", "eye:23", "عکس محصول: بدنهٔ چهارگوش")],
+    "CBR-12-B": [("دسته و بدنه یک‌تکه", "eye:24", "عکس محصول: دستهٔ شفاف، پیوسته به بدنه")],
+    "CST-2000-B": [("نسبت قهوه به آب ثبت می‌شود", 28, "Register your coffee-to-water ratio")],
+    "CGP-2-B": [("هر درجه یک کلیک", "cgp", "count each audible 'click' as one adjustment step"), ("فقط ساعت‌گرد", "cgp", "Do not turn the handle counterclockwise, as this may cause damage to the grinder")],
+}
 KIND = {"calc": "حساب ما از عددهای سازنده", "ours": "مثال یا نظر خودمان، نه حرف سازنده", "eye": "در تصویر همان صفحه، با چشم دیده شد"}
 flat = lambda s: re.sub(r"\s+|(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", s).replace("‒", "-"))
 nums = lambda s: re.findall(r"\d+(?:\.\d+)?", s)
@@ -73,6 +81,13 @@ def main(d):
                 if not re.fullmatch(r"[\d+* ]+", a) or eval(a) != int(b): bad.append(f"{sku}: حساب «{said}» غلط است")
             place = "https://" + (f"{CAT}#page={eye or at}" if eye or isinstance(at, int) else WEB[at]) if eye or at in text else ""
             rows.append([sku, n, place, said, KIND.get(kind, "نوشتهٔ سازنده"), SEEN if place else ""])
+    said_fa = {p["sku"]: p["facts"] for p in json.loads((HERE.parent / "fa/order.json").read_text(encoding="utf-8"))["products"]}
+    for sku, L in W.items():
+        for word, at, said in L:
+            kind, _, eye = str(at).partition(":")
+            if at in text and flat(said) not in text[at]: bad.append(f"{sku}: «{said}» در {at} نیست")
+            if word not in said_fa[sku]: bad.append(f"{sku}: «{word}» در facts نیست")
+            rows.append([sku, word, "https://" + (f"{CAT}#page={eye or at}" if eye or isinstance(at, int) else WEB[at]), said, KIND.get(kind, "نوشتهٔ سازنده"), SEEN])
     count = 0
     for lang in ("fa", "ar"):
         for p in json.loads((HERE.parent / lang / "order.json").read_text(encoding="utf-8"))["products"]:
@@ -81,7 +96,7 @@ def main(d):
             if left: bad.append(f"{lang} {p['sku']}: بی سرچشمه: {' '.join(sorted(left))}")
     if bad: print("\n".join(bad)); return 1
     with open(HERE / "sources.csv", "w", encoding="utf-8-sig", newline="") as f:
-        csv.writer(f).writerows([["کد", "عددها", "کجا", "نوشته", "نوع", "دیده‌شده"]] + rows)
+        csv.writer(f).writerows([["کد", "عدد یا مشخصه", "کجا", "نوشته", "نوع", "دیده‌شده"]] + rows)
     print(f"{len(R)} محصول، {len(rows)} سطر؛ هر {count} عدد مشخصات فارسی و عربی سرچشمه دارد"); return 0
 
 

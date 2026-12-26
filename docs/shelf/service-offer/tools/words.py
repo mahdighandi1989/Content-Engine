@@ -6,6 +6,7 @@
 حرف مشتری یعنی client.txt در پوشهٔ سفارش و هر فایل client-*.txt، ‎.csv یا ‎.xlsx کنارش. آنچه از عکس بسته یا کاتالوگ خوانده شد
 هم با نام همان عکس در client.txt نوشته می‌شود.
 سه چیز سنجیده می‌شود: رقم، عددی که با حروف کنار واحد آمده («دو سال»)، و واژهٔ قول‌دار («ضمانت»، «ارسال رایگان»، «ضد آب»).
+جای عدد هم سنجیده می‌شود: «هاریو RISE، ۸۴۰ میلی‌لیتر» روی صفحه «هاریو ۸۴۰ ،RISE میلی‌لیتر» دیده می‌شود.
 رنگ، جنس و ویژگی‌های دیگر را کد نمی‌فهمد؛ آن‌ها با خواندن متن کنار facts سنجیده می‌شوند.
 """
 import json, re, sys
@@ -79,13 +80,24 @@ def unsaid(text, said, lang, what=""):
     return out
 
 
+
+JOINED = re.compile(r"[A-Za-z][A-Za-z0-9.\-]*(?: \d+)*[)»]? ?[،؛:.] ?[(«]?\d+")
+
+
+def joined(text):
+    """عددی که فقط یک نشانه از واژهٔ لاتین جدایش کرده؛ مرورگر، ووکامرس و اکسل هر دو را یک تکهٔ چپ‌به‌راست نشان می‌دهند"""
+    x = list(dict.fromkeys(m[0] for line in re.split(r"[\n؟!]", text) if re.search(r"[\u0621-\u064A]", line) for m in JOINED.finditer(line)))
+    return ["عدد پس از واژهٔ لاتین جابه‌جا دیده می‌شود، پیش از نام بیاورش یا میانشان واژه‌ای بگذار: " + " | ".join(x)] if x else []
+
+
 def reel(r):
     """ریلز: متن، کاور، کپشن و کارت پایانی"""
     R, said = json.loads((Path(r) / "reel.json").read_text(encoding="utf-8")), client(Path(r).parent)
-    if R.get("label"): return []                                                                  # نمونه‌کار خودمان
+    order = joined("\n".join([R.get("coverTitle", ""), R.get("caption", ""), *(l["text"] for l in R["lines"])]))
+    if R.get("label"): return order                                                               # نمونه‌کار خودمان
     if not said: return ["client.txt نیست؛ حرف مشتری را دست‌نخورده در پوشهٔ سفارش بگذار"]
     end = R.get("end") or {}
-    out = unsaid(" ".join([R.get("hook", ""), R.get("kicker") or "", R.get("coverTitle", ""), R.get("caption", ""), *R.get("tags", []), *(l["text"] for l in R["lines"])]), said, R["lang"])
+    out = order + unsaid(" ".join([R.get("hook", ""), R.get("kicker") or "", R.get("coverTitle", ""), R.get("caption", ""), *R.get("tags", []), *(l["text"] for l in R["lines"])]), said, R["lang"])
     return out + [f"کارت پایانی: «{x}» در حرف مشتری نیست" for x in (end.get("l1"), end.get("l2")) if x and flat(x) not in flat(said)]
 
 

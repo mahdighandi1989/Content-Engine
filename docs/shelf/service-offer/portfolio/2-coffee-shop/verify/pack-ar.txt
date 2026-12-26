@@ -1,11 +1,11 @@
 قول: ۵ محصول، ۱۰ کپشن · ۳ روز، تا 2026-12-29 · ۱ دور اصلاح، ۱ تا مانده · 15 دلار
-  VDN-02-B: 202 واژه، سالم
+  VDN-02-B: 205 واژه، سالم
   FIC-70-B: 201 واژه، سالم
   CST-2000-B: 176 واژه، سالم
   CGP-2-B: 196 واژه، سالم
   CTF-350-B: 178 واژه، سالم
 ساخته شد: products-update.csv, products.csv, products.pdf, products.xlsx, shop-content.pdf
-آماده: <ar>/out/delivery.zip (0.3 مگابایت، ۶ فایل)
+آماده: <ar>/out/delivery.zip (0.4 مگابایت، ۶ فایل)
 پیام: <ar>/out/message.txt
 برای خودت: <ar>/out/backup.zip
 مقایسه با نسخهٔ نمایشی: 190 خانهٔ CSV، جز برچسب «نموذج عمل» یکی است

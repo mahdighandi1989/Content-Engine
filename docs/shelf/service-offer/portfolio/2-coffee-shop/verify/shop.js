@@ -14,7 +14,7 @@ const [, , B, zip, shots] = process.argv;
     await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click('.wc-actions button[type=submit]')]);
     const left = await p.$$eval('.wc-importer-mapping-table-wrapper tbody tr', r => r.filter(x => !x.querySelector('select').value).map(x => x.querySelector('td').innerText.trim().split('\n')[0])), n = await p.$$eval('.wc-importer-mapping-table-wrapper tbody tr', r => r.length);
     await Promise.all([p.waitForURL(/step=done/, { waitUntil: 'domcontentloaded' }), p.click('.wc-actions button[type=submit]')]);
-    console.log(`${file}${update ? ' با تیک به‌روزرسانی' : ''}: ${n} ستون، ${left.length ? 'بی نگاشت: ' + left.join('، ') : 'همه خودکار شناخته شد'}\n    ${(await p.innerText('.woocommerce-importer-done')).replace(/\s+/g, ' ').trim()}`);
+    console.log(`${file}${update ? ' با تیک به‌روزرسانی' : ''}: ${n} ستون، ${left.length ? 'بی نگاشت: ' + left.join('، ') : 'همه خودکار شناخته شد'}\n    ${(await p.innerText('.woocommerce-importer-done')).replace(/\s+/g, ' ').replace(/ (فایل آپلود شده|تم رفع الملف):.*/, '').trim()}`);          // نام فایل موقت هر بار تصادفی است
     await p.screenshot({ path: path.join(shots, `import-${update ? 2 : 1}.png`) });
   }
   await p.setViewportSize({ width: 1340, height: 900 }); await p.goto(B + '/wp-admin/edit.php?post_type=product', { waitUntil: 'domcontentloaded' }); await p.addStyleTag({ content: 'body,td,th,a,strong{font-family:Vazirmatn}' }); await p.waitForTimeout(900); await p.locator('#wpbody-content table.wp-list-table').screenshot({ path: path.join(shots, 'admin.png') });

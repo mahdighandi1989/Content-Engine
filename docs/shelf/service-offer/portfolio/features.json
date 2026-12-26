@@ -13,7 +13,7 @@
       "what": "Source compiles clean, .ex5 comes from it",
       "check": "MetaEditor log on the committed source shows 0 errors, 0 warnings; .ex5 built from that source, both hashes written down",
       "passes": true,
-      "evidence": "کد از داخل خود zip مشتری در پوشهٔ خالی متاتریدر کامپایل شد: هر پنج برنامه ۰ خطا و ۰ هشدار. ربات تازه‌کامپایل‌شده و ربات تحویلی در یک اجرای دوساله گزارش یکسان دادند و ۴۴۷ ردیف سفارش و ۲۲۴ ردیف اجرایشان با گزارش اصلی یکی است. اثر انگشت‌ها در robot/SHA256SUMS"
+      "evidence": "ساخت نهایی ۱٫۰۱: هر پنج برنامه در متاتریدر ۵ با ۰ خطا و ۰ هشدار کامپایل شد. اثر انگشت سه ربات و فایل تنظیم در robot/SHA256SUMS است و با فایل‌ها می‌خواند"
     },
     {
       "id": "P03",
@@ -27,7 +27,7 @@
       "what": "Every protection really fires",
       "check": "one tester run per protection; the log or deals show it firing and trading behaving as promised",
       "passes": true,
-      "evidence": "۲۱ اجرا، هر محافظ جدا؛ judge.py هر ۲۱ را PASS داد. results/protections.json و tester-reports/protections.zip"
+      "evidence": "۲۲ اجرا با ساخت نهایی (نسخهٔ ۱٫۰۱)، هر محافظ جدا؛ judge.py هر ۲۲ را PASS داد. results/protections.json و tester-reports/protections.zip. اجرای empty پس از ایراد خوانندهٔ جدا اضافه شد: نسخهٔ ۱٫۰۰ با حساب خالی در دو سال هیچ معامله‌ای نکرد، نسخهٔ ۱٫۰۱ همان ۱۲۰ معامله را کرد"
     },
     {
       "id": "P05",
@@ -41,35 +41,35 @@
       "what": "Panel in three languages, buttons work",
       "check": "real MetaTrader screenshots before and after a real click; text viewed in Persian and Arabic",
       "passes": true,
-      "evidence": "کلیک واقعی ماوس روی نمودار زنده در هر سه زبان، پیش و پس از کلیک: screenshots/buttons-*.png. پنل با معاملهٔ باز در آزمون تصویری: screenshots/panel-*.png. نوشته‌ها در هر سه نگاه شد"
+      "evidence": "کلیک واقعی ماوس روی نمودار باز در هر سه زبان، پیش و پس از کلیک: screenshots/buttons-*.png؛ با نسخهٔ ۱٫۰۱ دوباره گرفته شد و پنل پیکسل‌به‌پیکسل همان بود. پنل با معاملهٔ باز در آزمون تصویری: screenshots/panel-*.png. نوشته‌ها در هر سه نگاه شد"
     },
     {
       "id": "P07",
       "what": "Design log: 64 variants, one rule",
       "check": "table of all variants on 2015-2020 is in the repo and the chosen one follows the contract rule",
       "passes": true,
-      "evidence": "design/variants.csv و design-*.md: ۶۴ حالت، ۴۳ سودده، ۲ حالت با همهٔ شرط‌ها؛ انتخاب بالاترین نسبت بین همان دو است. جست‌وجو دوباره اجرا شد و هر سه فایل بایت‌به‌بایت یکی درآمد"
+      "evidence": "design/variants.csv و design-*.md: ۶۴ حالت، ۴۳ سودده، ۲ حالت با همهٔ شرط‌ها؛ انتخاب بالاترین نسبت بین همان دو است. جست‌وجو دوباره اجرا شد و جدول ۶۴ حالت بایت‌به‌بایت یکی درآمد"
     },
     {
       "id": "P08",
       "what": "Freeze before the second period",
       "check": "the commit with code and settings is pushed before 2021-2026 is loaded into the tester; the main setting is run on it once",
       "passes": true,
-      "evidence": "کد و تنظیم در کامیت 2827194 ساعت ۰۸:۴۷ UTC پوش شد؛ گزارش دورهٔ دوم بعد از آن ساخته شد و اجرای اصلی فقط یک بار بود. results/freeze.json"
+      "evidence": "کد و تنظیم در کامیت 2827194 ساعت ۰۸:۴۷ UTC پوش شد و گزارش دورهٔ دوم بعد از آن ساخته شد (results/freeze.json). عدد گزارش نتیجهٔ همان اجرای اول است. نسخهٔ ۱٫۰۱ پس از دیدن نتیجه فقط شروع به کار ربات را محکم کرد؛ هر دو دوره دوباره اجرا شد و هر سفارش و هر معامله همان ماند: results/version-1.01.csv"
     },
     {
       "id": "P09",
       "what": "Original tester reports",
       "check": "the untouched report files for both periods are in the repo and open",
       "passes": true,
-      "evidence": "tester-reports/GoldChannel-2015-2020.htm و GoldChannel-2021-2026.htm با چهار نمودار هر کدام، همان که متاتریدر نوشت. هر دو باز و خوانده شد"
+      "evidence": "tester-reports/GoldChannel-2015-2020.htm و GoldChannel-2021-2026.htm با چهار نمودار هر کدام، همان که متاتریدر با ساخت نهایی نوشت. هر دو باز و خوانده شد"
     },
     {
       "id": "P10",
       "what": "Stress tests",
       "check": "double cost, execution delay, neighbouring settings and one month of real ticks were run and are in the report, good or bad",
       "passes": true,
-      "evidence": "۲۱ گزارش در stress.zip: هزینهٔ دو برابر، دو نوع تأخیر، شش تنظیم همسایه در هر دو دوره، و مارس ۲۰۲۶ با تیک واقعی. نتیجهٔ بد هم در گزارش هست: با هزینهٔ دو برابر حتی دورهٔ طراحی زیان داد"
+      "evidence": "۲۱ گزارش در stress.zip، همه با ساخت نهایی: هزینهٔ دو برابر، دو نوع تأخیر، شش تنظیم همسایه در هر دو دوره، و مارس ۲۰۲۶ با تیک واقعی. نتیجهٔ بد هم در گزارش هست: با هزینهٔ دو برابر حتی دورهٔ طراحی زیان داد. نسخهٔ فارسی و عربی ربات در هر دو دوره: languages.zip"
     },
     {
       "id": "P11",
@@ -83,21 +83,21 @@
       "what": "Install and user guide, Persian and Arabic PDF",
       "check": "the steps were followed on a clean MetaTrader folder; pages viewed",
       "passes": true,
-      "evidence": "گام‌ها با کلیک واقعی در پوشهٔ خالی متاتریدر رفته شد، از نصب تا برداشتن ربات. دو کمبود پیدا و درست شد: پوشهٔ Presets از اول وجود ندارد، و شاخهٔ Expert Advisors باید باز شود. PDF هر دو زبان نگاه شد"
+      "evidence": "گام‌ها با کلیک واقعی در پوشهٔ خالی متاتریدر رفته شد، از نصب تا برداشتن ربات (با ساخت ۱٫۰۰؛ گام‌ها در ۱٫۰۱ همان است). دو کمبود پیدا و درست شد: پوشهٔ Presets از اول وجود ندارد، و شاخهٔ Expert Advisors باید باز شود. PDF هر دو زبان، سه صفحه، نگاه شد"
     },
     {
       "id": "P13",
       "what": "No promise, nothing private",
       "check": "no profit promise or superlative; nothing from the owner's private robots; checked by search and reading",
       "passes": true,
-      "evidence": "جست‌وجوی واژه‌های وعده و برتری در همهٔ متن‌ها و PDFها: چیزی نبود. ۴۸ گزارش تستر، zipها و متن‌ها از نظر نام، ایمیل و مسیر شخصی گشته شد: پاک. کد از صفر نوشته شده و شکست کانال یک ایدهٔ عمومی است"
+      "evidence": "۵۸۹ فایل، حتی درون بسته‌ها، PDFها، اکسل‌ها و فایل ربات گشته شد: نام، ایمیل، مسیر شخصی، لینک درایو یا وعدهٔ سود نیست. «بهترین» فقط در قاعدهٔ انتخاب آمده: «بهترین نسبت». کد از صفر نوشته شده و شکست کانال یک ایدهٔ عمومی است"
     },
     {
       "id": "P14",
       "what": "Facts of the shop sample have official sources",
       "check": "a table links every number of every product to the maker's page or catalogue page, with the date seen",
       "passes": true,
-      "evidence": "verify/sources.csv: ۱۳۶ سطر، هر سطر با لینک مستقیم صفحهٔ کاتالوگ یا سایت سازنده، نوشتهٔ خود سازنده و تاریخ ۲۶ دسامبر ۲۰۲۶. verify/check_sources.py: هر ۲۳۴ عدد مشخصات فارسی و عربی سرچشمه دارد؛ با یک عدد عوض‌شده خطا داد"
+      "evidence": "verify/sources.csv، ۱۴۲ سطر: ۱۳۳ سطر با لینک مستقیم صفحهٔ کاتالوگ یا سایت سازنده، نوشتهٔ خود سازنده و تاریخ ۲۶ دسامبر ۲۰۲۶؛ ۶ سطر حساب ما از همان عددها و ۳ سطر مثال خودمان، که همین را می‌گویند. verify/check_sources.py: هر ۲۳۴ عدد مشخصات فارسی و عربی سرچشمه دارد؛ با یک عدد عوض‌شده خطا داد"
     },
     {
       "id": "P15",
@@ -118,7 +118,7 @@
       "what": "Text quality",
       "check": "content.py passes both orders; every text read in full against its fact list",
       "passes": true,
-      "evidence": "content.py هر دو را بی ایراد ساخت: محصول فارسی ۳۰۰ تا ۳۹۳ واژه، عربی ۱۷۶ تا ۲۰۲ واژه. هر ۲۵ محصول، متن دسته و ۲۰ کپشن کنار مشخصات خام و صفحهٔ سازنده کامل خوانده شد. متن عربی را هنوز یک عرب‌زبان نخوانده"
+      "evidence": "content.py هر دو را بی ایراد ساخت: محصول فارسی ۳۰۰ تا ۳۹۲ واژه، عربی ۱۷۶ تا ۲۰۵ واژه. هر ۲۵ محصول، متن دسته و ۲۰ کپشن کنار مشخصات خام و صفحهٔ سازنده کامل خوانده شد؛ ایرادهای خوانندهٔ جدا درست شد. متن عربی را هنوز یک عرب‌زبان نخوانده"
     },
     {
       "id": "P18",
@@ -132,7 +132,7 @@
       "what": "Photos are free to use and credited",
       "check": "credit list with author, licence and link; product not altered",
       "passes": true,
-      "evidence": "photos/CREDITS.md: سه عکس با پروانه و لینک. سایت نام عکاس را نمی‌گوید و همین نوشته شده. عکس‌ها فقط کوچک شده‌اند و فقط در posts-fa/ar.jpg آمده‌اند؛ محصولی دست نخورده"
+      "evidence": "photos/CREDITS.md: سه عکس با پروانه و لینک؛ عکس V60 از فهرست عکس وردپرس (CC0) و دو عکس از foodiesfeed. عکس‌ها کوچک شده‌اند، از عکس V60 فقط بخش دریپر آمده و ته‌رنگ سبزش گرفته شده، و همه‌شان فقط در posts-fa/ar.jpg است؛ محصولی دست نخورده"
     },
     {
       "id": "P20",
@@ -153,7 +153,7 @@
       "what": "New reel for the same shop, Persian and Arabic",
       "check": "built by the client path; frames viewed; text heard back from the audio compared; at most four paid calls",
       "passes": true,
-      "evidence": "3-coffee-reel/: فارسی ۴۶٫۸ ثانیه، شش نما؛ عربی ۲۵٫۱ ثانیه، سه نما. هر دو سفارش، بی برچسب، از plan.js، reel.js و pack.py گذشتند (verify/pack-fa.txt، pack-ar.txt). قاب‌ها دیده شد. شنیدن دوباره با whisper large-v3-turbo: کمترین جمله ۹۸٪ هم‌صدا، هر ۱۹ عدد یکی. سه درخواست پولی از سقف چهار تا"
+      "evidence": "3-coffee-reel/: فارسی ۴۹٫۶ ثانیه، شش نما؛ عربی ۲۴٫۶ ثانیه، سه نما. هر دو سفارش، بی برچسب، از plan.js، reel.js و pack.py گذشتند (verify/pack-fa.txt، pack-ar.txt). قاب‌ها دیده شد. شنیدن دوباره با whisper large-v3-turbo: کمترین جمله ۹۸٪ هم‌صدا، هر ۱۹ عدد یکی. چهار درخواست پولی، تا سقف قرارداد: یک تصویر و سه صدا"
     },
     {
       "id": "P23",

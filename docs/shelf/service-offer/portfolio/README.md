@@ -35,9 +35,9 @@
 |---|---|
 | [`1-gold-robot/source/`](./1-gold-robot/source/) | کد منبع. `GoldChannel_fa/ar/en.mq5` سه زبان همان ربات؛ `GoldChannel/*.mqh` منطق، پنل و متن‌ها؛ `GoldChannel_Tests.mq5` آزمون واحد؛ `GoldChannel_Checks.mq5` ربات با مزاحمت ساختگی برای آزمون محافظ‌ها |
 | [`1-gold-robot/robot/`](./1-gold-robot/robot/) | سه فایل `.ex5` آمادهٔ نصب و اثر انگشت هر کدام |
-| [`1-gold-robot/settings/`](./1-gold-robot/settings/) | تنظیم اصلی، ۲۱ تنظیم آزمون محافظ‌ها، ۶ تنظیم همسایه |
-| [`1-gold-robot/tester-reports/`](./1-gold-robot/tester-reports/) | گزارش دست‌نخوردهٔ متاتریدر برای هر دو دوره؛ `protections.zip` و `stress.zip` گزارش‌های دیگر |
-| [`1-gold-robot/results/`](./1-gold-robot/results/) | مقایسهٔ تک‌تک معامله‌ها با محاسبهٔ جدای پایتون، نتیجهٔ محافظ‌ها، آزمون واحد، زمان قفل شدن کد |
+| [`1-gold-robot/settings/`](./1-gold-robot/settings/) | تنظیم اصلی، ۲۲ تنظیم آزمون محافظ‌ها، ۶ تنظیم همسایه |
+| [`1-gold-robot/tester-reports/`](./1-gold-robot/tester-reports/) | گزارش دست‌نخوردهٔ متاتریدر برای هر دو دوره؛ `protections.zip` (محافظ‌ها)، `stress.zip` (فشار) و `languages.zip` (نسخهٔ فارسی و عربی ربات) گزارش‌های دیگر |
+| [`1-gold-robot/results/`](./1-gold-robot/results/) | مقایسهٔ تک‌تک معامله‌ها با محاسبهٔ جدای پایتون، نتیجهٔ محافظ‌ها، آزمون واحد، زمان قفل شدن کد، و مقایسهٔ نسخهٔ ۱٫۰۱ با نسخهٔ قفل‌شده |
 | [`1-gold-robot/design/`](./1-gold-robot/design/) | ۶۴ حالت، به‌صورت متن و CSV |
 | [`1-gold-robot/docs/`](./1-gold-robot/docs/) | متن ویرایش‌پذیر راهنما و برگهٔ سفارش |
 | [`1-gold-robot/verify/`](./1-gold-robot/verify/) | برنامه‌هایی که همه را از نو می‌سازند و می‌سنجند؛ روش کار در [README](./1-gold-robot/verify/README.md) |
@@ -57,7 +57,7 @@
 | [client/products-fa.pdf](./2-coffee-shop/client/products-fa.pdf) · [client/products-ar.pdf](./2-coffee-shop/client/products-ar.pdf) | همهٔ محصول‌ها برای خواندن، ۲۲ و ۷ صفحه؛ برای صفحهٔ نمونه‌کار همین یکی کافی است |
 | [client/products-fa.xlsx](./2-coffee-shop/client/products-fa.xlsx) · [client/products-ar.xlsx](./2-coffee-shop/client/products-ar.xlsx) | همان متن‌ها در اکسل |
 | [client/shop-content-fa.pdf](./2-coffee-shop/client/shop-content-fa.pdf) · [client/shop-content-ar.pdf](./2-coffee-shop/client/shop-content-ar.pdf) | متن دسته و کپشن‌ها؛ عربی فقط منشورات |
-| [client/order-fa.pdf](./2-coffee-shop/client/order-fa.pdf) · [client/order-ar.pdf](./2-coffee-shop/client/order-ar.pdf) | سفارش، همان‌طور که از مشتری می‌رسد: پیام او و مشخصات خام |
+| [client/order-fa.pdf](./2-coffee-shop/client/order-fa.pdf) · [client/order-ar.pdf](./2-coffee-shop/client/order-ar.pdf) | سفارش: پیام مشتری (فرضی) و مشخصات خام هر محصول. این مشخصات را خودمان از کاتالوگ سازنده برداشته‌ایم؛ در کار واقعی مشتری می‌فرستد |
 | [screenshots/cover-fa.jpg](./2-coffee-shop/screenshots/cover-fa.jpg) · [cover-ar.jpg](./2-coffee-shop/screenshots/cover-ar.jpg) | **عکس اول نمونه‌کار:** مشخصات خام کنار صفحهٔ آماده |
 | [screenshots/shop-fa.jpg](./2-coffee-shop/screenshots/shop-fa.jpg) · [shop-ar.jpg](./2-coffee-shop/screenshots/shop-ar.jpg) | صفحهٔ فروشگاه، پس از وارد کردن همان فایل‌ها |
 | [screenshots/product-fa.jpg](./2-coffee-shop/screenshots/product-fa.jpg) · [product-ar.jpg](./2-coffee-shop/screenshots/product-ar.jpg) | یک صفحهٔ محصول، کامل |
@@ -80,7 +80,7 @@
 
 ## ۳. یک ریلز کامل برای همان فروشگاه
 
-ریلز «دستور V60 فقط با دو عدد»، از پیام مشتری تا بستهٔ تحویل. نسخهٔ فارسی بستهٔ «پایه»ی کارلنسر با نسخهٔ افقی است: ۴۷ ثانیه، شش نما. نسخهٔ عربی خدمت پایهٔ خمسات با ترقیهٔ نسخهٔ افقی است: ۲۵ ثانیه، سه نما. دستور از سایت هاریو، سازندهٔ V60، آمده است.
+ریلز «نسبت آب V60، فقط دو عدد»، از پیام مشتری تا بستهٔ تحویل. نسخهٔ فارسی بستهٔ «پایه»ی کارلنسر با نسخهٔ افقی است: ۵۰ ثانیه، شش نما. نسخهٔ عربی خدمت پایهٔ خمسات با ترقیهٔ نسخهٔ افقی است: ۲۵ ثانیه، سه نما. دستور از سایت هاریو، سازندهٔ V60، آمده است.
 
 **به مشتری همین‌ها را بدهید:**
 
@@ -89,12 +89,12 @@
 | [client/CoffeeReel-fa.zip](./3-coffee-reel/client/CoffeeReel-fa.zip) · [client/CoffeeReel-ar.zip](./3-coffee-reel/client/CoffeeReel-ar.zip) | بستهٔ کامل تحویل: ویدئوی عمودی و افقی، کاور، زیرنویس، کپشن، متن و نقشهٔ نماها |
 | [client/message-fa.txt](./3-coffee-reel/client/message-fa.txt) · [client/message-ar.txt](./3-coffee-reel/client/message-ar.txt) | پیام تحویل کنار بسته |
 | [client/reel-fa.mp4](./3-coffee-reel/client/reel-fa.mp4) · [client/reel-ar.mp4](./3-coffee-reel/client/reel-ar.mp4) | ویدئوی عمودی، ۱۰۸۰×۱۹۲۰؛ **برای صفحهٔ نمونه‌کار همین یکی کافی است** |
-| [client/reel-wide-fa.mp4](./3-coffee-reel/client/reel-wide-fa.mp4) · [client/reel-wide-ar.mp4](./3-coffee-reel/client/reel-wide-ar.mp4) | نسخهٔ افقی، ۱۹۲۰×۱۰۸۰؛ خمسات ویدئوی نمونه را افقی می‌خواهد |
+| [client/reel-wide-fa.mp4](./3-coffee-reel/client/reel-wide-fa.mp4) · [client/reel-wide-ar.mp4](./3-coffee-reel/client/reel-wide-ar.mp4) | نسخهٔ افقی، ۱۹۲۰×۱۰۸۰: همان ویدئو در وسط با کناره‌های مات؛ خمسات ویدئوی نمونه را افقی می‌خواهد |
 | [client/cover-fa.jpg](./3-coffee-reel/client/cover-fa.jpg) · [client/cover-ar.jpg](./3-coffee-reel/client/cover-ar.jpg) | کاور |
 | [client/subtitles-fa.srt](./3-coffee-reel/client/subtitles-fa.srt) · [client/subtitles-ar.srt](./3-coffee-reel/client/subtitles-ar.srt) | زیرنویس جدا |
 | [client/caption-fa.txt](./3-coffee-reel/client/caption-fa.txt) · [client/caption-ar.txt](./3-coffee-reel/client/caption-ar.txt) | کپشن و برچسب‌ها |
 | [client/shot-plan-fa.pdf](./3-coffee-reel/client/shot-plan-fa.pdf) · [client/shot-plan-ar.pdf](./3-coffee-reel/client/shot-plan-ar.pdf) | متن و نقشهٔ نماها، با ثانیه و قاب واقعی |
-| [client/order-fa.pdf](./3-coffee-reel/client/order-fa.pdf) · [client/order-ar.pdf](./3-coffee-reel/client/order-ar.pdf) | سفارش: پیام مشتری، عکس‌هایش و تصویرهایی که ما ساختیم |
+| [client/order-fa.pdf](./3-coffee-reel/client/order-fa.pdf) · [client/order-ar.pdf](./3-coffee-reel/client/order-ar.pdf) | سفارش: پیام مشتری (فرضی)، عکس‌ها و تصویرهایی که ما ساختیم |
 | [screenshots/cover-fa.jpg](./3-coffee-reel/screenshots/cover-fa.jpg) · [cover-ar.jpg](./3-coffee-reel/screenshots/cover-ar.jpg) | **عکس اول نمونه‌کار:** پیام مشتری کنار همهٔ چیزهایی که تحویل شد |
 | [screenshots/storyboard-fa.jpg](./3-coffee-reel/screenshots/storyboard-fa.jpg) · [storyboard-ar.jpg](./3-coffee-reel/screenshots/storyboard-ar.jpg) | نماها در یک ردیف |
 
@@ -109,4 +109,4 @@
 | [CREDITS.md](./3-coffee-reel/CREDITS.md) | عکس‌های آزاد، صحنهٔ هوش مصنوعی، صدا، و سرچشمهٔ هر عدد دستور |
 | [verify/README.md](./3-coffee-reel/verify/README.md) | برنامهٔ وارسی، متن شنیده‌شده از صدا، اندازه‌ها، و راه تکرار |
 
-**مرزهای راستش:** دو عکس آزاد به‌جای عکس مشتری نشسته است. متن، صدا و صحنهٔ اول ساختهٔ هوش مصنوعی است و روی نقشهٔ نماها هم نوشته شده. متن عربی را هنوز یک عرب‌زبان نخوانده. سه درخواست پولی خرج شد: یک تصویر و دو صدا.
+**مرزهای راستش:** دو عکس آزاد به‌جای عکس مشتری نشسته است. متن، صدا و صحنهٔ اول ساختهٔ هوش مصنوعی است و روی نقشهٔ نماها هم نوشته شده. متن عربی را هنوز یک عرب‌زبان نخوانده. چهار درخواست پولی خرج شد: یک تصویر و سه صدا.
