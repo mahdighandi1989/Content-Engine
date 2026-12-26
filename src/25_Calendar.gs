@@ -237,7 +237,7 @@ function calOutcome_(key, made, why) {
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
     for (var i = 0; i < v.length; i++) {
       if (String(v[i][0]).trim() !== String(key)) continue;
-      var txt = calToday_().fa + ' — ' + (made ? 'ساخته شد' : 'ساخته نشد') + (why ? ' — ' + auditCut_(String(why), 120) : '');
+      var txt = calToday_().fa + ' — ' + (made ? 'ساخته شد' : 'ساخته نشد') + (why ? ' — ' + auditCut_(String(why), 180) : '');   // ۲۳.۶: شمارِ هر پنج دسته جا شود
       sh.getRange(i + 2, CC.LAST).setValue(txt);
       return txt;
     }

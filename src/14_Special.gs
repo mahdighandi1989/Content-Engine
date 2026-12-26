@@ -939,6 +939,7 @@ function produceSpecialEpisode(opt) {
      `finally` پایانِ تمیز را تضمین می‌کند؛ کشته‌شدنِ سرِ شش دقیقه را
      نه — و دقیقاً همان حالتی است که این شاهد برایش ساخته شده. */
   runEnter_('produceSpecialEpisode');
+  var wg = null;            // ۲۳.۶: نگهبانِ نوشتن — قرینهٔ بخشِ ۳
   try {
   opt = opt || {};
   if (!CFG.SPECIAL_ENABLED) return { ok: false, reason: 'disabled' };
@@ -983,6 +984,7 @@ function produceSpecialEpisode(opt) {
       lock.releaseLock();
       return { ok: false, reason: 'already-today' };
     }
+    if (!opt.manual) wg = epWriteGuardBegin_(ENRICH_SHOW_SPECIAL, 'produceSpecialEpisodeRetry');
 
     /* ۱۷.۵: کجا مُرد — قرینهٔ ۱۶.۶. آن درمان چهار مرحلهٔ «متن: …» را فقط به `produceEpisode` داد؛ مسیرِ نوشتنِ
        درس‌نامه بی شاهد ماند و ۶ نوامبر «اجرای ناتمام: prepareSpecialEpisode … مرحله‌اش ثبت نشده» آمد. */
@@ -1903,7 +1905,12 @@ function produceSpecialEpisode(opt) {
     rec.vals[SC.STORY - 1] = (String(rec.vals[SC.STORY - 1] || '') + '\n' +
       'قسمت ' + epNum + ' (' + ctx.partName + '، قطعهٔ ' + seg.fromNo + '–' + seg.toNo + '): ' +
       String(ep.summary || '').replace(/\n+/g, ' ').slice(0, 600)).trim().slice(-8000);
+    var pendSp = { epNum: epNum, folderId: folder.getId(), row: sp.getLastRow(),
+                   chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     try { reg.sheet.getRange(rec.row, 1, 1, SERIES_HEADERS.length).setValues([rec.vals]); } catch (e4) {}
+    /* ۲۳.۶: مکان‌نما جلو رفت ⇒ همین‌جا «در جریان»، پیش از شمارهٔ قسمت و درخواستِ غنی‌سازی (قرینهٔ بخشِ ۳). اجرایی که در آن
+       فاصله کشته می‌شد، درسی را که مکان‌نما از رویش رد شده بود برای همیشه بی‌صدا می‌گذاشت. */
+    props_().setProperty(PK.SP_PENDING, JSON.stringify(pendSp));
     props_().setProperty(PK.SP_SERIES, seriesKey);
     props_().setProperty(PK.SP_EP_NUM, String(epNum));
 
@@ -1911,8 +1918,6 @@ function produceSpecialEpisode(opt) {
     runStage_('متن: درخواستِ غنی‌سازی و ذخیرهٔ وضعیت');
     var manualNow = enrichForcePending_();
     var wantEnrich = enrichWorthWaiting_(CFG.SPECIAL_HOUR || 8);
-    var pendSp = { epNum: epNum, folderId: folder.getId(), row: sp.getLastRow(),
-                   chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     if (wantEnrich) {
       pendSp.phase = 'enrich';
       pendSp.enrichAt = nowStr_();
@@ -1925,17 +1930,19 @@ function produceSpecialEpisode(opt) {
                             fromChunk: seg.fromNo, toChunk: seg.toNo });
     }
     props_().setProperty(PK.SP_PENDING, JSON.stringify(pendSp));
+    if (!opt.oneshot) epWriteGuardDone_(ENRICH_SHOW_SPECIAL, 'produceSpecialEpisodeRetry');
     scheduleSpecialContinue_(wantEnrich ? 5 * 60 * 1000 : 45 * 1000);
     logLine_('درس‌نامه ' + epNum + ' نوشته شد؛ ' +
              (wantEnrich ? 'منتظرِ غنی‌سازیِ اینترنتی.' : 'صداگذاری در اجرای بعدی شروع می‌شود.'));
     return { ok: true, episode: epNum, series: seriesName, title: ep.title, pending: true };
   } catch (err) {
     logLine_('خطای درس‌نامه: ' + err.message);
+    epWriteGuardEnd_(wg, err);
     try { lock.releaseLock(); } catch (e) {}
     throw err;
   }
 
-  } finally { runExit_('produceSpecialEpisode'); }
+  } finally { epWriteGuardEnd_(wg); runExit_('produceSpecialEpisode'); }
 }
 
 /** نشانِ درس‌نامه — عمداً در ستونِ جدا، تا با نشانِ برنامهٔ متنوع قاطی نشود. */

@@ -9760,6 +9760,7 @@ function produceEpisode(opt) {
      `finally` پایانِ تمیز را تضمین می‌کند؛ کشته‌شدنِ سرِ شش دقیقه را
      نه — و دقیقاً همان حالتی است که این شاهد برایش ساخته شده. */
   runEnter_('produceEpisode');
+  var wg = null;            // ۲۳.۶: نگهبانِ نوشتن — فقط اگر **همین** اجرا مسلحش کرده باشد
   try {
   opt = opt || {};
   // تقویمِ تولید. فقط جلوی زمان‌بندیِ خودکار را می‌گیرد؛ اجرای دستی از منو
@@ -9798,6 +9799,7 @@ function produceEpisode(opt) {
       lock.releaseLock();
       return { ok: false, reason: 'already-today' };
     }
+    if (!opt.manual) wg = epWriteGuardBegin_(ENRICH_SHOW_VARIETY, 'produceEpisodeRetry');
 
     var hub = getHub_();
 
@@ -9814,7 +9816,9 @@ function produceEpisode(opt) {
     var picked = pickCategory_(hub);
     if (!picked) {
       logLine_('تولید: هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت.');
-      try { if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false, 'هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت'); } catch (eCo3) {}
+      var fewT0 = vgFewToday_();
+      try { if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false, fewT0 ? 'دروازهٔ منبع، کمتر از ۴ عضوِ واجد: ' + fewT0 : 'هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت'); } catch (eCo3) {}
+      if (fewT0) vgFewMail_(fewT0, opt.manual);
       return { ok: false, reason: 'nothing' };
     }
 
@@ -9893,15 +9897,10 @@ function produceEpisode(opt) {
 
     if (items.length < 4) {
       logLine_('تولید: آیتم کافی در «' + (picked.combined ? SCI_COMBINE_KEY + ': ' + picked.members.join('، ') : picked.title) + '» نبود (' + items.length + ').');
-      /* ۱۳.۴: پس از دروازهٔ منبع کم آمد ⇒ امروز این دسته کنار، و جبرانِ خودکار (`epCatchUp_`) با دستهٔ علمیِ بعدی می‌سازد
-         — «پادکست متوقف نشود» (۱۱.۱) و «فقط علمی» (۱۳.۴) با هم. */
+      /* ۱۳.۴: پس از دروازهٔ منبع کم آمد ⇒ امروز این دسته کنار، و تلاشِ بعد با دستهٔ علمیِ بعدی می‌سازد — «پادکست متوقف
+         نشود» (۱۱.۱) و «فقط علمی» (۱۳.۴) با هم. */
       if (CFG.VG_ON !== false) {
-        try {
-          var skA = typeof vgSkipAdd_ === 'function' ? vgSkipAdd_(picked.combined ? SCI_COMBINE_KEY : picked.title) : [];
-          mailQueue_('variety-few', '«' + CFG.SHOW_NAME + '»: دستهٔ «' + picked.title + '» امروز قسمت نساخت',
-                     'پس از دروازهٔ منبع (فقط مجموعه‌های علمیِ مطمئن، بی‌مجموعه با «بله»ی داور) ' + items.length +
-                     ' عضو ماند. جبرانِ خودکار با دستهٔ بعدی امتحان می‌کند. دسته‌های کنارِ امروز: ' + skA.join('، '));
-        } catch (eSk) {}
+        try { if (typeof vgSkipAdd_ === 'function') vgSkipAdd_(picked.combined ? SCI_COMBINE_KEY : picked.title); } catch (eSk) {}
       }
       /* ══ ۲۱.۸: ردِ داور در روزِ بی‌قسمت هم شمرده می‌شود ══
          `bumpRejections_` فقط پس از ذخیرهٔ قسمت می‌دوید (عمداً: اجرای کشته‌شده نباید آیتم را جریمه کند). ولی این در
@@ -9910,11 +9909,14 @@ function produceEpisode(opt) {
          نباید یک آیتم را چهار بار جریمه کنند، پس هر آیتم روزی یک بار. */
       try { vgRejectBump_(hub, rejected.concat(gateDrop)); } catch (eRb) { logLine_('ثبتِ ردِ دروازه ناموفق: ' + eRb.message); }
       try { vgPostNote_(picked.combined ? SCI_COMBINE_KEY : picked.title, items.length); } catch (ePn) {}
+      var chained = opt.manual ? 0 : epFewChain_(picked), fewT = vgFewToday_();
+      if (!chained) vgFewMail_(fewT || picked.title + ' ' + items.length, opt.manual);
       try {   // ۲۱.۷: لغو در دروازه «ساخته نشد + علت» است، نه «ساخته شد»
         if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false,
-          'دروازهٔ منبع: در «' + picked.title + '» فقط ' + items.length + ' آیتمِ واجد ماند (کمتر از ۴)؛ جبران دستهٔ بعدی را امتحان می‌کند');
+          chained ? 'دروازهٔ منبع: در «' + picked.title + '» فقط ' + items.length + ' آیتمِ واجد ماند (کمتر از ۴)؛ دستهٔ بعدی همین حالا امتحان می‌شود'
+                  : 'دروازهٔ منبع، کمتر از ۴ عضوِ واجد: ' + (fewT || picked.title + ' ' + items.length));
       } catch (eCo2) {}
-      return { ok: false, reason: 'few', cat: picked.title, count: items.length };
+      return { ok: false, reason: 'few', cat: picked.title, count: items.length, chain: chained };
     }
 
     var epNum = (parseInt(props_().getProperty(PK.EP_NUM) || '0', 10)) + 1;
@@ -10138,6 +10140,11 @@ function produceEpisode(opt) {
     // قسمت اصلاً منتشر نشده و بستنِ دستور یعنی اصلاح برای همیشه گم می‌شود.
     // بستن، در پایانِ مرحلهٔ «ارسال» انجام می‌شود (renderAudioStep_).
 
+    /* ۲۳.۶: «در جریان» **پیش از** شمارهٔ قسمت. میانِ این دو نوشتنِ درخواستِ غنی‌سازی بود؛ اجرایی که همان‌جا کشته می‌شد
+       شماره‌ای ثبت‌شده و هیچ قسمتِ در جریانی می‌گذاشت، و `epMadeToday_` تا فردا «ساخته شده» می‌گفت. */
+    var pend = { epNum: epNum, folderId: folder.getId(), podRow: pod.getLastRow(),
+                 chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
+    props_().setProperty(PK.PENDING, JSON.stringify(pend));
     props_().setProperty(PK.EP_NUM, String(epNum));
     var recent = (props_().getProperty(PK.LAST_CATS) || '').split('|').filter(String);
     recent.push(picked.title);
@@ -10152,8 +10159,6 @@ function produceEpisode(opt) {
     runStage_('متن: درخواستِ غنی‌سازی و ذخیرهٔ وضعیت');
     var manualNow = enrichForcePending_();
     var wantEnrich = enrichWorthWaiting_(CFG.EPISODE_HOUR || 7);
-    var pend = { epNum: epNum, folderId: folder.getId(), podRow: pod.getLastRow(),
-                 chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     if (wantEnrich) {
       pend.phase = 'enrich';
       pend.enrichAt = nowStr_();
@@ -10164,6 +10169,8 @@ function produceEpisode(opt) {
                           { category: picked.title });
     }
     props_().setProperty(PK.PENDING, JSON.stringify(pend));
+    epWriteGuardDone_(ENRICH_SHOW_VARIETY, 'produceEpisodeRetry');
+    try { if (typeof mailQueueDrop_ === 'function') mailQueueDrop_('variety-few'); } catch (eMd) {}   // «ساخته نشد»ِ صبح دیگر راست نیست
 
     // صداگذاری در همین اجرا شروع نمی‌شود. آماده‌سازی بالا (اسکن تب، گزینش، نگارش)
     // خودش چند دقیقه می‌برد؛ اگر صدا هم همین‌جا شروع شود، مجموع از سقف شش‌دقیقه‌ای
@@ -10174,11 +10181,12 @@ function produceEpisode(opt) {
     return { ok: true, episode: epNum, title: ep.title, duration: 'در حال ساخت', pending: true };
   } catch (err) {
     logLine_('خطای تولید: ' + err.message);
+    epWriteGuardEnd_(wg, err);      // ۲۳.۶: تلاشِ دوبارهٔ هفت‌دقیقه‌ای سرِ جایش می‌ماند
     try { lock.releaseLock(); } catch (e) {}
     throw err;
   }
 
-  } finally { runExit_('produceEpisode'); }
+  } finally { epWriteGuardEnd_(wg); runExit_('produceEpisode'); }
 }
 
 function produceEpisodeContinue() {
@@ -10275,19 +10283,23 @@ function epGuardSave_(m) {
   try { props_().setProperty(PK.EP_GUARD, JSON.stringify(m || {})); } catch (e) {}
 }
 
-/** @return {{killed:boolean, armed:boolean, n:number}} */
-function epGuardBegin_(show, ep, phase, sched) {
+/** `was` (فقط نگهبانِ نوشتن): {at, phase}ِ همان اجرای پیشین. @return {{killed:boolean, armed:boolean, n:number}} */
+function epGuardBegin_(show, ep, phase, sched, was) {
   var out = { killed: false, armed: false, n: 0 };
   if (CFG.EP_GUARD_ON === false) return out;
   var m = epGuardMap_(), g = m[show] || {};
   var same = String(g.ep) === String(ep) && String(g.phase) === String(phase || '');
   if (g.armed) {
-    out.killed = true;
-    g.n = same ? (Number(g.n) || 0) + 1 : 1;
-    g.kill = { at: nowStr_(), ep: String(ep), phase: String(g.phase || '') };
+    g.n = same ? (Number(g.n) || 0) + 1 : (was ? 0 : 1);      // نوشتن: هر روز شمارِ خودش
+    if (g.err) g.fail = g.err;                                // با خطا ایستاد — کشته نشد
+    else {
+      out.killed = true;
+      g.kill = { at: (was && was.at) || nowStr_(), ep: String(ep), phase: String((was && was.phase) || g.phase || '') };
+    }
   } else if (!same) {
     g.n = 0;
   }
+  delete g.err;
   out.n = Number(g.n) || 0;
   var max = Math.max(1, Number(CFG.EP_GUARD_MAX) || 3);
   g.ep = String(ep); g.phase = String(phase || '');
@@ -10369,8 +10381,111 @@ function epGuardDisarm_(show) {
 function epGuardDone_(show) {
   try {
     var m = epGuardMap_();
-    if (m[show]) { m[show] = { kill: m[show].kill || null, armed: 0, n: 0 }; epGuardSave_(m); }
+    if (m[show]) { m[show] = { kill: m[show].kill || null, fail: m[show].fail || null, armed: 0, n: 0 }; epGuardSave_(m); }
   } catch (e) {}
+}
+
+/**
+ * ══ نگهبانِ **نوشتن** (۲۳.۶) ══
+ * نگهبانِ ۸.۵۴ فقط اجراهای ادامه را می‌پایید. اجرای اول — گزینش، نوشتن، فشرده‌سازی — اگر سرِ شش دقیقه کشته می‌شد، تا ساعتِ
+ * انتشار هیچ‌چیز دوباره راهش نمی‌انداخت. ۲۶ دسامبر درس‌نامهٔ ۱۳۱ ساعتِ ۰۵:۰۸ مُرد و ۰۸:۰۲ از نو نوشته شد: دیر، و بی غنی‌سازی
+ * (درخواستش فقط پیش از ۰۶:۳۰ معنا دارد). از ۱ نوامبر هفت بار همین شد و هر هفت بار اجرای دوباره در چند دقیقه درست رفت؛ و خطِ
+ * همین نگهبان همان روزها «هیچ اجرایی کشته نشد» می‌گفت.
+ *
+ * پس همان کار، برای نوشتن: پیش از کار، تلاشِ دوباره برای هفت دقیقهٔ بعد (همان تابعِ `…Retry`، پس تقویم و «روزی یکی» همچنان
+ * تصمیم می‌گیرند). نوشته شد، یا بی خطا «امروز چیزی نیست» گفت ⇒ برداشته می‌شود. با **خطا** ایستاد ⇒ می‌ماند، و «کشته» شمرده
+ * نمی‌شود. فقط اجرای خودکار؛ سقفش همان `EP_GUARD_MAX` در روز.
+ */
+function epWriteFns_(show) {
+  return String(show) === String(ENRICH_SHOW_SPECIAL) ? ['prepareSpecialEpisode', 'produceSpecialEpisode'] : ['prepareEpisode', 'produceEpisode'];
+}
+
+/** ⇒ دستگیرهٔ همین اجرا برای `epWriteGuardEnd_`، یا null اگر مسلح نشد. */
+function epWriteGuardBegin_(show, fn) {
+  try {
+    var key = show + ':write', old = epGuardMap_()[key] || {}, was = {};
+    if (old.armed && !old.err) {
+      var st = runLastStage_(epWriteFns_(show), old.armed);
+      was.at = (st && st.at) || Utilities.formatDate(new Date(Number(old.armed)), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm');
+      if (st) was.phase = st.st.replace(/^متن: /, '');
+    }
+    var g = epGuardBegin_(key, String(nowStr_()).slice(0, 10), 'نوشتن',
+                          function (ms) { clearRetryTriggers_(fn); trigAfterRoomy_(fn, ms); }, was);
+    if (g.killed) {
+      var a = epKills_();
+      a.push({ at: was.at, show: String(show), phase: was.phase || '' });
+      props_().setProperty(PK.EP_KILLS, JSON.stringify(a.slice(-20)));
+    }
+    return g.armed ? { key: key, fn: fn } : null;
+  } catch (e) { return null; }
+}
+
+/** پایانِ اجرایی که قسمت ننوشت. بی خطا ⇒ برداشته؛ با خطا ⇒ می‌ماند تا هفت دقیقه بعد دوباره برود. */
+function epWriteGuardEnd_(wg, err) {
+  if (!wg) return;
+  try {
+    var m = epGuardMap_(), g = m[wg.key];
+    if (!g || !g.armed || g.err) return;
+    if (err) g.err = { at: nowStr_(), msg: String((err && err.message) || err).slice(0, 160) };
+    else { g.armed = 0; clearRetryTriggers_(wg.fn); }
+    epGuardSave_(m);
+  } catch (e) {}
+}
+
+/** قسمت نوشته شد: نگهبان، تریگرش، و مهرِ «ناتمام»ِ اجرای کشته‌شدهٔ پیشین. */
+function epWriteGuardDone_(show, fn) {
+  epGuardDone_(show + ':write');
+  try { clearRetryTriggers_(fn); } catch (e) {}
+  runSuperseded_(epWriteFns_(show));
+}
+
+function epKills_() {
+  try { var a = JSON.parse(props_().getProperty(PK.EP_KILLS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+
+/**
+ * ══ «کم آمد» ⇒ دستهٔ بعدی همین حالا (۲۳.۶) ══
+ * هر تلاش یک دسته را می‌سنجد (حدودِ یک دقیقه)، و دستهٔ بعدی تا ۲۳.۵ منتظرِ ساعتِ انتشار و درِ ساعتی می‌ماند: ۲۶ دسامبر
+ * ۰۴:۰۸، ۰۷:۰۷، ۰۸:۴۱ — و ۲۳ دسامبر ۱۰:۳۶، پس از پنج تلاش. از نُه روزِ تولیدِ دسامبر شش روز تلاشِ اول کم آورد؛ یعنی بیشترِ
+ * روزها دیر، و بی غنی‌سازی. همان تلاش‌ها، همان دروازه‌ها و همان قاعدهٔ چهار عضو، فقط پشتِ سرِ هم.
+ *
+ * شمارنده همان شمارندهٔ درِ ساعتی (`epCatchUp_`) است، و هر تلاشِ زنجیره پشتش یک دستهٔ تازه‌کنارگذاشته دارد؛ پس جمعِ تلاش‌های
+ * روز عوض نمی‌شود و آن در همان دو نوبتِ خودش را نگه می‌دارد. زنجیره فقط میانِ دسته‌های علمی است: ترکیب آخرین حلقه است، و
+ * دستهٔ بیرون از قفل اصلاً زنجیره نمی‌سازد. ⇒ شمارِ تلاش، یا ۰.
+ */
+function epFewChain_(picked) {
+  if (CFG.EP_FEW_CHAIN === false || CFG.VG_ON === false || !picked || picked.combined) return 0;
+  if (catLockOn_() && catLockList_().indexOf(picked.title) === -1) return 0;
+  try {
+    var today = String(nowStr_()).slice(0, 10), key = PK.EP_MADE_DAY + '_cu_' + ENRICH_SHOW_VARIETY;
+    var tp = String(props_().getProperty(key) || '').split('|'), n = tp[0] === today ? (Number(tp[1]) || 0) : 0;
+    if (n >= Math.min(vgSkipNow_().length, Math.max(1, (CFG.CAT_LOCK || []).length || 4))) return 0;
+    clearRetryTriggers_('produceEpisodeRetry');
+    trigAfterRoomy_('produceEpisodeRetry', 60000);
+    epGuardDisarm_(ENRICH_SHOW_VARIETY + ':write');           // تریگرِ بالا جای نگهبان نشست
+    props_().setProperty(key, today + '|' + (n + 1));
+    logLine_('تولید: دستهٔ بعدی یک دقیقهٔ دیگر امتحان می‌شود (تلاشِ ' + (n + 1) + ').');
+    return n + 1;
+  } catch (e) { logLine_('تولید: تلاش با دستهٔ بعدی زمان‌بندی نشد — ' + String(e.message).slice(0, 100)); return 0; }
+}
+
+/** امروز هر دسته پس از دروازه چند عضو داد: «علمی و آموزشی 2 · …»؛ هیچ ⇒ ''. */
+function vgFewToday_() {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.VG_POST) || '{}') || {}, today = String(nowStr_()).slice(0, 10), out = [];
+    for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k) && String((m[k] || {}).at || '').slice(0, 10) === today && Number(m[k].n) < 4) out.push(k + ' ' + (Number(m[k].n) || 0));
+    return out.join(' · ');
+  } catch (e) { return ''; }
+}
+
+/** ۲۳.۶: «امروز ساخته نشد» در ایمیلِ روزانه — یک خبر وقتی زنجیره تمام شد، جای خبرِ پیشین؛ نه برای هر دسته یکی. */
+function vgFewMail_(fewT, manual) {
+  if (CFG.VG_ON === false) return false;
+  try {
+    return mailQueue_('variety-few', '«' + CFG.SHOW_NAME + '»: امروز هیچ‌یک از دسته‌های آزموده به چهار عضوِ واجد نرسید',
+                      'پس از دروازهٔ منبع (فقط مجموعه‌های علمیِ مطمئن، بی‌مجموعه با «بله»ی داور): ' + fewT + '.' +
+                      (manual ? '' : ' درِ ساعتی تا سقفِ تلاش‌های امروز باز هم امتحان می‌کند.'), true);
+  } catch (e) { return false; }
 }
 
 /**
@@ -10495,22 +10610,27 @@ function epStallKick_() {
  * «دست کشید» ایراد است، چون آن قسمت دوباره به نگهبانِ کُندِ قدیمی سپرده شد.
  */
 function epGuardStatus_() {
-  var out = { ok: true, line: '', kills: [], gaveUp: [], kick: null };
+  var out = { ok: true, line: '', kills: [], fails: [], gaveUp: [], kills30: 0, kick: null };
   try {
     var m = epGuardMap_(), now = new Date().getTime();
     var nm = { variety: CFG.SHOW_NAME, special: CFG.SPECIAL_SHOW_NAME };
+    var near = function (at) { var t = at ? parseWhen_(String(at)) : NaN; return !isNaN(t) && now - t < 48 * 3600000; };
     for (var k in m) {
       if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
-      var g = m[k] || {};
-      var kt = g.kill && g.kill.at ? parseWhen_(String(g.kill.at)) : NaN;
-      if (!isNaN(kt) && now - kt < 48 * 3600000) {
-        out.kills.push((nm[k] || k) + ' ' + g.kill.ep + ' در مرحلهٔ «' + (g.kill.phase || '—') + '» (' + g.kill.at + ')');
+      var g = m[k] || {}, wr = /:write$/.test(k), who = wr ? 'نوشتنِ «' + (nm[k.replace(/:write$/, '')] || k) + '»' : (nm[k] || k);
+      if (g.kill && near(g.kill.at)) {
+        out.kills.push(who + (wr ? '' : ' ' + g.kill.ep) + ' در مرحلهٔ «' + (g.kill.phase || '—') + '» (' + g.kill.at + ')');
       }
-      if (g.gaveUp && (Number(g.n) || 0) >= Math.max(1, Number(CFG.EP_GUARD_MAX) || 3)) {
+      if (g.fail && near(g.fail.at)) out.fails.push(who + ' (' + g.fail.at + '): ' + g.fail.msg);
+      if (g.gaveUp && (Number(g.n) || 0) >= Math.max(1, Number(CFG.EP_GUARD_MAX) || 3) && (!wr || near(g.gaveUp))) {
         out.ok = false;
-        out.gaveUp.push((nm[k] || k) + ' ' + g.ep + ' — مرحلهٔ «' + (g.phase || '—') + '» ' + g.n + ' بار پیاپی کشته شد');
+        out.gaveUp.push(wr ? who + ' ' + g.n + ' بار پیاپی ناتمام ماند'
+                           : who + ' ' + g.ep + ' — مرحلهٔ «' + (g.phase || '—') + '» ' + g.n + ' بار پیاپی کشته شد');
       }
     }
+    /* ۲۳.۶: هر بار جبران شد، ولی چند بار؟ کشته‌شدنی که خودش جبران می‌شود اگر شمرده نشود، پنهان می‌شود. */
+    var kl = epKills_().filter(function (x) { var t = parseWhen_(String((x || {}).at || '')); return !isNaN(t) && now - t < 30 * 86400000; });
+    out.kills30 = kl.length;
     try { out.kick = JSON.parse(props_().getProperty(PK.EP_KICK_LAST) || 'null'); } catch (eK) {}
     try {
       var tf = JSON.parse(props_().getProperty(PK.EP_TRIG_FAIL) || 'null');
@@ -10524,14 +10644,22 @@ function epGuardStatus_() {
              out.trigFail.msg + ' — زنجیرهٔ قسمت تا درِ ساعتی پاره ماند.');
     }
     if (out.gaveUp.length) L.push('❌ نگهبانِ ادامه دست کشید: ' + out.gaveUp.join(' · ') + ' — علتِ کشته‌شدن را پیدا کن.');
-    if (out.kills.length) L.push('اجرای کشته‌شدهٔ قسمت که نگهبان ادامه‌اش داد: ' + out.kills.join(' · ') + '.');
+    if (out.kills30 >= Math.max(2, Number(CFG.EP_KILLS_MANY) || 4)) {
+      var byP = {}, topP = '';
+      kl.forEach(function (x) { var p = String(x.phase || '—'); byP[p] = (byP[p] || 0) + 1; if (!topP || byP[p] > byP[topP]) topP = p; });
+      out.ok = false;
+      L.push('❌ نوشتنِ قسمت در ۳۰ روزِ گذشته ' + out.kills30 + ' بار سرِ سقفِ شش دقیقه کشته شد — هر بار خودش دوباره رفت، ولی این‌قدر زیاد یعنی آن مرحله جا نمی‌شود (بیشتر در «' + topP + '»).');
+    }
+    if (out.kills.length) L.push('اجرای کشته‌شدهٔ قسمت که نگهبان ادامه‌اش داد: ' + out.kills.join(' · ') + '.' +
+                                 (out.kills30 && out.ok ? ' (نوشتن: ' + out.kills30 + ' بار در ۳۰ روز)' : ''));
+    if (out.fails.length) L.push('اجرایی که با خطا ایستاد و نگهبان دوباره راهش انداخت: ' + out.fails.join(' · ') + '.');
     var kt2 = out.kick && out.kick.at ? parseWhen_(String(out.kick.at)) : NaN;
     if (!isNaN(kt2) && now - kt2 < 48 * 3600000) {
       L.push('درِ ساعتی یک قسمتِ گیرکرده را راه انداخت (' + (nm[out.kick.show] || out.kick.show) + '، ' +
              out.kick.at + (Number(out.kick.late) > 0 ? '، ' + out.kick.late + ' دقیقه پس از نوبت' : '') + ').');
     }
-    out.line = L.length ? L.join(' ') : 'نگهبانِ ادامهٔ قسمت‌ها: در ۴۸ ساعتِ اخیر هیچ اجرایی کشته نشد.';
-  } catch (e) { out.line = 'نگهبانِ ادامهٔ قسمت‌ها: وضعیت خوانده نشد.'; }
+    out.line = L.length ? L.join(' ') : 'نگهبانِ نوشتن و ادامهٔ قسمت‌ها: در ۴۸ ساعتِ اخیر هیچ اجرایی کشته نشد.';
+  } catch (e) { out.line = 'نگهبانِ نوشتن و ادامهٔ قسمت‌ها: وضعیت خوانده نشد.'; }
   return out;
 }
 

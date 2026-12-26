@@ -45,7 +45,8 @@ const sp = String(produceSpecialEpisode), pe = String(produceEpisode);
 const order = (src, names, endMark) => {
   let at = -1;
   for (const n of names) { const i = src.indexOf("runStage_('" + n); if (i <= at) return n; at = i; }
-  return src.indexOf(endMark) > at ? '' : 'پس از ' + endMark;
+  /* ۲۳.۶: «در جریان» یک بار هم زودتر، همراهِ شمارهٔ قسمت ثبت می‌شود؛ سنجهٔ این بند ذخیرهٔ **نهایی** است. */
+  return src.lastIndexOf(endMark) > at ? '' : 'پس از ' + endMark;
 };
 const after = ['متن: پوشهٔ قسمت و گروهِ گویندگان', 'متن: ثبتِ قسمت در شیت‌ها', 'متن: درخواستِ غنی‌سازی و ذخیرهٔ وضعیت'];
 const r1 = order(sp, ['متن: پاسِ وفاداری', 'متن: وارسیِ ارجاع‌ها'].concat(after), 'PK.SP_PENDING, JSON.stringify(pendSp)');

@@ -1,14 +1,14 @@
 {
-  "version": "23.5",
+  "version": "23.6",
   "codeFile": "engine.gs",
-  "sha256": "c8c453109f0702dd2fe0abe7831a7cb38710a4af229cfb9c94437c40dd261a03",
-  "releasedAt": "2026-12-25T20:49:34Z",
-  "summary": "به نویسندهٔ قسمت فقط دستورِ نگارشی می‌رسد. پیش از این هر یافتهٔ بی «کد» (تریگر، موسیقی، یوتیوب) «قاعدهٔ سخت»ِ پرامپت می‌شد و با انتشارِ قسمت «اعمال شد» می‌خورد؛ حالا باز می‌مانَد و جدا شمرده می‌شود. «آخرین ایراد»ِ حل‌شدهٔ اینستاگرام و بازبینیِ موسیقی دیگر در وضعیت نمی‌مانَد.",
+  "sha256": "0859f1ab1e07c3acb21fdc92db008ce54e6c349a7b7897e03ef2baecaa58503d",
+  "releasedAt": "2026-12-26T07:24:10Z",
+  "summary": "نوشتنِ قسمت هم نگهبان دارد: اجرای کشته‌شده هفت دقیقه بعد دوباره می‌رود، و «از همه جا»ی کم‌آمده همان دقیقه دستهٔ بعدی را می‌آزماید — پس قسمت سرِ وقت و با غنی‌سازی می‌رسد. دفترِ درخواست‌ها می‌چرخد و متنِ سهمِ ناظر در خودِ وضعیت است.",
   "fixes": [
-    "src/12_Reports.gs orderForWriter_، openInstructions_، reportCat_، orderShow_: فقط دستورِ نگارشی به نویسنده می‌رسد؛ `\"to\": \"نویسنده\"`ِ ناظر؛ برنامه از روی عنوان",
-    "src/12_Reports.gs reportSummary_، src/08_Health.gs: `openWriter`، `openOther`، `repeatedOther`؛ هشدارِ صف فقط برای صفِ نویسنده",
-    "src/38_Instagram.gs igLastWhy_، src/39_MusicReview.gs mrLastWhy_: «آخرین ایراد» با ساعت، و با حل‌شدن خالی",
-    "tests: آزمونِ واقعیِ runSyncNow (بدهیِ منو ۲۸ ⇒ ۲۷)"
+    "src/03_Producer.gs، src/14_Special.gs epWriteGuardBegin_/End_/Done_: نگهبانِ نوشتن برای هر دو برنامه؛ `epGuard.kills30` و `fails`",
+    "src/03_Producer.gs epFewChain_، vgFewMail_؛ src/25_Calendar.gs: دستهٔ بعدی همان دقیقه؛ یک خبر با شمارِ همهٔ دسته‌ها",
+    "src/12_Reports.gs reqStatus_، reqShare_، reqNeedsRepo_، reqStatusSave_: صفی که می‌چرخد، `todayItems` و `todayRepo`؛ یک سطرِ ایراد به‌جای یکی برای هر ردیف",
+    "src/08_Health.gs mailQueue_/mailQueueDrop_: خبرِ تازه جای خبرِ پیشینِ همان موضوع"
   ],
   "sourceReportIds": [],
   "answers": {
@@ -95,10 +95,30 @@
       "RPT-202611231214#2",
       "RPT-202610121414#4",
       "RPT-202611061414#3"
+    ],
+    "23.6": [
+      "capability-idle-enrich",
+      "capability-idle-po-fr5ch",
+      "chronic-63d82b46",
+      "chronic-97988ab6",
+      "RPT-202612161213#1",
+      "RPT-202612231215#6",
+      "chronic-b16a3a9e",
+      "monitor-check-skipped",
+      "RPT-202612211213#2",
+      "chronic-43e9a819",
+      "RPT-202612131414#3",
+      "RPT-202612151420#1",
+      "RPT-202612171214#7",
+      "chronic-d2f9858a",
+      "chronic-650a2969",
+      "promptimpact-217",
+      "promptimpact-235",
+      "promptimpact-236"
     ]
   },
   "promptImpact": [
-    "ناظر: یافتهٔ نگارشی با `to: \"نویسنده\"` علامت می‌خورد؛ `reports.openWriter/openOther`؛ وارسیِ `menu` فقط دیدنِ fails/died (v120)"
+    "ناظر: متنِ سهمِ روزِ دفتر از `requests.todayItems` (بی ریپو)، سهمِ ریپو در `todayRepo`؛ `epGuard` نوشتن را هم می‌پاید (`kills30`)؛ «کم آمد» در تقویم با شمارِ دسته‌ها (v121)"
   ],
   "promptImpactKinds": [
     "monitor"

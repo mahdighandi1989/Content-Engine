@@ -1187,15 +1187,18 @@ function reqIngest_(rep) {
     var ev = String(c.evidence || c.note || '').trim();
     var v = reqVerdict_(c.verdict, ev);
     var rec = { at: now, v: v, ev: ev.slice(0, 220), n: (Number(prev.n) || 0) + 1 };
+    /* ۲۳.۶: داور گفت «ریپو در دسترسم نیست» ⇒ این ردیف برای همیشه سهمِ سشنی است که ریپو دارد (`requests.todayRepo`). */
+    if (prev.repo || (v === 'نشد' && /ریپو|گیت‌هاب|\brepo(sitory)?\b|github/i.test(ev))) rec.repo = 1;
     if (v === 'درست') {
-      var was = prev.v === 'درست';
+      /* ۲۳.۶: «نشد» میانِ دو «درست» شمار را صفر نمی‌کند — قاعده «دو روزِ جدا درست، بی نادرست» است. */
+      var was = Number(prev.okDays) > 0;
       rec.okDays = !was ? 1 : (String(prev.okDay || '') === today ? (Number(prev.okDays) || 1) : (Number(prev.okDays) || 1) + 1);
       rec.okDay = today;
       if (prev.doneAt) rec.doneAt = prev.doneAt;
       if (!rec.doneAt && rec.okDays >= Math.max(1, Number(CFG.REQ_OK_DAYS) || 2)) rec.doneAt = now;
     } else {
       rec.okDays = 0;                       // نادرست/نشد ⇒ «سنجیده» از نو
-      if (v === 'نشد' && prev.v === 'درست') { rec.okDays = Number(prev.okDays) || 0; rec.okDay = prev.okDay; rec.doneAt = prev.doneAt; }
+      if (v === 'نشد' && Number(prev.okDays) > 0) { rec.okDays = Number(prev.okDays); rec.okDay = prev.okDay; rec.doneAt = prev.doneAt; }
     }
     m[id] = rec;
     n++;
@@ -1207,11 +1210,39 @@ function reqIngest_(rep) {
   return n;
 }
 
+/** ۲۳.۶: شاهدِ این ردیف **فقط** در ریپوست (`docs/…json`، گردش‌کار، آزمون)؟ ناظر ریپو ندارد؛ سهمِ سشنی است که دارد. */
+function reqNeedsRepo_(d, rec) {
+  if (rec && rec.repo) return true;
+  var h = String((d || {}).how || '');
+  return /docs\/|renders\.json|\.github|src\/|tests\/|run_[a-z0-9_]+|گردش‌کار/.test(h) &&
+         !/_STATUS|تبِ |شیت|پوشه|درایو|Drive|OUTPUT|_episode|_media|_ig\.json|ایمیل|تلگرام/.test(h);
+}
+
+/**
+ * ══ سهمِ یک روز (۱۳.۳، از نو در ۲۳.۶) ══
+ * تا ۲۳.۵ ترتیب «نادرست، نیمه‌سنجیده، سنجیده‌نشده» بود و در هر گروه به ترتیبِ شماره — پس ردیفی که ناظر نتوانست بسنجد فردا
+ * باز همان اولِ صف بود. ۲۱ تا ۲۶ دسامبر سهمِ هر روز همان هشت ردیف بود، شش تایشان هر روز «نشد»، و ۱۴۸ ردیف هرگز نوبت نگرفتند.
+ * حالا: تا `REQ_BAD_MAX` «نادرست»، بعد نیمه‌سنجیده‌ها (روزِ دومشان مانده)، تا دو درخواستِ تازه، و بقیه به ترتیبِ **مدتِ
+ * انتظار** — آخرین نگاهِ ناظر، و اگر هرگز ندیده، روزِ خودِ درخواست. «نشد» یعنی تهِ صف.
+ */
+function reqShare_(rows, max) {
+  var old = function (a, b) { return a.since < b.since ? -1 : (a.since > b.since ? 1 : (a.id < b.id ? -1 : 1)); };
+  var all = rows.slice().sort(old), out = [];
+  [all.filter(function (x) { return x.k === 'bad'; }).slice(0, Math.max(1, Number(CFG.REQ_BAD_MAX) || 2)),
+   all.filter(function (x) { return x.k === 'half'; }),
+   all.filter(function (x) { return x.k === 'new' && x.wait !== null && x.wait <= (Number(CFG.REQ_NEW_DAYS) || 14); }).reverse().slice(0, 2),
+   all].forEach(function (g) {
+    g.forEach(function (x) { if (out.length < max && out.indexOf(x) === -1) out.push(x); });
+  });
+  return out;
+}
+
 /** وضعِ هر درخواست — از تعریفِ ریپو و داوری‌های ثبت‌شده، با کد. */
 function reqStatus_() {
   var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
   var defs = reqDefs_();
-  var out = { ok: true, n: 0, done: 0, half: 0, bad: 0, stale: 0, waiting: 0, owner: 0, items: [], line: '', problems: [] };
+  var out = { ok: true, n: 0, done: 0, half: 0, bad: 0, stale: 0, waiting: 0, owner: 0, items: [], line: '', problems: [],
+              today: [], todayRepo: [], todayItems: [] };
   if (!defs.ok) {
     out.ok = false;
     out.line = '📒 دفترِ درخواست‌های شما خوانده نشد (' + (defs.why || 'نامعلوم') + ') — یعنی امروز هیچ درخواستی پیگیری نشد.';
@@ -1221,6 +1252,8 @@ function reqStatus_() {
   var m = reqLoad_(), need = Math.max(1, Number(CFG.REQ_OK_DAYS) || 2), staleD = Math.max(1, Number(CFG.REQ_STALE_DAYS) || 2);
   var running = String(CFG.CODE_VERSION || '');
   var age = function (at) { var t = parseWhen_(String(at || '')); return isNaN(t) ? null : Math.floor((new Date().getTime() - t) / 86400000); };
+  /* ۲۳.۶: ردیف‌های بازی که کسی باید بسنجد، در دو صف: ناظر، و سشنی که ریپو دارد. */
+  var q = { mon: [], repo: [] }, seen = { mon: { real: 0, no: 0, doneNow: 0 }, repo: { real: 0, no: 0, doneNow: 0 } }, whys = {};
   for (var i = 0; i < defs.list.length; i++) {
     var d = defs.list[i], rec = m[d.id] || null;
     if (d.closed) continue;                                    // بسته به تصمیمِ صاحبِ برنامه
@@ -1232,47 +1265,69 @@ function reqStatus_() {
       it.state = 'نادرست: ' + String(rec.ev || '').slice(0, 120); out.bad++;
       out.problems.push('📒 درخواستِ ' + d.id + ' («' + it.ask + '») — ناظر نادرست دید: ' + String(rec.ev || '').slice(0, 160));
     } else {
-      var since = rec ? age(rec.at) : age(d.at);
       if (d.owner && !(rec && rec.v === 'درست')) { it.state = 'کارِ شما' + (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 120) : ''); out.owner++; }
       else if (rec && rec.v === 'درست') { it.state = 'یک روز درست دیده شد؛ روزِ دوم مانده'; out.half++; }
       else { it.state = rec ? 'ناظر نتوانست بسنجد' + (rec.ev ? ' (' + String(rec.ev).slice(0, 80) + ')' : '') : 'هنوز سنجیده نشده'; }
-      if (!d.owner && !(rec && rec.v === 'درست') && since !== null && since >= staleD) {
-        out.stale++;
-        out.problems.push('📒 درخواستِ ' + d.id + ' («' + it.ask + '») ' + fa(since) + ' روز است سنجیده نشده — ' +
-                          'ناظر باید آن را با شاهد «درست» یا «نادرست» بزند.');
-      } else if (d.owner && !(rec && rec.v === 'درست')) {
+      if (d.owner && !(rec && rec.v === 'درست')) {
         out.problems.push((typeof HY_ === 'string' ? HY_ : '') + 'درخواستِ ' + d.id + ': ' + it.ask +
                           (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 160) : ''));
       }
     }
     out.items.push(it);
+    if (d.owner || /^در راهِ نصب/.test(it.state)) continue;
+    var lane = reqNeedsRepo_(d, rec) ? 'repo' : 'mon', isDone = it.state === 'انجام و سنجیده شد';
+    var born = String(d.at || '') || String(d.id).replace(/^R-(\d{4})(\d{2})(\d{2})-\d+$/, '$1-$2-$3');
+    if (!isDone) q[lane].push({ id: d.id, ask: it.ask, d: d, rec: rec, since: rec ? String(rec.at) : born, wait: age(rec ? rec.at : born),
+                                k: !rec ? 'new' : (rec.v === 'نادرست' ? 'bad' : (rec.v === 'درست' ? 'half' : 'no')) });
+    if (rec && age(rec.at) !== null && age(rec.at) < (lane === 'repo' ? 7 : 3)) {
+      if (rec.v === 'نشد') { seen[lane].no++; if (lane === 'mon') { var w0 = String(rec.ev || 'بی علت').slice(0, 90); whys[w0] = (whys[w0] || 0) + 1; } }
+      else { seen[lane].real++; if (isDone) seen[lane].doneNow++; }
+    }
   }
-  out.ok = !out.bad && !out.stale;
-  /* ══ سهمِ امروزِ ناظر (۱۳.۳) ══ ۲۶ اکتبر: ۱۴۷ از ۱۸۰ ردیف هرگز سنجیده نشده بودند و ۳۷ «سنجیده‌نشده» شمرده می‌شدند. پرامپت
-     از ناظر می‌خواست **هر** ردیفِ ناتمام را هر روز بسنجد — صد و چهل ردیف در یک اجرای چنددقیقه‌ای، یعنی در عمل تقریباً هیچ‌کدام.
-     تکلیفی که خواننده‌اش نمی‌تواند انجامش دهد، تکلیف نیست. حالا موتور هر روز `REQ_DAY_MAX` ردیف را نام می‌برد: اول «نادرست»ها
-     (تا درمانشان دیده شود)، بعد سنجیده‌نشده‌ها، قدیمی‌ترین اول؛ ناظر فقط همین‌ها را می‌سنجد. */
-  var dayMax = Math.max(1, Number(CFG.REQ_DAY_MAX) || 8);
-  var rank = function (x) {
-    if (/^نادرست/.test(x.state)) return 0;
-    if (x.state === 'یک روز درست دیده شد؛ روزِ دوم مانده') return 1;
-    if (/^هنوز سنجیده نشده|^ناظر نتوانست/.test(x.state)) return 2;
-    return 9;
-  };
-  out.today = out.items.filter(function (x) { return rank(x) < 9; })
-    .sort(function (a, b) { return rank(a) - rank(b) || (String(a.id) < String(b.id) ? -1 : 1); })
-    .slice(0, dayMax).map(function (x) { return x.id; });
+  /* ══ سهمِ امروزِ ناظر (۱۳.۳) ══ ۲۶ اکتبر: ۱۴۷ از ۱۸۰ ردیف هرگز سنجیده نشده بودند. پرامپت از ناظر می‌خواست **هر** ردیفِ
+     ناتمام را هر روز بسنجد — صد و چهل ردیف در یک اجرای چنددقیقه‌ای، یعنی در عمل تقریباً هیچ‌کدام. تکلیفی که خواننده‌اش
+     نمی‌تواند انجامش دهد، تکلیف نیست. پس موتور هر روز `REQ_DAY_MAX` ردیف را نام می‌برد. */
+  var dayMax = Math.max(1, Number(CFG.REQ_DAY_MAX) || 8), repoMax = Math.max(1, Number(CFG.REQ_REPO_DAY_MAX) || 4);
+  var shareM = reqShare_(q.mon, dayMax);
+  out.today = shareM.map(function (x) { return x.id; });
+  out.todayRepo = reqShare_(q.repo, repoMax).map(function (x) { return x.id; });
+  /* ۲۳.۶: ناظر ریپو ندارد — ۲۴ دسامبر نوشت «متنِ کاملِ درخواست در ریپو است و این اجرا دسترسی ندارد». شمارهٔ تنها تکلیف نیست. */
+  out.todayItems = shareM.map(function (x) {
+    return { id: x.id, ask: String(x.d.ask || ''), done: String(x.d.done || ''), how: String(x.d.how || ''), ver: String(x.d.ver || ''),
+             last: x.rec ? x.rec.v + ' (' + String(x.rec.at).slice(0, 10) + ')' + (x.rec.ev ? ': ' + String(x.rec.ev) : '') : 'هرگز' };
+  });
+  /* ══ چه چیزی ایراد است (۲۳.۶) ══ «دو روز سنجیده نشده» با ۲۱۰ ردیفِ باز و روزی هشت تا همیشه راست است، و هر ردیفش یک سطرِ
+     ایمیل بود: ۷۱ سطر از ۱۰۴ «ایراد»ِ ۲۶ دسامبر. ایراد این است که صف **نچرخد**: در سه روزِ گذشته نصفِ سهمِ یک روز هم داوری
+     نشده باشد. انتظار با طولِ یک دورِ کامل سنجیده می‌شود و یک سطر است. */
+  var turn = Math.ceil(q.mon.length / dayMax), late = q.mon.filter(function (x) { return x.wait !== null && x.wait > turn + staleD; });
+  late.sort(function (x, y) { return y.wait - x.wait; });
+  out.stale = late.length;
+  out.turn = turn;
+  out.openMon = q.mon.length; out.openRepo = q.repo.length;
+  var lateT = late.length ? fa(late.length) + ' درخواست بیش از یک دورِ کامل سنجیده نشده؛ قدیمی‌ترین ' + late[0].id + ' («' + late[0].ask + '»)، ' + fa(late[0].wait) + ' روز' : '';
+  if (q.mon.length && seen.mon.real < Math.min(Math.ceil(dayMax / 2), q.mon.length + seen.mon.doneNow)) {
+    var topW = Object.keys(whys).sort(function (x, y) { return whys[y] - whys[x]; })[0];
+    out.problems.push('📒 دفترِ درخواست‌ها نمی‌چرخد: ناظر در ۳ روزِ گذشته ' + fa(seen.mon.real) + ' ردیف را با شاهد داوری کرد' +
+                      (seen.mon.no ? ' و ' + fa(seen.mon.no) + ' تا «نشد» خورد (بیشتر: «' + topW + '»)' : '') + '.' + (lateT ? ' ' + lateT + '.' : ''));
+    out.stuck = true;
+  }
+  if (q.repo.length >= repoMax && !seen.repo.real) {
+    out.problems.push('📒 ' + fa(q.repo.length) + ' درخواست که شاهدشان فقط در ریپوست یک هفته است داوری نشده — سهمِ سشنی است که ریپو دارد: ' + out.todayRepo.join('، ') + '.');
+    out.stuck = true;
+  }
+  out.ok = !out.bad && !out.stuck;
   var parts = [];
   if (out.done) parts.push(fa(out.done) + ' انجام و سنجیده');
   if (out.half) parts.push(fa(out.half) + ' منتظرِ روزِ دومِ سنجش');
   if (out.waiting) parts.push(fa(out.waiting) + ' در راهِ نصب');
   if (out.owner) parts.push(fa(out.owner) + ' کارِ شما');
   if (out.bad) parts.push(fa(out.bad) + ' نادرست');
-  if (out.stale) parts.push(fa(out.stale) + ' سنجیده‌نشده');
-  var rest = out.n - out.done - out.half - out.waiting - out.owner - out.bad - out.stale;
-  if (rest > 0) parts.push(fa(rest) + ' در انتظارِ سنجشِ ناظر');
+  var rest = out.n - out.done - out.half - out.waiting - out.owner - out.bad;
+  if (rest > 0) parts.push(fa(rest) + ' در انتظارِ سنجش');
   out.line = '📒 دفترِ درخواست‌های شما: ' + fa(out.n) + ' درخواست' + (parts.length ? ' — ' + parts.join('، ') : '') + '.' +
-    (out.today.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + out.today.join('، ') + '.' : '') +
+    (out.today.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + out.today.join('، ') + ' (روزی ' + fa(dayMax) + ' تا؛ یک دورِ کامل ' + fa(turn) + ' روز).' : '') +
+    (lateT ? ' ' + lateT + '.' : '') +
+    (out.todayRepo.length ? ' سهمِ سشنی که ریپو دارد: ' + out.todayRepo.join('، ') + ' (از ' + fa(q.repo.length) + ' ردیف).' : '') +
     /* ۱۳.۴: «جدولِ پوشش با این درخواست‌ها به‌روز شود و در ایمیل بیاید» — فهرست به ترتیبِ دفتر بود، پس درخواستِ تازه پشتِ
        ۱۲ ردیفِ قدیمی گم می‌شد. حالا: نادرست‌ها، بعد درخواست‌های همین نسخه، بعد بقیه. */
     out.items.filter(function (x) { return x.state !== 'انجام و سنجیده شد'; })
@@ -1287,6 +1342,7 @@ function reqStatusSave_(st) {
   if (!st) return false;
   var c = { at: nowStr_(), ok: !!st.ok, n: st.n, done: st.done, half: st.half, bad: st.bad, stale: st.stale,
             waiting: st.waiting, owner: st.owner, line: String(st.line || '').slice(0, 1800), today: (st.today || []).slice(0, 12),
+            todayRepo: (st.todayRepo || []).slice(0, 12), turn: st.turn, openMon: st.openMon, openRepo: st.openRepo,
             items: (st.items || []).map(function (x) { return { id: x.id, state: String(x.state || '').slice(0, 90) }; }) };
   /* ۱۵.۳ — از ۳۱ اکتبر ذخیره نمی‌شد: `_STATUS.requests.at` روی «2026-10-31 10:07» ماند در حالی که reqStatus_ هر روز
      می‌دوید. ۲۱۲ ردیف با متنِ وضعِ هر کدام ~۱۵٫۷ کیلوبایت بود و با هر درخواستِ تازه بزرگ‌تر شد؛ propFit_ فقط `line` را
@@ -1303,12 +1359,26 @@ function reqStatusSave_(st) {
   }
   if (bytes(js) > LIM) { c.line = c.line.slice(0, 200); c.items.forEach(function (x) { x.state = x.state.slice(0, 18); }); js = JSON.stringify(c); }
   while (bytes(js) > LIM && c.items.length) { c.items = c.items.slice(0, Math.floor(c.items.length * 0.8)); c.itemsCut = true; js = JSON.stringify(c); }
+  /* ۲۳.۶: متنِ سهمِ امروز در خانهٔ خودش؛ جا نشد ⇒ همه با یک نسبت کوتاه می‌شوند و بریده با «…» پیداست. */
+  try {
+    var tj = '';
+    for (var r = 1; r > 0.25; r -= 0.15) {
+      var cutTo = function (t, n) { t = String(t || ''); n = Math.round(n * r); return t.length > n ? t.slice(0, n) + '…' : t; };
+      tj = JSON.stringify((st.todayItems || []).map(function (x) {
+        return { id: x.id, ask: cutTo(x.ask, 460), done: cutTo(x.done, 480), how: cutTo(x.how, 270), ver: x.ver, last: cutTo(x.last, 140) }; }));
+      if (bytes(tj) <= LIM) break;
+    }
+    props_().setProperty(PK.REQ_TODAY, tj);
+  } catch (eT) { logLine_('متنِ سهمِ امروزِ دفتر ذخیره نشد: ' + String(eT.message).slice(0, 120)); }
   try { props_().setProperty(PK.REQ_STATUS, js); return true; }
   catch (e) { logLine_('وضعِ دفترِ درخواست‌ها ذخیره نشد (' + bytes(js) + ' بایت): ' + String(e.message).slice(0, 120)); return false; }
 }
 
 function reqStatusCached_() {
-  try { return JSON.parse(props_().getProperty(PK.REQ_STATUS) || 'null'); } catch (e) { return null; }
+  var c = null;
+  try { c = JSON.parse(props_().getProperty(PK.REQ_STATUS) || 'null'); } catch (e) { return null; }
+  if (c) { try { c.todayItems = JSON.parse(props_().getProperty(PK.REQ_TODAY) || '[]') || []; } catch (e2) { c.todayItems = []; } }
+  return c;
 }
 
 /** چند روز از آخرین گزارشِ این وارسی گذشته — و «هرگز» را از «دیروز» جدا می‌کند. */

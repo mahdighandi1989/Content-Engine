@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 23.5
+ *  موتور محتوا و پادکست — نسخهٔ 23.6
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -109,6 +109,10 @@ var CFG = {
   EP_GUARD_MS: 420000,
   EP_GUARD_MAX: 3,
   EP_STALL_GRACE_MIN: 15,
+  /* ۲۳.۶: همان نگهبان برای اجرای **نوشتن**، و دستهٔ بعدی همان دقیقه نه ساعتِ انتشار (`epFewChain_`). چند کشته‌شدنِ
+     نوشتن در ۳۰ روز «ایراد» است، حتی وقتی هر بار خودش جبران شد: `EP_KILLS_MANY`. */
+  EP_FEW_CHAIN: true,
+  EP_KILLS_MANY: 4,
   TG_MIN_MS: 120000,
   CONTINUE_DELAY_MIN: 1,       // فاصله تریگر ادامه‌دار هنگام پرکردن اولیه
 
@@ -1062,6 +1066,9 @@ var CFG = {
   REQ_FILE: 'docs/requests.json',
   REQ_OK_DAYS: 2,
   REQ_STALE_DAYS: 2,
+  REQ_BAD_MAX: 2,              // ۲۳.۶: سهمِ «نادرست»ها از هر روز — بقیهٔ جا برای ردیفی که بیش از همه منتظر مانده
+  REQ_NEW_DAYS: 14,            // ۲۳.۶: درخواستِ تازه‌تر از این، تا دو جا در روز، پشتِ صفِ کهنه‌ها نمی‌ماند
+  REQ_REPO_DAY_MAX: 4,         // ۲۳.۶: ردیفی که شاهدش فقط در ریپوست، سهمِ سشنی است که ریپو دارد (`requests.todayRepo`)
   REQ_DAY_MAX: 8,              // ۱۳.۳: ناظر هر روز فقط این‌قدر ردیف از دفترِ درخواست‌ها می‌سنجد (`requests.today`)
   /* «نشد» دو روزِ پیاپی = شکست، نه گزارش (۸.۳۲). ۱ تا ۳ اکتبر پنج وارسیِ
      «باز کن و ببین» هر روز «نشد» خوردند و `monChecksStatus_` آن‌ها را
@@ -2464,7 +2471,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.5',
+  CODE_VERSION: '23.6',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3711,6 +3718,7 @@ var PK = {
   YT_STUCK_WHY: 'YT_STUCK_WHY',       // علتِ هر ویدئوی هنوز-Unlisted از آخرین بازسنجی (۸.۳۵)
   EP_GUARD: 'EP_GUARD_MAP',                 // نگهبانِ ادامهٔ هر برنامه: مسلح؟ کدام قسمت و مرحله؟ چند بار کشته شد؟ (۸.۵۴)
   EP_KICK_LAST: 'EP_KICK_LAST',
+  EP_KILLS: 'EP_KILLS',                     // ۲۳.۶: بیست کشته‌شدنِ آخرِ اجرای نوشتن {at, show, phase}
   EP_TRIG_FAIL: 'EP_TRIG_FAIL',             // آخرین بار که ساختنِ تریگرِ ادامهٔ قسمت شکست خورد، با پیامِ خودِ خطا (۸.۵۴)
   MUSIC_UNHEARD_N: 'MUSIC_UNHEARD_N',       // شمارِ قطعه‌های شنیده‌نشده، از آخرین وضعیت — زمان‌بندِ ساعتی فقط همین را می‌خوانَد (۸.۵۴)
   MUSIC_REHEAR_STEP: 'MUSIC_REHEAR_STEP',   // جای پای اجرای جدای بازشنوی: کدام گام، کِی، تمام شد یا نه (۸.۶۲)
@@ -3837,6 +3845,7 @@ var PK = {
   // می‌آید و رد می‌شود؛ این عدد می‌ماند تا فایلِ دستور خودش را با آن هماهنگ کند.
   MON_CHECKS: 'MONITOR_CHECKS_SEEN', // آخرین بارِ هر وارسیِ روزانهٔ ناظر (۶٫۹۵)
   REQ_CHECKS: 'OWNER_REQ_CHECKS',   // داوری‌های ناظر روی دفترِ درخواست‌های صاحبِ برنامه (۸.۹۲)
+  REQ_TODAY: 'OWNER_REQ_TODAY',     // ۲۳.۶: متنِ سهمِ امروز (خواسته، معیار، جای شاهد) — ناظر ریپو ندارد
   REQ_STATUS: 'OWNER_REQ_STATUS',   // آخرین وضعِ حساب‌شدهٔ دفتر — _STATUS از این می‌خوانَد، نه از ریپو
   HEALTH_CHRONIC: 'HEALTH_CHRONIC_SIGS', // امضای ایرادهای سلامت و روزهای پیاپی‌شان (۸.۳۲)
   EMB_SELF_ARM: 'EMB_SELFTEST_ARMED',  // روزی که خودآزمونِ جدا زمان‌بندی شد (۸.۳۳)
@@ -3959,12 +3968,14 @@ var RUN_T0_ = 0;
    ماندهٔ اجرای کشته‌شدهٔ ۴:۰۷ — مهرِ بیرونی — هرگز مرحله نداشت: «مرحله‌اش ثبت نشده» (۳ نوامبر). حالا مرحله روی
    **همهٔ** مهرهای بازِ همین اجرا نوشته می‌شود. */
 var RUN_STACK_ = [];
+var RUN_PREV_ = {};     // ۲۳.۶: مهرِ ناتمامِ اجرای **پیشینِ** همین تابع، پیش از آنکه همین اجرا رویش بنویسد — «کجا مُرد؟»
 function runEnter_(fn) {
   RUN_CUR_ = String(fn);
   RUN_T0_ = new Date().getTime();
   if (RUN_STACK_.indexOf(RUN_CUR_) === -1) RUN_STACK_.push(RUN_CUR_);
   try {
     var m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}');
+    if (m[String(fn)] && m[String(fn)].ts) RUN_PREV_[String(fn)] = m[String(fn)];
     m[String(fn)] = { at: nowStr_(), ts: new Date().getTime() };
     props_().setProperty(PK.RUN_AT, JSON.stringify(m));
   } catch (e) { /* شاهد هرگز نباید خودش اجرا را بیندازد */ }
@@ -4015,6 +4026,34 @@ function runExit_(fn, note) {
     d[String(fn)] = { at: nowStr_(), note: String(note || '').slice(0, 120) };
     props_().setProperty(PK.RUN_LAST, JSON.stringify(d));
   } catch (e) {}
+}
+
+/** ۲۳.۶: آخرین مرحلهٔ ثبت‌شدهٔ اجرای ناتمامی از این توابع که نزدیکِ `nearMs` شروع شد. ⇒ {at, st} یا null */
+function runLastStage_(fns, nearMs) {
+  var m = {}, best = null;
+  try { m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}') || {}; } catch (e) {}
+  for (var i = 0; i < (fns || []).length; i++) {
+    var c = [RUN_PREV_[fns[i]], RUN_STACK_.indexOf(fns[i]) === -1 ? m[fns[i]] : null];
+    for (var j = 0; j < c.length; j++) {
+      var x = c[j], ts = Number((x || {}).ts) || 0;
+      if (!x || !x.st || Math.abs(ts - Number(nearMs)) > 5 * 60000) continue;
+      if (!best || ts > best.ts) best = x;
+    }
+  }
+  return best ? { at: String(best.at || ''), st: String(best.st) } : null;
+}
+
+/** ۲۳.۶: همان کار را اجرای تازه تمام کرد ⇒ مهرِ کشته‌شدهٔ پیشین دیگر «ناتمام» نیست (خودِ کشته‌شدن در نگهبان می‌ماند). */
+function runSuperseded_(fns) {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}') || {}, n = 0;
+    for (var i = 0; i < (fns || []).length; i++) {
+      if (!m[fns[i]] || RUN_STACK_.indexOf(fns[i]) !== -1 || !((Number(m[fns[i]].ts) || 0) < RUN_T0_)) continue;
+      delete m[fns[i]]; n++;
+    }
+    if (n) props_().setProperty(PK.RUN_AT, JSON.stringify(m));
+    return n;
+  } catch (e) { return 0; }
 }
 
 /**
@@ -14884,6 +14923,7 @@ function produceEpisode(opt) {
      `finally` پایانِ تمیز را تضمین می‌کند؛ کشته‌شدنِ سرِ شش دقیقه را
      نه — و دقیقاً همان حالتی است که این شاهد برایش ساخته شده. */
   runEnter_('produceEpisode');
+  var wg = null;            // ۲۳.۶: نگهبانِ نوشتن — فقط اگر **همین** اجرا مسلحش کرده باشد
   try {
   opt = opt || {};
   // تقویمِ تولید. فقط جلوی زمان‌بندیِ خودکار را می‌گیرد؛ اجرای دستی از منو
@@ -14922,6 +14962,7 @@ function produceEpisode(opt) {
       lock.releaseLock();
       return { ok: false, reason: 'already-today' };
     }
+    if (!opt.manual) wg = epWriteGuardBegin_(ENRICH_SHOW_VARIETY, 'produceEpisodeRetry');
 
     var hub = getHub_();
 
@@ -14938,7 +14979,9 @@ function produceEpisode(opt) {
     var picked = pickCategory_(hub);
     if (!picked) {
       logLine_('تولید: هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت.');
-      try { if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false, 'هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت'); } catch (eCo3) {}
+      var fewT0 = vgFewToday_();
+      try { if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false, fewT0 ? 'دروازهٔ منبع، کمتر از ۴ عضوِ واجد: ' + fewT0 : 'هیچ دسته‌ای محتوای استفاده‌نشدهٔ کافی نداشت'); } catch (eCo3) {}
+      if (fewT0) vgFewMail_(fewT0, opt.manual);
       return { ok: false, reason: 'nothing' };
     }
 
@@ -15017,15 +15060,10 @@ function produceEpisode(opt) {
 
     if (items.length < 4) {
       logLine_('تولید: آیتم کافی در «' + (picked.combined ? SCI_COMBINE_KEY + ': ' + picked.members.join('، ') : picked.title) + '» نبود (' + items.length + ').');
-      /* ۱۳.۴: پس از دروازهٔ منبع کم آمد ⇒ امروز این دسته کنار، و جبرانِ خودکار (`epCatchUp_`) با دستهٔ علمیِ بعدی می‌سازد
-         — «پادکست متوقف نشود» (۱۱.۱) و «فقط علمی» (۱۳.۴) با هم. */
+      /* ۱۳.۴: پس از دروازهٔ منبع کم آمد ⇒ امروز این دسته کنار، و تلاشِ بعد با دستهٔ علمیِ بعدی می‌سازد — «پادکست متوقف
+         نشود» (۱۱.۱) و «فقط علمی» (۱۳.۴) با هم. */
       if (CFG.VG_ON !== false) {
-        try {
-          var skA = typeof vgSkipAdd_ === 'function' ? vgSkipAdd_(picked.combined ? SCI_COMBINE_KEY : picked.title) : [];
-          mailQueue_('variety-few', '«' + CFG.SHOW_NAME + '»: دستهٔ «' + picked.title + '» امروز قسمت نساخت',
-                     'پس از دروازهٔ منبع (فقط مجموعه‌های علمیِ مطمئن، بی‌مجموعه با «بله»ی داور) ' + items.length +
-                     ' عضو ماند. جبرانِ خودکار با دستهٔ بعدی امتحان می‌کند. دسته‌های کنارِ امروز: ' + skA.join('، '));
-        } catch (eSk) {}
+        try { if (typeof vgSkipAdd_ === 'function') vgSkipAdd_(picked.combined ? SCI_COMBINE_KEY : picked.title); } catch (eSk) {}
       }
       /* ══ ۲۱.۸: ردِ داور در روزِ بی‌قسمت هم شمرده می‌شود ══
          `bumpRejections_` فقط پس از ذخیرهٔ قسمت می‌دوید (عمداً: اجرای کشته‌شده نباید آیتم را جریمه کند). ولی این در
@@ -15034,11 +15072,14 @@ function produceEpisode(opt) {
          نباید یک آیتم را چهار بار جریمه کنند، پس هر آیتم روزی یک بار. */
       try { vgRejectBump_(hub, rejected.concat(gateDrop)); } catch (eRb) { logLine_('ثبتِ ردِ دروازه ناموفق: ' + eRb.message); }
       try { vgPostNote_(picked.combined ? SCI_COMBINE_KEY : picked.title, items.length); } catch (ePn) {}
+      var chained = opt.manual ? 0 : epFewChain_(picked), fewT = vgFewToday_();
+      if (!chained) vgFewMail_(fewT || picked.title + ' ' + items.length, opt.manual);
       try {   // ۲۱.۷: لغو در دروازه «ساخته نشد + علت» است، نه «ساخته شد»
         if (typeof calOutcome_ === 'function') calOutcome_(ENRICH_SHOW_VARIETY, false,
-          'دروازهٔ منبع: در «' + picked.title + '» فقط ' + items.length + ' آیتمِ واجد ماند (کمتر از ۴)؛ جبران دستهٔ بعدی را امتحان می‌کند');
+          chained ? 'دروازهٔ منبع: در «' + picked.title + '» فقط ' + items.length + ' آیتمِ واجد ماند (کمتر از ۴)؛ دستهٔ بعدی همین حالا امتحان می‌شود'
+                  : 'دروازهٔ منبع، کمتر از ۴ عضوِ واجد: ' + (fewT || picked.title + ' ' + items.length));
       } catch (eCo2) {}
-      return { ok: false, reason: 'few', cat: picked.title, count: items.length };
+      return { ok: false, reason: 'few', cat: picked.title, count: items.length, chain: chained };
     }
 
     var epNum = (parseInt(props_().getProperty(PK.EP_NUM) || '0', 10)) + 1;
@@ -15262,6 +15303,11 @@ function produceEpisode(opt) {
     // قسمت اصلاً منتشر نشده و بستنِ دستور یعنی اصلاح برای همیشه گم می‌شود.
     // بستن، در پایانِ مرحلهٔ «ارسال» انجام می‌شود (renderAudioStep_).
 
+    /* ۲۳.۶: «در جریان» **پیش از** شمارهٔ قسمت. میانِ این دو نوشتنِ درخواستِ غنی‌سازی بود؛ اجرایی که همان‌جا کشته می‌شد
+       شماره‌ای ثبت‌شده و هیچ قسمتِ در جریانی می‌گذاشت، و `epMadeToday_` تا فردا «ساخته شده» می‌گفت. */
+    var pend = { epNum: epNum, folderId: folder.getId(), podRow: pod.getLastRow(),
+                 chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
+    props_().setProperty(PK.PENDING, JSON.stringify(pend));
     props_().setProperty(PK.EP_NUM, String(epNum));
     var recent = (props_().getProperty(PK.LAST_CATS) || '').split('|').filter(String);
     recent.push(picked.title);
@@ -15276,8 +15322,6 @@ function produceEpisode(opt) {
     runStage_('متن: درخواستِ غنی‌سازی و ذخیرهٔ وضعیت');
     var manualNow = enrichForcePending_();
     var wantEnrich = enrichWorthWaiting_(CFG.EPISODE_HOUR || 7);
-    var pend = { epNum: epNum, folderId: folder.getId(), podRow: pod.getLastRow(),
-                 chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     if (wantEnrich) {
       pend.phase = 'enrich';
       pend.enrichAt = nowStr_();
@@ -15288,6 +15332,8 @@ function produceEpisode(opt) {
                           { category: picked.title });
     }
     props_().setProperty(PK.PENDING, JSON.stringify(pend));
+    epWriteGuardDone_(ENRICH_SHOW_VARIETY, 'produceEpisodeRetry');
+    try { if (typeof mailQueueDrop_ === 'function') mailQueueDrop_('variety-few'); } catch (eMd) {}   // «ساخته نشد»ِ صبح دیگر راست نیست
 
     // صداگذاری در همین اجرا شروع نمی‌شود. آماده‌سازی بالا (اسکن تب، گزینش، نگارش)
     // خودش چند دقیقه می‌برد؛ اگر صدا هم همین‌جا شروع شود، مجموع از سقف شش‌دقیقه‌ای
@@ -15298,11 +15344,12 @@ function produceEpisode(opt) {
     return { ok: true, episode: epNum, title: ep.title, duration: 'در حال ساخت', pending: true };
   } catch (err) {
     logLine_('خطای تولید: ' + err.message);
+    epWriteGuardEnd_(wg, err);      // ۲۳.۶: تلاشِ دوبارهٔ هفت‌دقیقه‌ای سرِ جایش می‌ماند
     try { lock.releaseLock(); } catch (e) {}
     throw err;
   }
 
-  } finally { runExit_('produceEpisode'); }
+  } finally { epWriteGuardEnd_(wg); runExit_('produceEpisode'); }
 }
 
 function produceEpisodeContinue() {
@@ -15399,19 +15446,23 @@ function epGuardSave_(m) {
   try { props_().setProperty(PK.EP_GUARD, JSON.stringify(m || {})); } catch (e) {}
 }
 
-/** @return {{killed:boolean, armed:boolean, n:number}} */
-function epGuardBegin_(show, ep, phase, sched) {
+/** `was` (فقط نگهبانِ نوشتن): {at, phase}ِ همان اجرای پیشین. @return {{killed:boolean, armed:boolean, n:number}} */
+function epGuardBegin_(show, ep, phase, sched, was) {
   var out = { killed: false, armed: false, n: 0 };
   if (CFG.EP_GUARD_ON === false) return out;
   var m = epGuardMap_(), g = m[show] || {};
   var same = String(g.ep) === String(ep) && String(g.phase) === String(phase || '');
   if (g.armed) {
-    out.killed = true;
-    g.n = same ? (Number(g.n) || 0) + 1 : 1;
-    g.kill = { at: nowStr_(), ep: String(ep), phase: String(g.phase || '') };
+    g.n = same ? (Number(g.n) || 0) + 1 : (was ? 0 : 1);      // نوشتن: هر روز شمارِ خودش
+    if (g.err) g.fail = g.err;                                // با خطا ایستاد — کشته نشد
+    else {
+      out.killed = true;
+      g.kill = { at: (was && was.at) || nowStr_(), ep: String(ep), phase: String((was && was.phase) || g.phase || '') };
+    }
   } else if (!same) {
     g.n = 0;
   }
+  delete g.err;
   out.n = Number(g.n) || 0;
   var max = Math.max(1, Number(CFG.EP_GUARD_MAX) || 3);
   g.ep = String(ep); g.phase = String(phase || '');
@@ -15493,8 +15544,111 @@ function epGuardDisarm_(show) {
 function epGuardDone_(show) {
   try {
     var m = epGuardMap_();
-    if (m[show]) { m[show] = { kill: m[show].kill || null, armed: 0, n: 0 }; epGuardSave_(m); }
+    if (m[show]) { m[show] = { kill: m[show].kill || null, fail: m[show].fail || null, armed: 0, n: 0 }; epGuardSave_(m); }
   } catch (e) {}
+}
+
+/**
+ * ══ نگهبانِ **نوشتن** (۲۳.۶) ══
+ * نگهبانِ ۸.۵۴ فقط اجراهای ادامه را می‌پایید. اجرای اول — گزینش، نوشتن، فشرده‌سازی — اگر سرِ شش دقیقه کشته می‌شد، تا ساعتِ
+ * انتشار هیچ‌چیز دوباره راهش نمی‌انداخت. ۲۶ دسامبر درس‌نامهٔ ۱۳۱ ساعتِ ۰۵:۰۸ مُرد و ۰۸:۰۲ از نو نوشته شد: دیر، و بی غنی‌سازی
+ * (درخواستش فقط پیش از ۰۶:۳۰ معنا دارد). از ۱ نوامبر هفت بار همین شد و هر هفت بار اجرای دوباره در چند دقیقه درست رفت؛ و خطِ
+ * همین نگهبان همان روزها «هیچ اجرایی کشته نشد» می‌گفت.
+ *
+ * پس همان کار، برای نوشتن: پیش از کار، تلاشِ دوباره برای هفت دقیقهٔ بعد (همان تابعِ `…Retry`، پس تقویم و «روزی یکی» همچنان
+ * تصمیم می‌گیرند). نوشته شد، یا بی خطا «امروز چیزی نیست» گفت ⇒ برداشته می‌شود. با **خطا** ایستاد ⇒ می‌ماند، و «کشته» شمرده
+ * نمی‌شود. فقط اجرای خودکار؛ سقفش همان `EP_GUARD_MAX` در روز.
+ */
+function epWriteFns_(show) {
+  return String(show) === String(ENRICH_SHOW_SPECIAL) ? ['prepareSpecialEpisode', 'produceSpecialEpisode'] : ['prepareEpisode', 'produceEpisode'];
+}
+
+/** ⇒ دستگیرهٔ همین اجرا برای `epWriteGuardEnd_`، یا null اگر مسلح نشد. */
+function epWriteGuardBegin_(show, fn) {
+  try {
+    var key = show + ':write', old = epGuardMap_()[key] || {}, was = {};
+    if (old.armed && !old.err) {
+      var st = runLastStage_(epWriteFns_(show), old.armed);
+      was.at = (st && st.at) || Utilities.formatDate(new Date(Number(old.armed)), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm');
+      if (st) was.phase = st.st.replace(/^متن: /, '');
+    }
+    var g = epGuardBegin_(key, String(nowStr_()).slice(0, 10), 'نوشتن',
+                          function (ms) { clearRetryTriggers_(fn); trigAfterRoomy_(fn, ms); }, was);
+    if (g.killed) {
+      var a = epKills_();
+      a.push({ at: was.at, show: String(show), phase: was.phase || '' });
+      props_().setProperty(PK.EP_KILLS, JSON.stringify(a.slice(-20)));
+    }
+    return g.armed ? { key: key, fn: fn } : null;
+  } catch (e) { return null; }
+}
+
+/** پایانِ اجرایی که قسمت ننوشت. بی خطا ⇒ برداشته؛ با خطا ⇒ می‌ماند تا هفت دقیقه بعد دوباره برود. */
+function epWriteGuardEnd_(wg, err) {
+  if (!wg) return;
+  try {
+    var m = epGuardMap_(), g = m[wg.key];
+    if (!g || !g.armed || g.err) return;
+    if (err) g.err = { at: nowStr_(), msg: String((err && err.message) || err).slice(0, 160) };
+    else { g.armed = 0; clearRetryTriggers_(wg.fn); }
+    epGuardSave_(m);
+  } catch (e) {}
+}
+
+/** قسمت نوشته شد: نگهبان، تریگرش، و مهرِ «ناتمام»ِ اجرای کشته‌شدهٔ پیشین. */
+function epWriteGuardDone_(show, fn) {
+  epGuardDone_(show + ':write');
+  try { clearRetryTriggers_(fn); } catch (e) {}
+  runSuperseded_(epWriteFns_(show));
+}
+
+function epKills_() {
+  try { var a = JSON.parse(props_().getProperty(PK.EP_KILLS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+
+/**
+ * ══ «کم آمد» ⇒ دستهٔ بعدی همین حالا (۲۳.۶) ══
+ * هر تلاش یک دسته را می‌سنجد (حدودِ یک دقیقه)، و دستهٔ بعدی تا ۲۳.۵ منتظرِ ساعتِ انتشار و درِ ساعتی می‌ماند: ۲۶ دسامبر
+ * ۰۴:۰۸، ۰۷:۰۷، ۰۸:۴۱ — و ۲۳ دسامبر ۱۰:۳۶، پس از پنج تلاش. از نُه روزِ تولیدِ دسامبر شش روز تلاشِ اول کم آورد؛ یعنی بیشترِ
+ * روزها دیر، و بی غنی‌سازی. همان تلاش‌ها، همان دروازه‌ها و همان قاعدهٔ چهار عضو، فقط پشتِ سرِ هم.
+ *
+ * شمارنده همان شمارندهٔ درِ ساعتی (`epCatchUp_`) است، و هر تلاشِ زنجیره پشتش یک دستهٔ تازه‌کنارگذاشته دارد؛ پس جمعِ تلاش‌های
+ * روز عوض نمی‌شود و آن در همان دو نوبتِ خودش را نگه می‌دارد. زنجیره فقط میانِ دسته‌های علمی است: ترکیب آخرین حلقه است، و
+ * دستهٔ بیرون از قفل اصلاً زنجیره نمی‌سازد. ⇒ شمارِ تلاش، یا ۰.
+ */
+function epFewChain_(picked) {
+  if (CFG.EP_FEW_CHAIN === false || CFG.VG_ON === false || !picked || picked.combined) return 0;
+  if (catLockOn_() && catLockList_().indexOf(picked.title) === -1) return 0;
+  try {
+    var today = String(nowStr_()).slice(0, 10), key = PK.EP_MADE_DAY + '_cu_' + ENRICH_SHOW_VARIETY;
+    var tp = String(props_().getProperty(key) || '').split('|'), n = tp[0] === today ? (Number(tp[1]) || 0) : 0;
+    if (n >= Math.min(vgSkipNow_().length, Math.max(1, (CFG.CAT_LOCK || []).length || 4))) return 0;
+    clearRetryTriggers_('produceEpisodeRetry');
+    trigAfterRoomy_('produceEpisodeRetry', 60000);
+    epGuardDisarm_(ENRICH_SHOW_VARIETY + ':write');           // تریگرِ بالا جای نگهبان نشست
+    props_().setProperty(key, today + '|' + (n + 1));
+    logLine_('تولید: دستهٔ بعدی یک دقیقهٔ دیگر امتحان می‌شود (تلاشِ ' + (n + 1) + ').');
+    return n + 1;
+  } catch (e) { logLine_('تولید: تلاش با دستهٔ بعدی زمان‌بندی نشد — ' + String(e.message).slice(0, 100)); return 0; }
+}
+
+/** امروز هر دسته پس از دروازه چند عضو داد: «علمی و آموزشی 2 · …»؛ هیچ ⇒ ''. */
+function vgFewToday_() {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.VG_POST) || '{}') || {}, today = String(nowStr_()).slice(0, 10), out = [];
+    for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k) && String((m[k] || {}).at || '').slice(0, 10) === today && Number(m[k].n) < 4) out.push(k + ' ' + (Number(m[k].n) || 0));
+    return out.join(' · ');
+  } catch (e) { return ''; }
+}
+
+/** ۲۳.۶: «امروز ساخته نشد» در ایمیلِ روزانه — یک خبر وقتی زنجیره تمام شد، جای خبرِ پیشین؛ نه برای هر دسته یکی. */
+function vgFewMail_(fewT, manual) {
+  if (CFG.VG_ON === false) return false;
+  try {
+    return mailQueue_('variety-few', '«' + CFG.SHOW_NAME + '»: امروز هیچ‌یک از دسته‌های آزموده به چهار عضوِ واجد نرسید',
+                      'پس از دروازهٔ منبع (فقط مجموعه‌های علمیِ مطمئن، بی‌مجموعه با «بله»ی داور): ' + fewT + '.' +
+                      (manual ? '' : ' درِ ساعتی تا سقفِ تلاش‌های امروز باز هم امتحان می‌کند.'), true);
+  } catch (e) { return false; }
 }
 
 /**
@@ -15619,22 +15773,27 @@ function epStallKick_() {
  * «دست کشید» ایراد است، چون آن قسمت دوباره به نگهبانِ کُندِ قدیمی سپرده شد.
  */
 function epGuardStatus_() {
-  var out = { ok: true, line: '', kills: [], gaveUp: [], kick: null };
+  var out = { ok: true, line: '', kills: [], fails: [], gaveUp: [], kills30: 0, kick: null };
   try {
     var m = epGuardMap_(), now = new Date().getTime();
     var nm = { variety: CFG.SHOW_NAME, special: CFG.SPECIAL_SHOW_NAME };
+    var near = function (at) { var t = at ? parseWhen_(String(at)) : NaN; return !isNaN(t) && now - t < 48 * 3600000; };
     for (var k in m) {
       if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
-      var g = m[k] || {};
-      var kt = g.kill && g.kill.at ? parseWhen_(String(g.kill.at)) : NaN;
-      if (!isNaN(kt) && now - kt < 48 * 3600000) {
-        out.kills.push((nm[k] || k) + ' ' + g.kill.ep + ' در مرحلهٔ «' + (g.kill.phase || '—') + '» (' + g.kill.at + ')');
+      var g = m[k] || {}, wr = /:write$/.test(k), who = wr ? 'نوشتنِ «' + (nm[k.replace(/:write$/, '')] || k) + '»' : (nm[k] || k);
+      if (g.kill && near(g.kill.at)) {
+        out.kills.push(who + (wr ? '' : ' ' + g.kill.ep) + ' در مرحلهٔ «' + (g.kill.phase || '—') + '» (' + g.kill.at + ')');
       }
-      if (g.gaveUp && (Number(g.n) || 0) >= Math.max(1, Number(CFG.EP_GUARD_MAX) || 3)) {
+      if (g.fail && near(g.fail.at)) out.fails.push(who + ' (' + g.fail.at + '): ' + g.fail.msg);
+      if (g.gaveUp && (Number(g.n) || 0) >= Math.max(1, Number(CFG.EP_GUARD_MAX) || 3) && (!wr || near(g.gaveUp))) {
         out.ok = false;
-        out.gaveUp.push((nm[k] || k) + ' ' + g.ep + ' — مرحلهٔ «' + (g.phase || '—') + '» ' + g.n + ' بار پیاپی کشته شد');
+        out.gaveUp.push(wr ? who + ' ' + g.n + ' بار پیاپی ناتمام ماند'
+                           : who + ' ' + g.ep + ' — مرحلهٔ «' + (g.phase || '—') + '» ' + g.n + ' بار پیاپی کشته شد');
       }
     }
+    /* ۲۳.۶: هر بار جبران شد، ولی چند بار؟ کشته‌شدنی که خودش جبران می‌شود اگر شمرده نشود، پنهان می‌شود. */
+    var kl = epKills_().filter(function (x) { var t = parseWhen_(String((x || {}).at || '')); return !isNaN(t) && now - t < 30 * 86400000; });
+    out.kills30 = kl.length;
     try { out.kick = JSON.parse(props_().getProperty(PK.EP_KICK_LAST) || 'null'); } catch (eK) {}
     try {
       var tf = JSON.parse(props_().getProperty(PK.EP_TRIG_FAIL) || 'null');
@@ -15648,14 +15807,22 @@ function epGuardStatus_() {
              out.trigFail.msg + ' — زنجیرهٔ قسمت تا درِ ساعتی پاره ماند.');
     }
     if (out.gaveUp.length) L.push('❌ نگهبانِ ادامه دست کشید: ' + out.gaveUp.join(' · ') + ' — علتِ کشته‌شدن را پیدا کن.');
-    if (out.kills.length) L.push('اجرای کشته‌شدهٔ قسمت که نگهبان ادامه‌اش داد: ' + out.kills.join(' · ') + '.');
+    if (out.kills30 >= Math.max(2, Number(CFG.EP_KILLS_MANY) || 4)) {
+      var byP = {}, topP = '';
+      kl.forEach(function (x) { var p = String(x.phase || '—'); byP[p] = (byP[p] || 0) + 1; if (!topP || byP[p] > byP[topP]) topP = p; });
+      out.ok = false;
+      L.push('❌ نوشتنِ قسمت در ۳۰ روزِ گذشته ' + out.kills30 + ' بار سرِ سقفِ شش دقیقه کشته شد — هر بار خودش دوباره رفت، ولی این‌قدر زیاد یعنی آن مرحله جا نمی‌شود (بیشتر در «' + topP + '»).');
+    }
+    if (out.kills.length) L.push('اجرای کشته‌شدهٔ قسمت که نگهبان ادامه‌اش داد: ' + out.kills.join(' · ') + '.' +
+                                 (out.kills30 && out.ok ? ' (نوشتن: ' + out.kills30 + ' بار در ۳۰ روز)' : ''));
+    if (out.fails.length) L.push('اجرایی که با خطا ایستاد و نگهبان دوباره راهش انداخت: ' + out.fails.join(' · ') + '.');
     var kt2 = out.kick && out.kick.at ? parseWhen_(String(out.kick.at)) : NaN;
     if (!isNaN(kt2) && now - kt2 < 48 * 3600000) {
       L.push('درِ ساعتی یک قسمتِ گیرکرده را راه انداخت (' + (nm[out.kick.show] || out.kick.show) + '، ' +
              out.kick.at + (Number(out.kick.late) > 0 ? '، ' + out.kick.late + ' دقیقه پس از نوبت' : '') + ').');
     }
-    out.line = L.length ? L.join(' ') : 'نگهبانِ ادامهٔ قسمت‌ها: در ۴۸ ساعتِ اخیر هیچ اجرایی کشته نشد.';
-  } catch (e) { out.line = 'نگهبانِ ادامهٔ قسمت‌ها: وضعیت خوانده نشد.'; }
+    out.line = L.length ? L.join(' ') : 'نگهبانِ نوشتن و ادامهٔ قسمت‌ها: در ۴۸ ساعتِ اخیر هیچ اجرایی کشته نشد.';
+  } catch (e) { out.line = 'نگهبانِ نوشتن و ادامهٔ قسمت‌ها: وضعیت خوانده نشد.'; }
   return out;
 }
 
@@ -20485,9 +20652,10 @@ function healthChronicFind_(hub, chr) {
    تمام شده و هنوز پیش از گزارشِ ناظر است.
 */
 
-/** یک خبر برای ایمیلِ روزانه. متن کوتاه بماند: سقفِ خاصیت ۹ کیلوبایت است. */
-function mailQueue_(kind, title, body) {
+/** یک خبر برای ایمیلِ روزانه. متن کوتاه بماند: سقفِ خاصیت ۹ کیلوبایت است. `replace` (۲۳.۶) ⇒ جای خبرِ پیشینِ همین نوع. */
+function mailQueue_(kind, title, body, replace) {
   try {
+    if (replace) mailQueueDrop_(kind);
     var q = [];
     try { q = JSON.parse(props_().getProperty(PK.MAIL_QUEUE) || '[]') || []; } catch (e0) {}
     q.push({ at: nowStr_(), kind: String(kind || ''),
@@ -20500,6 +20668,15 @@ function mailQueue_(kind, title, body) {
     if (dropped) logLine_('صفِ ایمیلِ روزانه پر بود؛ ' + dropped + ' خبرِ قدیمی جا نشد.');
     return true;
   } catch (e) { return false; }
+}
+
+/** ۲۳.۶: خبری که دیگر راست نیست از صف بیرون می‌رود. ⇒ شمار */
+function mailQueueDrop_(kind) {
+  try {
+    var q = mailQueueRead_(), keep = q.filter(function (x) { return String((x || {}).kind || '') !== String(kind); });
+    if (keep.length !== q.length) props_().setProperty(PK.MAIL_QUEUE, JSON.stringify(keep));
+    return q.length - keep.length;
+  } catch (e) { return 0; }
 }
 
 function mailQueueRead_() {
@@ -25385,15 +25562,18 @@ function reqIngest_(rep) {
     var ev = String(c.evidence || c.note || '').trim();
     var v = reqVerdict_(c.verdict, ev);
     var rec = { at: now, v: v, ev: ev.slice(0, 220), n: (Number(prev.n) || 0) + 1 };
+    /* ۲۳.۶: داور گفت «ریپو در دسترسم نیست» ⇒ این ردیف برای همیشه سهمِ سشنی است که ریپو دارد (`requests.todayRepo`). */
+    if (prev.repo || (v === 'نشد' && /ریپو|گیت‌هاب|\brepo(sitory)?\b|github/i.test(ev))) rec.repo = 1;
     if (v === 'درست') {
-      var was = prev.v === 'درست';
+      /* ۲۳.۶: «نشد» میانِ دو «درست» شمار را صفر نمی‌کند — قاعده «دو روزِ جدا درست، بی نادرست» است. */
+      var was = Number(prev.okDays) > 0;
       rec.okDays = !was ? 1 : (String(prev.okDay || '') === today ? (Number(prev.okDays) || 1) : (Number(prev.okDays) || 1) + 1);
       rec.okDay = today;
       if (prev.doneAt) rec.doneAt = prev.doneAt;
       if (!rec.doneAt && rec.okDays >= Math.max(1, Number(CFG.REQ_OK_DAYS) || 2)) rec.doneAt = now;
     } else {
       rec.okDays = 0;                       // نادرست/نشد ⇒ «سنجیده» از نو
-      if (v === 'نشد' && prev.v === 'درست') { rec.okDays = Number(prev.okDays) || 0; rec.okDay = prev.okDay; rec.doneAt = prev.doneAt; }
+      if (v === 'نشد' && Number(prev.okDays) > 0) { rec.okDays = Number(prev.okDays); rec.okDay = prev.okDay; rec.doneAt = prev.doneAt; }
     }
     m[id] = rec;
     n++;
@@ -25405,11 +25585,39 @@ function reqIngest_(rep) {
   return n;
 }
 
+/** ۲۳.۶: شاهدِ این ردیف **فقط** در ریپوست (`docs/…json`، گردش‌کار، آزمون)؟ ناظر ریپو ندارد؛ سهمِ سشنی است که دارد. */
+function reqNeedsRepo_(d, rec) {
+  if (rec && rec.repo) return true;
+  var h = String((d || {}).how || '');
+  return /docs\/|renders\.json|\.github|src\/|tests\/|run_[a-z0-9_]+|گردش‌کار/.test(h) &&
+         !/_STATUS|تبِ |شیت|پوشه|درایو|Drive|OUTPUT|_episode|_media|_ig\.json|ایمیل|تلگرام/.test(h);
+}
+
+/**
+ * ══ سهمِ یک روز (۱۳.۳، از نو در ۲۳.۶) ══
+ * تا ۲۳.۵ ترتیب «نادرست، نیمه‌سنجیده، سنجیده‌نشده» بود و در هر گروه به ترتیبِ شماره — پس ردیفی که ناظر نتوانست بسنجد فردا
+ * باز همان اولِ صف بود. ۲۱ تا ۲۶ دسامبر سهمِ هر روز همان هشت ردیف بود، شش تایشان هر روز «نشد»، و ۱۴۸ ردیف هرگز نوبت نگرفتند.
+ * حالا: تا `REQ_BAD_MAX` «نادرست»، بعد نیمه‌سنجیده‌ها (روزِ دومشان مانده)، تا دو درخواستِ تازه، و بقیه به ترتیبِ **مدتِ
+ * انتظار** — آخرین نگاهِ ناظر، و اگر هرگز ندیده، روزِ خودِ درخواست. «نشد» یعنی تهِ صف.
+ */
+function reqShare_(rows, max) {
+  var old = function (a, b) { return a.since < b.since ? -1 : (a.since > b.since ? 1 : (a.id < b.id ? -1 : 1)); };
+  var all = rows.slice().sort(old), out = [];
+  [all.filter(function (x) { return x.k === 'bad'; }).slice(0, Math.max(1, Number(CFG.REQ_BAD_MAX) || 2)),
+   all.filter(function (x) { return x.k === 'half'; }),
+   all.filter(function (x) { return x.k === 'new' && x.wait !== null && x.wait <= (Number(CFG.REQ_NEW_DAYS) || 14); }).reverse().slice(0, 2),
+   all].forEach(function (g) {
+    g.forEach(function (x) { if (out.length < max && out.indexOf(x) === -1) out.push(x); });
+  });
+  return out;
+}
+
 /** وضعِ هر درخواست — از تعریفِ ریپو و داوری‌های ثبت‌شده، با کد. */
 function reqStatus_() {
   var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
   var defs = reqDefs_();
-  var out = { ok: true, n: 0, done: 0, half: 0, bad: 0, stale: 0, waiting: 0, owner: 0, items: [], line: '', problems: [] };
+  var out = { ok: true, n: 0, done: 0, half: 0, bad: 0, stale: 0, waiting: 0, owner: 0, items: [], line: '', problems: [],
+              today: [], todayRepo: [], todayItems: [] };
   if (!defs.ok) {
     out.ok = false;
     out.line = '📒 دفترِ درخواست‌های شما خوانده نشد (' + (defs.why || 'نامعلوم') + ') — یعنی امروز هیچ درخواستی پیگیری نشد.';
@@ -25419,6 +25627,8 @@ function reqStatus_() {
   var m = reqLoad_(), need = Math.max(1, Number(CFG.REQ_OK_DAYS) || 2), staleD = Math.max(1, Number(CFG.REQ_STALE_DAYS) || 2);
   var running = String(CFG.CODE_VERSION || '');
   var age = function (at) { var t = parseWhen_(String(at || '')); return isNaN(t) ? null : Math.floor((new Date().getTime() - t) / 86400000); };
+  /* ۲۳.۶: ردیف‌های بازی که کسی باید بسنجد، در دو صف: ناظر، و سشنی که ریپو دارد. */
+  var q = { mon: [], repo: [] }, seen = { mon: { real: 0, no: 0, doneNow: 0 }, repo: { real: 0, no: 0, doneNow: 0 } }, whys = {};
   for (var i = 0; i < defs.list.length; i++) {
     var d = defs.list[i], rec = m[d.id] || null;
     if (d.closed) continue;                                    // بسته به تصمیمِ صاحبِ برنامه
@@ -25430,47 +25640,69 @@ function reqStatus_() {
       it.state = 'نادرست: ' + String(rec.ev || '').slice(0, 120); out.bad++;
       out.problems.push('📒 درخواستِ ' + d.id + ' («' + it.ask + '») — ناظر نادرست دید: ' + String(rec.ev || '').slice(0, 160));
     } else {
-      var since = rec ? age(rec.at) : age(d.at);
       if (d.owner && !(rec && rec.v === 'درست')) { it.state = 'کارِ شما' + (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 120) : ''); out.owner++; }
       else if (rec && rec.v === 'درست') { it.state = 'یک روز درست دیده شد؛ روزِ دوم مانده'; out.half++; }
       else { it.state = rec ? 'ناظر نتوانست بسنجد' + (rec.ev ? ' (' + String(rec.ev).slice(0, 80) + ')' : '') : 'هنوز سنجیده نشده'; }
-      if (!d.owner && !(rec && rec.v === 'درست') && since !== null && since >= staleD) {
-        out.stale++;
-        out.problems.push('📒 درخواستِ ' + d.id + ' («' + it.ask + '») ' + fa(since) + ' روز است سنجیده نشده — ' +
-                          'ناظر باید آن را با شاهد «درست» یا «نادرست» بزند.');
-      } else if (d.owner && !(rec && rec.v === 'درست')) {
+      if (d.owner && !(rec && rec.v === 'درست')) {
         out.problems.push((typeof HY_ === 'string' ? HY_ : '') + 'درخواستِ ' + d.id + ': ' + it.ask +
                           (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 160) : ''));
       }
     }
     out.items.push(it);
+    if (d.owner || /^در راهِ نصب/.test(it.state)) continue;
+    var lane = reqNeedsRepo_(d, rec) ? 'repo' : 'mon', isDone = it.state === 'انجام و سنجیده شد';
+    var born = String(d.at || '') || String(d.id).replace(/^R-(\d{4})(\d{2})(\d{2})-\d+$/, '$1-$2-$3');
+    if (!isDone) q[lane].push({ id: d.id, ask: it.ask, d: d, rec: rec, since: rec ? String(rec.at) : born, wait: age(rec ? rec.at : born),
+                                k: !rec ? 'new' : (rec.v === 'نادرست' ? 'bad' : (rec.v === 'درست' ? 'half' : 'no')) });
+    if (rec && age(rec.at) !== null && age(rec.at) < (lane === 'repo' ? 7 : 3)) {
+      if (rec.v === 'نشد') { seen[lane].no++; if (lane === 'mon') { var w0 = String(rec.ev || 'بی علت').slice(0, 90); whys[w0] = (whys[w0] || 0) + 1; } }
+      else { seen[lane].real++; if (isDone) seen[lane].doneNow++; }
+    }
   }
-  out.ok = !out.bad && !out.stale;
-  /* ══ سهمِ امروزِ ناظر (۱۳.۳) ══ ۲۶ اکتبر: ۱۴۷ از ۱۸۰ ردیف هرگز سنجیده نشده بودند و ۳۷ «سنجیده‌نشده» شمرده می‌شدند. پرامپت
-     از ناظر می‌خواست **هر** ردیفِ ناتمام را هر روز بسنجد — صد و چهل ردیف در یک اجرای چنددقیقه‌ای، یعنی در عمل تقریباً هیچ‌کدام.
-     تکلیفی که خواننده‌اش نمی‌تواند انجامش دهد، تکلیف نیست. حالا موتور هر روز `REQ_DAY_MAX` ردیف را نام می‌برد: اول «نادرست»ها
-     (تا درمانشان دیده شود)، بعد سنجیده‌نشده‌ها، قدیمی‌ترین اول؛ ناظر فقط همین‌ها را می‌سنجد. */
-  var dayMax = Math.max(1, Number(CFG.REQ_DAY_MAX) || 8);
-  var rank = function (x) {
-    if (/^نادرست/.test(x.state)) return 0;
-    if (x.state === 'یک روز درست دیده شد؛ روزِ دوم مانده') return 1;
-    if (/^هنوز سنجیده نشده|^ناظر نتوانست/.test(x.state)) return 2;
-    return 9;
-  };
-  out.today = out.items.filter(function (x) { return rank(x) < 9; })
-    .sort(function (a, b) { return rank(a) - rank(b) || (String(a.id) < String(b.id) ? -1 : 1); })
-    .slice(0, dayMax).map(function (x) { return x.id; });
+  /* ══ سهمِ امروزِ ناظر (۱۳.۳) ══ ۲۶ اکتبر: ۱۴۷ از ۱۸۰ ردیف هرگز سنجیده نشده بودند. پرامپت از ناظر می‌خواست **هر** ردیفِ
+     ناتمام را هر روز بسنجد — صد و چهل ردیف در یک اجرای چنددقیقه‌ای، یعنی در عمل تقریباً هیچ‌کدام. تکلیفی که خواننده‌اش
+     نمی‌تواند انجامش دهد، تکلیف نیست. پس موتور هر روز `REQ_DAY_MAX` ردیف را نام می‌برد. */
+  var dayMax = Math.max(1, Number(CFG.REQ_DAY_MAX) || 8), repoMax = Math.max(1, Number(CFG.REQ_REPO_DAY_MAX) || 4);
+  var shareM = reqShare_(q.mon, dayMax);
+  out.today = shareM.map(function (x) { return x.id; });
+  out.todayRepo = reqShare_(q.repo, repoMax).map(function (x) { return x.id; });
+  /* ۲۳.۶: ناظر ریپو ندارد — ۲۴ دسامبر نوشت «متنِ کاملِ درخواست در ریپو است و این اجرا دسترسی ندارد». شمارهٔ تنها تکلیف نیست. */
+  out.todayItems = shareM.map(function (x) {
+    return { id: x.id, ask: String(x.d.ask || ''), done: String(x.d.done || ''), how: String(x.d.how || ''), ver: String(x.d.ver || ''),
+             last: x.rec ? x.rec.v + ' (' + String(x.rec.at).slice(0, 10) + ')' + (x.rec.ev ? ': ' + String(x.rec.ev) : '') : 'هرگز' };
+  });
+  /* ══ چه چیزی ایراد است (۲۳.۶) ══ «دو روز سنجیده نشده» با ۲۱۰ ردیفِ باز و روزی هشت تا همیشه راست است، و هر ردیفش یک سطرِ
+     ایمیل بود: ۷۱ سطر از ۱۰۴ «ایراد»ِ ۲۶ دسامبر. ایراد این است که صف **نچرخد**: در سه روزِ گذشته نصفِ سهمِ یک روز هم داوری
+     نشده باشد. انتظار با طولِ یک دورِ کامل سنجیده می‌شود و یک سطر است. */
+  var turn = Math.ceil(q.mon.length / dayMax), late = q.mon.filter(function (x) { return x.wait !== null && x.wait > turn + staleD; });
+  late.sort(function (x, y) { return y.wait - x.wait; });
+  out.stale = late.length;
+  out.turn = turn;
+  out.openMon = q.mon.length; out.openRepo = q.repo.length;
+  var lateT = late.length ? fa(late.length) + ' درخواست بیش از یک دورِ کامل سنجیده نشده؛ قدیمی‌ترین ' + late[0].id + ' («' + late[0].ask + '»)، ' + fa(late[0].wait) + ' روز' : '';
+  if (q.mon.length && seen.mon.real < Math.min(Math.ceil(dayMax / 2), q.mon.length + seen.mon.doneNow)) {
+    var topW = Object.keys(whys).sort(function (x, y) { return whys[y] - whys[x]; })[0];
+    out.problems.push('📒 دفترِ درخواست‌ها نمی‌چرخد: ناظر در ۳ روزِ گذشته ' + fa(seen.mon.real) + ' ردیف را با شاهد داوری کرد' +
+                      (seen.mon.no ? ' و ' + fa(seen.mon.no) + ' تا «نشد» خورد (بیشتر: «' + topW + '»)' : '') + '.' + (lateT ? ' ' + lateT + '.' : ''));
+    out.stuck = true;
+  }
+  if (q.repo.length >= repoMax && !seen.repo.real) {
+    out.problems.push('📒 ' + fa(q.repo.length) + ' درخواست که شاهدشان فقط در ریپوست یک هفته است داوری نشده — سهمِ سشنی است که ریپو دارد: ' + out.todayRepo.join('، ') + '.');
+    out.stuck = true;
+  }
+  out.ok = !out.bad && !out.stuck;
   var parts = [];
   if (out.done) parts.push(fa(out.done) + ' انجام و سنجیده');
   if (out.half) parts.push(fa(out.half) + ' منتظرِ روزِ دومِ سنجش');
   if (out.waiting) parts.push(fa(out.waiting) + ' در راهِ نصب');
   if (out.owner) parts.push(fa(out.owner) + ' کارِ شما');
   if (out.bad) parts.push(fa(out.bad) + ' نادرست');
-  if (out.stale) parts.push(fa(out.stale) + ' سنجیده‌نشده');
-  var rest = out.n - out.done - out.half - out.waiting - out.owner - out.bad - out.stale;
-  if (rest > 0) parts.push(fa(rest) + ' در انتظارِ سنجشِ ناظر');
+  var rest = out.n - out.done - out.half - out.waiting - out.owner - out.bad;
+  if (rest > 0) parts.push(fa(rest) + ' در انتظارِ سنجش');
   out.line = '📒 دفترِ درخواست‌های شما: ' + fa(out.n) + ' درخواست' + (parts.length ? ' — ' + parts.join('، ') : '') + '.' +
-    (out.today.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + out.today.join('، ') + '.' : '') +
+    (out.today.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + out.today.join('، ') + ' (روزی ' + fa(dayMax) + ' تا؛ یک دورِ کامل ' + fa(turn) + ' روز).' : '') +
+    (lateT ? ' ' + lateT + '.' : '') +
+    (out.todayRepo.length ? ' سهمِ سشنی که ریپو دارد: ' + out.todayRepo.join('، ') + ' (از ' + fa(q.repo.length) + ' ردیف).' : '') +
     /* ۱۳.۴: «جدولِ پوشش با این درخواست‌ها به‌روز شود و در ایمیل بیاید» — فهرست به ترتیبِ دفتر بود، پس درخواستِ تازه پشتِ
        ۱۲ ردیفِ قدیمی گم می‌شد. حالا: نادرست‌ها، بعد درخواست‌های همین نسخه، بعد بقیه. */
     out.items.filter(function (x) { return x.state !== 'انجام و سنجیده شد'; })
@@ -25485,6 +25717,7 @@ function reqStatusSave_(st) {
   if (!st) return false;
   var c = { at: nowStr_(), ok: !!st.ok, n: st.n, done: st.done, half: st.half, bad: st.bad, stale: st.stale,
             waiting: st.waiting, owner: st.owner, line: String(st.line || '').slice(0, 1800), today: (st.today || []).slice(0, 12),
+            todayRepo: (st.todayRepo || []).slice(0, 12), turn: st.turn, openMon: st.openMon, openRepo: st.openRepo,
             items: (st.items || []).map(function (x) { return { id: x.id, state: String(x.state || '').slice(0, 90) }; }) };
   /* ۱۵.۳ — از ۳۱ اکتبر ذخیره نمی‌شد: `_STATUS.requests.at` روی «2026-10-31 10:07» ماند در حالی که reqStatus_ هر روز
      می‌دوید. ۲۱۲ ردیف با متنِ وضعِ هر کدام ~۱۵٫۷ کیلوبایت بود و با هر درخواستِ تازه بزرگ‌تر شد؛ propFit_ فقط `line` را
@@ -25501,12 +25734,26 @@ function reqStatusSave_(st) {
   }
   if (bytes(js) > LIM) { c.line = c.line.slice(0, 200); c.items.forEach(function (x) { x.state = x.state.slice(0, 18); }); js = JSON.stringify(c); }
   while (bytes(js) > LIM && c.items.length) { c.items = c.items.slice(0, Math.floor(c.items.length * 0.8)); c.itemsCut = true; js = JSON.stringify(c); }
+  /* ۲۳.۶: متنِ سهمِ امروز در خانهٔ خودش؛ جا نشد ⇒ همه با یک نسبت کوتاه می‌شوند و بریده با «…» پیداست. */
+  try {
+    var tj = '';
+    for (var r = 1; r > 0.25; r -= 0.15) {
+      var cutTo = function (t, n) { t = String(t || ''); n = Math.round(n * r); return t.length > n ? t.slice(0, n) + '…' : t; };
+      tj = JSON.stringify((st.todayItems || []).map(function (x) {
+        return { id: x.id, ask: cutTo(x.ask, 460), done: cutTo(x.done, 480), how: cutTo(x.how, 270), ver: x.ver, last: cutTo(x.last, 140) }; }));
+      if (bytes(tj) <= LIM) break;
+    }
+    props_().setProperty(PK.REQ_TODAY, tj);
+  } catch (eT) { logLine_('متنِ سهمِ امروزِ دفتر ذخیره نشد: ' + String(eT.message).slice(0, 120)); }
   try { props_().setProperty(PK.REQ_STATUS, js); return true; }
   catch (e) { logLine_('وضعِ دفترِ درخواست‌ها ذخیره نشد (' + bytes(js) + ' بایت): ' + String(e.message).slice(0, 120)); return false; }
 }
 
 function reqStatusCached_() {
-  try { return JSON.parse(props_().getProperty(PK.REQ_STATUS) || 'null'); } catch (e) { return null; }
+  var c = null;
+  try { c = JSON.parse(props_().getProperty(PK.REQ_STATUS) || 'null'); } catch (e) { return null; }
+  if (c) { try { c.todayItems = JSON.parse(props_().getProperty(PK.REQ_TODAY) || '[]') || []; } catch (e2) { c.todayItems = []; } }
+  return c;
 }
 
 /** چند روز از آخرین گزارشِ این وارسی گذشته — و «هرگز» را از «دیروز» جدا می‌کند. */
@@ -29557,6 +29804,7 @@ function produceSpecialEpisode(opt) {
      `finally` پایانِ تمیز را تضمین می‌کند؛ کشته‌شدنِ سرِ شش دقیقه را
      نه — و دقیقاً همان حالتی است که این شاهد برایش ساخته شده. */
   runEnter_('produceSpecialEpisode');
+  var wg = null;            // ۲۳.۶: نگهبانِ نوشتن — قرینهٔ بخشِ ۳
   try {
   opt = opt || {};
   if (!CFG.SPECIAL_ENABLED) return { ok: false, reason: 'disabled' };
@@ -29601,6 +29849,7 @@ function produceSpecialEpisode(opt) {
       lock.releaseLock();
       return { ok: false, reason: 'already-today' };
     }
+    if (!opt.manual) wg = epWriteGuardBegin_(ENRICH_SHOW_SPECIAL, 'produceSpecialEpisodeRetry');
 
     /* ۱۷.۵: کجا مُرد — قرینهٔ ۱۶.۶. آن درمان چهار مرحلهٔ «متن: …» را فقط به `produceEpisode` داد؛ مسیرِ نوشتنِ
        درس‌نامه بی شاهد ماند و ۶ نوامبر «اجرای ناتمام: prepareSpecialEpisode … مرحله‌اش ثبت نشده» آمد. */
@@ -30521,7 +30770,12 @@ function produceSpecialEpisode(opt) {
     rec.vals[SC.STORY - 1] = (String(rec.vals[SC.STORY - 1] || '') + '\n' +
       'قسمت ' + epNum + ' (' + ctx.partName + '، قطعهٔ ' + seg.fromNo + '–' + seg.toNo + '): ' +
       String(ep.summary || '').replace(/\n+/g, ' ').slice(0, 600)).trim().slice(-8000);
+    var pendSp = { epNum: epNum, folderId: folder.getId(), row: sp.getLastRow(),
+                   chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     try { reg.sheet.getRange(rec.row, 1, 1, SERIES_HEADERS.length).setValues([rec.vals]); } catch (e4) {}
+    /* ۲۳.۶: مکان‌نما جلو رفت ⇒ همین‌جا «در جریان»، پیش از شمارهٔ قسمت و درخواستِ غنی‌سازی (قرینهٔ بخشِ ۳). اجرایی که در آن
+       فاصله کشته می‌شد، درسی را که مکان‌نما از رویش رد شده بود برای همیشه بی‌صدا می‌گذاشت. */
+    props_().setProperty(PK.SP_PENDING, JSON.stringify(pendSp));
     props_().setProperty(PK.SP_SERIES, seriesKey);
     props_().setProperty(PK.SP_EP_NUM, String(epNum));
 
@@ -30529,8 +30783,6 @@ function produceSpecialEpisode(opt) {
     runStage_('متن: درخواستِ غنی‌سازی و ذخیرهٔ وضعیت');
     var manualNow = enrichForcePending_();
     var wantEnrich = enrichWorthWaiting_(CFG.SPECIAL_HOUR || 8);
-    var pendSp = { epNum: epNum, folderId: folder.getId(), row: sp.getLastRow(),
-                   chunkIdx: 0, partNo: 1, files: [], phase: 'speak' };
     if (wantEnrich) {
       pendSp.phase = 'enrich';
       pendSp.enrichAt = nowStr_();
@@ -30543,17 +30795,19 @@ function produceSpecialEpisode(opt) {
                             fromChunk: seg.fromNo, toChunk: seg.toNo });
     }
     props_().setProperty(PK.SP_PENDING, JSON.stringify(pendSp));
+    if (!opt.oneshot) epWriteGuardDone_(ENRICH_SHOW_SPECIAL, 'produceSpecialEpisodeRetry');
     scheduleSpecialContinue_(wantEnrich ? 5 * 60 * 1000 : 45 * 1000);
     logLine_('درس‌نامه ' + epNum + ' نوشته شد؛ ' +
              (wantEnrich ? 'منتظرِ غنی‌سازیِ اینترنتی.' : 'صداگذاری در اجرای بعدی شروع می‌شود.'));
     return { ok: true, episode: epNum, series: seriesName, title: ep.title, pending: true };
   } catch (err) {
     logLine_('خطای درس‌نامه: ' + err.message);
+    epWriteGuardEnd_(wg, err);
     try { lock.releaseLock(); } catch (e) {}
     throw err;
   }
 
-  } finally { runExit_('produceSpecialEpisode'); }
+  } finally { epWriteGuardEnd_(wg); runExit_('produceSpecialEpisode'); }
 }
 
 /** نشانِ درس‌نامه — عمداً در ستونِ جدا، تا با نشانِ برنامهٔ متنوع قاطی نشود. */
@@ -49770,7 +50024,7 @@ function calOutcome_(key, made, why) {
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
     for (var i = 0; i < v.length; i++) {
       if (String(v[i][0]).trim() !== String(key)) continue;
-      var txt = calToday_().fa + ' — ' + (made ? 'ساخته شد' : 'ساخته نشد') + (why ? ' — ' + auditCut_(String(why), 120) : '');
+      var txt = calToday_().fa + ' — ' + (made ? 'ساخته شد' : 'ساخته نشد') + (why ? ' — ' + auditCut_(String(why), 180) : '');   // ۲۳.۶: شمارِ هر پنج دسته جا شود
       sh.getRange(i + 2, CC.LAST).setValue(txt);
       return txt;
     }

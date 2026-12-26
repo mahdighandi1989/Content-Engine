@@ -90,6 +90,10 @@ var CFG = {
   EP_GUARD_MS: 420000,
   EP_GUARD_MAX: 3,
   EP_STALL_GRACE_MIN: 15,
+  /* ۲۳.۶: همان نگهبان برای اجرای **نوشتن**، و دستهٔ بعدی همان دقیقه نه ساعتِ انتشار (`epFewChain_`). چند کشته‌شدنِ
+     نوشتن در ۳۰ روز «ایراد» است، حتی وقتی هر بار خودش جبران شد: `EP_KILLS_MANY`. */
+  EP_FEW_CHAIN: true,
+  EP_KILLS_MANY: 4,
   TG_MIN_MS: 120000,
   CONTINUE_DELAY_MIN: 1,       // فاصله تریگر ادامه‌دار هنگام پرکردن اولیه
 
@@ -1043,6 +1047,9 @@ var CFG = {
   REQ_FILE: 'docs/requests.json',
   REQ_OK_DAYS: 2,
   REQ_STALE_DAYS: 2,
+  REQ_BAD_MAX: 2,              // ۲۳.۶: سهمِ «نادرست»ها از هر روز — بقیهٔ جا برای ردیفی که بیش از همه منتظر مانده
+  REQ_NEW_DAYS: 14,            // ۲۳.۶: درخواستِ تازه‌تر از این، تا دو جا در روز، پشتِ صفِ کهنه‌ها نمی‌ماند
+  REQ_REPO_DAY_MAX: 4,         // ۲۳.۶: ردیفی که شاهدش فقط در ریپوست، سهمِ سشنی است که ریپو دارد (`requests.todayRepo`)
   REQ_DAY_MAX: 8,              // ۱۳.۳: ناظر هر روز فقط این‌قدر ردیف از دفترِ درخواست‌ها می‌سنجد (`requests.today`)
   /* «نشد» دو روزِ پیاپی = شکست، نه گزارش (۸.۳۲). ۱ تا ۳ اکتبر پنج وارسیِ
      «باز کن و ببین» هر روز «نشد» خوردند و `monChecksStatus_` آن‌ها را
@@ -2445,7 +2452,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.5',
+  CODE_VERSION: '23.6',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3692,6 +3699,7 @@ var PK = {
   YT_STUCK_WHY: 'YT_STUCK_WHY',       // علتِ هر ویدئوی هنوز-Unlisted از آخرین بازسنجی (۸.۳۵)
   EP_GUARD: 'EP_GUARD_MAP',                 // نگهبانِ ادامهٔ هر برنامه: مسلح؟ کدام قسمت و مرحله؟ چند بار کشته شد؟ (۸.۵۴)
   EP_KICK_LAST: 'EP_KICK_LAST',
+  EP_KILLS: 'EP_KILLS',                     // ۲۳.۶: بیست کشته‌شدنِ آخرِ اجرای نوشتن {at, show, phase}
   EP_TRIG_FAIL: 'EP_TRIG_FAIL',             // آخرین بار که ساختنِ تریگرِ ادامهٔ قسمت شکست خورد، با پیامِ خودِ خطا (۸.۵۴)
   MUSIC_UNHEARD_N: 'MUSIC_UNHEARD_N',       // شمارِ قطعه‌های شنیده‌نشده، از آخرین وضعیت — زمان‌بندِ ساعتی فقط همین را می‌خوانَد (۸.۵۴)
   MUSIC_REHEAR_STEP: 'MUSIC_REHEAR_STEP',   // جای پای اجرای جدای بازشنوی: کدام گام، کِی، تمام شد یا نه (۸.۶۲)
@@ -3818,6 +3826,7 @@ var PK = {
   // می‌آید و رد می‌شود؛ این عدد می‌ماند تا فایلِ دستور خودش را با آن هماهنگ کند.
   MON_CHECKS: 'MONITOR_CHECKS_SEEN', // آخرین بارِ هر وارسیِ روزانهٔ ناظر (۶٫۹۵)
   REQ_CHECKS: 'OWNER_REQ_CHECKS',   // داوری‌های ناظر روی دفترِ درخواست‌های صاحبِ برنامه (۸.۹۲)
+  REQ_TODAY: 'OWNER_REQ_TODAY',     // ۲۳.۶: متنِ سهمِ امروز (خواسته، معیار، جای شاهد) — ناظر ریپو ندارد
   REQ_STATUS: 'OWNER_REQ_STATUS',   // آخرین وضعِ حساب‌شدهٔ دفتر — _STATUS از این می‌خوانَد، نه از ریپو
   HEALTH_CHRONIC: 'HEALTH_CHRONIC_SIGS', // امضای ایرادهای سلامت و روزهای پیاپی‌شان (۸.۳۲)
   EMB_SELF_ARM: 'EMB_SELFTEST_ARMED',  // روزی که خودآزمونِ جدا زمان‌بندی شد (۸.۳۳)
@@ -3940,12 +3949,14 @@ var RUN_T0_ = 0;
    ماندهٔ اجرای کشته‌شدهٔ ۴:۰۷ — مهرِ بیرونی — هرگز مرحله نداشت: «مرحله‌اش ثبت نشده» (۳ نوامبر). حالا مرحله روی
    **همهٔ** مهرهای بازِ همین اجرا نوشته می‌شود. */
 var RUN_STACK_ = [];
+var RUN_PREV_ = {};     // ۲۳.۶: مهرِ ناتمامِ اجرای **پیشینِ** همین تابع، پیش از آنکه همین اجرا رویش بنویسد — «کجا مُرد؟»
 function runEnter_(fn) {
   RUN_CUR_ = String(fn);
   RUN_T0_ = new Date().getTime();
   if (RUN_STACK_.indexOf(RUN_CUR_) === -1) RUN_STACK_.push(RUN_CUR_);
   try {
     var m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}');
+    if (m[String(fn)] && m[String(fn)].ts) RUN_PREV_[String(fn)] = m[String(fn)];
     m[String(fn)] = { at: nowStr_(), ts: new Date().getTime() };
     props_().setProperty(PK.RUN_AT, JSON.stringify(m));
   } catch (e) { /* شاهد هرگز نباید خودش اجرا را بیندازد */ }
@@ -3996,6 +4007,34 @@ function runExit_(fn, note) {
     d[String(fn)] = { at: nowStr_(), note: String(note || '').slice(0, 120) };
     props_().setProperty(PK.RUN_LAST, JSON.stringify(d));
   } catch (e) {}
+}
+
+/** ۲۳.۶: آخرین مرحلهٔ ثبت‌شدهٔ اجرای ناتمامی از این توابع که نزدیکِ `nearMs` شروع شد. ⇒ {at, st} یا null */
+function runLastStage_(fns, nearMs) {
+  var m = {}, best = null;
+  try { m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}') || {}; } catch (e) {}
+  for (var i = 0; i < (fns || []).length; i++) {
+    var c = [RUN_PREV_[fns[i]], RUN_STACK_.indexOf(fns[i]) === -1 ? m[fns[i]] : null];
+    for (var j = 0; j < c.length; j++) {
+      var x = c[j], ts = Number((x || {}).ts) || 0;
+      if (!x || !x.st || Math.abs(ts - Number(nearMs)) > 5 * 60000) continue;
+      if (!best || ts > best.ts) best = x;
+    }
+  }
+  return best ? { at: String(best.at || ''), st: String(best.st) } : null;
+}
+
+/** ۲۳.۶: همان کار را اجرای تازه تمام کرد ⇒ مهرِ کشته‌شدهٔ پیشین دیگر «ناتمام» نیست (خودِ کشته‌شدن در نگهبان می‌ماند). */
+function runSuperseded_(fns) {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.RUN_AT) || '{}') || {}, n = 0;
+    for (var i = 0; i < (fns || []).length; i++) {
+      if (!m[fns[i]] || RUN_STACK_.indexOf(fns[i]) !== -1 || !((Number(m[fns[i]].ts) || 0) < RUN_T0_)) continue;
+      delete m[fns[i]]; n++;
+    }
+    if (n) props_().setProperty(PK.RUN_AT, JSON.stringify(m));
+    return n;
+  } catch (e) { return 0; }
 }
 
 /**

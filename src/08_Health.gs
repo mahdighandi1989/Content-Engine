@@ -1207,9 +1207,10 @@ function healthChronicFind_(hub, chr) {
    تمام شده و هنوز پیش از گزارشِ ناظر است.
 */
 
-/** یک خبر برای ایمیلِ روزانه. متن کوتاه بماند: سقفِ خاصیت ۹ کیلوبایت است. */
-function mailQueue_(kind, title, body) {
+/** یک خبر برای ایمیلِ روزانه. متن کوتاه بماند: سقفِ خاصیت ۹ کیلوبایت است. `replace` (۲۳.۶) ⇒ جای خبرِ پیشینِ همین نوع. */
+function mailQueue_(kind, title, body, replace) {
   try {
+    if (replace) mailQueueDrop_(kind);
     var q = [];
     try { q = JSON.parse(props_().getProperty(PK.MAIL_QUEUE) || '[]') || []; } catch (e0) {}
     q.push({ at: nowStr_(), kind: String(kind || ''),
@@ -1222,6 +1223,15 @@ function mailQueue_(kind, title, body) {
     if (dropped) logLine_('صفِ ایمیلِ روزانه پر بود؛ ' + dropped + ' خبرِ قدیمی جا نشد.');
     return true;
   } catch (e) { return false; }
+}
+
+/** ۲۳.۶: خبری که دیگر راست نیست از صف بیرون می‌رود. ⇒ شمار */
+function mailQueueDrop_(kind) {
+  try {
+    var q = mailQueueRead_(), keep = q.filter(function (x) { return String((x || {}).kind || '') !== String(kind); });
+    if (keep.length !== q.length) props_().setProperty(PK.MAIL_QUEUE, JSON.stringify(keep));
+    return q.length - keep.length;
+  } catch (e) { return 0; }
 }
 
 function mailQueueRead_() {
