@@ -5,92 +5,92 @@
       "id": "P01",
       "what": "Order sheet in Persian and Arabic",
       "check": "read both sheets: every section MetaQuotes' own ordering guide asks for is there, and the sheet says the order is fictional",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "هر دو برگه خوانده و PDF هر دو نگاه شد: ایده، تعریف‌ها، خرید و فروش جدا، عمر سیگنال، حجم، معاملهٔ باز، محافظ‌ها، خطاها، پذیرش. بالای هر دو نوشته «مشتری و سفارش فرضی‌اند». الگو: mql5.com/en/articles/4368"
     },
     {
       "id": "P02",
       "what": "Source compiles clean, .ex5 comes from it",
       "check": "MetaEditor log on the committed source shows 0 errors, 0 warnings; .ex5 built from that source, both hashes written down",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "کد از داخل خود zip مشتری در پوشهٔ خالی متاتریدر کامپایل شد: هر پنج برنامه ۰ خطا و ۰ هشدار. ربات تازه‌کامپایل‌شده و ربات تحویلی در یک اجرای دوساله گزارش یکسان دادند و ۴۴۷ ردیف سفارش و ۲۲۴ ردیف اجرایشان با گزارش اصلی یکی است. اثر انگشت‌ها در robot/SHA256SUMS"
     },
     {
       "id": "P03",
       "what": "Unit tests inside MetaTrader 5",
       "check": "test script run in the terminal: all pass; its log is in the repo",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "آزمون واحد در خود متاتریدر: ۷۴ سنجش، ۰ نادرست. لاگ در results/unit-tests.txt"
     },
     {
       "id": "P04",
       "what": "Every protection really fires",
       "check": "one tester run per protection; the log or deals show it firing and trading behaving as promised",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "۲۱ اجرا، هر محافظ جدا؛ judge.py هر ۲۱ را PASS داد. results/protections.json و tester-reports/protections.zip"
     },
     {
       "id": "P05",
       "what": "Independent recomputation of every trade",
       "check": "separate Python program, raw data to trades, compared with MetaTrader's deals one by one; every difference explained",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "model.py و compare.py: هر ۲۹۹ و هر ۳۳۱ معامله پیدا شد، ورودها یکی. فرق سود در دورهٔ اول ۶٬۲۸۵ در برابر ۶٬۸۵۷ (خروج‌ها و گرد شدن حجم)، دورهٔ دوم ‎−۷۱۳ در برابر ‎−۶۱۳؛ توضیحش در صفحهٔ ۵ گزارش. ردیف‌به‌ردیف در results/compare-*.csv"
     },
     {
       "id": "P06",
       "what": "Panel in three languages, buttons work",
       "check": "real MetaTrader screenshots before and after a real click; text viewed in Persian and Arabic",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "کلیک واقعی ماوس روی نمودار زنده در هر سه زبان، پیش و پس از کلیک: screenshots/buttons-*.png. پنل با معاملهٔ باز در آزمون تصویری: screenshots/panel-*.png. نوشته‌ها در هر سه نگاه شد"
     },
     {
       "id": "P07",
       "what": "Design log: 64 variants, one rule",
       "check": "table of all variants on 2015-2020 is in the repo and the chosen one follows the contract rule",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "design/variants.csv و design-*.md: ۶۴ حالت، ۴۳ سودده، ۲ حالت با همهٔ شرط‌ها؛ انتخاب بالاترین نسبت بین همان دو است. جست‌وجو دوباره اجرا شد و هر سه فایل بایت‌به‌بایت یکی درآمد"
     },
     {
       "id": "P08",
       "what": "Freeze before the second period",
       "check": "the commit with code and settings is pushed before 2021-2026 is loaded into the tester; the main setting is run on it once",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "کد و تنظیم در کامیت 2827194 ساعت ۰۸:۴۷ UTC پوش شد؛ گزارش دورهٔ دوم بعد از آن ساخته شد و اجرای اصلی فقط یک بار بود. results/freeze.json"
     },
     {
       "id": "P09",
       "what": "Original tester reports",
       "check": "the untouched report files for both periods are in the repo and open",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "tester-reports/GoldChannel-2015-2020.htm و GoldChannel-2021-2026.htm با چهار نمودار هر کدام، همان که متاتریدر نوشت. هر دو باز و خوانده شد"
     },
     {
       "id": "P10",
       "what": "Stress tests",
       "check": "double cost, execution delay, neighbouring settings and one month of real ticks were run and are in the report, good or bad",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "۲۱ گزارش در stress.zip: هزینهٔ دو برابر، دو نوع تأخیر، شش تنظیم همسایه در هر دو دوره، و مارس ۲۰۲۶ با تیک واقعی. نتیجهٔ بد هم در گزارش هست: با هزینهٔ دو برابر حتی دورهٔ طراحی زیان داد"
     },
     {
       "id": "P11",
       "what": "Client report, Persian and Arabic PDF",
       "check": "every number is taken from the tester files by code; losing years, worst drawdown and limits are on the first two pages; pages viewed",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "client/report-fa.pdf و report-ar.pdf، ۶ صفحه؛ عددها را client_report.py از فایل تستر برمی‌دارد. سال‌های زیان، افت ۴۱٪ و محدودیت‌ها در صفحهٔ ۱ و ۲. هر ۱۲ صفحه نگاه شد"
     },
     {
       "id": "P12",
       "what": "Install and user guide, Persian and Arabic PDF",
       "check": "the steps were followed on a clean MetaTrader folder; pages viewed",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "گام‌ها با کلیک واقعی در پوشهٔ خالی متاتریدر رفته شد، از نصب تا برداشتن ربات. دو کمبود پیدا و درست شد: پوشهٔ Presets از اول وجود ندارد، و شاخهٔ Expert Advisors باید باز شود. PDF هر دو زبان نگاه شد"
     },
     {
       "id": "P13",
       "what": "No promise, nothing private",
       "check": "no profit promise or superlative; nothing from the owner's private robots; checked by search and reading",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "جست‌وجوی واژه‌های وعده و برتری در همهٔ متن‌ها و PDFها: چیزی نبود. ۴۸ گزارش تستر، zipها و متن‌ها از نظر نام، ایمیل و مسیر شخصی گشته شد: پاک. کد از صفر نوشته شده و شکست کانال یک ایدهٔ عمومی است"
     },
     {
       "id": "P14",

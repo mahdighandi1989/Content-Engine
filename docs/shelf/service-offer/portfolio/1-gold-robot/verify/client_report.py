@@ -76,8 +76,9 @@ def build(lang):
     a, b = R[A], R[B]
     stress = {}
     with zipfile.ZipFile(HOME / 'tester-reports/stress.zip') as z:
+        month = {k: report.read(z.read(f'march-2026-{k}.htm')) for k in ('real-ticks', 'minutes')}
         for name in z.namelist():
-            if name.endswith('.htm'):
+            if name.endswith(('-first.htm', '-second.htm')):
                 s, _, _, deals = report.read(z.read(name))
                 net = money(s['Total Net Profit'])[0]
                 stress[Path(name).stem] = dict(net=net, dd=money(s['Equity Drawdown Maximal'])[1], pf=float(s['Profit Factor']), trades=int(s['Total Trades']),
@@ -92,7 +93,8 @@ def build(lang):
     f = load('results/freeze.json')
     frozen = calendar.timegm(time.strptime(f['time'], '%Y-%m-%dT%H:%M:%SZ'))
     f['when'] = f'{day(frozen)} <bdi dir="ltr">{time.strftime("%H:%M", time.gmtime(frozen)).translate(digits)}</bdi> UTC'
-    values = dict(freeze=f, starts=STARTS, ends=ENDS, n=n, pc=pc, day=day, year=year, a=a, b=b, stress=stress, checks=n(int(checks[1])), P=protections, sha=sha, png=lambda f: (HOME / f).as_uri(),
+    month = {k: dict(net=money(s['Total Net Profit'])[0], ticks=int(s['Ticks']), quality=s['History Quality'], trades=report.trades(deals)) for k, (s, _, _, deals) in month.items()}
+    values = dict(month=month, freeze=f, starts=STARTS, ends=ENDS, n=n, pc=pc, day=day, year=year, a=a, b=b, stress=stress, checks=n(int(checks[1])), P=protections, sha=sha, png=lambda f: (HOME / f).as_uri(),
                   variants=len(variants), profitable=sum(float(v['net_usd']) > 0 for v in variants), passed=sum(v['meets_all_rules'] == 'yes' for v in variants),
                   chart=draw.balance([(t['period'][p], STARTS[p], ENDS[p], trades[p]) for p in (A, B)], plain,
                                      dict(percent=t['percent'], digits=year, fall=t['fall'], begin=t['begin'].format(plain(10000)))),
@@ -102,7 +104,7 @@ def build(lang):
     out = HOME / f'client/report-{lang}.pdf'
     page = out.with_suffix('.tmp.html')
     style = ('.k td:first-child, .k th:first-child{width:37%} .k td, .k th{padding-top:1.5pt;padding-bottom:1.5pt} .num{white-space:nowrap} figure{margin:8pt 0 10pt} figure img{width:78%;display:block;border:1px solid #cfd8de;border-radius:6pt} '
-             'figcaption{font-size:9.4pt;color:#46525e} h1{margin-top:8pt} td.ok{color:#006c10;font-weight:700;text-align:center;width:9%} .long td{font-size:9.6pt;line-height:1.65} '
+             'figcaption{font-size:9.4pt;color:#46525e} h1{margin-top:6pt} h2.break{margin-top:0} .k + .keep h2{margin-top:10pt} td.ok{color:#006c10;font-weight:700;text-align:center;width:9%} .long td{font-size:9.6pt;line-height:1.65} '
              '.hash{font-family:"DejaVu Sans Mono",monospace;font-size:7.6pt;direction:ltr;text-align:left;word-break:break-all} svg{display:block;margin:2pt 0 6pt}')
     page.write_text(f'<!doctype html><html lang="{lang}" dir="rtl"><meta charset="utf-8"><title>{t["title"]}</title><link rel="stylesheet" href="{(TOOLS / "page.css").as_uri()}">'
                     f'<style>{style}</style><body>{body}', encoding='utf-8')

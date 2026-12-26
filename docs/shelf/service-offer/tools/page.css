@@ -42,3 +42,6 @@ th { background: #eef4f6; font-weight: 700; }
 .guide .note { font-size: 9.6pt; margin: 4pt 0 6pt; padding: 4pt 9pt; }
 .guide pre { background: #f3f6f7; border: 1px solid #cfd8de; border-radius: 6pt; padding: 5pt 9pt; font-family: Vazirmatn, sans-serif; font-size: 9.2pt; line-height: 1.7; margin: 3pt 0 6pt; white-space: pre-wrap; }
 .guide code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; direction: ltr; unicode-bidi: isolate; }
+.guide figure { margin: 4pt 0 8pt; break-inside: avoid; }
+.guide figure img { width: 76%; display: block; border: 1px solid #cfd8de; border-radius: 6pt; }
+.guide figcaption { font-size: 9pt; color: #46525e; }

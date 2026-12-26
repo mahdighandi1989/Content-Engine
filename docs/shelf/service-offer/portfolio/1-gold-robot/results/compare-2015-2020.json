@@ -1,0 +1,19 @@
+{
+ "metatrader": 299,
+ "model": 299,
+ "matched": 299,
+ "unmatched": 0,
+ "side_differs": 0,
+ "entry_differs": 0,
+ "exit_median": 0.029999999999972715,
+ "exit_largest": 0.9099999999998545,
+ "other_minute": 0,
+ "volume_unexplained": 0,
+ "net": 6284.93,
+ "model_net": 6856.958415138745,
+ "from_exits": -210.37999999998806,
+ "from_volumes": -361.6081302777762,
+ "gold_first": 1183.19,
+ "gold_last": 1897.92,
+ "gold_fall": 18.312870941464
+}

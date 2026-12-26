@@ -28,7 +28,7 @@ def nice(top, count=5):
 
 def balance(periods, number, words):
     """periods: [(name, start, end, trades)]. Upper part: balance after every closed trade; lower part: distance from its peak."""
-    W, H, left, right, top, h1, gap, h2 = 720, 366, 52, 74, 30, 200, 44, 62
+    W, H, left, right, top, h1, gap, h2 = 720, 322, 52, 74, 30, 166, 40, 56
     first, last = at(2015), at(2027)
     X = lambda t: left + (t - first) / (last - first) * (W - left - right)
     lines, falls = [], []
@@ -72,8 +72,7 @@ def balance(periods, number, words):
         o.append(f'<path d="{steps(fall, X, Z)}V{Z(0):.1f}H{X(start):.1f}Z" fill="{color}" fill-opacity="0.12"/><path d="{steps(fall, X, Z)}" fill="none" stroke="{color}" stroke-width="1.5"/>')
         x, y = X(end), Y(pts[-1][1])
         o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{color}" stroke="#fff" stroke-width="2"/>')
-        near = abs(y - Y(10000)) < 11
-        o.append(text(x - 8, y - 9 if y < Y(10000) or near else y + 16, number(pts[-1][1]), 12, INK, 'end', 700))
+        o.append(text(x - 8, y - 9 if y < Y(10000) else y + 18, number(pts[-1][1]), 12, INK, 'end', 700))
         middle = (X(start) + X(end)) / 2
         o.append(f'<circle cx="{middle:.1f}" cy="{top - 22}" r="4" fill="{color}"/>' + text(middle, top - 8, name, 11, INK, weight=700, words=True))
     o.append(text(left, base - 12, words['fall'], 10.5, SOFT, 'start', words=True) + '</svg>')

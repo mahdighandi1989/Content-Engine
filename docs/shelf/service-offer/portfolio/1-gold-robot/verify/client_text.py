@@ -2,6 +2,7 @@
 
 A, B = '2015-2020', '2021-2026'
 SHOT = {'fa': 'screenshots/panel-fa.png', 'ar': 'screenshots/panel-ar.png'}
+CLICK = {'fa': 'screenshots/buttons-fa.png', 'ar': 'screenshots/buttons-ar.png'}
 
 
 def rows(items, head=None, cls=''):
@@ -105,7 +106,7 @@ def fa(v):
         ['اجرا', f'مدل «Every tick»: {n(a["ticks"])} و {n(b["ticks"])} تیک. اهرم ۱ به ۱۰۰، هر معامله ۱ درصد ریسک'],
     ], cls='k')}
 <h2>چرا دورهٔ دوم «دیده‌نشده» است</h2>
-<p>قاعدهٔ آزمون پیش از اولین نتیجه نوشته و در مخزن ثبت شد. {n(v['variants'])} حالت فقط روی ۲۰۱۵ تا ۲۰۲۰ سنجیده شد؛ {n(v['profitable'])} حالت سودده بود و {n(v['passed'])} حالت همهٔ شرط‌ها را داشت. حالت برگزیده، کد و فایل تنظیم در {v['freeze']['when']} قفل و ثبت شد (<span dir="ltr">commit {v['freeze']['commit']}</span>). دادهٔ ۲۰۲۱ به بعد پس از آن در متاتریدر باز شد و ربات یک بار با همان تنظیم روی آن اجرا شد. دفتر همهٔ {n(v['variants'])} حالت در پوشهٔ <span dir="ltr">design</span> است.</p>
+<p>قاعدهٔ آزمون پیش از اولین نتیجه نوشته و در مخزن ثبت شد. {n(v['variants'])} حالت فقط روی ۲۰۱۵ تا ۲۰۲۰ سنجیده شد؛ {n(v['profitable'])} حالت سودده بود و {n(v['passed'])} حالت همهٔ شرط‌ها را داشت. حالت برگزیده، کد و فایل تنظیم در {v['freeze']['when']} قفل و ثبت شد (<bdi dir="ltr" class="num">commit {v['freeze']['commit']}</bdi>). دادهٔ ۲۰۲۱ به بعد پس از آن در متاتریدر باز شد و ربات یک بار با همان تنظیم روی آن اجرا شد. دفتر همهٔ {n(v['variants'])} حالت در پوشهٔ <span dir="ltr">design</span> است.</p>
 <h2>اگر اوضاع بدتر باشد</h2>
 <p>در هر خانه: رشد سالانه / بزرگ‌ترین افت / جمع سودها تقسیم بر جمع زیان‌ها. «همسایه» یعنی یکی از تنظیم‌ها یک قدم جابه‌جا شده است.</p>
 {stress}
@@ -129,14 +130,15 @@ def fa(v):
         ['از قیمت خروج / از حجمِ پیرو موجودی', *(f'{n(c["from_exits"], 0, True)} / {n(c["from_volumes"], 0, True)} دلار' for c in (ca, cb))],
     ], ['', '۲۰۱۵ تا ۲۰۲۰', '۲۰۲۱ تا ۲۰۲۶'], 'k')}
 <p>{w['compare']}</p></div>
-<h2>برای پول واقعی، گام بعدی چیست</h2>
+<h2>بعد از این گزارش چه می‌شود</h2>
 <ol>
-<li>همین آزمون با دادهٔ بروکر خودتان، با مدل «Every tick based on real ticks».</li>
-<li>دست‌کم چهار هفته روی حساب آزمایشی، و مقایسهٔ قیمت‌های ورود و خروج با تستر.</li>
-<li>شروع با نصف این ریسک یا کمتر، و روشن کردن سقف ضرر کل.</li>
+<li><b>سفارش تحویل شده است.</b> شرط پذیرش، کار کردن محافظ‌ها و یکی بودن معامله‌ها با برگهٔ سفارش بود و هر دو برقرار است. سود شرط نبود و وعده داده نشد.</li>
+<li><b>این تنظیم روی حساب واقعی نمی‌رود.</b> کد و محافظ‌ها برای ایدهٔ دیگر هم به کار می‌آیند: فقط بخش سیگنال عوض می‌شود.</li>
+<li><b>ایدهٔ تازه با همین قاعده آزموده می‌شود:</b> اول قاعده نوشته می‌شود، بعد طراحی، بعد یک بار دورهٔ دیده‌نشده. سال‌های ۲۰۲۱ تا ۲۰۲۶ دیگر دیده شده‌اند. اگر تنظیم تازه‌ای با آن‌ها ساخته شود، داورش ماه‌های بعد روی حساب آزمایشی است، نه همین گزارش.</li>
 </ol>
 <p>راهنمای نصب گام به گام در فایل <span dir="ltr">guide-fa.pdf</span> است.</p>
-<figure class="keep"><img src="{v['png'](SHOT['fa'])}"><figcaption>پنل ربات روی نمودار متاتریدر ۵، نسخهٔ فارسی.</figcaption></figure>
+<figure class="keep"><img src="{v['png'](SHOT['fa'])}"><figcaption>پنل فارسی در آزمون تصویری متاتریدر، ۲۱ ژوئیهٔ ۲۰۲۰، با یک معاملهٔ خرید باز. خط قرمز حد ضرر است.</figcaption></figure>
+<figure class="keep"><img src="{v['png'](CLICK['fa'])}"><figcaption>دکمهٔ «توقف ورود» روی نمودار زنده، با کلیک واقعی موس: پیش از کلیک، پس از کلیک، پس از کلیک دوم. «معاملهٔ خودکار خاموش است» یعنی این متاتریدر به هیچ حسابی وصل نبود.</figcaption></figure>
 <div class="keep"><h2>چه چیزی آزموده شد</h2>
 <p>گزارش اصلی و دست‌نخوردهٔ متاتریدر برای هر دو دوره در پوشهٔ <span dir="ltr">tester-reports</span> است. اثر انگشت SHA-256 فایل ربات و تنظیمی که این عددها را داد:</p>
 <p class="hash">GoldChannel_en.ex5 &nbsp; {v['sha']('robot/GoldChannel_en.ex5')}<br>GoldChannel_fa.ex5 &nbsp; {v['sha']('robot/GoldChannel_fa.ex5')}<br>GoldChannel_ar.ex5 &nbsp; {v['sha']('robot/GoldChannel_ar.ex5')}<br>GoldChannel.set &nbsp; {v['sha']('settings/GoldChannel.set')}</p>
@@ -160,7 +162,7 @@ def ar(v):
         ['أكبر هبوط لرأس المال من القمة', *both(lambda r: f'<b>{pc(r["dd"])}</b> ({n(r["dd_money"])} دولار)')],
         ['مجموع الأرباح على مجموع الخسائر', *both(lambda r: n(r['pf'], 2))],
         ['عدد الصفقات، نسبة الرابحة', *both(lambda r: f'{n(r["trades"])}، {pc(r["win"], 0)}')],
-        ['أطول سلسلة خسائر', *both(lambda r: f'{n(r["row"])} صفقات ({n(r["row_money"])} دولار)')],
+        ['أطول سلسلة خسائر', *both(lambda r: f'{n(r["row"])} {"صفقات" if r["row"] <= 10 else "صفقة"} ({n(r["row_money"])} دولار)')],
         ['أسوأ سنة', *both(lambda r: f'{year(worst(r)[0])}، {pc(worst(r)[3], 1, True)}')],
         ['حصة الشراء، حصة البيع', *both(lambda r: f'{n(r["buys"], 0, True)}، {n(r["sells"], 0, True)} دولار')],
         ['الذهب نفسه في الفترة', *both(lambda r: f'{pc(r["gold"], 0, True)}، بهبوط {pc(r["compare"]["gold_fall"], 0)}')],
@@ -229,7 +231,7 @@ def ar(v):
         ['التنفيذ', f'نموذج «Every tick»: {n(a["ticks"])} و{n(b["ticks"])} تكة. رافعة 1:100، ومخاطرة 1% في كل صفقة'],
     ], cls='k')}
 <h2>لماذا «لم تُرَ» الفترة الثانية</h2>
-<p>كُتبت قاعدة الاختبار وسُجلت في المستودع قبل أول نتيجة. قيست {n(v['variants'])} حالة على 2015 إلى 2020 فقط؛ ربحت {n(v['profitable'])} حالة، واستوفت {n(v['passed'])} كل الشروط. ثُبّتت الحالة المختارة والكود وملف الإعداد وسُجلت في {v['freeze']['when']} (<span dir="ltr">commit {v['freeze']['commit']}</span>). بعد ذلك فُتحت بيانات 2021 وما بعدها في ميتاتريدر، وشُغّل الروبوت عليها مرة واحدة بالإعداد نفسه. سجل الحالات الـ{n(v['variants'])} كلها في المجلد <span dir="ltr">design</span>.</p>
+<p>كُتبت قاعدة الاختبار وسُجلت في المستودع قبل أول نتيجة. قيست {n(v['variants'])} حالة على 2015 إلى 2020 فقط؛ ربحت {n(v['profitable'])} حالة، واستوفت {n(v['passed'])} كل الشروط. ثُبّتت الحالة المختارة والكود وملف الإعداد وسُجلت في {v['freeze']['when']} (<bdi dir="ltr" class="num">commit {v['freeze']['commit']}</bdi>). بعد ذلك فُتحت بيانات 2021 وما بعدها في ميتاتريدر، وشُغّل الروبوت عليها مرة واحدة بالإعداد نفسه. سجل الحالات الـ{n(v['variants'])} كلها في المجلد <span dir="ltr">design</span>.</p>
 <h2>إذا ساءت الظروف</h2>
 <p>في كل خانة: النمو السنوي / أكبر هبوط / مجموع الأرباح على مجموع الخسائر. «مجاور» يعني أن إعدادًا واحدًا تحرك خطوة واحدة.</p>
 {stress}
@@ -253,14 +255,15 @@ def ar(v):
         ['من سعر الخروج / من الحجم التابع للرصيد', *(f'{n(c["from_exits"], 0, True)} / {n(c["from_volumes"], 0, True)} دولار' for c in (ca, cb))],
     ], ['', '2015 إلى 2020', '2021 إلى 2026'], 'k')}
 <p>{w['compare']}</p></div>
-<h2>ما الخطوة التالية قبل المال الحقيقي</h2>
+<h2>ماذا بعد هذا التقرير</h2>
 <ol>
-<li>الاختبار نفسه ببيانات وسيطك وبالنموذج «Every tick based on real ticks».</li>
-<li>أربعة أسابيع على الأقل على حساب تجريبي، ومقارنة أسعار الدخول والخروج بالمختبِر.</li>
-<li>البدء بنصف هذه المخاطرة أو أقل، وتفعيل حد الخسارة الكلي.</li>
+<li><b>الطلب مُسلَّم.</b> شرط القبول هو أن تعمل أدوات الحماية وأن تطابق الصفقات ورقة الطلب، وكلاهما متحقق. الربح لم يكن شرطًا ولا وعدًا.</li>
+<li><b>هذا الإعداد لا يذهب إلى حساب حقيقي.</b> الكود وأدوات الحماية تصلح لفكرة أخرى: يتغير جزء الإشارة فقط.</li>
+<li><b>تُختبر الفكرة الجديدة بالقاعدة نفسها:</b> تُكتب القاعدة أولًا، ثم التصميم، ثم الفترة التي لم تُرَ مرة واحدة. سنوات 2021 إلى 2026 صارت مرئية. إذا بُني إعداد جديد عليها فالحكم للأشهر القادمة على حساب تجريبي، لا لهذا التقرير.</li>
 </ol>
 <p>دليل التثبيت خطوة بخطوة في الملف <span dir="ltr">guide-ar.pdf</span>.</p>
-<figure class="keep"><img src="{v['png'](SHOT['ar'])}"><figcaption>لوحة الروبوت على رسم ميتاتريدر 5، النسخة العربية.</figcaption></figure>
+<figure class="keep"><img src="{v['png'](SHOT['ar'])}"><figcaption>اللوحة العربية في الاختبار المرئي في ميتاتريدر، 20 يوليو 2020، مع صفقة شراء مفتوحة. الخط الأحمر هو وقف الخسارة.</figcaption></figure>
+<figure class="keep"><img src="{v['png'](CLICK['ar'])}"><figcaption>زر «إيقاف الدخول» على رسم حي بنقرة فأرة حقيقية: قبل النقر، وبعده، وبعد النقرة الثانية. عبارة «التداول الآلي متوقف» تعني أن هذا البرنامج لم يكن متصلًا بأي حساب.</figcaption></figure>
 <div class="keep"><h2>ما الذي اختُبر بالضبط</h2>
 <p>تقرير ميتاتريدر الأصلي دون تعديل لكلتا الفترتين في المجلد <span dir="ltr">tester-reports</span>. بصمة SHA-256 لملف الروبوت والإعداد اللذين أعطيا هذه الأرقام:</p>
 <p class="hash">GoldChannel_en.ex5 &nbsp; {v['sha']('robot/GoldChannel_en.ex5')}<br>GoldChannel_ar.ex5 &nbsp; {v['sha']('robot/GoldChannel_ar.ex5')}<br>GoldChannel_fa.ex5 &nbsp; {v['sha']('robot/GoldChannel_fa.ex5')}<br>GoldChannel.set &nbsp; {v['sha']('settings/GoldChannel.set')}</p>
@@ -268,11 +271,72 @@ def ar(v):
 
 
 def words_fa():
-    return dict(verdict=lambda v: 'VERDICT', stress=lambda v: 'STRESS', ticks=lambda v: 'TICKS', compare=lambda v: 'COMPARE')
+    """The conclusions, written after the results. Each one first checks that the numbers still say so."""
+    def verdict(v):
+        n, pc, a, b = v['n'], v['pc'], v['a'], v['b']
+        assert a['net'] > 0 > b['net'] and b['dd'] > 30 and b['gold'] > 50
+        return (f'<b>جواب کوتاه: ربات درست کار می‌کند، ولی این ایده در سال‌های دیده‌نشده سود نداد. با پول واقعی اجرا نشود.</b><br>'
+                f'در نزدیک به شش سالی که تنظیم‌ها با آن انتخاب شد، سرمایه {pc(a["pct"], 0)} رشد کرد. در نزدیک به شش سالِ بعد، با همان تنظیم، {pc(-b["pct"], 0)} کم شد و در بدترین نقطه {pc(b["dd"], 0)} زیر اوجش بود، '
+                f'در حالی که خود طلا {pc(b["gold"], 0)} بالا رفت. گزارشی که فقط ستون اول را نشان بدهد، همین را پنهان می‌کند.')
+
+    def compare(v):
+        n, c = v['n'], v['b']['compare']
+        assert v['a']['compare']['other_minute'] == 0 and c['other_minute'] == 4 and not c['unmatched'] and not v['a']['compare']['unmatched']
+        return (f'همهٔ {n(v["a"]["trades"])} و {n(v["b"]["trades"])} معامله در هر دو یکی است. فرق کوچک قیمت خروج از ترتیب تیک‌ها داخل دقیقه می‌آید. {n(c["other_minute"])} خروجِ «دقیقهٔ دیگر» همه اولِ هفته است: '
+                'بازار با شکاف باز شد و متاتریدر یک تا چهار دقیقه بعد، با اولین قیمت قابل معامله، بست. فهرست هر دو در پوشهٔ <span dir="ltr">results</span> است.')
+
+    def stress(v):
+        n, pc, s = v['n'], v['pc'], v['stress']
+        near = {k[5:-7]: x for k, x in s.items() if k.startswith('next-') and k.endswith('-second')}
+        good = sorted(k for k, x in near.items() if x['net'] > 0)
+        assert s['cost2-first']['net'] < 0 and s['cost2-first']['trades'] < v['a']['trades'] * 0.6 and len(near) == 6 and good == ['channel-100', 'h4']
+        assert all(abs(s[f'{k}-{p}']['growth'] - r['growth']) < 0.5 for k in ('delay-random', 'delay-1000') for p, r in (('first', v['a']), ('second', v['b'])))
+        assert all(s[f'next-{k}-first']['net'] > 0 for k in near)
+        return (f'<b>هزینه نقطهٔ ضعف اصلی است.</b> با هزینهٔ دو برابر، حتی دورهٔ طراحی هم زیان داد و فیلتر اسپرد نزدیک نیمی از معامله‌ها را نگذاشت ({n(s["cost2-first"]["trades"])} به‌جای {n(v["a"]["trades"])}). '
+                f'تأخیر اجرا تقریباً بی‌اثر بود. هر شش همسایه در دورهٔ اول سود داده بودند و {n(6 - len(good))} تا از آن‌ها در دورهٔ دوم زیان دادند. دو همسایهٔ سودده (کانال ۱۰۰ و کندل چهارساعته) را حالا که جواب را دیده‌ایم نمی‌شود «انتخاب درست» خواند.')
+
+    def ticks(v):
+        n, m = v['n'], v['month']
+        r, t = m['real-ticks']['trades'], m['minutes']['trades']
+        far = max(abs(a['x'] - b['x']) for a, b in zip(r, t))
+        assert len(r) == len(t) and 'real ticks' in m['real-ticks']['quality'] and all(a['t'] == b['t'] and a['s'] == b['s'] for a, b in zip(r, t)) and far < 60
+        return (f'مارس ۲۰۲۶ با {n(m["real-ticks"]["ticks"])} تیک واقعی، کنار همان ماه با کندل‌های یک‌دقیقه‌ای و اسپرد این آزمون: هر دو {n(len(r))} معامله، همان ساعت ورود و همان جهت، خروج‌ها با حداکثر {n(far)} ثانیه فاصله. '
+                f'سود خالص {n(m["real-ticks"]["net"], 0, True)} در برابر {n(m["minutes"]["net"], 0, True)} دلار. {n(len(r))} معامله چیزی دربارهٔ سود نمی‌گوید؛ فقط نشان می‌دهد در این ماه ساختن تیک از کندل، معامله‌ها را عوض نکرد.')
+    return dict(verdict=verdict, stress=stress, ticks=ticks, compare=compare)
 
 
 def words_ar():
-    return dict(verdict=lambda v: 'VERDICT', stress=lambda v: 'STRESS', ticks=lambda v: 'TICKS', compare=lambda v: 'COMPARE')
+    def verdict(v):
+        n, pc, a, b = v['n'], v['pc'], v['a'], v['b']
+        assert a['net'] > 0 > b['net'] and b['dd'] > 30 and b['gold'] > 50
+        return (f'<b>الجواب القصير: الروبوت يعمل كما يجب، لكن هذه الفكرة لم تربح في السنوات التي لم تُرَ من قبل. لا يُشغَّل بمال حقيقي.</b><br>'
+                f'في نحو ست سنوات اختيرت الإعدادات عليها نما رأس المال {pc(a["pct"], 0)}. وفي نحو ست سنوات بعدها، بالإعداد نفسه، نقص {pc(-b["pct"], 0)} وكان في أسوأ نقطة أدنى من قمته بنسبة {pc(b["dd"], 0)}، '
+                f'بينما صعد الذهب نفسه {pc(b["gold"], 0)}. التقرير الذي يعرض العمود الأول وحده يخفي هذا بالضبط.')
+
+    def compare(v):
+        n, c = v['n'], v['b']['compare']
+        assert v['a']['compare']['other_minute'] == 0 and c['other_minute'] == 4 and not c['unmatched'] and not v['a']['compare']['unmatched']
+        return (f'الصفقات كلها، {n(v["a"]["trades"])} و{n(v["b"]["trades"])}، متطابقة في الاثنين. الفرق الصغير في سعر الخروج يأتي من ترتيب التكات داخل الدقيقة. أما الخروج «في دقيقة أخرى» وعدده {n(c["other_minute"])} فكله في أول الأسبوع: '
+                'افتتح السوق بفجوة وأغلق ميتاتريدر بعد دقيقة إلى أربع دقائق عند أول سعر قابل للتداول. قائمة الصفقات في المجلد <span dir="ltr">results</span>.')
+
+    def stress(v):
+        n, s = v['n'], v['stress']
+        near = {k[5:-7]: x for k, x in s.items() if k.startswith('next-') and k.endswith('-second')}
+        good = sorted(k for k, x in near.items() if x['net'] > 0)
+        assert s['cost2-first']['net'] < 0 and s['cost2-first']['trades'] < v['a']['trades'] * 0.6 and len(near) == 6 and good == ['channel-100', 'h4']
+        assert all(abs(s[f'{k}-{p}']['growth'] - r['growth']) < 0.5 for k in ('delay-random', 'delay-1000') for p, r in (('first', v['a']), ('second', v['b'])))
+        assert all(s[f'next-{k}-first']['net'] > 0 for k in near)
+        return (f'<b>التكلفة هي نقطة الضعف الأساسية.</b> مع ضعف التكلفة خسرت حتى فترة التصميم، ومنع مرشح السبريد ما يقارب نصف الصفقات ({n(s["cost2-first"]["trades"])} بدلًا من {n(v["a"]["trades"])}). '
+                f'تأخير التنفيذ لم يؤثر تقريبًا. الإعدادات المجاورة الستة ربحت كلها في الفترة الأولى، وخسرت {n(6 - len(good))} منها في الثانية. أما الإعدادان الرابحان (القناة 100 وشمعة الأربع ساعات) فلا يصح أن نسميهما «الاختيار الصحيح» بعد أن رأينا الجواب.')
+
+    def ticks(v):
+        n, m = v['n'], v['month']
+        r, t = m['real-ticks']['trades'], m['minutes']['trades']
+        far = max(abs(a['x'] - b['x']) for a, b in zip(r, t))
+        assert len(r) == len(t) and 'real ticks' in m['real-ticks']['quality'] and all(a['t'] == b['t'] and a['s'] == b['s'] for a, b in zip(r, t)) and far < 60
+        return (f'مارس 2026 بعدد {n(m["real-ticks"]["ticks"])} تكة حقيقية، بجانب الشهر نفسه بشموع الدقيقة وسبريد هذا الاختبار: {n(len(r))} صفقات في الاثنين، ساعة الدخول نفسها والاتجاه نفسه، والخروج بفارق {n(far)} ثوانٍ على الأكثر. '
+                f'صافي الربح {n(m["real-ticks"]["net"], 0, True)} مقابل {n(m["minutes"]["net"], 0, True)} دولار. {n(len(r))} صفقات لا تقول شيئًا عن الربح؛ هي تبيّن فقط أن توليد التكات من الشموع لم يغيّر الصفقات في هذا الشهر.')
+    return dict(verdict=verdict, stress=stress, ticks=ticks, compare=compare)
 
 
 TEXT = {

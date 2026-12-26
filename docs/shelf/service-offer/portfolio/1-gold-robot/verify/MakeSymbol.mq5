@@ -11,6 +11,7 @@
 input string InpSymbol="XAUUSD.hd";                        // Name of the symbol
 input string InpFiles="2015,2016,2017,2018,2019,2020";     // Files to load, in order
 input bool   InpReset=true;                                // Delete the symbol first
+input double InpSwap=1.0;                                  // Swap times this (2 for the double-cost symbol)
 input string InpTicks="";                                  // A month of real ticks to put over the minutes (file name)
 
 struct Minute { int time,open,high,low,close,spread; };    // prices and spread in cents
@@ -51,8 +52,8 @@ void Properties()                                          // a gold contract as
    Real(SYMBOL_VOLUME_MAX,100);
    Real(SYMBOL_VOLUME_MIN,0.01);
    Whole(SYMBOL_SWAP_MODE,SYMBOL_SWAP_MODE_INTEREST_CURRENT);
-   Real(SYMBOL_SWAP_LONG,-6.5);                            // per cent a year
-   Real(SYMBOL_SWAP_SHORT,-2.5);
+   Real(SYMBOL_SWAP_LONG,-6.5*InpSwap);                    // per cent a year
+   Real(SYMBOL_SWAP_SHORT,-2.5*InpSwap);
    Whole(SYMBOL_SWAP_ROLLOVER3DAYS,WEDNESDAY);
    for(int d=1; d<=5; d++)
      {
