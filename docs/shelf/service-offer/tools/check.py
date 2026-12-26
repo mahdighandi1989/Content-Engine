@@ -113,6 +113,42 @@ def labelled(f):
     return bool(re.search("نمونه|نمونۀ|نموذج|نماذج", words_in(f)))
 
 
+FINAL = {"پایه": 990_000, "استاندارد": 3_900_000, "کامل": 8_900_000}      # تصمیم صاحب برنامه، ۲۶ دسامبر ۲۰۲۶؛ بی تصمیم تازه‌اش عوض نشود
+
+
+def s26():
+    """سه قیمت نهایی در همهٔ فایل‌ها یکی باشد و هیچ قیمت دیگری نهایی خوانده نشود"""
+    bad, K, H = [], OFFER["karlancer"], OFFER["khamsat"]; T, three = K["content"]["tiers"], {toman(v) for v in FINAL.values()}
+    if {t["name"]: t["price"] for t in T} != FINAL: bad.append("offer.json: سه قیمت محتوا همان تصمیم صاحب برنامه نیست")
+    if K["content"].get("final") != {"tiers": "2026-12-26"} or json.dumps(OFFER).count('"final"') != 1: bad.append("offer.json: فقط سه بستهٔ محتوا باید final باشد")
+    now, _, later = read("tools/pricing.md").partition("## هنوز پیشنهاد")
+    want = [(t["name"], toman(t["price"]), "، ".join(f"{fa(v)} {k}" for k, v in t["gets"].items()), f"{fa(t['days'])} روز", f"{fa(t['revisions'])} دور") for t in T]
+    if re.findall(r"^\| (?!بسته|---)(.+?) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|$", now, re.M) != want: bad.append("pricing.md: جدول نهایی با offer.json یکی نیست")
+    bad += [f"pricing.md: ارتقا به {t['name']}" for t in T[1:] if f"به {t['name']} {toman(t['price'] - T[0]['price'])} تومان" not in now]
+    add = lambda o: " · ".join(f"{a['name']}: " + (f"{fa(a['percent'])} درصد قیمت بسته" if "percent" in a else f"{toman(a['price'])} تومان") for a in o["addons"])
+    def usd(o):
+        b, m, u = o["base"]["price"], o["monthly"]["price"], [fa(x["price"]) for x in o["upgrades"]]
+        return f"پایه: {fa(b)} دلار · ترقیه‌ها: {'، '.join(u[:-1])} و {u[-1]} دلار · ماهانه: {fa(m)} دلار ترقیه، با پایه {fa(m + b)} دلار"
+    want = {"کارلنسر، افزودنی‌های محتوا": add(K["content"]), "کارلنسر، ریلز": " · ".join(f"{t['name']}: {toman(t['price'])} تومان" for t in K["reels"]["tiers"]),
+            "کارلنسر، افزودنی‌های ریلز": add(K["reels"]), "خمسات، محتوا": usd(H["content"]), "خمسات، ریلز": usd(H["reels"])}
+    got = dict(re.findall(r"^\| (?!کجا|---)(.+?) \| (.+?) \|$", later, re.M)); bad += [f"pricing.md: ردیف «{k}» با offer.json یکی نیست" for k in {**want, **got} if want.get(k) != got.get(k)]
+    ev = dict(re.findall(r"^\| ([^|:]+?)(?::[^|]*)? \| ([^|]+?) \|", read("evidence.md").split("## چرا این قیمت‌ها")[1], re.M)); m = H["content"]["monthly"]["price"]
+    want = {f"{n}، {t['name']}": w.format(toman(t["price"])) for s, n, w in (("content", "محتوا", "**{}، نهایی**"), ("reels", "ریلز", "{}")) for t in K[s]["tiers"]}
+    want |= {f"خمسات، {n}": f"{fa(H[s]['base']['price'])} دلار، و " + "، ".join(fa(u["price"]) for u in H[s]["upgrades"][:3]) for s, n in (("content", "محتوا"), ("reels", "ریلز"))}
+    want |= {"خمسات، ماهانه": f"{fa(m)} دلار ترقیه، با پایه {fa(m + H['content']['base']['price'])}", "افزودنی‌ها، دور اصلاح اضافه و تحویل سریع": " و ".join(fa(a["percent"]) for a in K["content"]["addons"][-2:]) + " درصد، و قیمت هر واحد"}
+    bad += [f"evidence.md: ردیف «{k}» با offer.json یکی نیست" for k, v in want.items() if ev.get(k) != v]
+    for f, w in ((KAR["content"], "**قیمت سه بسته نهایی است**"), ("README.md", "**قیمت محتوای فروشگاه در کارلنسر نهایی شد:**"), ("messages.md", "قیمت محتوا نهایی است:")):
+        t = read(f)
+        if w not in t or any(x not in t for x in three): bad.append(f"{f}: سه قیمت نهایی را نمی‌گوید")
+    bad += [f"{f}: نمی‌گوید ثبت نشده است" for f in KAR.values() if "**این آگهی ثبت نشده است.** ثبت قدم جداست" not in read(f)]
+    for f in sorted(PACK.rglob("*.md")):
+        if "orders" in f.parts: continue
+        for l in f.read_text(encoding="utf-8").split("\n"):
+            if "نهایی" in l and (x := set(re.findall(r"[۰-۹]{1,3}(?:٬[۰-۹]{3})+", l)) - three): bad.append(f"{f.relative_to(PACK)}: {min(x)} نهایی خوانده شده")
+    if "tools/pricing.md" not in (ROOT / "shelf/karlancer/listing.md").read_text(encoding="utf-8"): bad.append("آگهی قدیم نمی‌گوید قیمت‌هایش کهنه است")
+    row("S26", bad, "، ".join(toman(v) for v in FINAL.values()) + " تومان نهایی است و در offer.json، آگهی ۱، pricing.md، evidence.md، README و messages.md یکی است؛ افزودنی‌ها، ریلز و خمسات هنوز پیشنهادند؛ هر دو آگهی کارلنسر می‌گویند ثبت نشده‌اند")
+
+
 def s07():
     bad, n = [], []
     for svc, (p, b) in {"content": (KAR["content"], "banner-shop-content"), "reels": (KAR["reels"], "banner-ai-reels")}.items():
@@ -363,7 +399,7 @@ def s22_24():
     row("S24", bad, "فهرست قفسه پک تازه، موج دوم ناتمام و پک چاپی لغو را دارد؛ آگهی قدیم به پک تازه نشانی می‌دهد")
 
 
-for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, portfolio, s17_20, client_files, rules, s22_24):
+for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, portfolio, s17_20, client_files, rules, s22_24, s26):
     try: f()
     except Exception as e: OUT.append((f.__name__, False, f"خود سنجش شکست: {type(e).__name__} {e}"))
 for i, ok, why in OUT: print(("✓" if ok else "✗"), i, "·", why)

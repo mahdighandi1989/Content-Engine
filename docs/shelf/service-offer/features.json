@@ -153,35 +153,35 @@
       "what": "No private data",
       "check": "check.py: no name, email, phone, Drive link or id, or personal facts of the owner in the pack",
       "passes": true,
-      "evidence": "check.py S22: 368 files including metadata"
+      "evidence": "check.py S22: 369 files including metadata"
     },
     {
       "id": "S23",
       "what": "Links work",
       "check": "check.py: every relative link in the pack points to an existing file",
       "passes": true,
-      "evidence": "check.py S23: 528 internal links"
+      "evidence": "check.py S23: 537 internal links"
     },
     {
       "id": "S24",
       "what": "Shelf index is right",
       "check": "shelf/README.md and shelf/FEATURES.md: wave two stopped and unfinished, printables cancelled, old Karlancer listing superseded, link to this pack",
       "passes": true,
-      "evidence": "check.py S24; shelf/README.md and shelf/FEATURES.md read 26 Dec"
+      "evidence": "check.py S24; shelf/README.md and shelf/FEATURES.md read 26 Dec, again after the price decision"
     },
     {
       "id": "S25",
       "what": "Separate self-check",
       "check": "SELFCHECK.md written after production with real check output, including what failed first and was fixed",
       "passes": true,
-      "evidence": "SELFCHECK.md: pasted output equals the last run; first failures are in sections 2, 4 and 5. Written by the building session; the separate eye is the reader in section 4"
+      "evidence": "SELFCHECK.md: pasted output equals the last run, renewed after the price round; first failures are in sections 2, 4 and 5. Written by the building session; the separate eye is the reader in section 4"
     },
     {
       "id": "S26",
       "what": "Final Karlancer shop-content prices",
       "check": "check.py: 990,000 / 3,900,000 / 8,900,000 toman stand as the owner's final prices in offer.json, listing 1, tools/pricing.md and evidence.md; no other price is called final",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "check.py S26: same three prices, marked final, in offer.json, listing 1, tools/pricing.md, evidence.md, README.md and messages.md; pack.py quotes 990,000 / 3,900,000 / 8,900,000 for the three packages; ten deliberate price breakages caught, one of them changed every file at once"
     }
   ]
 }
