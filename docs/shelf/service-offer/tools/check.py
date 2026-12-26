@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; PACK = HERE.parent; ROOT = PACK.parents[2]
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import content as C
+import content as C, submit as S
 from pack import probe
 
 OFFER = json.loads((PACK / "offer.json").read_text(encoding="utf-8"))
@@ -29,13 +29,7 @@ def row(i, bad, ok):
     OUT.append((i, not bad, "؛ ".join(bad) if bad else ok))
 
 
-def boxes(p):
-    """سرفصل → متن جعبه‌های کپی زیر آن"""
-    d, h = {}, ""
-    for x in re.finditer(r"^## ([^\n]+)$|```text\n(.*?)\n```", read(p), re.M | re.S):
-        if x.group(1): h = x.group(1).strip(); d.setdefault(h, [])
-        else: d.setdefault(h, []).append(x.group(2))
-    return d
+def boxes(p): return S.boxes(read(p))
 
 
 def words_in(f):
@@ -67,7 +61,7 @@ def s01():
     row("S01", bad, f"{n} ردیف قیمت و همهٔ قانون‌ها لینک دارند؛ {len(set(urls))} لینک، هیچ‌کدام بریده نیست")
 
 
-CONTACT = r"https?://\S+|www\.\S+|\S*@\S*|\b[\w-]+\.(?:com|ir|me|net|org|io|shop|link)\b\S*|\+?\d(?:[ -]?\d){7,}|تلگرام|واتساپ|ایتا|روبیکا|واتس ?اب|ت[يل]+[يغج]+رام"      # هیچ راه تماسی در آگهی و پیام نباید باشد
+CONTACT = r"https?://\S+|www\.\S+|\S*@\S*|\b[\w-]+\.(?:com|ir|me|net|org|io|shop|link)\b\S*|\+?\d(?:[ -]?\d){7,}|تلگرام|\bایتا(?!ل)|روبیکا|واتس[ \u200c]?ا[پب]|ت[يل]+[يغج]+رام"      # هیچ راه تماسی در آگهی و پیام نباید باشد
 
 
 def s03_06():
@@ -147,6 +141,68 @@ def s26():
             if "نهایی" in l and (x := set(re.findall(r"[۰-۹]{1,3}(?:٬[۰-۹]{3})+", l)) - three): bad.append(f"{f.relative_to(PACK)}: {min(x)} نهایی خوانده شده")
     if "tools/pricing.md" not in (ROOT / "shelf/karlancer/listing.md").read_text(encoding="utf-8"): bad.append("آگهی قدیم نمی‌گوید قیمت‌هایش کهنه است")
     row("S26", bad, "، ".join(toman(v) for v in FINAL.values()) + " تومان نهایی است و در offer.json، آگهی ۱، pricing.md، evidence.md، README و messages.md یکی است؛ افزودنی‌ها، ریلز و خمسات هنوز پیشنهادند؛ هر دو آگهی کارلنسر می‌گویند ثبت نشده‌اند")
+
+
+def s27():
+    """برگهٔ افزودنی‌ها: عددها همان offer.json، همه پیشنهاد، و هیچ‌کدام در خانهٔ فرم"""
+    import pack
+    bad, K, t = [], OFFER["karlancer"]["content"], read("karlancer/addons.md"); T, (one, ten, again, fast) = K["tiers"], K["addons"]
+    pct = lambda a: f"{fa(a['percent'])}٪ قیمت بسته: " + "، ".join(f"{x['name']} {toman(x['price'] * a['percent'] // 100)}" for x in T)
+    want = [("محصول اضافه", f"هر محصول {toman(one['price'])}", f"هر {fa(one['per'])} محصول {fa(one['days'])} روز بیشتر"), ("ده کپشن اضافه", toman(ten["price"]), f"{fa(ten['days'])} روز بیشتر"),
+            ("دور اصلاح اضافه", pct(again), f"{fa(again['days'])} روز بیشتر"), ("تحویل سریع", pct(fast), "، ".join(f"{x['name']} {fa(x['fast'])} به‌جای {fa(x['days'])}" for x in T))]
+    if re.findall(r"^\| \*\*[۱-۴]\. (.+?)\*\* \| (.+?) \| [^|]{12,} \| (.+?) \|$", t, re.M) != want: bad.append("addons.md: قیمت، روز یا شرح چهار افزودنی با offer.json یکی نیست")
+    each, gap = [x["price"] // x["gets"]["محصول"] // 1000 for x in T], (T[1]["price"] - T[0]["price"] - 15 * one["price"]) // 1000
+    if f"هر محصول {fa(min(each))} تا {fa(max(each))} هزار" not in t or f"با ۱۵ محصول اضافه {fa(gap)} هزار" not in t: bad.append("addons.md: حساب‌های زیر جدول درست نیست")
+    if "قیمت این چهار تا **هنوز پیشنهاد است**" not in t or "هیچ‌کدام در بازار ثابت نشده است" not in t: bad.append("addons.md: نمی‌گوید که پیشنهاد است و در بازار ثابت نشده")
+    if (m := re.findall(r"^\d\. \*\*«(.+?)»", t, re.M)) != ["سه تای اول", "هر چهار تا", "فعلاً هیچ‌کدام"]: bad.append(f"addons.md: سه جواب آماده نیست: {m}")
+    f = PACK / "karlancer/addons.pdf"; money = lambda s: sorted(re.findall(r"[۰-۹]{1,3}(?:٬[۰-۹]{3})+", s)); x = words_in(f)
+    if x.count("\f") != 1 or money(x) != money(t) or "هنوز پیشنهاد است" not in x: bad.append("addons.pdf: یک صفحه نیست یا عددهایش با addons.md یکی نیست")
+    form, wait = (boxes(KAR["content"])["افزودنی‌ها"] + ["", ""])[:2]
+    if len(l := form.split("\n")) != 2 or any(not x.startswith("ارتقا به بستهٔ ") for x in l) or "ارتقا" in wait or "**این چهار تا هنوز پیشنهادند. تا تأیید خودت در فرم وارد نکن:**" not in read(KAR["content"]): bad.append("آگهی: افزودنی تأییدنشده در خانهٔ فرم است")
+    with tempfile.TemporaryDirectory() as d:
+        job = {"platform": "karlancer", "service": "content", "package": "پایه", "start": "2026-12-26"}; (Path(d) / "job.json").write_text(json.dumps(job), encoding="utf-8")
+        for name, price in (("محصول", one["price"]), ("کپشن", ten["price"]), ("دور", T[0]["price"] * again["percent"] // 100), ("سریع", T[0]["price"] * fast["percent"] // 100)):
+            r = sh(sys.executable, "-B", str(HERE / "pack.py"), d, "--extra", name)
+            if toman(price) not in r.stdout or "پیشنهاد" in r.stdout or "هنوز پیشنهاد است" not in r.stderr or pack.approved(job, name): bad.append(f"pack.py --extra {name}: نمی‌گوید این قیمت هنوز پیشنهاد است")
+    row("S27", bad, "چهار افزودنی در یک صفحه، با قیمت و روز offer.json و حساب درست؛ همه پیشنهادند، در خانهٔ فرم نیستند و pack.py پیش از فرستادن هر کدام هشدار می‌دهد")
+
+
+def s28():
+    """بستهٔ ثبت: هر خانه همان متن آگهی و فقط با قیمت تأییدشده، نمونه‌ها بی تکرار و بی نشانی، zip همان پوشه"""
+    from PIL import Image
+    D, B, T, bad = PACK / "karlancer/submit-1-shop-content", boxes(KAR["content"]), OFFER["karlancer"]["content"]["tiers"], []
+    t = {f.name: f.read_text(encoding="utf-8-sig").rstrip("\n") for f in D.glob("*.txt")}
+    want = {"01-title.txt": B["عنوان"][0], "01-title-short.txt": B["عنوان کوتاه"][0], "06-description.txt": B["توضیح"][0], "06-description-short.txt": B["توضیح کوتاه"][0], "07-deliverables.txt": B["تحویلی‌ها"][0],
+            "08-needed-from-buyer.txt": B["چیزهایی که کارفرما باید بدهد"][0], "10-faq.txt": B["پرسش‌های پرتکرار"][0]}
+    bad += [f"{k}: همان متن آگهی نیست" for k, v in want.items() if t.get(k) != v]
+    if any(x not in t.get("02-category.txt", "") for x in B["دسته"]) or B["بودجهٔ پایه"][0] not in t.get("05-base-budget.txt", ""): bad.append("دسته یا شرح بودجه همان متن آگهی نیست")
+    num = lambda k: re.findall(r"^(?:مبلغ، تومان|روز|روز بیشتر): (\d+)$", t.get(k, ""), re.M); base = FINAL["پایه"]
+    if num("05-base-budget.txt") != [str(base), str(T[0]["days"])]: bad.append("05-base-budget.txt: مبلغ یا روز پایه")
+    if num("09-addons.txt") != [str(x) for y in T[1:] for x in (FINAL[y["name"]] - base, y["days"] - T[0]["days"])]: bad.append("09-addons.txt: فقط دو ارتقا، با مبلغ و روز درست، نیست")
+    t["START.html"] = re.sub(r"<(style|script).*?</\1>|<[^>]+>", " ", (D / "START.html").read_text(encoding="utf-8"), flags=re.S)
+    wait, ok = t.pop("NOT-YET-addons.txt", ""), {*FINAL.values(), *(v - base for v in FINAL.values())}
+    for k, x in t.items():
+        n = {int(y.translate(str.maketrans(FA, EN)).replace("٬", "")) for y in re.findall(r"[۰-۹]{1,3}(?:٬[۰-۹]{3})+|\d{5,}", x)} - ok
+        if n: bad.append(f"{k}: قیمت تأییدنشده {sorted(n)}")
+        if w := re.findall(CONTACT, x): bad.append(f"{k}: راه تماس یا نشانی {w[:2]}")
+    if not wait.startswith("هنوز پیشنهاد است. تا صاحب برنامه تأیید نکرده، هیچ‌کدام را در فرم وارد نکن."): bad.append("NOT-YET-addons.txt: نمی‌گوید هنوز پیشنهاد است")
+    if "این آگهی ثبت نشده است." not in t["START.html"]: bad.append("START.html: نمی‌گوید ثبت نشده است")
+    if Image.open(D / "03-banner.png").size != (320, 200) or (D / "03-banner.png").read_bytes() != (PACK / "images/banner-shop-content.png").read_bytes(): bad.append("بنر ۳۲۰×۲۰۰ یا همان بنر آگهی نیست")
+    main, pics = sorted((D / "04-samples").iterdir()), sorted((D / "04-samples-images").iterdir()); src = {**S.SAMPLES, **{k: v[0] for k, v in S.IMAGES.items()}}
+    if [f.name for f in main] != sorted(S.SAMPLES) or not 3 <= len(main) <= 5 or [f.name for f in pics] != sorted(S.IMAGES) or len({f.read_bytes() for f in main + pics}) != len(src): bad.append("نمونه‌ها کم، زیاد یا تکراری‌اند")
+    if any(f.suffix != ".jpg" for f in pics + [x for x in main if x.name[0] in "13"]) or len(pics) != 3: bad.append("پنج نمونهٔ فقط‌تصویری کامل نیست")
+    for f in main + pics:
+        if src.get(f.name) and f.read_bytes() != src[f.name].read_bytes(): bad.append(f"{f.name}: همان فایل نمونه‌کار نیست")
+        if f.suffix == ".pdf" and (not labelled(f) or (w := re.findall(CONTACT, words_in(f)))): bad.append(f"{f.name}: برچسب نمونه ندارد یا نشانی دارد")
+    a, b = (words_in(f).split("\f") for f in (S.SHOP / "client/products-fa.pdf", D / "04-samples/2-product-pages.pdf"))
+    if len(a) != len(b) or [x.replace("example.com/", "") for x in a[:-2]] != b[:-2]: bad.append("2-product-pages.pdf: جز نشانی‌ها با نمونه‌کار اصلی فرق دارد")
+    files = {f"{D.name}/{f.relative_to(D)}": f.read_bytes() for f in D.rglob("*") if f.is_file()}
+    with zipfile.ZipFile(D.with_suffix(".zip")) as z:
+        if z.testzip() or {n: z.read(n) for n in z.namelist()} != files: bad.append("zip با پوشه یکی نیست")
+    with tempfile.TemporaryDirectory() as d:
+        new = S.build(Path(d) / D.name); new = {f"{D.name}/{f.relative_to(new)}": f.read_bytes() for f in new.rglob("*") if f.is_file()}
+        bad += [f"{k}: با متن امروز آگهی ساخته نشده؛ submit.py را اجرا کن" for k in sorted({*new, *files}) if not k.endswith("2-product-pages.pdf") and new.get(k) != files.get(k)][:3]
+    row("S28", bad, f"{fa(len(files))} فایل در پوشه و zip: متن هر خانه همان آگهی، فقط با سه قیمت نهایی و دو ارتقا؛ بنر ۳۲۰×۲۰۰؛ پنج نمونهٔ بی تکرار، برچسب‌دار و بی نشانی، و جانشین فقط‌تصویری؛ می‌گوید ثبت نشده است")
 
 
 def s07():
@@ -399,7 +455,7 @@ def s22_24():
     row("S24", bad, "فهرست قفسه پک تازه، موج دوم ناتمام و پک چاپی لغو را دارد؛ آگهی قدیم به پک تازه نشانی می‌دهد")
 
 
-for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, portfolio, s17_20, client_files, rules, s22_24, s26):
+for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, portfolio, s17_20, client_files, rules, s22_24, s26, s27, s28):
     try: f()
     except Exception as e: OUT.append((f.__name__, False, f"خود سنجش شکست: {type(e).__name__} {e}"))
 for i, ok, why in OUT: print(("✓" if ok else "✗"), i, "·", why)

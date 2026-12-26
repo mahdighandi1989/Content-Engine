@@ -149,11 +149,20 @@ def extra(job, lang, name, n):
     return message(job, "extra", what=what, price=many("ar", "dollar", price), days="ويزيد مدة التسليم " + span(days) if days > 0 else "وتصبح مدة التسليم " + span(b[1]) if days else "ولا يغيّر مدة التسليم")
 
 
+def approved(job, name):
+    """صاحب برنامه این قیمت را تأیید کرده؟ نشانه‌اش تاریخ final روی همان افزودنی در offer.json است."""
+    a, i = OFFER[job["platform"]][job["service"]].get("addons"), {"دور": -2, "سریع": -1, **{k: v[0] for k, v in ADD[job["service"]].items()}}.get(name)
+    return bool(a and i is not None and a[i].get("final"))
+
+
 def main(d, status):
     job = json.loads((d / "job.json").read_text(encoding="utf-8"))
     want, days, rounds, price = promise(job)
     lang = "fa" if job["platform"] == "karlancer" else "ar"
-    if "--extra" in sys.argv: name, n = (sys.argv[sys.argv.index("--extra") + 1:] + ["1"])[:2]; print(extra(job, lang, name, int(n))); return 0
+    if "--extra" in sys.argv:
+        name, n = (sys.argv[sys.argv.index("--extra") + 1:] + ["1"])[:2]; print(extra(job, lang, name, int(n)))
+        if not approved(job, name): print("برای خودت: این قیمت هنوز پیشنهاد است. پیش از فرستادن پیام از صاحب برنامه تأیید بگیر.", file=sys.stderr)
+        return 0
     due = datetime.date.fromisoformat(job["start"]) + datetime.timedelta(days=days + job.get("waited", 0))
     left = rounds + job.get("extra_rounds", 0) - job.get("round", 0)
     money = fa(f"{price:,}".replace(",", "٬")) + " تومان" if lang == "fa" else f"{price} دلار"

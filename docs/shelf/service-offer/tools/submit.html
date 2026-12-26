@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بستهٔ ثبت: محتوای فروشگاه در کارلنسر</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 760px; padding: 20px 16px 60px; background: #f4f6f7; color: #1c2430; font: 16px/1.9 Vazirmatn, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; }
+h1 { font-size: 24px; line-height: 1.5; margin: 0 0 8px; }
+h2 { font-size: 19px; color: #134e5e; margin: 34px 0 8px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+p { margin: 0 0 8px; }
+.stop { background: #fff4d6; border-inline-start: 4px solid #c79a3a; padding: 10px 14px; border-radius: 6px; }
+.card { background: #fff; border: 1px solid #d6dfe3; border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+input[type=checkbox] { width: 20px; height: 20px; margin: 5px 0 0; flex: none; accent-color: #134e5e; }
+.todo label { padding: 5px 0; }
+.hint { color: #46525e; font-size: 14.5px; }
+.box { display: flex; gap: 10px; align-items: flex-start; background: #f4f6f7; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.box pre { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.box .k { flex: none; min-width: 74px; color: #46525e; font-size: 14.5px; }
+.num pre { direction: ltr; text-align: right; font-weight: 700; }
+button { flex: none; min-width: 76px; min-height: 40px; border: 0; border-radius: 8px; background: #134e5e; color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+button.ok { background: #2b7a3f; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #c79a3a; outline-offset: 2px; }
+code { direction: ltr; unicode-bidi: isolate; background: #e8eef0; border-radius: 4px; padding: 0 5px; font-size: 14px; }
+img { display: block; width: 320px; max-width: 100%; height: auto; border: 1px solid #d6dfe3; border-radius: 8px; margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border: 1px solid #d6dfe3; padding: 6px 10px; text-align: start; vertical-align: top; }
+th { background: #eef4f6; }
+summary { cursor: pointer; padding: 6px 0; }
+@media (max-width: 600px) { .box { flex-wrap: wrap; } .box .k { flex-basis: 100%; } }      /* روی گوشی نام خانه یا فایل بالای متن می‌نشیند */
+</style>
+
+<h1>بستهٔ ثبت «محتوای فروشگاه و محصول» در کارلنسر</h1>
+<p class="stop"><b>این آگهی ثبت نشده است.</b> فقط وقتی شروع کن که خودت تصمیم گرفته‌ای. این صفحه چیزی نمی‌فرستد؛ فقط متن‌ها را کپی می‌کند.</p>
+
+<h2>۱. پیش از شروع؛ فقط از خودت برمی‌آید</h2>
+<div class="card todo">
+<label><input type="checkbox" id="a1"><span><b>حساب فریلنسری.</b> هر نفر فقط یکی می‌تواند داشته باشد؛ اگر از قبل داری، همان را بردار.</span></label>
+<label><input type="checkbox" id="a2"><span><b>تأیید هویت،</b> با کد ملی و عکس کارت ملی. سایت آن را «یکی از مراحل اصلی برای فعال شدن خدمات و امکان کسب درآمد» می‌نامد. پیدا نکردم که پیش از ثبت آگهی لازم است یا پیش از برداشت پول؛ پس اول انجامش بده.</span></label>
+<label><input type="checkbox" id="a3"><span><b>شماره شبا</b> به نام خودت، برای برداشت پول.</span></label>
+<label><input type="checkbox" id="a4"><span><b>پروفایل پر باشد</b> و هیچ‌جایش شماره، ایمیل یا شناسه نباشد. راه تماس بیشترین دلیل بسته شدن حساب است. اگر خالی است، این دو متن را بگذار:</span></label>
+{{profile}}
+<label><input type="checkbox" id="a5"><span><b>سه قولی که متن از طرف تو می‌دهد:</b> سه محصول اول را خودت می‌خوانی، کمبودها را می‌پرسی و حدس نمی‌زنی، و بسته‌ها را {{days}} روزه تحویل می‌دهی.</span></label>
+<label><input type="checkbox" id="a6"><span>{{decide}}</span></label>
+</div>
+
+<h2>۲. خانه‌های فرم، به ترتیب</h2>
+<p>وارد حساب شو و در داشبورد «ساخت خدمت» را بزن. نام و ترتیب خانه‌ها از راهنمای خود سایت است؛ فرم امروز را ندیده‌ام. اگر ترتیب فرق داشت، از روی نام خانه پیدایش کن.</p>
+{{fields}}
+
+<h2>۳. پیش از زدن دکمهٔ ثبت</h2>
+<div class="card todo">
+<label><input type="checkbox" id="b1"><span>مبلغ پایه {{base}} <b>تومان</b> است، نه ریال.</span></label>
+<label><input type="checkbox" id="b2"><span>{{only}}</span></label>
+<label><input type="checkbox" id="b3"><span>بنر و هر پنج نمونه بالا آمده‌اند.</span></label>
+<label><input type="checkbox" id="b4"><span>در هیچ خانه‌ای شماره، ایمیل، شناسه یا نشانی سایت نیست.</span></label>
+</div>
+
+<h2>۴. پس از ثبت</h2>
+<div class="card">
+<p>آگهی تا مدیر سایت تأییدش نکند دیده نمی‌شود. نوشتهٔ «هنوز تایید نشده است» در این مدت عادی است؛ نمی‌دانم چقدر طول می‌کشد. هر ویرایش هم دوباره همین راه را می‌رود، پس تغییرها را یک‌جا بده.</p>
+<p>اگر ایراد گرفتند، درستش کن و دوباره ثبت کن:</p>
+<table>
+<tr><th>ایراد</th><th>چارهٔ آماده</th></tr>
+<tr><td>عنوان یا توضیح بلند است</td><td>نسخهٔ کوتاه زیر همان خانه</td></tr>
+<tr><td>دسته درست نیست</td><td>دستهٔ دوم در خانهٔ ۲</td></tr>
+<tr><td>فایل PDF را نمی‌پذیرد</td><td>نمونه‌های فقط تصویری در خانهٔ ۴</td></tr>
+<tr><td>دو نمونه را تکراری می‌داند</td><td>نمونهٔ ۳ را بردار؛ چهار تا می‌ماند و سه تا کافی است</td></tr>
+<tr><td>راه تماس یا لینک دارد</td><td>در متن و نمونه‌های این بسته نیست؛ بپرس کدام خط را می‌گویند</td></tr>
+</table>
+</div>
+<p class="hint">بقیه در ریپوست، پوشهٔ <code>docs/shelf/service-offer</code>: جواب آمادهٔ پیام اول خریدار در <code>messages.md</code>، گام‌های کار در <code>workflow.md</code>، و شاهد هر حرف این صفحه در <code>evidence.md</code>، بخش «فرم خدمت کارلنسر».</p>
+
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-copy]'); if (!b) return;
+  e.preventDefault();
+  var text = document.getElementById(b.dataset.copy).textContent;
+  function done(ok) { b.textContent = ok ? 'کپی شد' : 'دستی بردار'; b.classList.toggle('ok', ok); setTimeout(function () { b.textContent = 'کپی'; b.classList.remove('ok'); }, 1800); }
+  function old() {
+    var a = document.createElement('textarea'), ok = false; a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(a); a.select(); a.setSelectionRange(0, text.length); try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); return ok;
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(old()); }); else done(old());
+});
+document.querySelectorAll('input[type=checkbox]').forEach(function (c) {      // تیک‌ها در همین مرورگر می‌مانند
+  try { c.checked = localStorage.getItem('submit-' + c.id) === '1'; } catch (x) {}
+  c.addEventListener('change', function () { try { localStorage.setItem('submit-' + c.id, c.checked ? '1' : '0'); } catch (x) {} });
+});
+</script>
+</html>

@@ -1,201 +1,201 @@
 {
- "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files. S26 was added on 26 Dec 2026 with the owner's price decision, before that work began. S27 and S28 were added the same day with the owner's next order, before their files were made.",
- "features": [
-  {
-   "id": "S01",
-   "what": "Evidence is linked and dated",
-   "check": "evidence.md: every market price and platform rule carries a link and the date seen; owner-research figures not seen by me are listed separately",
-   "passes": true,
-   "evidence": "check.py S01: 22 price rows and every rule linked, 32 links; figures I did not see myself are in their own table"
-  },
-  {
-   "id": "S02",
-   "what": "Price steps are anchored",
-   "check": "each price step in the listings names the live job or listing it leans on, and the evidence against it is written too",
-   "passes": true,
-   "evidence": "evidence.md read in full 26 Dec: each price step names the job or listing it leans on and has a cell for the evidence against it; cells the independent reader found empty were filled"
-  },
-  {
-   "id": "S03",
-   "what": "Two Karlancer listings, all form fields",
-   "check": "check.py: both files have a copy box for title, category, base budget, description, deliverables, client input, add-ons, FAQ",
-   "passes": true,
-   "evidence": "check.py S03: all 8 fields have a copy box in both files. The live form was not seen, the site refuses automated visits"
-  },
-  {
-   "id": "S04",
-   "what": "Three tiers match offer.json",
-   "check": "check.py: names, item counts, toman prices, days and revision counts in both Karlancer listings equal offer.json",
-   "passes": true,
-   "evidence": "check.py S04: names, counts, prices, days, revisions and add-ons equal offer.json in both listings"
-  },
-  {
-   "id": "S05",
-   "what": "FAQ of eight or more",
-   "check": "check.py: at least 8 question and answer pairs in each Karlancer listing",
-   "passes": true,
-   "evidence": "check.py S05: 11 and 10 pairs"
-  },
-  {
-   "id": "S06",
-   "what": "Clean Persian copy boxes",
-   "check": "check.py: Persian only, no contact details, no channel name, no banned claims; AI help is disclosed; read once in full",
-   "passes": true,
-   "evidence": "check.py S06; both listings read in full 26 Dec; the independent reader's two Persian errors fixed"
-  },
-  {
-   "id": "S07",
-   "what": "Karlancer banner and portfolio",
-   "check": "check.py: 320x200 banner and 3 to 5 labelled portfolio files per listing; each image opened and looked at",
-   "passes": true,
-   "evidence": "check.py S07: two 320x200 banners, 5 and 5 portfolio files; every image and PDF page viewed"
-  },
-  {
-   "id": "S08",
-   "what": "Khamsat policy risk on top",
-   "check": "both Khamsat files open with the AI-portfolio rule, its link and a ready Arabic support question; status says not ready to submit before the answer",
-   "passes": true,
-   "evidence": "check.py S08: warning, rule link and Arabic question open both files; both say not ready to submit"
-  },
-  {
-   "id": "S09",
-   "what": "Khamsat pricing fits seller limits",
-   "check": "check.py: base $5, at most 5 upgrades, each at most $100, total at most $255, monthly $150 equals the $50 and $100 upgrades",
-   "passes": true,
-   "evidence": "check.py S09: base $5, 5 upgrades, totals $185 and $180, monthly $150 = $50 + $100"
-  },
-  {
-   "id": "S10",
-   "what": "Clean Arabic copy boxes",
-   "check": "check.py: copy box per field, Arabic only, no Persian letters, no contact details",
-   "passes": true,
-   "evidence": "check.py S10; read in full 26 Dec; the independent reader's eight Arabic errors fixed. No native speaker has read it"
-  },
-  {
-   "id": "S11",
-   "what": "Khamsat images and videos",
-   "check": "check.py: text-free cover at least 1700x970, at least 4 gallery images of 800x460 or more per service, 3 landscape videos for reels; each opened and looked at",
-   "passes": true,
-   "evidence": "check.py S11: two covers, galleries of real samples, 5 landscape videos; images and video frames viewed, sound not heard by ear"
-  },
-  {
-   "id": "S12",
-   "what": "Sample 1: product descriptions",
-   "check": "three real digital products of the engine as full product pages in Persian and Arabic; every number traced in a source table",
-   "passes": true,
-   "evidence": "check.py S12: three products per language, number source table; all pages viewed 26 Dec"
-  },
-  {
-   "id": "S13",
-   "what": "Sample 2: shop content",
-   "check": "engine-written posts word for word, then the same material as shop content for a shop marked as fictional; Persian and Arabic",
-   "passes": true,
-   "evidence": "check.py S13: three posts equal engine-posts.json word for word; both versions call the shop fictional"
-  },
-  {
-   "id": "S14",
-   "what": "Sample 3: AI reel script and shot plan",
-   "check": "script and shot plan with real seconds plus the video rendered with the engine's own renderer, no channel brand; Persian and Arabic; frames looked at",
-   "passes": true,
-   "evidence": "check.py S14: six reels, 22 to 56 seconds, 1080x1920; rebuilt 26 Dec with the corrected tool, frames of all six viewed again"
-  },
-  {
-   "id": "S15",
-   "what": "Samples are labelled and sourced",
-   "check": "every sample file shows the word sample in its language; each sample folder says what is engine output and what was changed",
-   "passes": true,
-   "evidence": "check.py S15: 30 text files labelled, four source tables; labels in images and videos checked by eye"
-  },
-  {
-   "id": "S16",
-   "what": "Client files open",
-   "check": "check.py: WooCommerce CSV, XLSX, PDF, MP4 and SRT of the samples open and have the expected shape",
-   "passes": true,
-   "evidence": "check.py S16: 34 files open; the CSV files were also imported into WooCommerce 11.4.1"
-  },
-  {
-   "id": "S17",
-   "what": "One-page workflow",
-   "check": "check.py: workflow PDF has exactly one page; intake, production, delivery and revision limits are there; owner's manual steps are counted",
-   "passes": true,
-   "evidence": "check.py S17: one A4 page, viewed 26 Dec; owner turns are counted in it"
-  },
-  {
-   "id": "S18",
-   "what": "Honest and private production",
-   "check": "workflow says what the engine does today and what it does not; orders folder is git-ignored; client work never enters the public repo, render queue or the owner's channels",
-   "passes": true,
-   "evidence": "check.py S18; workflow.md and RUN.md read in full 26 Dec after the independent reader's correction"
-  },
-  {
-   "id": "S19",
-   "what": "Rehearsed end to end",
-   "check": "one content order and one reel order built from intake to delivery zip with the documented commands; real timings written down",
-   "passes": true,
-   "evidence": "25 Dec in a fresh clone: content 97 s, revision 1 s; reel 88 s, revision 70 s. 26 Dec on the final tools: 36 of 36 order cases"
-  },
-  {
-   "id": "S20",
-   "what": "Every promise has a step",
-   "check": "table that maps each promise in the listings to a workflow step; read against all four listings",
-   "passes": true,
-   "evidence": "check.py S20: 24 promises; table read against all four listings 26 Dec"
-  },
-  {
-   "id": "S21",
-   "what": "Booklet verdict",
-   "check": "shelf/BUYERS.md re-read as a strict judge; verdict recorded; no booklet written without buyer evidence",
-   "passes": true,
-   "evidence": "shelf/BUYERS.md: re-checked 26 Dec with saved queries and 42 reader comments; no buyer proven, no booklet written"
-  },
-  {
-   "id": "S22",
-   "what": "No private data",
-   "check": "check.py: no name, email, phone, Drive link or id, or personal facts of the owner in the pack",
-   "passes": true,
-   "evidence": "check.py S22: 369 files including metadata"
-  },
-  {
-   "id": "S23",
-   "what": "Links work",
-   "check": "check.py: every relative link in the pack points to an existing file",
-   "passes": true,
-   "evidence": "check.py S23: 537 internal links"
-  },
-  {
-   "id": "S24",
-   "what": "Shelf index is right",
-   "check": "shelf/README.md and shelf/FEATURES.md: wave two stopped and unfinished, printables cancelled, old Karlancer listing superseded, link to this pack",
-   "passes": true,
-   "evidence": "check.py S24; shelf/README.md and shelf/FEATURES.md read 26 Dec, again after the price decision"
-  },
-  {
-   "id": "S25",
-   "what": "Separate self-check",
-   "check": "SELFCHECK.md written after production with real check output, including what failed first and was fixed",
-   "passes": true,
-   "evidence": "SELFCHECK.md: pasted output equals the last run, renewed after the price round; first failures are in sections 2, 4 and 5. Written by the building session; the separate eye is the reader in section 4"
-  },
-  {
-   "id": "S26",
-   "what": "Final Karlancer shop-content prices",
-   "check": "check.py: 990,000 / 3,900,000 / 8,900,000 toman stand as the owner's final prices in offer.json, listing 1, tools/pricing.md and evidence.md; no other price is called final",
-   "passes": true,
-   "evidence": "check.py S26: same three prices, marked final, in offer.json, listing 1, tools/pricing.md, evidence.md, README.md and messages.md; pack.py quotes 990,000 / 3,900,000 / 8,900,000 for the three packages; ten deliberate price breakages caught, one of them changed every file at once"
-  },
-  {
-   "id": "S27",
-   "what": "One-page decision sheet for the four add-ons",
-   "check": "addons.md and its one-page PDF give, for each of the four add-ons, the proposed price, what it includes, extra days, why this number and what speaks against it, plus ready answers; numbers equal offer.json; none is called final; no add-on price in the boxes that go into the form now; pack.py --extra says the price is still a proposal",
-   "passes": false,
-   "evidence": ""
-  },
-  {
-   "id": "S28",
-   "what": "Karlancer submission package, not submitted",
-   "check": "karlancer/submit-1-shop-content/ and its zip hold every form field as in the listing boxes, plain numbers, 320x200 banner, five labelled samples without duplicates, site addresses or contact details, an image-only set, a copy page in form order, owner-only steps and steps after submission; only approved prices in the form texts; unknowns of the live form are named; rehearsed by opening the zip in a new folder and filling a mock form; nothing submitted",
-   "passes": false,
-   "evidence": ""
-  }
- ]
+  "rule": "Fixed before production. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files. S26 was added on 26 Dec 2026 with the owner's price decision, before that work began. S27 and S28 were added the same day with the owner's next order, before their files were made.",
+  "features": [
+    {
+      "id": "S01",
+      "what": "Evidence is linked and dated",
+      "check": "evidence.md: every market price and platform rule carries a link and the date seen; owner-research figures not seen by me are listed separately",
+      "passes": true,
+      "evidence": "check.py S01: 24 price rows and every rule linked, 43 links; figures I did not see myself are in their own table. A wrong sentence (only one product-text job completed) was corrected on 26 Dec"
+    },
+    {
+      "id": "S02",
+      "what": "Price steps are anchored",
+      "check": "each price step in the listings names the live job or listing it leans on, and the evidence against it is written too",
+      "passes": true,
+      "evidence": "evidence.md read in full 26 Dec: each price step names the job or listing it leans on and has a cell for the evidence against it; cells the independent reader found empty were filled"
+    },
+    {
+      "id": "S03",
+      "what": "Two Karlancer listings, all form fields",
+      "check": "check.py: both files have a copy box for title, category, base budget, description, deliverables, client input, add-ons, FAQ",
+      "passes": true,
+      "evidence": "check.py S03: all 8 fields have a copy box in both files. The live form was not seen, the site refuses automated visits"
+    },
+    {
+      "id": "S04",
+      "what": "Three tiers match offer.json",
+      "check": "check.py: names, item counts, toman prices, days and revision counts in both Karlancer listings equal offer.json",
+      "passes": true,
+      "evidence": "check.py S04: names, counts, prices, days, revisions and add-ons equal offer.json in both listings"
+    },
+    {
+      "id": "S05",
+      "what": "FAQ of eight or more",
+      "check": "check.py: at least 8 question and answer pairs in each Karlancer listing",
+      "passes": true,
+      "evidence": "check.py S05: 11 and 10 pairs"
+    },
+    {
+      "id": "S06",
+      "what": "Clean Persian copy boxes",
+      "check": "check.py: Persian only, no contact details, no channel name, no banned claims; AI help is disclosed; read once in full",
+      "passes": true,
+      "evidence": "check.py S06; both listings read in full 26 Dec; the independent reader's two Persian errors fixed"
+    },
+    {
+      "id": "S07",
+      "what": "Karlancer banner and portfolio",
+      "check": "check.py: 320x200 banner and 3 to 5 labelled portfolio files per listing; each image opened and looked at",
+      "passes": true,
+      "evidence": "check.py S07: two 320x200 banners, 5 and 5 portfolio files; every image and PDF page viewed. Listing 1 now takes its five from the submission package"
+    },
+    {
+      "id": "S08",
+      "what": "Khamsat policy risk on top",
+      "check": "both Khamsat files open with the AI-portfolio rule, its link and a ready Arabic support question; status says not ready to submit before the answer",
+      "passes": true,
+      "evidence": "check.py S08: warning, rule link and Arabic question open both files; both say not ready to submit"
+    },
+    {
+      "id": "S09",
+      "what": "Khamsat pricing fits seller limits",
+      "check": "check.py: base $5, at most 5 upgrades, each at most $100, total at most $255, monthly $150 equals the $50 and $100 upgrades",
+      "passes": true,
+      "evidence": "check.py S09: base $5, 5 upgrades, totals $185 and $180, monthly $150 = $50 + $100"
+    },
+    {
+      "id": "S10",
+      "what": "Clean Arabic copy boxes",
+      "check": "check.py: copy box per field, Arabic only, no Persian letters, no contact details",
+      "passes": true,
+      "evidence": "check.py S10; read in full 26 Dec; the independent reader's eight Arabic errors fixed. No native speaker has read it"
+    },
+    {
+      "id": "S11",
+      "what": "Khamsat images and videos",
+      "check": "check.py: text-free cover at least 1700x970, at least 4 gallery images of 800x460 or more per service, 3 landscape videos for reels; each opened and looked at",
+      "passes": true,
+      "evidence": "check.py S11: two covers, galleries of real samples, 5 landscape videos; images and video frames viewed, sound not heard by ear"
+    },
+    {
+      "id": "S12",
+      "what": "Sample 1: product descriptions",
+      "check": "three real digital products of the engine as full product pages in Persian and Arabic; every number traced in a source table",
+      "passes": true,
+      "evidence": "check.py S12: three products per language, number source table; all pages viewed 26 Dec"
+    },
+    {
+      "id": "S13",
+      "what": "Sample 2: shop content",
+      "check": "engine-written posts word for word, then the same material as shop content for a shop marked as fictional; Persian and Arabic",
+      "passes": true,
+      "evidence": "check.py S13: three posts equal engine-posts.json word for word; both versions call the shop fictional"
+    },
+    {
+      "id": "S14",
+      "what": "Sample 3: AI reel script and shot plan",
+      "check": "script and shot plan with real seconds plus the video rendered with the engine's own renderer, no channel brand; Persian and Arabic; frames looked at",
+      "passes": true,
+      "evidence": "check.py S14: six reels, 22 to 56 seconds, 1080x1920; rebuilt 26 Dec with the corrected tool, frames of all six viewed again"
+    },
+    {
+      "id": "S15",
+      "what": "Samples are labelled and sourced",
+      "check": "every sample file shows the word sample in its language; each sample folder says what is engine output and what was changed",
+      "passes": true,
+      "evidence": "check.py S15: 30 text files labelled, four source tables; labels in images and videos checked by eye"
+    },
+    {
+      "id": "S16",
+      "what": "Client files open",
+      "check": "check.py: WooCommerce CSV, XLSX, PDF, MP4 and SRT of the samples open and have the expected shape",
+      "passes": true,
+      "evidence": "check.py S16: 34 files open; the CSV files were also imported into WooCommerce 11.4.1"
+    },
+    {
+      "id": "S17",
+      "what": "One-page workflow",
+      "check": "check.py: workflow PDF has exactly one page; intake, production, delivery and revision limits are there; owner's manual steps are counted",
+      "passes": true,
+      "evidence": "check.py S17: one A4 page, viewed 26 Dec; owner turns are counted in it"
+    },
+    {
+      "id": "S18",
+      "what": "Honest and private production",
+      "check": "workflow says what the engine does today and what it does not; orders folder is git-ignored; client work never enters the public repo, render queue or the owner's channels",
+      "passes": true,
+      "evidence": "check.py S18; workflow.md and RUN.md read in full 26 Dec after the independent reader's correction"
+    },
+    {
+      "id": "S19",
+      "what": "Rehearsed end to end",
+      "check": "one content order and one reel order built from intake to delivery zip with the documented commands; real timings written down",
+      "passes": true,
+      "evidence": "25 Dec in a fresh clone: content 97 s, revision 1 s; reel 88 s, revision 70 s. 26 Dec on the final tools: 36 of 36 order cases"
+    },
+    {
+      "id": "S20",
+      "what": "Every promise has a step",
+      "check": "table that maps each promise in the listings to a workflow step; read against all four listings",
+      "passes": true,
+      "evidence": "check.py S20: 24 promises; table read against all four listings 26 Dec"
+    },
+    {
+      "id": "S21",
+      "what": "Booklet verdict",
+      "check": "shelf/BUYERS.md re-read as a strict judge; verdict recorded; no booklet written without buyer evidence",
+      "passes": true,
+      "evidence": "shelf/BUYERS.md: re-checked 26 Dec with saved queries and 42 reader comments; no buyer proven, no booklet written"
+    },
+    {
+      "id": "S22",
+      "what": "No private data",
+      "check": "check.py: no name, email, phone, Drive link or id, or personal facts of the owner in the pack",
+      "passes": true,
+      "evidence": "check.py S22: 395 files including metadata"
+    },
+    {
+      "id": "S23",
+      "what": "Links work",
+      "check": "check.py: every relative link in the pack points to an existing file",
+      "passes": true,
+      "evidence": "check.py S23: 555 internal links"
+    },
+    {
+      "id": "S24",
+      "what": "Shelf index is right",
+      "check": "shelf/README.md and shelf/FEATURES.md: wave two stopped and unfinished, printables cancelled, old Karlancer listing superseded, link to this pack",
+      "passes": true,
+      "evidence": "check.py S24; shelf/README.md and shelf/FEATURES.md read 26 Dec, again after the price decision and after the submission package"
+    },
+    {
+      "id": "S25",
+      "what": "Separate self-check",
+      "check": "SELFCHECK.md written after production with real check output, including what failed first and was fixed",
+      "passes": true,
+      "evidence": "SELFCHECK.md: pasted output equals the last run, renewed after the submission package; first failures are in sections 2, 4 and 5. Written by the building session; the separate eye is the reader in section 4"
+    },
+    {
+      "id": "S26",
+      "what": "Final Karlancer shop-content prices",
+      "check": "check.py: 990,000 / 3,900,000 / 8,900,000 toman stand as the owner's final prices in offer.json, listing 1, tools/pricing.md and evidence.md; no other price is called final",
+      "passes": true,
+      "evidence": "check.py S26: same three prices, marked final, in offer.json, listing 1, tools/pricing.md, evidence.md, README.md and messages.md; pack.py quotes 990,000 / 3,900,000 / 8,900,000 for the three packages; ten deliberate price breakages caught, one of them changed every file at once"
+    },
+    {
+      "id": "S27",
+      "what": "One-page decision sheet for the four add-ons",
+      "check": "addons.md and its one-page PDF give, for each of the four add-ons, the proposed price, what it includes, extra days, why this number and what speaks against it, plus ready answers; numbers equal offer.json; none is called final; no add-on price in the boxes that go into the form now; pack.py --extra says the price is still a proposal",
+      "passes": true,
+      "evidence": "check.py S27; PDF looked at 26 Dec: one page, four add-ons, all called proposals, with the evidence for and against; six deliberate breakages caught; approving three or all four was rehearsed in a copy"
+    },
+    {
+      "id": "S28",
+      "what": "Karlancer submission package, not submitted",
+      "check": "karlancer/submit-1-shop-content/ and its zip hold every form field as in the listing boxes, plain numbers, 320x200 banner, five labelled samples without duplicates, site addresses or contact details, an image-only set, a copy page in form order, owner-only steps and steps after submission; only approved prices in the form texts; unknowns of the live form are named; rehearsed by opening the zip in a new folder and filling a mock form; nothing submitted",
+      "passes": true,
+      "evidence": "check.py S28; the final zip was opened in a new folder, all 38 copy buttons were pressed at phone width and pasted unchanged, a mock form with the 14 fields of the site guide was filled, page, images and PDFs looked at; eight deliberate breakages caught. The live form was not seen; nothing was submitted"
+    }
+  ]
 }
