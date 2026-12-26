@@ -1,6 +1,14 @@
 # سه نمونه‌کار کامل برای نشان دادن به مشتری
 
-همه «نمونه»اند: مشتری و سفارش فرضی است، کار واقعی است. هیچ‌کدام منتشر نشده. شرط‌های تمام‌شدن در [CONTRACT.md](./CONTRACT.md) و وضعیت هر شرط با شاهدش در [features.json](./features.json) است.
+همه «نمونه»اند: مشتری و سفارش فرضی است، کار واقعی است. هیچ‌کدام منتشر نشده. شرط‌های تمام‌شدن در [CONTRACT.md](./CONTRACT.md)، وضعیت هر شرط با شاهدش در [features.json](./features.json) و خودآزمایی در [SELFCHECK.md](./SELFCHECK.md) است. فهرست همهٔ فایل‌ها، تک‌تک با مسیر و کاربرد: [FILES.md](./FILES.md).
+
+| خدمت | نمونه | عکس اول برای صفحهٔ نمونه‌کار |
+|---|---|---|
+| اکسپرت متاتریدر ۵ (MQL5) | [۱. ربات طلا](#۱-ربات-معامله‌گر-طلا-برای-متاتریدر-۵-mql5) | [فارسی](./1-gold-robot/screenshots/cover-fa.jpg) · [عربی](./1-gold-robot/screenshots/cover-ar.jpg) |
+| محتوای فروشگاه | [۲. فروشگاه ابزار قهوه](#۲-محتوای-کامل-یک-فروشگاه-ابزار-قهوه) | [فارسی](./2-coffee-shop/screenshots/cover-fa.jpg) · [عربی](./2-coffee-shop/screenshots/cover-ar.jpg) |
+| ریلز هوش مصنوعی | [۳. ریلز V60](#۳-یک-ریلز-کامل-برای-همان-فروشگاه) | [فارسی](./3-coffee-reel/screenshots/cover-fa.jpg) · [عربی](./3-coffee-reel/screenshots/cover-ar.jpg) |
+
+**برچسب «نمونه».** روی هر پیام، PDF، اکسل، CSV ووکامرس، زیرنویس و کپشن، حتی درون بسته‌ها، و روی هر ویدئو و پنل نوشته شده است. فقط فایل‌های خام درون بستهٔ ربات برچسب ندارند: گزارش متاتریدر، کد، تنظیم و جدول معامله‌ها. آن‌ها دست‌نخورده مانده‌اند تا شاهد باشند؛ `START.txt` همان بسته در سطر اول می‌گوید نمونه است.
 
 ## ۱. ربات معامله‌گر طلا برای متاتریدر ۵ (MQL5)
 
@@ -16,6 +24,7 @@
 | [client/guide-fa.pdf](./1-gold-robot/client/guide-fa.pdf) · [client/guide-ar.pdf](./1-gold-robot/client/guide-ar.pdf) | راهنمای نصب و استفاده |
 | [client/order-sheet-fa.pdf](./1-gold-robot/client/order-sheet-fa.pdf) · [client/order-sheet-ar.pdf](./1-gold-robot/client/order-sheet-ar.pdf) | برگهٔ سفارش؛ الگوی خوبی برای گرفتن سفارش واقعی |
 | [client/design-fa.pdf](./1-gold-robot/client/design-fa.pdf) · [client/design-ar.pdf](./1-gold-robot/client/design-ar.pdf) | دفتر ۶۴ حالت سنجیده‌شده |
+| [screenshots/cover-fa.jpg](./1-gold-robot/screenshots/cover-fa.jpg) · [cover-ar.jpg](./1-gold-robot/screenshots/cover-ar.jpg) | **عکس اول نمونه‌کار:** سفارش کنار پنل، گزارش و نتیجهٔ هر دو دوره |
 | [screenshots/panel-fa.png](./1-gold-robot/screenshots/panel-fa.png) · [panel-ar.png](./1-gold-robot/screenshots/panel-ar.png) · [panel-en.png](./1-gold-robot/screenshots/panel-en.png) | پنل ربات در آزمون تصویری متاتریدر، با معاملهٔ باز |
 | [screenshots/buttons-fa.png](./1-gold-robot/screenshots/buttons-fa.png) · [buttons-ar.png](./1-gold-robot/screenshots/buttons-ar.png) · [buttons-en.png](./1-gold-robot/screenshots/buttons-en.png) | دکمه پیش و پس از کلیک واقعی |
 | [screenshots/tester-window-fa.png](./1-gold-robot/screenshots/tester-window-fa.png) | پنجرهٔ کامل آزمون تصویری |
@@ -68,3 +77,36 @@
 | [verify/README.md](./2-coffee-shop/verify/README.md) | گزارش آزمون‌ها، جدول سرچشمهٔ هر عدد، و راه تکرار |
 
 **مرزهای راستش:** نماینده یا همکار سازنده نیستیم. وارد کردن روی وردپرس آزمایشی خودمان سنجیده شده، نه سایت یک مشتری. توصیه‌های دم‌آوری که سازنده نگفته با همین عنوان در جدول سرچشمه جدا شده‌اند. متن عربی را هنوز یک عرب‌زبان نخوانده. متن‌ها با کمک هوش مصنوعی نوشته شده‌اند؛ دربارهٔ قانون خمسات در این باره، [توضیح پک](../README.md) را ببینید.
+
+## ۳. یک ریلز کامل برای همان فروشگاه
+
+ریلز «دستور V60 فقط با دو عدد»، از پیام مشتری تا بستهٔ تحویل. نسخهٔ فارسی بستهٔ «پایه»ی کارلنسر با نسخهٔ افقی است: ۴۷ ثانیه، شش نما. نسخهٔ عربی خدمت پایهٔ خمسات با ترقیهٔ نسخهٔ افقی است: ۲۵ ثانیه، سه نما. دستور از سایت هاریو، سازندهٔ V60، آمده است.
+
+**به مشتری همین‌ها را بدهید:**
+
+| فایل | برای چه |
+|---|---|
+| [client/CoffeeReel-fa.zip](./3-coffee-reel/client/CoffeeReel-fa.zip) · [client/CoffeeReel-ar.zip](./3-coffee-reel/client/CoffeeReel-ar.zip) | بستهٔ کامل تحویل: ویدئوی عمودی و افقی، کاور، زیرنویس، کپشن، متن و نقشهٔ نماها |
+| [client/message-fa.txt](./3-coffee-reel/client/message-fa.txt) · [client/message-ar.txt](./3-coffee-reel/client/message-ar.txt) | پیام تحویل کنار بسته |
+| [client/reel-fa.mp4](./3-coffee-reel/client/reel-fa.mp4) · [client/reel-ar.mp4](./3-coffee-reel/client/reel-ar.mp4) | ویدئوی عمودی، ۱۰۸۰×۱۹۲۰؛ **برای صفحهٔ نمونه‌کار همین یکی کافی است** |
+| [client/reel-wide-fa.mp4](./3-coffee-reel/client/reel-wide-fa.mp4) · [client/reel-wide-ar.mp4](./3-coffee-reel/client/reel-wide-ar.mp4) | نسخهٔ افقی، ۱۹۲۰×۱۰۸۰؛ خمسات ویدئوی نمونه را افقی می‌خواهد |
+| [client/cover-fa.jpg](./3-coffee-reel/client/cover-fa.jpg) · [client/cover-ar.jpg](./3-coffee-reel/client/cover-ar.jpg) | کاور |
+| [client/subtitles-fa.srt](./3-coffee-reel/client/subtitles-fa.srt) · [client/subtitles-ar.srt](./3-coffee-reel/client/subtitles-ar.srt) | زیرنویس جدا |
+| [client/caption-fa.txt](./3-coffee-reel/client/caption-fa.txt) · [client/caption-ar.txt](./3-coffee-reel/client/caption-ar.txt) | کپشن و برچسب‌ها |
+| [client/shot-plan-fa.pdf](./3-coffee-reel/client/shot-plan-fa.pdf) · [client/shot-plan-ar.pdf](./3-coffee-reel/client/shot-plan-ar.pdf) | متن و نقشهٔ نماها، با ثانیه و قاب واقعی |
+| [client/order-fa.pdf](./3-coffee-reel/client/order-fa.pdf) · [client/order-ar.pdf](./3-coffee-reel/client/order-ar.pdf) | سفارش: پیام مشتری، عکس‌هایش و تصویرهایی که ما ساختیم |
+| [screenshots/cover-fa.jpg](./3-coffee-reel/screenshots/cover-fa.jpg) · [cover-ar.jpg](./3-coffee-reel/screenshots/cover-ar.jpg) | **عکس اول نمونه‌کار:** پیام مشتری کنار همهٔ چیزهایی که تحویل شد |
+| [screenshots/storyboard-fa.jpg](./3-coffee-reel/screenshots/storyboard-fa.jpg) · [storyboard-ar.jpg](./3-coffee-reel/screenshots/storyboard-ar.jpg) | نماها در یک ردیف |
+
+**پشت صحنه:**
+
+| مسیر | چیست |
+|---|---|
+| [JUDGE.md](./3-coffee-reel/JUDGE.md) | داوری شش ریلز قبلی: هر کدام چه کم داشت، و چه چیزی در ابزار درست شد |
+| `3-coffee-reel/fa/` · `ar/`: [reel.json](./3-coffee-reel/fa/v60/reel.json) · [ar](./3-coffee-reel/ar/v60/reel.json) | متن اصلی ریلز؛ هر ویرایش این‌جا انجام می‌شود. کنارش صدا و تصویرها، و یک پوشه بالاتر `client.txt` (پیام مشتری) و `job.json` (بستهٔ خریداری‌شده) |
+| [build.py](./3-coffee-reel/build.py) | همه را از نو می‌سازد، بی درخواست پولی |
+| [cards.js](./3-coffee-reel/cards.js) · [pictures.js](./3-coffee-reel/pictures.js) | کارت‌های دستور، و عکس اول نمونه‌کار |
+| [CREDITS.md](./3-coffee-reel/CREDITS.md) | عکس‌های آزاد، صحنهٔ هوش مصنوعی، صدا، و سرچشمهٔ هر عدد دستور |
+| [verify/README.md](./3-coffee-reel/verify/README.md) | برنامهٔ وارسی، متن شنیده‌شده از صدا، اندازه‌ها، و راه تکرار |
+
+**مرزهای راستش:** دو عکس آزاد به‌جای عکس مشتری نشسته است. متن، صدا و صحنهٔ اول ساختهٔ هوش مصنوعی است و روی نقشهٔ نماها هم نوشته شده. متن عربی را هنوز یک عرب‌زبان نخوانده. سه درخواست پولی خرج شد: یک تصویر و دو صدا.

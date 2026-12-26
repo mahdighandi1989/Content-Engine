@@ -103,7 +103,7 @@ def reels(d, job, bad):
         said = words.reel(r)
         if said: bad += [f"{r.name}: {x}" for x in said]; continue                                # plan.js هم با همین می‌ایستد
         if R.get("label") or R.get("note"): e.append("برچسب یا یادداشت نمونه‌کار دارد")
-        if all(Path(f).name.startswith("scene") for f in R["images"]) and not R.get("no_product"): e.append("هیچ عکسی از مشتری در آن نیست؛ اگر محصولی برای نشان دادن ندارد \"no_product\": true بگذار")
+        if all(Path(f).name.startswith(("scene", "card")) for f in R["images"]) and not R.get("no_product"): e.append("هیچ عکسی از مشتری در آن نیست؛ اگر محصولی برای نشان دادن ندارد \"no_product\": true بگذار")
         end = R.get("end") or {}
         if not end.get("l1", "").strip() or any(x in " ".join(end.values()) for x in EMPTY_NAME): e.append("کارت پایانی هنوز نام فروشگاه ندارد")
         s = json.loads((out / "shots.json").read_text(encoding="utf-8")) if (out / "shots.json").exists() else {}

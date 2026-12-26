@@ -4,8 +4,9 @@
 
 | خط | خریدار ثابت شد؟ | چه چیزی آماده است | از اینجا شروع کن |
 |---|---|---|---|
-| **محتوای فروشگاه و ریلز هوش مصنوعی**، کارلنسر و خمسات | ✅ خریدار بله · ⚠️ قیمت‌ها پیشنهادند | چهار آگهی، سه نمونه از خروجی موتور، گردش‌کار یک‌صفحه‌ای، ۲۲ پیام آماده | [`docs/shelf/service-offer`](../docs/shelf/service-offer/README.md) |
-| آگهی قدیم کارلنسر | – | جایش را به پک بالا داده است. سه نمونهٔ کالای فیزیکی‌اش هنوز به کار می‌آید | [`karlancer/listing.md`](./karlancer/listing.md) |
+| **محتوای فروشگاه و ریلز هوش مصنوعی**، کارلنسر و خمسات | ✅ خریدار بله · ⚠️ قیمت‌ها پیشنهادند | چهار آگهی، نمونه‌ها، گردش‌کار یک‌صفحه‌ای، ۲۲ پیام آماده | [`docs/shelf/service-offer`](../docs/shelf/service-offer/README.md) |
+| **سه نمونه‌کار کامل** برای نشان دادن به مشتری: ربات متاتریدر ۵ (MQL5)، فروشگاه ابزار قهوه، ریلز همان فروشگاه | محتوا و ریلز: ردیف بالا · MQL5: **در این ریپو سنجیده نشد** | هر کدام از سفارش تا بستهٔ تحویل، فارسی و عربی. آگهی و قیمت MQL5 نوشته نشده | [`docs/shelf/service-offer/portfolio`](../docs/shelf/service-offer/portfolio/README.md) |
+| آگهی قدیم کارلنسر | – | جایش را به پک خدمت داده است | [`karlancer/listing.md`](./karlancer/listing.md) |
 | ۱۳ مدل STL گیریح، Cults3D | ❌ نه، فقط کالای مشابه فروش دارد | ۱۳ فایل، ۱۵ آگهی انگلیسی، ۲۵ تصویر، راهنمای چیدمان | [`cults3d/README.md`](./cults3d/README.md) |
 | موج دوم STL، دکور رمضان | ❌ ثابت نشد | **متوقف و ناتمام**، با دستور خودت. چیزی از آن آمادهٔ قفسه نیست | [`ramadan-decor/STOPPED.md`](./ramadan-decor/STOPPED.md) |
 | پک چاپی دیواری برای Etsy | – | **لغو شد**، ساخته نشد | – |
@@ -13,7 +14,7 @@
 
 - **شاهدها و حکم‌ها:** [`BUYERS.md`](./BUYERS.md)، با لینک، عدد و تاریخ.
 - **وضعیت قلم به قلم:** [`FEATURES.md`](./FEATURES.md).
-- **«تمام‌شده» یعنی چه:** قرارداد [پک خدمت](../docs/shelf/service-offer/CONTRACT.md)، [کارلنسر قدیم](./karlancer/CONTRACT.md) و [Cults](./cults3d/CONTRACT.md).
+- **«تمام‌شده» یعنی چه:** قرارداد [پک خدمت](../docs/shelf/service-offer/CONTRACT.md)، [سه نمونه‌کار](../docs/shelf/service-offer/portfolio/CONTRACT.md)، [کارلنسر قدیم](./karlancer/CONTRACT.md) و [Cults](./cults3d/CONTRACT.md).
 
 ## کارهایی که فقط از تو برمی‌آید
 

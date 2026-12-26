@@ -48,7 +48,7 @@
       "what": "Karlancer banner and portfolio",
       "check": "check.py: 320x200 banner and 3 to 5 labelled portfolio files per listing; each image opened and looked at",
       "passes": true,
-      "evidence": "check.py S07: two 320x200 banners, 4 and 4 portfolio files; every image and PDF page viewed"
+      "evidence": "check.py S07: two 320x200 banners, 5 and 5 portfolio files; every image and PDF page viewed"
     },
     {
       "id": "S08",
@@ -76,7 +76,7 @@
       "what": "Khamsat images and videos",
       "check": "check.py: text-free cover at least 1700x970, at least 4 gallery images of 800x460 or more per service, 3 landscape videos for reels; each opened and looked at",
       "passes": true,
-      "evidence": "check.py S11: two covers, 4 and 5 gallery images, 4 landscape videos; images and video frames viewed, sound not heard by ear"
+      "evidence": "check.py S11: two covers, galleries of real samples, 5 landscape videos; images and video frames viewed, sound not heard by ear"
     },
     {
       "id": "S12",
@@ -97,7 +97,7 @@
       "what": "Sample 3: AI reel script and shot plan",
       "check": "script and shot plan with real seconds plus the video rendered with the engine's own renderer, no channel brand; Persian and Arabic; frames looked at",
       "passes": true,
-      "evidence": "check.py S14: six reels, 22 to 56 seconds, 1080x1920; frames of all six viewed"
+      "evidence": "check.py S14: six reels, 22 to 56 seconds, 1080x1920; rebuilt 26 Dec with the corrected tool, frames of all six viewed again"
     },
     {
       "id": "S15",

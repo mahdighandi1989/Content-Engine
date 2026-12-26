@@ -129,4 +129,4 @@
 
 ## تصویرها
 
-تصویر اصلی، بی نوشته: [`khamsat-content-cover.jpg`](../images/khamsat-content-cover.jpg). گالری: [۱](../images/content-ar-1.png)، [۲](../images/content-ar-2.png)، [۳](../images/content-ar-3.png)، [۴](../images/content-ar-4.png). فایل نمونه: [PDF](../samples/1-product-descriptions/ar/products.pdf).
+تصویر اصلی، بی نوشته: [`khamsat-content-cover.jpg`](../images/khamsat-content-cover.jpg). گالری، اول از سفارش کامل فروشگاه قهوه: [از مشخصات خام تا صفحه](../portfolio/2-coffee-shop/screenshots/cover-ar.jpg)، [همان محصول در ووکامرس](../portfolio/2-coffee-shop/screenshots/product-ar.jpg)، [منشورات](../portfolio/2-coffee-shop/screenshots/posts-ar.jpg)، [پس از وارد کردن](../portfolio/2-coffee-shop/screenshots/import-ar.jpg)؛ بعد نمونه‌های قبلی: [۱](../images/content-ar-1.png)، [۲](../images/content-ar-2.png)، [۳](../images/content-ar-3.png)، [۴](../images/content-ar-4.png). فایل نمونه: [۵ محصول فروشگاه قهوه، PDF](../portfolio/2-coffee-shop/client/products-ar.pdf).

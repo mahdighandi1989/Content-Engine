@@ -145,15 +145,15 @@
       "id": "P21",
       "what": "Existing reels judged",
       "check": "table of the six reels against a complete delivery, gaps named",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "3-coffee-reel/JUDGE.md: جدول شش ریلز در برابر ۱۱ معیار تحویل کامل، کمبود هر کدام با نام، و آنچه با ساخت دوباره هم درست نمی‌شود. اندازه‌ها از خود فایل‌ها (verify/measures.csv)؛ قاب‌های هر شش ریلز پیش و پس از ساخت دوباره دیده شد"
     },
     {
       "id": "P22",
       "what": "New reel for the same shop, Persian and Arabic",
       "check": "built by the client path; frames viewed; text heard back from the audio compared; at most four paid calls",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "3-coffee-reel/: فارسی ۴۶٫۸ ثانیه، شش نما؛ عربی ۲۵٫۱ ثانیه، سه نما. هر دو سفارش، بی برچسب، از plan.js، reel.js و pack.py گذشتند (verify/pack-fa.txt، pack-ar.txt). قاب‌ها دیده شد. شنیدن دوباره با whisper large-v3-turbo: کمترین جمله ۹۸٪ هم‌صدا، هر ۱۹ عدد یکی. سه درخواست پولی از سقف چهار تا"
     },
     {
       "id": "P23",

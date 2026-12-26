@@ -20,6 +20,8 @@ page.src = (dir, R) => { const sha = x => require('crypto').createHash('sha1').u
   return sha(['reel.json'].concat(R.images, R.logo || [], (R.voice && R.voice.file) || 'voice.wav').map(of).join('')); };
 /** صحنهٔ هوش مصنوعی: نام فایلش با scene شروع می‌شود (ai.py با نام دیگری نمی‌سازد). هر عکس دیگری مال مشتری است و کامل نشان داده می‌شود. */
 page.isScene = f => /^scene/.test(path.basename(f));
+/** کارت عدد یا نوشته که خودمان ساخته‌ایم: مثل عکس مشتری کامل روی کارت می‌نشیند، ولی عکس مشتری حساب نمی‌شود. */
+page.isCard = f => /^card/.test(path.basename(f));
 /** عدد، قول و نام فروشگاه باید در حرف مشتری باشد (words.py)؛ نباشد، پیش از هر ساختن و خرج کردنی می‌ایستد. */
 page.words = dir => { try { execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'words.py'), dir], { stdio: ['ignore', 'pipe', 'inherit'] }); }
   catch (e) { console.error('با حرف مشتری نمی‌خواند:\n' + e.stdout); process.exit(1); } };

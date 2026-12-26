@@ -26,6 +26,7 @@ python3 data.py ticks   <zip یک ماه تیک> <سال> <MQL5\Files\gold>
 | داوری محافظ‌ها | `judge.py` روی محتوای `../tester-reports/protections.zip` | `../results/protections.json` |
 | حساب دوبارهٔ همهٔ معامله‌ها | `compare.py` | `../results/compare-*.json` و `.csv` |
 | گزارش مشتری | `client_report.py` | `../client/report-fa.pdf` و `report-ar.pdf` |
+| عکس اول نمونه‌کار | `cover.py` | `../screenshots/cover-fa.jpg` و `cover-ar.jpg` |
 
 محافظ‌ها هر کدام یک اجرا از ۱ آوریل ۲۰۱۵ تا ۱ آوریل ۲۰۱۷ دارند، با تنظیم هم‌نام در `../settings/protections`. اجرای `restart`، `money`، `foreign`، `netting`، `refuse`، `lost` و `buttons` با `GoldChannel_Checks.mq5` است: همان ربات، به‌اضافهٔ مزاحمت‌هایی مثل رد سفارش و خاموش شدن. اجرای `tiny` با ۱۰۰ دلار شروع می‌شود و بقیه با ۱۰٬۰۰۰.
 

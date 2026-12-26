@@ -137,9 +137,10 @@
 
 بنر: [`banner-shop-content.png`](../images/banner-shop-content.png)، ۳۲۰×۲۰۰.
 
-کارلنسر سه تا پنج فایل می‌خواهد، بی تکرار. این چهار تا را بگذار:
+کارلنسر سه تا پنج فایل می‌خواهد، بی تکرار. این پنج تا را به همین ترتیب بگذار:
 
-1. [سه صفحهٔ محصول، PDF](../samples/1-product-descriptions/fa/products.pdf)
-2. [یکی از همان محصول‌ها در یک فروشگاه آزمایشی ووکامرس، تصویر](../images/content-fa-2.jpg)
-3. [محتوای یک فروشگاه: دسته، راهنمای خرید، کپشن، PDF](../samples/2-shop-content/fa/shop-content.pdf)
-4. [از مشخصات خام تا صفحهٔ محصول، تصویر](../images/content-fa-1.png)
+1. [از مشخصات خام تا صفحهٔ محصول، تصویر](../portfolio/2-coffee-shop/screenshots/cover-fa.jpg)
+2. [۲۰ صفحهٔ محصول یک فروشگاه قهوه، PDF](../portfolio/2-coffee-shop/client/products-fa.pdf)
+3. [یکی از همان محصول‌ها در ووکامرس، تصویر](../portfolio/2-coffee-shop/screenshots/product-fa.jpg)
+4. [متن دسته و ۱۰ کپشن همان فروشگاه، PDF](../portfolio/2-coffee-shop/client/shop-content-fa.pdf)
+5. [محتوای یک میوه‌فروشی، با راهنمای خرید، PDF](../samples/2-shop-content/fa/shop-content.pdf)

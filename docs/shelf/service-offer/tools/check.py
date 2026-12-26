@@ -6,7 +6,7 @@
 هر خط یک ردیف features.json است: نتیجه و شاهدش. ردیف‌هایی که فقط با دیدن، خواندن یا اجرای واقعی سنجیده می‌شوند
 (S02، S19، S21 و بخش «دیدن» بقیه) اینجا نیستند و در SELFCHECK.md آمده‌اند.
 """
-import csv, json, re, subprocess, sys, tempfile, unicodedata, urllib.parse
+import csv, json, re, subprocess, sys, tempfile, unicodedata, urllib.parse, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; PACK = HERE.parent; ROOT = PACK.parents[2]
@@ -162,18 +162,19 @@ def s08_10():
 
 
 def s11():
-    bad, links = [], []
+    bad, links, sizes = [], [], []
     for n in ("content", "reels"):
         w, h, *_ = probe(PACK / f"images/khamsat-{n}-cover.jpg")
         if w < 1700 or h < 970: bad.append(f"کاور {n} {w}×{h}")
-        g = [probe(f)[:2] for f in sorted((PACK / "images").glob(f"{n}-ar-*"))]
-        if len(g) < 4 or any(w < 800 or h < 460 for w, h in g): bad.append(f"گالری {n}: {g}")
-        L = re.findall(r"\]\((\.\./(?:images|samples)/[^)]+)\)", read(KHA[n]).split("## تصویرها")[1])
-        if not {f"{n}-ar-{i}" for i in range(1, len(g) + 1)} <= {Path(x).stem for x in L}: bad.append(f"گالری {n} در آگهی کامل نیامده")
+        L = re.findall(r"\]\((\.\./(?:images|samples|portfolio)/[^)]+)\)", read(KHA[n]).split("## تصویرها")[1])
+        g = [x for x in L if x.endswith((".jpg", ".png")) and "cover.jpg" not in x]; sizes.append(len(g))
+        if not 4 <= len(g) <= 12: bad.append(f"گالری {n}: {len(g)} تصویر")
+        bad += [f"گالری {n}: {Path(x).name} {a}×{b}" for x in g for a, b in [probe((PACK / "khamsat" / x).resolve())[:2]] if a < 800 or b < 460]
+        if not {f.stem for f in (PACK / "images").glob(f"{n}-ar-*")} <= {Path(x).stem for x in g}: bad.append(f"گالری {n} در آگهی کامل نیامده")
         links += [x for x in L if x.endswith(".mp4")]
     v = [probe((PACK / "khamsat" / x).resolve()) for x in links]
     if len(v) < 3 or any(x[0] <= x[1] or not x[3] for x in v): bad.append(f"ویدئوی افقی: {v}")
-    row("S11", bad, f"دو کاور ≥ ۱۷۰۰×۹۷۰، گالری چهار و پنج تصویری ≥ ۸۰۰×۴۶۰، {len(v)} ویدئوی افقی با صدا؛ همه در آگهی نشانی دارند")
+    row("S11", bad, f"دو کاور ≥ ۱۷۰۰×۹۷۰، گالری {sizes[0]} و {sizes[1]} تصویری ≥ ۸۰۰×۴۶۰، {len(v)} ویدئوی افقی با صدا؛ همه در آگهی نشانی دارند")
 
 
 def s12_14():
@@ -231,6 +232,31 @@ def s15_16():
     row("S16", bad, f"{n} فایل CSV، اکسل، PDF، MP4 و SRT باز شد و شکل درست دارد")
 
 
+def portfolio():
+    """سه نمونه‌کار کامل: هر چه مشتری می‌بیند در فهرست آمده و برچسب دارد، حتی درون بسته"""
+    P, bad, n, raw = PACK / "portfolio", [], 0, 0
+    links = set(re.findall(r"\]\(\./([^)]+)\)", read("portfolio/README.md"))); every = set(re.findall(r"^\| \[`[^`]+`\]\(\./([^)]+)\)", read("portfolio/FILES.md"), re.M))
+    real = {str(f.relative_to(P)) for f in P.rglob("*") if f.is_file() and "__pycache__" not in f.parts}
+    bad += [f"{x} در FILES.md {'نیست' if x in real else 'هست ولی فایلش نیست'}" for x in sorted(real ^ every)][:5]
+    for f in sorted([*P.glob("*/client/*"), *P.glob("*/screenshots/*")]):
+        r = str(f.relative_to(P)); n += 1
+        if r not in links: bad.append(r + " در فهرست نیست")
+        if f.suffix == ".mp4":
+            w, h, s, a, whole = probe(f)
+            if sorted((w, h)) != [1080, 1920] or not a or not whole or s > 60.5: bad.append(f"{r}: {w}×{h}، {s:.0f} ث، صدا {a}")
+        elif f.suffix == ".zip" and not zipfile.is_zipfile(f): bad.append(r + " باز نمی‌شود")
+        elif f.suffix == ".zip":
+            with tempfile.TemporaryDirectory() as d, zipfile.ZipFile(f) as z:
+                if z.testzip(): bad.append(r + " خراب است"); continue
+                z.extractall(d); mine = [x for x in Path(d).rglob("*") if x.is_file() and x.suffix in (".pdf", ".xlsx", ".csv", ".srt", ".txt", ".json", ".htm", ".set", ".mq5", ".mqh")]
+                no = [x for x in mine if not labelled(x)]
+                keep = [x for x in no if x.relative_to(d).parts[1] in ("tester-reports", "results", "source", "robot", "design")]      # خروجی متاتریدر، کد و داده: دست‌نخورده؛ START.txt همان بسته می‌گوید نمونه است
+                if keep and not any(x.name == "START.txt" and labelled(x) for x in mine): bad.append(r + ": START.txt برچسب ندارد")
+                raw += len(keep); bad += [f"{r}: {x.name} برچسب ندارد" for x in no if x not in keep]
+        elif f.suffix not in (".jpg", ".png") and not labelled(f): bad.append(r + " برچسب ندارد")
+    row("نمونه‌کارها", bad, f"{n} فایل مشتری در سه نمونه‌کار، همه در portfolio/README.md، و هر {len(real)} فایل در FILES.md؛ هر متن، PDF، اکسل و CSV برچسب دارد، حتی درون بسته؛ {raw} فایل خام متاتریدر، کد و داده در دو بستهٔ ربات دست‌نخورده‌اند و START.txt همان‌جا برچسب دارد (تصویر و ویدئو با چشم)")
+
+
 def s17_20():
     t, bad = read("workflow.md"), []
     pages = re.search(r"Pages:\s+(\d+)", sh("pdfinfo", str(PACK / "workflow.pdf")).stdout)
@@ -244,7 +270,7 @@ def s17_20():
     bad += [f"گردش‌کار «{w}» را نگفته" for w in ("می‌کند:", "نمی‌کند:", "صف رندر") if w not in t]
     row("S18", bad, "orders/ بیرون از گیت است؛ گردش‌کار جدا می‌گوید موتور چه می‌کند و چه نمی‌کند")
     r = read("RUN.md"); T = re.findall(r"^\| (?!قول|---)(.+?) \| (.+?) \|$", r.split("## هر قول")[1], re.M)
-    bad = [f"{f} نیست" for f in set(re.findall(r"(\w+\.(?:py|js|sh))\b", r)) if not (HERE / f).exists()]
+    bad = [f"{f} نیست" for f in set(re.findall(r"(\w+\.(?:py|js|sh))\b", re.sub(r"\[[^\]]*\]\([^)]*\)", "", r))) if not (HERE / f).exists()]      # آنچه لینک دارد در S23 سنجیده می‌شود
     if len(T) < 12: bad.append(f"فقط {len(T)} ردیف")
     row("S20", bad, f"{len(T)} قول، هر کدام با نگه‌دارنده‌اش؛ همهٔ ابزارهای نام‌برده هستند (کامل بودن با خواندن)")
     m, bad = read("messages.md"), []
@@ -332,7 +358,7 @@ def s22_24():
     row("S24", bad, "فهرست قفسه پک تازه، موج دوم ناتمام و پک چاپی لغو را دارد؛ آگهی قدیم به پک تازه نشانی می‌دهد")
 
 
-for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, s17_20, client_files, rules, s22_24):
+for f in (s01, s03_06, s07, s08_10, s11, s12_14, s15_16, portfolio, s17_20, client_files, rules, s22_24):
     try: f()
     except Exception as e: OUT.append((f.__name__, False, f"خود سنجش شکست: {type(e).__name__} {e}"))
 for i, ok, why in OUT: print(("✓" if ok else "✗"), i, "·", why)

@@ -35,7 +35,7 @@ AGAINST = {"ضد", "مضاد", "مضادة", "مقاوم", "مقاومة"}      
 def spelled(s, lang, unit=True):
     """عددهای نوشته‌شده با حروف. unit=True فقط آنکه واحد دارد؛ «یک» و «نه»ی تنها شمرده نمی‌شوند، چون بیشتر وقت‌ها عدد نیستند."""
     ws, out, i = [], set(), 0
-    for w in split(s):
+    for w in split(re.sub(r"\d+", " x ", s)):                                                          # رقم میان دو واژه فاصله است: «دو و چهار. ۱۵ گرم» شش گرم نیست
         glued = next((n for n in N if w.startswith(n) and w[len(n):] in UNIT[lang]), None)      # چهارتایی
         ws += [glued, w[len(glued):]] if glued else ["و", w[1:]] if lang == "ar" and w[0] == "و" and w[1:] in N else [w]
     while i < len(ws):
