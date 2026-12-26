@@ -132,7 +132,7 @@
       "what": "Rehearsed end to end",
       "check": "one content order and one reel order built from intake to delivery zip with the documented commands; real timings written down",
       "passes": true,
-      "evidence": "25 Dec in a fresh clone: content 97 s, revision 1 s; reel 88 s, revision 70 s. 26 Dec on the final tools: 35 of 35 order cases"
+      "evidence": "25 Dec in a fresh clone: content 97 s, revision 1 s; reel 88 s, revision 70 s. 26 Dec on the final tools: 36 of 36 order cases"
     },
     {
       "id": "S20",
@@ -160,7 +160,7 @@
       "what": "Links work",
       "check": "check.py: every relative link in the pack points to an existing file",
       "passes": true,
-      "evidence": "check.py S23: 121 internal links"
+      "evidence": "check.py S23: 122 internal links"
     },
     {
       "id": "S24",

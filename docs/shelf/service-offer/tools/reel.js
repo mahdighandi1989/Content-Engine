@@ -171,7 +171,7 @@ function main(dir) {
                trans: k + 1 < segs.length ? RK.TRANS[k % RK.TRANS.length] : '', frame: f, text: said.filter(l => l.t0 >= s.t0 - 0.6 && l.t0 < s.t1 - 0.6).map(l => l.text) };
     });
     const p = probe(mp4), v = p.streams.find(s => s.codec_type === 'video');
-    const rep = { src: page.src(dir, R), seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
+    const rep = { src: page.src(dir, R), seconds: +len.toFixed(1), endCard: tail > 0 ? +spoken.toFixed(1) : null, heard: al.heard || al.why || '', size: v.width + 'x' + v.height, fps: v.r_frame_rate, bytes: fs.statSync(mp4).size, align: al.how, shots: shots, tookSeconds: Math.round((Date.now() - t00) / 1000) };
     fs.writeFileSync(path.join(out, 'shots.json'), JSON.stringify(rep, null, 1));
     console.log(JSON.stringify({ out: out, seconds: rep.seconds, size: rep.size, MB: +(rep.bytes / 1048576).toFixed(1), align: rep.align, shots: shots.length, took: rep.tookSeconds }));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

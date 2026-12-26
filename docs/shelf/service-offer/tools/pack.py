@@ -108,6 +108,8 @@ def reels(d, job, bad):
         s = json.loads((out / "shots.json").read_text(encoding="utf-8")) if (out / "shots.json").exists() else {}
         if s.get("src") != src_of(r, R):
             bad.append(f"{r.name}: متن، عکس، لوگو یا صدا پس از ساخت ویدئو عوض شده؛ node tools/reel.js {r}"); continue
+        if s.get("align") != "faster-whisper":
+            bad.append(f"{r.name}: زمان نوشته‌ها تخمینی است، چون صدا شنیده نشد ({s.get('heard')}). tools/setup.sh و بعد reel.js را دوباره اجرا کن؛ اگر صدای خود مشتری است، فایل بی موسیقی بخواه")
         subprocess.run(["node", str(HERE / "plan.js"), str(r)], check=True, stdout=subprocess.DEVNULL)
         w, h, sec, snd, whole = probe(out / "reel.mp4")
         if not whole or ((out / "reel-16x9.mp4").exists() and not probe(out / "reel-16x9.mp4")[4]): e.append("فایل ویدئو ناقص است؛ دوباره بساز")
