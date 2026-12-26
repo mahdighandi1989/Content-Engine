@@ -1,0 +1,180 @@
+{
+  "rule": "Fixed before production and before the first backtest. Only 'passes' and 'evidence' may change. An item turns true only after its check was run on the finished files.",
+  "features": [
+    {
+      "id": "P01",
+      "what": "Order sheet in Persian and Arabic",
+      "check": "read both sheets: every section MetaQuotes' own ordering guide asks for is there, and the sheet says the order is fictional",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P02",
+      "what": "Source compiles clean, .ex5 comes from it",
+      "check": "MetaEditor log on the committed source shows 0 errors, 0 warnings; .ex5 built from that source, both hashes written down",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P03",
+      "what": "Unit tests inside MetaTrader 5",
+      "check": "test script run in the terminal: all pass; its log is in the repo",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P04",
+      "what": "Every protection really fires",
+      "check": "one tester run per protection; the log or deals show it firing and trading behaving as promised",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P05",
+      "what": "Independent recomputation of every trade",
+      "check": "separate Python program, raw data to trades, compared with MetaTrader's deals one by one; every difference explained",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P06",
+      "what": "Panel in three languages, buttons work",
+      "check": "real MetaTrader screenshots before and after a real click; text viewed in Persian and Arabic",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P07",
+      "what": "Design log: 64 variants, one rule",
+      "check": "table of all variants on 2015-2020 is in the repo and the chosen one follows the contract rule",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P08",
+      "what": "Freeze before the second period",
+      "check": "the commit with code and settings is pushed before 2021-2026 is loaded into the tester; the main setting is run on it once",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P09",
+      "what": "Original tester reports",
+      "check": "the untouched report files for both periods are in the repo and open",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P10",
+      "what": "Stress tests",
+      "check": "double cost, execution delay, neighbouring settings and one month of real ticks were run and are in the report, good or bad",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P11",
+      "what": "Client report, Persian and Arabic PDF",
+      "check": "every number is taken from the tester files by code; losing years, worst drawdown and limits are on the first two pages; pages viewed",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P12",
+      "what": "Install and user guide, Persian and Arabic PDF",
+      "check": "the steps were followed on a clean MetaTrader folder; pages viewed",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P13",
+      "what": "No promise, nothing private",
+      "check": "no profit promise or superlative; nothing from the owner's private robots; checked by search and reading",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P14",
+      "what": "Facts of the shop sample have official sources",
+      "check": "a table links every number of every product to the maker's page or catalogue page, with the date seen",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P15",
+      "what": "Persian order equals the Karlancer standard package",
+      "check": "pack.py counts 20 products, 1 category text, 10 captions and accepts the order",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P16",
+      "what": "Arabic order equals Khamsat base plus posts upgrade",
+      "check": "pack.py counts 5 products, 10 posts and accepts the order",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P17",
+      "what": "Text quality",
+      "check": "content.py passes both orders; every text read in full against its fact list",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P18",
+      "what": "Real WooCommerce import",
+      "check": "all products arrive with no error, the update file changes only text, shop page photographed",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P19",
+      "what": "Photos are free to use and credited",
+      "check": "credit list with author, licence and link; product not altered",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P20",
+      "what": "One zip per order, ready to send",
+      "check": "zip opened, every file in it opens, message written",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P21",
+      "what": "Existing reels judged",
+      "check": "table of the six reels against a complete delivery, gaps named",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P22",
+      "what": "New reel for the same shop, Persian and Arabic",
+      "check": "built by the client path; frames viewed; text heard back from the audio compared; at most four paid calls",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P23",
+      "what": "Sample label everywhere, full file list",
+      "check": "check by code; README lists every file with its path and use",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P24",
+      "what": "Separate self-check",
+      "check": "fresh clone from GitHub: files opened, checks run, result written in SELFCHECK.md",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "P25",
+      "what": "Clean repo",
+      "check": "diff only inside docs/shelf and shelf; no personal detail; branch pushed",
+      "passes": false,
+      "evidence": ""
+    }
+  ]
+}
