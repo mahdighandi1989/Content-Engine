@@ -120,8 +120,8 @@
 
 | فایل | کاربرد |
 |---|---|
-| [`next-channel-100.set`](./1-gold-robot/settings/stress/next-channel-100.set) | تنظیم همسایه: کانال ۱۰۰ |
-| [`next-channel-40.set`](./1-gold-robot/settings/stress/next-channel-40.set) | تنظیم همسایه: کانال ۴۰ |
+| [`next-channel-100.set`](./1-gold-robot/settings/stress/next-channel-100.set) | تنظیم همسایه: کانال ۱۰۰، خروج ۳۳ |
+| [`next-channel-40.set`](./1-gold-robot/settings/stress/next-channel-40.set) | تنظیم همسایه: کانال ۴۰، خروج ۱۳ |
 | [`next-exit-30.set`](./1-gold-robot/settings/stress/next-exit-30.set) | تنظیم همسایه: کانال خروج ۳۰ |
 | [`next-h4.set`](./1-gold-robot/settings/stress/next-h4.set) | تنظیم همسایه: نمودار چهارساعته |
 | [`next-no-trend.set`](./1-gold-robot/settings/stress/next-no-trend.set) | تنظیم همسایه: بی شرط روند |
