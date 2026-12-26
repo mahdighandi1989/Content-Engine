@@ -1,0 +1,75 @@
+ok    levels are read from six bars
+ok    close is the last finished bar
+ok    channel top leaves out the last bar and older bars
+ok    channel bottom leaves out the last bar and older bars
+ok    channel of the running bar includes the last bar: top
+ok    channel of the running bar includes the last bar: bottom
+ok    exit channel includes the last bar: low
+ok    exit channel includes the last bar: high
+ok    ATR(3) is the mean of 7, 6 and 8
+ok    ATR counts the gap from the previous close
+ok    one bar short for the channel is refused
+ok    one bar short for the ATR is refused
+ok    exactly enough bars are accepted
+ok    channel of 5 now sees the oldest bar
+ok    a channel of zero is refused
+ok    close above the channel is a buy
+ok    buy is allowed above the daily average
+ok    buy is blocked below the daily average
+ok    close exactly on the average is no trade
+ok    close exactly on the channel top is no signal
+ok    close exactly on the channel bottom is no signal
+ok    close below the channel is a sell
+ok    sell is allowed below the daily average
+ok    sell is blocked above the daily average
+ok    no filter: buy above the channel
+ok    no filter: sell below the channel
+ok    average above the channel: the buy needs the average
+ok    average above the channel: the sell needs the channel
+ok    average below the channel: the sell needs the average
+ok    5000 random markets: the panel and the decision agree
+ok    8 to 21: 8 is inside
+ok    8 to 21: 20 is inside
+ok    8 to 21: 21 is outside
+ok    8 to 21: 7 is outside
+ok    22 to 6: 23 is inside
+ok    22 to 6: 0 is inside
+ok    22 to 6: 6 is outside
+ok    22 to 6: 12 is outside
+ok    equal hours mean the whole day
+ok    0 to 24: 23 is inside
+ok    100 at risk, 250 per lot: 0.40
+ok    rounded down, never up: 0.33
+ok    0.07 is not lost to binary rounding
+ok    0.29 is not lost to binary rounding
+ok    below the minimum: no trade
+ok    exactly the minimum: allowed
+ok    the ceiling holds
+ok    step 0.1: 0.37 becomes 0.3
+ok    step 0.1 with minimum 0.5: 0.4 is no trade
+ok    zero distance: no trade
+ok    no money: no trade
+ok    5000 cases: the loss at the stop never exceeds the money at risk
+ok    3%: 9700 of 10000 reaches the limit
+ok    3%: 9700.01 does not
+ok    a gain never reaches it
+ok    0% means switched off
+ok    unknown base: switched off
+ok    long: the stop rises
+ok    long: the stop never falls
+ok    long: a level above the price is not used
+ok    long: a level too close for the broker is not used
+ok    short: the stop falls
+ok    short: the stop never rises
+ok    short: a missing stop is placed
+ok    short: a level too close for the broker is not used
+ok    long: the price is below the wanted stop
+ok    long: the price is above the wanted stop
+ok    long: a level under the old stop is not wanted
+ok    short: the price is above the wanted stop
+ok    short: the price is below the wanted stop
+ok    short: a level over the old stop is not wanted
+ok    rounded to 0.01
+ok    rounded to 0.25
+ok    unknown step leaves the price alone
+74 checks, 0 wrong - terminal build 6416

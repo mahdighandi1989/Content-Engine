@@ -1,0 +1,23 @@
+[
+ {"name": "dayloss", "kept": true, "text": "limit 0.5%: fired on 84 days, largest loss of the day at that moment 0.75%, entries later the same day 0, positions left open 0, traded again the next day 19 times", "numbers": [84, 0.75, 19]},
+ {"name": "totalloss", "kept": true, "text": "limit 5%: fired once at 9498.78 (measured from 10000.00), entries after it 0, signals refused after it 404", "numbers": [9498.78, 10000.0, 404]},
+ {"name": "spread", "kept": true, "text": "limit 4% of the stop distance: 38 entries, above the limit 0; 422 waits, 211 signals expired while waiting", "numbers": [38, 422, 211]},
+ {"name": "wait", "kept": true, "text": "limit 3%, a signal lives 239 minutes: 19 of 43 entries came after a wait, above the limit 0", "numbers": [19, 43]},
+ {"name": "night", "kept": true, "text": "entry hours 22 to 6: 52 entries, only in the hours 1, 2, 3, 4, 5, 22, 23", "numbers": [52]},
+ {"name": "friday", "kept": true, "text": "31 positions closed on Friday from 20:00, positions held over a weekend 0 of 120", "numbers": [31, 120]},
+ {"name": "breakeven", "kept": true, "text": "53 positions had once been 1 risk in profit; afterwards the stop was at the entry or better in 53, 9 of them ended exactly there", "numbers": [53, 9]},
+ {"name": "target", "kept": true, "text": "28 of 133 positions closed at the target; it lies 2 stop distances away, largest deviation 0.00", "numbers": [28, 133]},
+ {"name": "fixed", "kept": true, "text": "fixed volume 0.05 with a ceiling of 0.04: 112 entries, all with 0.04", "numbers": [112]},
+ {"name": "fixed5", "kept": true, "text": "fixed volume 0.05: 112 entries, all with 0.05", "numbers": [112]},
+ {"name": "sell", "kept": true, "text": "sell only: 51 entries, all of them sells", "numbers": [51]},
+ {"name": "tiny", "kept": true, "text": "deposit of 100: 305 signals skipped because the smallest volume would lose more than 1%, entries 0", "numbers": [305]},
+ {"name": "bad", "kept": true, "text": "risk of 50%: the robot refuses to start and says why", "numbers": []},
+ {"name": "refuse", "kept": true, "text": "entries: 86 signals refused 1 to 4 times and then filled, 42 given up after 5, at least 15 s between two tries; closings: 131 refused, all closed within 45 s; stop changes: 415 refused, all repeated or the position closed within 60 s; positions closed at once because the price had passed the stop the broker refused: 1", "numbers": [86, 42, 15, 131, 415, 1]},
+ {"name": "lost", "kept": true, "text": "answer of the broker lost on all 112 entries: 112 positions, two at the same time 0", "numbers": [112]},
+ {"name": "restart", "kept": true, "text": "terminal restarted 11836 times: 120 trades, identical to the run without restarts", "numbers": [11836, 120]},
+ {"name": "money", "kept": true, "text": "2000 taken out and 5000 paid in: both limits moved with the money, false alarms on those days 0, entries afterwards 54", "numbers": [54]},
+ {"name": "foreign", "kept": true, "text": "hedging account: a position of somebody else stayed untouched for four months (volume 0.03, no stop) while the robot traded 20 times", "numbers": [20]},
+ {"name": "netting", "kept": true, "text": "netting account (simulated): 54 signals skipped while somebody else held a position, entries in that time 0, afterwards 84", "numbers": [54, 84]},
+ {"name": "buttons", "kept": true, "text": "pause: 21 signals skipped, entries 0, the open position went on to its own stop (2015-04-10 11:20); one press on close did nothing, two presses closed at once; after the total loss limit entries before \"start again\" 0, after it 92", "numbers": [21, 92]},
+ {"name": "panel", "kept": true, "text": "prices on the panel against the decision taken when the bar closed: 79532 bars in 7 runs, different 0", "numbers": [79532, 7]}
+]
