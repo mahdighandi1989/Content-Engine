@@ -21,12 +21,12 @@ LIM = {"fa": {"words": (300, 600), "faq": 3, "cat": (200, 300), "guide": (600, 9
 BAN = {"fa": ["بهترین", "بی‌نظیر", "بی نظیر", "فوق‌العاده", "معجزه", "تضمین", "درمان", "ارزان‌ترین", "صد در صد", "شگفت‌انگیز"],
        "ar": ["الأفضل", "أفضل", "مذهل", "معجزة", "مضمون", "نضمن", "علاج", "الأرخص", "100%", "خرافي"]}
 T = {"fa": {"faq": "پرسش‌های پرتکرار", "google": "آنچه در گوگل دیده می‌شود", "short": "توضیح کوتاه", "desc": "توضیح کامل", "attrs": "ویژگی‌ها", "alts": "متن جایگزین تصویرها",
-            "cat": "متن دسته", "guide": "راهنمای خرید", "caps": "کپشن‌ها", "stories": "استوری‌ها", "cattag": "دسته و برچسب‌ها", "facts": "سرچشمهٔ عددها", "claim": "عدد یا ادعا", "src": "از کجا آمده",
-            "sheet": "محصولات", "posts": "پست‌ها", "shop": "محتوای فروشگاه", "texts": "متن دسته و راهنما", "tcols": ["نوع", "نام", "عنوان گوگل", "توضیح گوگل", "متن", "همان متن با HTML، برای خانه‌ای که کد می‌پذیرد"], "sep": "، ", "from": "آنچه موتور نوشته است", "given": "آنچه فروشگاه داده است",
+            "cat": "متن دسته", "guide": "راهنمای خرید", "caps": "کپشن‌ها", "tags": "هشتگ‌ها", "stories": "استوری‌ها", "cattag": "دسته و برچسب‌ها", "facts": "سرچشمهٔ عددها", "claim": "عدد یا ادعا", "src": "از کجا آمده",
+            "sheet": "محصولات", "posts": "پست‌ها", "shop": "محتوای فروشگاه", "toc": "فهرست محصول‌ها", "old": "در سایت شما هست", "texts": "متن دسته و راهنما", "tcols": ["نوع", "نام", "عنوان گوگل", "توضیح گوگل", "متن", "همان متن با HTML، برای خانه‌ای که کد می‌پذیرد"], "sep": "، ", "from": "آنچه موتور نوشته است", "given": "آنچه فروشگاه داده است",
             "cols": ["کد", "نام محصول", "عنوان گوگل", "توضیح گوگل", "نامک (slug)", "کلمهٔ کلیدی", "توضیح کوتاه", "توضیح کامل", "پرسش‌ها", "ویژگی‌ها", "دسته", "برچسب‌ها", "متن تصویر ۱", "متن تصویر ۲", "متن تصویر ۳", "قیمت (خودتان پر کنید)"]},
      "ar": {"faq": "أسئلة شائعة", "google": "كما يظهر في جوجل", "short": "وصف مختصر", "desc": "الوصف الكامل", "attrs": "المواصفات", "alts": "النص البديل للصور",
-            "cat": "وصف القسم", "guide": "دليل الشراء", "caps": "المنشورات", "stories": "القصص", "cattag": "القسم والوسوم", "facts": "مصدر الأرقام", "claim": "الرقم أو المعلومة", "src": "المصدر",
-            "sheet": "المنتجات", "posts": "المنشورات", "shop": "محتوى المتجر", "texts": "وصف الأقسام والدليل", "tcols": ["النوع", "الاسم", "عنوان جوجل", "وصف جوجل", "النص", "النص نفسه بصيغة HTML، للحقول التي تقبلها"], "sep": "، ", "from": "ما كتبه المحرك", "given": "ما قدّمه المتجر",
+            "cat": "وصف القسم", "guide": "دليل الشراء", "caps": "المنشورات", "tags": "الوسوم", "stories": "القصص", "cattag": "القسم والوسوم", "facts": "مصدر الأرقام", "claim": "الرقم أو المعلومة", "src": "المصدر",
+            "sheet": "المنتجات", "posts": "المنشورات", "shop": "محتوى المتجر", "toc": "قائمة المنتجات", "old": "موجود في متجرك", "texts": "وصف الأقسام والدليل", "tcols": ["النوع", "الاسم", "عنوان جوجل", "وصف جوجل", "النص", "النص نفسه بصيغة HTML، للحقول التي تقبلها"], "sep": "، ", "from": "ما كتبه المحرك", "given": "ما قدّمه المتجر",
             "cols": ["الرمز", "اسم المنتج", "عنوان جوجل", "وصف جوجل", "الرابط المختصر", "الكلمة المفتاحية", "وصف مختصر", "الوصف الكامل", "الأسئلة", "المواصفات", "القسم", "الوسوم", "نص الصورة 1", "نص الصورة 2", "نص الصورة 3", "السعر (تضيفه أنت)"]}}
 E = lambda s: html.escape(str(s), quote=False)
 num = lambda n, lang: str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if lang == "fa" else str(n)
@@ -123,7 +123,7 @@ def write_csv(o, path, kind="new"):
     محصول ساخته از کار می‌اندازد. هر سه رفتار روی ووکامرس ۱۱.۴.۱ آزموده شد."""
     t = T[o["lang"]]
     old = [p for p in o["products"] if p.get("exists")]
-    ps = {"new": [p for p in o["products"] if not p.get("exists")], "update": o["products"] if o.get("round") or o.get("label") else old, "specs": changes(o)[0]}[kind]
+    ps = {"new": [p for p in o["products"] if not p.get("exists")], "update": o["products"] if o.get("round") or o.get("label") and not old else old, "specs": changes(o)[0]}[kind]
     if not ps: return
     na = max(len(p["attrs"]) for p in ps)
     head = ["Type", "SKU", "Name", "Published", "Visibility in catalog", "Short description", "Description", "In stock?", "Regular price", "Categories", "Tags", "Images"]
@@ -145,18 +145,18 @@ def write_csv(o, path, kind="new"):
 
 def write_xlsx(o, path):
     from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
     t, wb = T[o["lang"]], Workbook()
     def sheet(ws, name, cols, rows, widths):
         ws.title = name; ws.sheet_view.rightToLeft = True
-        if o.get("label"): ws.append([o["label"] + ": " + o["note"]]); ws["A1"].font = Font(bold=True, color="B00020")
+        if o.get("label"): ws.append([o["label"] + ": " + o["note"]]); ws["A1"].font = Font(name="Tahoma", size=9, bold=True, color="B00020")
         ws.append(cols); h = ws.max_row
         for r in rows: ws.append(r)
         for i, x in enumerate(widths, 1): ws.column_dimensions[get_column_letter(i)].width = x
-        for c in ws[h]: c.font, c.fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor="134E5E")
-        for row in ws.iter_rows(min_row=h):
-            for c in row: c.alignment = Alignment(wrap_text=True, vertical="top", horizontal="right", readingOrder=2)
+        for row in ws.iter_rows(min_row=h):                                                          # خط زیر هر ردیف: متن‌ها بلندند و بی آن، سطر دو محصول به هم می‌چسبد
+            for c in row: c.alignment, c.font, c.border = Alignment(wrap_text=True, vertical="top", horizontal="right", readingOrder=2), Font(name="Tahoma", size=9), Border(bottom=Side("thin", color="9FB3BA"))
+        for c in ws[h]: c.font, c.fill = Font(name="Tahoma", size=9, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="134E5E")
         ws.freeze_panes = ws.cell(h + 1, 3)
     def flat(bs):
         L = []
@@ -164,10 +164,10 @@ def write_xlsx(o, path):
         return "\n".join(L)
     if o.get("products"):
         sheet(wb.active, t["sheet"], t["cols"], [[p["sku"], p["name"], p["seo_title"], p["meta"], p["slug"], p["kw"], "\n".join(p["short"]), flat(p["desc"]), "\n".join(f"{q}\n{a}" for q, a in p["faq"]),
-              "\n".join(f"{k}: {v}" for k, v in p["attrs"]), p["cat"], t["sep"].join(p["tags"]), *p["alts"], ""] for p in o["products"]], [10, 30, 34, 44, 28, 22, 34, 70, 55, 40, 24, 30, 30, 30, 30, 18])
+              "\n".join(f"{k}: {v}" for k, v in p["attrs"]), p["cat"], t["sep"].join(p["tags"]), *p["alts"], ""] for p in o["products"]], [17, 30, 34, 44, 28, 22, 34, 70, 55, 40, 24, 30, 30, 30, 30, 18])
     if o.get("captions"):
         ws = wb.create_sheet() if o.get("products") else wb.active
-        sheet(ws, t["posts"], ["#", t["caps"], "#"], [[i, c["text"], " ".join("#" + x for x in c["tags"])] for i, c in enumerate(o["captions"], 1)], [6, 90, 50])
+        sheet(ws, t["posts"], ["#", t["caps"], t["tags"]], [[i, c["text"], " ".join("#" + x for x in c["tags"])] for i, c in enumerate(o["captions"], 1)], [6, 90, 50])
     texts = [(t["cat"], c) for c in o.get("categories", [])] + ([(t["guide"], o["guide"])] if o.get("guide") else [])
     if texts:                                                                                        # از PDF نمی‌شود فارسی را درست کپی کرد؛ متن دسته و راهنما هم باید در اکسل باشد
         ws = wb.create_sheet() if o.get("products") or o.get("captions") else wb.active
@@ -175,6 +175,7 @@ def write_xlsx(o, path):
     wb.save(path)
 
 
+two = lambda long: "two" if long else ""      # سفارش بزرگ در دو ستون چیده می‌شود
 img = lambda o, x, cls: f'<img class="{cls}" src="{(o["dir"] / x["image"]).as_uri()}">' if x.get("image") else ""
 
 
@@ -186,19 +187,24 @@ def head(o, title):
 
 def products_html(o, ps):
     t, s = T[o["lang"]], head(o, o.get("title") or T[o["lang"]]["sheet"])
+    long = len(ps) >= 5                                                                             # سفارش بزرگ: فهرست لینک‌دار، و هر محصول در یک صفحه و دو ستون
+    if long: s += f'<h2>{t["toc"]}</h2><table class="toc">' + "".join(f'<tr><td>{num(i, o["lang"])}</td><td><a href="#p{i}">{E(p["name"])}</a></td><td>{E(p["cat"])}</td><td dir="ltr">{E(p["sku"])}</td><td>{t["old"] if p.get("exists") else ""}</td></tr>' for i, p in enumerate(ps, 1)) + "</table>"
     for i, p in enumerate(ps):
-        s += (f'<section class="{"product" if i and o["lang"] == "fa" else ""}"><h2>{E(p["name"])}</h2>{img(o, p, "hero")}<div class="google"><div class="meta">{t["google"]}</div><div class="u">example.com/product/{E(p["slug"])}</div>'
+        s += (f'<section id="p{i + 1}" class="{"product one" if long else "product" if i and o["lang"] == "fa" else ""}"><h2>{E(p["name"])}</h2>{img(o, p, "hero")}<div class="google"><div class="meta">{t["google"]}</div><div class="u">example.com/product/{E(p["slug"])}</div>'
               f'<div class="t">{E(p["seo_title"])}</div><div class="m">{E(p["meta"])}</div></div>'
-              f'<h3>{t["short"]}</h3><ul>' + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + f'</ul><h3>{t["desc"]}</h3>' + page_html(p, t) +
-              f'<p class="meta"><strong>{t["attrs"]}:</strong> ' + E(" · ".join(f"{k}: {v}" for k, v in p["attrs"])) +
+              f'<h3>{t["short"]}</h3><ul>' + "".join(f"<li>{E(x)}</li>" for x in p["short"]) + "</ul>" + f'<div class="{two(long)}"><h3>{t["desc"]}</h3>' + page_html(p, t) +
+              f'</div><p class="meta"><strong>{t["attrs"]}:</strong> ' + E(" · ".join(f"{k}: {v}" for k, v in p["attrs"])) +
               f'<br><strong>{t["cattag"]}:</strong> {E(p["cat"])} · {E(t["sep"].join(p["tags"]))}<br><strong>{t["alts"]}:</strong> {E(t["sep"].join(p["alts"]))}</p></section>')
     return s + facts(o)
+
+
+link = lambda s: re.sub(r"(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,}/[\w./#=-]*\w)", r'<a href="https://\1">\1</a>', s)      # نشانی سرچشمه در PDF باز می‌شود
 
 
 def facts(o):
     t = T[o["lang"]]
     if not o.get("facts_table"): return ""
-    return f'<section class="keep"><h2>{t["facts"]}</h2><table><tr><th>{t["claim"]}</th><th>{t["src"]}</th></tr>' + "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>" for a, b in o["facts_table"]) + "</table></section>"
+    return f'<section class="{"break" if len(o["facts_table"]) > 7 else "keep"}"><h2>{t["facts"]}</h2><table class="{"src" if len(o["facts_table"]) > 7 else ""}"><tr><th>{t["claim"]}</th><th>{t["src"]}</th></tr>' + "".join(f"<tr><td>{E(a)}</td><td>{link(E(b))}</td></tr>" for a, b in o["facts_table"]) + "</table></section>"
 
 
 def post(c, k="", img=""):
@@ -211,9 +217,9 @@ def shop_html(o):
         s += (f'<h2>{t["from"]}</h2><p>{E(o["engine_note"])}</p>' if not i else "") + post(e, e.get("k", ""), img(o, e, "th"))
     if o.get("given"): s += f'<section class="{"break" if o.get("engine") else ""}"><h2>{t["given"]}</h2><table>' + "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in o["given"]) + "</table></section>"
     for c in o.get("categories", []):
-        s += f'<section><h2>{t["cat"]}: {E(c["name"])}</h2><div class="google"><div class="t">{E(c["seo_title"])}</div><div class="m">{E(c["meta"])}</div></div>{blocks(c["text"])}</section>'
+        s += f'<section class="{"break" if len(o.get("given") or []) > 8 else ""}"><h2>{t["cat"]}: {E(c["name"])}</h2><div class="google"><div class="t">{E(c["seo_title"])}</div><div class="m">{E(c["meta"])}</div></div>{blocks(c["text"])}</section>'
     if o.get("guide"): s += f'<section class="break"><h2>{t["guide"]}: {E(o["guide"]["name"])}</h2>{blocks(o["guide"]["text"])}</section>'
-    if o.get("captions"): s += f'<section class="break"><h2>{t["caps"]}</h2>' + "".join(post(c, num(i, o["lang"])) for i, c in enumerate(o["captions"], 1)) + "</section>"
+    if o.get("captions"): s += f'<section class="break"><h2>{t["caps"]}</h2><div class="{two(len(o["captions"]) >= 10)}">' + "".join(post(c, num(i, o["lang"])) for i, c in enumerate(o["captions"], 1)) + "</div></section>"
     if o.get("stories"): s += f'<h2>{t["stories"]}</h2><ol>' + "".join(f"<li>{E(x)}</li>" for x in o["stories"]) + "</ol>"
     if o.get("faq"): s += f'<h2>{t["faq"]}</h2>' + faq_html(o["faq"])
     return s + (facts(o) if not o.get("products") else "")

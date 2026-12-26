@@ -34,3 +34,37 @@
 | [`1-gold-robot/verify/`](./1-gold-robot/verify/) | برنامه‌هایی که همه را از نو می‌سازند و می‌سنجند؛ روش کار در [README](./1-gold-robot/verify/README.md) |
 
 **مرزهای راستش:** ربات به هیچ حساب واقعی یا آزمایشی وصل نشده؛ نماد آزمون از دادهٔ رایگان HistData ساخته شده؛ متاتریدر روی لینوکس اجرا شده. برای خدمت MQL5 هنوز متن آگهی و قیمتی در این پک نیست.
+
+## ۲. محتوای کامل یک فروشگاه ابزار قهوه
+
+یک سفارش کامل، از پیام مشتری تا بسته‌ای که در ووکامرس وارد می‌شود. فروشگاه فرضی است؛ محصول‌ها واقعی‌اند و هر عددشان از کاتالوگ ۲۰۲۶ یا سایت رسمی سازنده آمده. نسخهٔ فارسی اندازهٔ بستهٔ «استاندارد» کارلنسر است: ۲۰ محصول، یک متن دسته، ۱۰ کپشن. نسخهٔ عربی خدمت پایهٔ خمسات با ترقیهٔ منشورات است: ۵ محصول و ۱۰ منشور.
+
+**به مشتری همین‌ها را بدهید:**
+
+| فایل | برای چه |
+|---|---|
+| [client/CoffeeShop-fa.zip](./2-coffee-shop/client/CoffeeShop-fa.zip) · [client/CoffeeShop-ar.zip](./2-coffee-shop/client/CoffeeShop-ar.zip) | بستهٔ کامل تحویل: دو CSV ووکامرس، اکسل، دو PDF و راهنمای وارد کردن |
+| [client/message-fa.txt](./2-coffee-shop/client/message-fa.txt) · [client/message-ar.txt](./2-coffee-shop/client/message-ar.txt) | پیام تحویل کنار بسته |
+| [client/products-fa.pdf](./2-coffee-shop/client/products-fa.pdf) · [client/products-ar.pdf](./2-coffee-shop/client/products-ar.pdf) | همهٔ محصول‌ها برای خواندن، ۲۲ و ۷ صفحه؛ برای صفحهٔ نمونه‌کار همین یکی کافی است |
+| [client/products-fa.xlsx](./2-coffee-shop/client/products-fa.xlsx) · [client/products-ar.xlsx](./2-coffee-shop/client/products-ar.xlsx) | همان متن‌ها در اکسل |
+| [client/shop-content-fa.pdf](./2-coffee-shop/client/shop-content-fa.pdf) · [client/shop-content-ar.pdf](./2-coffee-shop/client/shop-content-ar.pdf) | متن دسته و کپشن‌ها؛ عربی فقط منشورات |
+| [client/order-fa.pdf](./2-coffee-shop/client/order-fa.pdf) · [client/order-ar.pdf](./2-coffee-shop/client/order-ar.pdf) | سفارش، همان‌طور که از مشتری می‌رسد: پیام او و مشخصات خام |
+| [screenshots/cover-fa.jpg](./2-coffee-shop/screenshots/cover-fa.jpg) · [cover-ar.jpg](./2-coffee-shop/screenshots/cover-ar.jpg) | **عکس اول نمونه‌کار:** مشخصات خام کنار صفحهٔ آماده |
+| [screenshots/shop-fa.jpg](./2-coffee-shop/screenshots/shop-fa.jpg) · [shop-ar.jpg](./2-coffee-shop/screenshots/shop-ar.jpg) | صفحهٔ فروشگاه، پس از وارد کردن همان فایل‌ها |
+| [screenshots/product-fa.jpg](./2-coffee-shop/screenshots/product-fa.jpg) · [product-ar.jpg](./2-coffee-shop/screenshots/product-ar.jpg) | یک صفحهٔ محصول، کامل |
+| [screenshots/phone-fa.jpg](./2-coffee-shop/screenshots/phone-fa.jpg) · [phone-ar.jpg](./2-coffee-shop/screenshots/phone-ar.jpg) | همان متن روی گوشی |
+| [screenshots/category-fa.jpg](./2-coffee-shop/screenshots/category-fa.jpg) | صفحهٔ دسته با متنش |
+| [screenshots/posts-fa.jpg](./2-coffee-shop/screenshots/posts-fa.jpg) · [posts-ar.jpg](./2-coffee-shop/screenshots/posts-ar.jpg) | سه پست با کپشن بسته و عکس آزاد |
+| [screenshots/import-fa.jpg](./2-coffee-shop/screenshots/import-fa.jpg) · [import-ar.jpg](./2-coffee-shop/screenshots/import-ar.jpg) | پیشخوان ووکامرس، درست پس از وارد کردن |
+
+**پشت صحنه:**
+
+| مسیر | چیست |
+|---|---|
+| `2-coffee-shop/fa/` · `ar/`: [order.json](./2-coffee-shop/fa/order.json) · [ar](./2-coffee-shop/ar/order.json) | متن اصلی همهٔ محصول‌ها؛ هر ویرایش این‌جا انجام می‌شود. کنارش `client.txt` (پیام مشتری)، `job.json` (بستهٔ خریداری‌شده) و پوشهٔ `img` |
+| [build.py](./2-coffee-shop/build.py) | بسته و PDFها را از نو می‌سازد |
+| [drawings.py](./2-coffee-shop/drawings.py) · [ar-skus.json](./2-coffee-shop/ar-skus.json) | شکل محصول‌ها از روی اندازه‌های کاتالوگ |
+| [photos/CREDITS.md](./2-coffee-shop/photos/CREDITS.md) | سه عکس آزاد، با پروانه و لینک؛ و آنچه نیاوردیم |
+| [verify/README.md](./2-coffee-shop/verify/README.md) | گزارش آزمون‌ها، جدول سرچشمهٔ هر عدد، و راه تکرار |
+
+**مرزهای راستش:** نماینده یا همکار سازنده نیستیم. وارد کردن روی وردپرس آزمایشی خودمان سنجیده شده، نه سایت یک مشتری. توصیه‌های دم‌آوری که سازنده نگفته با همین عنوان در جدول سرچشمه جدا شده‌اند. متن عربی را هنوز یک عرب‌زبان نخوانده. متن‌ها با کمک هوش مصنوعی نوشته شده‌اند؛ دربارهٔ قانون خمسات در این باره، [توضیح پک](../README.md) را ببینید.

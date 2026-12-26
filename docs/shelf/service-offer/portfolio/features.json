@@ -96,50 +96,50 @@
       "id": "P14",
       "what": "Facts of the shop sample have official sources",
       "check": "a table links every number of every product to the maker's page or catalogue page, with the date seen",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "verify/sources.csv: ۱۳۶ سطر، هر سطر با لینک مستقیم صفحهٔ کاتالوگ یا سایت سازنده، نوشتهٔ خود سازنده و تاریخ ۲۶ دسامبر ۲۰۲۶. verify/check_sources.py: هر ۲۳۴ عدد مشخصات فارسی و عربی سرچشمه دارد؛ با یک عدد عوض‌شده خطا داد"
     },
     {
       "id": "P15",
       "what": "Persian order equals the Karlancer standard package",
       "check": "pack.py counts 20 products, 1 category text, 10 captions and accepts the order",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "verify/pack-fa.txt: ابزار سفارش پولی پذیرفت؛ ۲۰ محصول، ۱ متن دسته، ۱۰ کپشن، ۵ روز، ۲ دور اصلاح. همان اندازهٔ بستهٔ استاندارد در karlancer/1-shop-content.md"
     },
     {
       "id": "P16",
       "what": "Arabic order equals Khamsat base plus posts upgrade",
       "check": "pack.py counts 5 products, 10 posts and accepts the order",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "verify/pack-ar.txt: ابزار سفارش پولی پذیرفت؛ ۵ محصول، ۱۰ منشور، ۳ روز، ۱ دور اصلاح، ۱۵ دلار. خدمت پایه به‌اضافهٔ ترقیهٔ منشورات"
     },
     {
       "id": "P17",
       "what": "Text quality",
       "check": "content.py passes both orders; every text read in full against its fact list",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "content.py هر دو را بی ایراد ساخت: محصول فارسی ۳۰۰ تا ۳۹۳ واژه، عربی ۱۷۶ تا ۲۰۲ واژه. هر ۲۵ محصول، متن دسته و ۲۰ کپشن کنار مشخصات خام و صفحهٔ سازنده کامل خوانده شد. متن عربی را هنوز یک عرب‌زبان نخوانده"
     },
     {
       "id": "P18",
       "what": "Real WooCommerce import",
       "check": "all products arrive with no error, the update file changes only text, shop page photographed",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "verify/import-fa.txt و import-ar.txt: ووکامرس ۱۱٫۴٫۱، با کلیک در پیشخوان و طبق راهنمای بسته. فارسی ۱۶ محصول تازه و ۴ به‌روزرسانی، ۲۷۹ خانه یکی؛ عربی ۴ و ۱، ۷۰ خانه یکی. قیمت، شکل و انتشار محصول‌های قبلی سر جایش ماند. نسخه‌ای با یک عدد عوض‌شده رد شد. عکس‌ها در screenshots/"
     },
     {
       "id": "P19",
       "what": "Photos are free to use and credited",
       "check": "credit list with author, licence and link; product not altered",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "photos/CREDITS.md: سه عکس با پروانه و لینک. سایت نام عکاس را نمی‌گوید و همین نوشته شده. عکس‌ها فقط کوچک شده‌اند و فقط در posts-fa/ar.jpg آمده‌اند؛ محصولی دست نخورده"
     },
     {
       "id": "P20",
       "what": "One zip per order, ready to send",
       "check": "zip opened, every file in it opens, message written",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "client/CoffeeShop-fa.zip و CoffeeShop-ar.zip: هر کدام ۶ فایل، سالم؛ هر فایل باز شد، برچسب دارد و با نسخهٔ جدای کنارش یکی است. پیام تحویل در message-fa.txt و message-ar.txt"
     },
     {
       "id": "P21",

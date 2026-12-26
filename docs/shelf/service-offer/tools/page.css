@@ -7,7 +7,7 @@ h3 { font-size: 12.5pt; margin: 13pt 0 3pt; break-after: avoid; }
 p { margin: 0 0 7pt; }
 ul, ol { margin: 0 0 8pt; padding-inline-start: 18pt; }
 :lang(fa) ol { list-style-type: persian; }
-.hero { float: left; width: 43mm; height: 60mm; object-fit: cover; object-position: top; border: 1px solid #cfd8de; border-radius: 8pt; margin: 8pt 12pt 8pt 0; }
+.hero { float: left; width: 43mm; height: auto; max-height: 60mm; object-fit: cover; object-position: top; border: 1px solid #cfd8de; border-radius: 8pt; margin: 8pt 12pt 8pt 0; }
 .th { float: left; width: 27mm; height: 48mm; object-fit: cover; border-radius: 5pt; margin-inline-end: 0; margin-right: 10pt; }
 li { margin-bottom: 2pt; }
 table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 10.5pt; break-inside: avoid; }
@@ -31,6 +31,27 @@ th { background: #eef4f6; font-weight: 700; }
 .shots .c { font-size: 9pt; text-align: center; color: #46525e; }
 .long { break-inside: auto; }
 .long tr { break-inside: avoid; }
+.two { column-count: 2; column-gap: 9mm; }
+.two > h3:first-child { margin-top: 0; }
+.two .post { font-size: 9.9pt; line-height: 1.7; padding: 7pt 10pt; margin-bottom: 8pt; }
+.two .post .tags { font-size: 9.4pt; }
+.one { font-size: 9.6pt; line-height: 1.7; }
+.one h2 { margin-top: 0; }
+.one h3 { font-size: 11pt; margin: 9pt 0 2pt; }
+.one p { margin-bottom: 5pt; }
+.one table { font-size: 9.3pt; margin: 4pt 0 7pt; }
+.one th, .one td { padding: 1.6pt 6pt; line-height: 1.65; }
+.one .meta { font-size: 9.2pt; line-height: 1.7; border-top: 1px solid #cfd8de; padding-top: 6pt; margin: 7pt 0 0; }
+.one .google .meta { border: 0; padding: 0; margin: 0; }
+.one .two { border-top: 1px solid #cfd8de; padding-top: 7pt; margin-top: 7pt; }
+.src { font-size: 9.2pt; break-inside: auto; }
+.src tr { break-inside: avoid; }
+.src td { padding: 2pt 6pt; line-height: 1.65; }
+.src td:first-child { width: 46%; }
+.src a { color: #1d6f8a; text-decoration: none; }
+.toc { font-size: 10pt; }
+.toc td { padding: 1.5pt 7pt; }
+.toc a { color: inherit; text-decoration: none; }
 .n { white-space: nowrap; }
 /* راهنماهای یک‌صفحه‌ای: tools/guide.py */
 .guide { font-size: 10pt; line-height: 1.75; }

@@ -308,7 +308,7 @@ def s22_24():
     for x in sh("git", "log", "--format=%an%n%ae%n%cn%n%ce").stdout.split("\n") + [sh("git", "remote", "get-url", "origin").stdout]:
         if "content-engine-" in x or "bot" in x: continue                                       # کامیت‌های خود گردش‌کارها
         who |= {w.lower() for w in re.split(r"[^A-Za-z\u0600-\u06FF]+", x) if len(w) > 4}
-    who -= {"claude", "noreply", "anthropic", "github", "users", "content", "engine", "https", "local", "proxy", "localhost"}
+    who -= {"claude", "actions", "noreply", "anthropic", "github", "users", "content", "engine", "https", "local", "proxy", "localhost"}
     bad, n = [], 0
     pat = re.compile(r"[\w.+-]+@[\w-]+\.\w{2,}|(?<!\d)(?:\+98|0098|\+971|09)\d{8,10}(?!\d)|(?:drive|docs|mail)\.google\.com|\b1[A-Za-z0-9_-]{32}\b")
     for f in sorted(PACK.rglob("*")):
