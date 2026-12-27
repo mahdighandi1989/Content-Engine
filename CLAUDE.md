@@ -617,10 +617,15 @@ marks word-by-word onto the final text (letters never change), a second model fi
 missing, and `speakAdjudicate_` asks only about the conflicting words, each with its sentence. The same
 transfer reads a section the engine's diacritizer rejected, instead of sending it bare.
 
-A word that stays wrong even with correct diacritics goes into the «تلفظ» tab and
-stays fixed forever — append only, never overwriting a human row, and only when
-the replacement's *letters* are identical. That tab is applied **after**
-verification, so whatever gets in has no gate left behind it.
+A word that stays wrong even with correct diacritics goes into the «تلفظ» tab —
+append only, never touching a human row, and only when the replacement's
+*letters* are identical. That tab is applied **after** verification, so it has
+its own gates (24.0): a row sits on a **whole word** only; an automatic row is
+cleaned before use (`pronComp_`: no sentence-final ezafe, no common word, no
+homograph) and the engine switches it off when its own form is heard wrong and
+another form right (`pronRetire_`). The text is cut into chunks **before** the
+tab is applied, so a word learned mid-episode cannot shift a chunk boundary;
+`cut: 2` in `_times.json` records that, and older episodes are rebuilt the old way.
 
 ## Contemporizing درس‌نامه — "that other person" (section 29)
 
@@ -914,6 +919,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- «حرفه‌ای» را جدولِ خودمان خراب می‌کرد، و تکهٔ آخرِ هر اجرا هرگز از نو ساخته نمی‌شد (24.0)
 - یک تکهٔ کتاب در هفده درس، و قسمتی که سه روز «مزمن» شمرده شد (23.9)
 - شورتزی که «بیرون از موتور» شمرده می‌شد، یافته‌ای که زیرِ یادداشت گم می‌شد، و الگویی که «۰ از ۰» بود (23.8)
 - کارتی که نیمهٔ جمله را می‌نوشت، حرفی که دو بار شنیده شد، و مدلِ صوتی‌ای که دگرگون نشده بود (23.7)
@@ -1475,21 +1481,9 @@ OmniVoice. مشکل تلفظ و اعراب است، نه رنگِ صدا.
 ### شرطِ باز کردنِ این پرونده — قابلِ سنجش، نه حسی
 یک مدلِ گفتارسازِ متن‌باز که **هر چهار** را داشته باشد:
 
-0. **پروانه‌اش اجازهٔ کارِ تجاری بدهد.** این شرط تا ۱ اکتبر در این فهرست
-   **نبود**، و نبودنش هزینه داد: روتینِ فصلی
-   `Thomcles/Chatterbox-TTS-Persian-Farsi` را «نامزدِ تازه» اعلام کرد، در
-   حالی که `tools/voicescan.py` در اسکنِ #۱۹ پروانه‌اش را خوانده بود —
-   `cc-by-nc-4.0`، یعنی **غیرتجاری** — و همان فایل `LIC_NO_` را دارد که
-   دقیقاً همین را رد می‌کند. کانال قرار است درآمد داشته باشد، پس چنین
-   مدلی هرقدر هم خوب بخوانَد از نظرِ **انتشار** بسته است، و هیچ آزمونی
-   این را عوض نمی‌کند.
-   و دو نکتهٔ باریک که باید نوشته شوند نه کشف: بسته‌بندیِ دوبارهٔ یک وزن
-   زیرِ نامِ `license: mit` (مثلِ نسخهٔ gguf همین مدل) پروانهٔ پایه را
-   **نمی‌شوید**؛ و «اعلام نشده» همان‌قدر مانع است که «غیرتجاری» — چون
-   نبودِ پروانه یعنی حقِ استفاده‌ای داده نشده، نه اینکه آزاد است.
-   **فهرستی که شرطِ بازدارنده را نداشته باشد، هر فصل یک نامزدِ مرده
-   تحویل می‌دهد** — و این دقیقاً همان شکلی است که این پرونده بارها ثبت
-   کرده: سنجه‌ای که چیزِ تعیین‌کننده را نمی‌سنجد.
+0. **پروانه‌اش اجازهٔ کارِ تجاری بدهد** — کانال قرار است درآمد داشته باشد. «اعلام نشده»
+   همان‌قدر مانع است که «غیرتجاری»، و بسته‌بندیِ دوباره زیرِ `license: mit` پروانهٔ پایه را
+   نمی‌شوید (داستانِ `Thomcles/Chatterbox-TTS-Persian-Farsi`: `docs/parked.md`).
 1. فارسی را با اعراب درست بخوانَد — با همان `SPEAK_TRAPS` (بخشِ ۳)
    امتحان شود، نه با یک جملهٔ ساده.
 2. کلونِ صدا یا fine-tune روی چند ساعت صدا را پشتیبانی کند.
@@ -1570,19 +1564,11 @@ OmniVoice. مشکل تلفظ و اعراب است، نه رنگِ صدا.
    در پوشهٔ OUTPUT درایو می‌گذارد. با کدِ ریپو کاری ندارد (با درایو/شیت‌ها کار
    می‌کند)؛ مستقل و بی‌تداخل است.
 
-۲) **«نظارت روزانه»** — هر روز ۱۲:۰۰ دبی (cron: `0 8 * * *` به‌وقتِ UTC). یک سشنِ
-   Cowork که `_STATUS.json` و گزارش‌ها را می‌خواند، دو پادکست و پشتیبان و داوریِ
-   مجموعه‌ها را چک می‌کند، `_REPORT-YYYYMMDD.json` می‌سازد، و وقتی باگی پیدا شود
-   نسخهٔ تازهٔ کد را می‌سازد.
+۲) **«نظارت روزانه»** — هر روز حدودِ ۱۲:۰۰ دبی: `_STATUS.json` و گزارش‌ها را می‌خواند، دو پادکست،
+   پشتیبان و داوریِ مجموعه‌ها را چک می‌کند و `_REPORT-….json` می‌سازد. تا ۲۰ دسامبر ۲۰۲۶ یک تسکِ Cowork
+   بود که خودش هم نسخه می‌داد (۵٫۲۴ و ۵٫۲۵ ساختهٔ اوست)؛ آن تسک خاموش است و گزارش را هماهنگ‌کننده
+   می‌نویسد، با همان دستور (`docs/prompts/_PROMPT-monitor-v*.md`، بالاترین شماره).
 
-   این تسک **روی همین ریپو کار می‌کند** و خودش با دستِ کاملِ handshake نسخه می‌دهد:
-   `src/` را ویرایش می‌کند، build و تست می‌گیرد، Changelog و `manifest.json` را بالا
-   می‌برد و مستقیم push می‌کند. ۵٫۲۴ و ۵٫۲۵ ساختهٔ همین تسک‌اند.
-
-   ⚠️ **یعنی دو نفر همزمان روی این ریپو می‌نویسند.** پیش از هر تغییری
-   `git fetch origin main` بزن و شمارهٔ نسخه را از `max(running, origin/main)` بردار،
-   نه از حافظه. یک بار همین برخورد پیش آمد (ناظر ۵٫۱۸ را push کرد وسطِ کارِ من) و
-   با rebase و شماره‌گذاریِ دوباره حل شد.
-
-   `docs/monitor_prompt_current.txt` نسخهٔ بایگانی‌شدهٔ پرامپت است و ممکن است از
-   پرامپتِ واقعیِ تسک عقب باشد — مرجع نیست.
+   ⚠️ **بیش از یک نفر روی این ریپو می‌نویسد** (اکشن‌های رندر و صدا هم به main push می‌کنند). پیش از هر
+   تغییری `git fetch origin main` بزن و شمارهٔ نسخه را از `max(running, origin/main)` بردار، نه از
+   حافظه. `docs/monitor_prompt_current.txt` بایگانی است، مرجع نیست.

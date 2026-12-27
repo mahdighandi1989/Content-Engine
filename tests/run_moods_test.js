@@ -318,14 +318,22 @@ console.log('\n=== ۵) کلیدِ خاموش، و جدولِ تلفظی که ج�
     const F0 = { __persona: null };
     ok('۵.۲ خاموش ⇒ مرحلهٔ متن هیچ پرسشی نمی‌کند', speakMoodsStep_(F0, segs, Date.now() + 600000, () => {}, ENRICH_SHOW_VARIETY, 5).off === true && !F0.__moods);
   } finally { CFG.SPEAK_SPANS_EP = keep; }
-  /* جدولِ تلفظی که «.» بیاورد شمارِ جمله را عوض می‌کند؛ «آرام» روی جملهٔ کناری
-     می‌نشست. بی‌حالت، و کارنامه کمبود را می‌شمارد. */
-  const realPron = global.applyPron_;
-  global.applyPron_ = function (t) { return String(t).replace('جملهٔ ۲', 'جملهٔ. ۲').replace('جملهٔ 2', 'جملهٔ. 2'); };
+  /* ۲۴.۰: تب پس از جاگذاریِ حالت‌ها و روی هر تکه می‌نشیند. تا ۲۳.۹ «.»ای که از آن می‌آمد شمارِ جمله را عوض می‌کرد و کلِ
+     بخش بی‌حالت می‌ماند؛ حالا مرز و حالت از متنِ ذخیره‌شده‌اند و جابه‌جا نمی‌شوند. */
+  const realPron = global.applyPron_, before = speakSegPieces_(E, 0, sp), sig = (a) => JSON.stringify(a.map(x => [x.raw, x.k, x.pre]));
+  global.applyPron_ = function (t) { return String(t).replace(/جملهٔ/g, 'جملهٔ.'); };
   try {
-    const bad = speakSegPieces_(E, 0, sp);
-    ok('۵.۳ شمارِ جملهٔ عوض‌شده ⇒ بی‌حالت، نه حالتِ جابه‌جا', bad.every(x => !x.k && !x.pre), bad.length);
+    const moved = speakSegPieces_(E, 0, sp);
+    ok('۵.۳ جدولِ تلفظی که «.» بیاورد مرز و حالت را جابه‌جا نمی‌کند', sig(moved) === sig(before) && moved.some(x => x.k) && moved.every(x => x.t !== x.raw), moved.length);
   } finally { global.applyPron_ = realPron; }
+  const other = speakSegPieces_(E, 0, sp.replace(' ', ' خیلی '));
+  ok('۵.۳-ب متنی که نقشه از آن ساخته نشده ⇒ بی‌حالت، نه حالتِ جابه‌جا', speakSentSplit_(sp.replace(' ', ' خیلی ')).length === speakSentSplit_(sp).length && other.every(x => !x.k && !x.pre), other.length);
+  /* بازسازیِ متنِ قسمتِ پیش از ۲۴.۰: آن روز «.»ای که از تب می‌آمد شمارِ جمله را عوض می‌کرد و صدا هم بی‌حالت ساخته شده بود. */
+  const realOld = global.pronAsBefore24_; global.pronAsBefore24_ = function (t) { return String(t).replace(/جملهٔ/g, 'جملهٔ.'); };
+  try {
+    const was = speakTextAs_(() => speakSegPieces_(E, 0, sp), null), again = speakTextAs_(() => speakSegPieces_(E, 0, sp), { cut: 2 });
+    ok('۵.۳-پ قسمتِ پیش از ۲۴.۰ با شمارِ جملهٔ عوض‌شده همان‌طور بی‌حالت بازساخته می‌شود؛ قسمتِ تازه نه', was.every(x => !x.k && !x.pre) && sig(again) === sig(before), was.length);
+  } finally { global.pronAsBefore24_ = realOld; }
   const rl = speakMoodRecord_(E, [], 'آزمونِ گم‌شدن');
   ok('۵.۴ برنامه‌ریزی‌شده‌ای که هیچ‌جا ننشست ⇒ ایراد، با شمارِ گم‌شده', rl.fault === 1 && rl.lost === rl.plan && rl.plan > 0,
      JSON.stringify({ plan: rl.plan, lost: rl.lost }));

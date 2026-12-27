@@ -5810,8 +5810,9 @@ function lvReplayChunks_(folder, meta, show) {
   var tc = null;
   /* ۹.۶۵: «از همه جا»ی بی رسانه هم صحنهٔ مصور می‌گیرد — تکه‌هایش از دوقلوی خودش. */
   var vari = String(show || '') === ENRICH_SHOW_VARIETY;
-  try { tc = vari ? varietyTextChunks_((meta && meta.ep) || {}, (meta && meta.cat) || '')
-                  : specialTextChunks_((meta && meta.ep) || {}, specialCatOf_(meta, 'cs')); }   // ۱۲.۶: همان دسته‌ای که صدا با آن ساخته شد
+  try { tc = speakTextAs_(function () {
+    return vari ? varietyTextChunks_((meta && meta.ep) || {}, (meta && meta.cat) || '')
+                : specialTextChunks_((meta && meta.ep) || {}, specialCatOf_(meta, 'cs')); }, tj); }   // ۱۲.۶: همان دسته‌ای که صدا با آن ساخته شد
   catch (e) { out.why = 'تکه‌های گفتار دوباره ساخته نشد: ' + e.message; return out; }
   if (!tc || !tc.length) { out.why = 'تکه‌های گفتار دوباره ساخته نشد'; return out; }
   var secs = Number(tj.secs) || 0;

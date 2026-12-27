@@ -1451,9 +1451,12 @@ function extractAudioText_(j) {
   return '';
 }
 
-/** یک تکه متن → base64 خام PCM. sectionStyle می‌گوید این تکه چطور اجرا شود. */
-function ttsChunk_(text, sectionStyle, voice, withCue) {
-  try { return ttsListenGuard_(ttsGuarded_(text, sectionStyle, voice, withCue), text, sectionStyle, voice); }
+/**
+ * یک تکه متن → base64 خام PCM. sectionStyle می‌گوید این تکه چطور اجرا شود. `raw` (فقط در ساختِ قسمت) همان متن پیش از تبِ
+ * «تلفظ» است — املای طبیعیِ واژه‌ای که ردیفش بد شنیده شد از آن می‌آید (۲۴.۰).
+ */
+function ttsChunk_(text, sectionStyle, voice, withCue, raw) {
+  try { return ttsListenGuard_(ttsGuarded_(text, sectionStyle, voice, withCue), text, sectionStyle, voice, raw); }
   catch (e) {
     // نامِ صدا را API می‌تواند نپذیرد (نامِ تازه، نامِ بازنشسته، غلطِ تایپی در
     // جدول). آن‌وقت نباید کلِ قسمت زمین بخورد: با صدای پشتیبان ادامه می‌دهیم و
@@ -1675,7 +1678,7 @@ function ttsListenCheck_(pcmB64, text, mood) {
               '• jump: پرشِ ناگهانیِ زیروبم یا بلندی وسطِ جمله؟ «نه» یا «بله: …».\n' +
               (mood ? '• mood: حالتِ خواسته‌شده برای این تکه «' + String(mood).slice(0, 80) + '» بود — شنیده می‌شود؟ «بله» یا «نه: …».\n'
                     : '• mood: خالی.\n') +
-              '\nمتن:\n' + stripTashkil_(String(text || '')) },
+              '\nمتن:\n' + stripTashkil_(pronPlain_(text)) },
       { inlineData: { mimeType: 'audio/wav', data: wav } }
     ], { min: 2048, think: 512, schema: TTS_LB_SCHEMA_ });
     wav = null;
@@ -1718,7 +1721,7 @@ function ttsListenTrim_(errs, text) {
     if (latDiff) h = (h && h !== w ? h + ' ' : '') + String(e.heardLat).trim().slice(0, 24) +
                      ' ≠ ' + String(e.rightLat).trim().slice(0, 24);
     out.push({ word: w.slice(0, 40), heard: h.slice(0, 60), kind: k, fix: f.slice(0, 60),
-               lat: String(e.rightLat || '').trim().slice(0, 30) });
+               lat: String(e.rightLat || '').trim().slice(0, 30), hl: String(e.heardLat || '').trim().slice(0, 30) });
   }
   return out;
 }
@@ -1736,19 +1739,128 @@ function ttsSoundKey_(t) {
     .replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک');
 }
 
-/** متنِ تکه با شکلِ روشن‌ترِ واژه‌های بدخوانده — فقط جایی که حروف یکی است. */
+/**
+ * جای یک واژه — یا چند واژهٔ پشتِ هم — در متن، با **حروفش** ⇒ [{a, b}]. شنونده متنِ بی‌اعراب دیده (۹.۰۷)، پس `word` در متنِ
+ * اعراب‌دار عیناً نیست؛ و جست‌وجوی زیررشته («ماه» درونِ «ماهِ») همان واژهٔ غلط را دست‌نخورده می‌گذاشت. چند واژه فقط با
+ * فاصلهٔ خالی میانشان: نشانهٔ جمله نباید با اصلاح از دست برود. تا ۲۳.۹ واژهٔ دوتکه («درس‌نامه است») هرگز پیدا نمی‌شد.
+ */
+function ttsWordAt_(s, word) {
+  var wl = speakLetters_(word), out = [], tk = [], m, re = /[^\s،؛:.!؟?«»()\-—…]+/g;
+  if (!wl) return out;
+  while ((m = re.exec(s))) tk.push({ a: m.index, b: m.index + m[0].length, l: speakLetters_(m[0]) });
+  for (var i = 0; i < tk.length; i++) {
+    for (var j = i, l = ''; j < tk.length && l.length < wl.length; j++) {
+      if (j > i && !/^\s+$/.test(s.slice(tk[j - 1].b, tk[j].a))) break;
+      l += tk[j].l;
+      if (l === wl) { out.push({ a: tk[i].a, b: tk[j].b }); i = j; break; }
+    }
+  }
+  return out;
+}
+
+/**
+ * متنِ تکه با شکلِ روشن‌ترِ واژه‌های بدخوانده — فقط جایی که حروف یکی است. `e.put` می‌گوید چند جا واقعاً نشست: «در شنیدنِ دوم
+ * درست بود» فقط دربارهٔ شکلی چیزی می‌گوید که گفته شده باشد (۲۴.۰).
+ */
 function ttsListenApplyFix_(text, errs) {
   var s = String(text || '');
   for (var i = 0; i < errs.length; i++) {
     var e = errs[i];
     if (e.kind !== 'تلفظ' || !e.fix) continue;    // fix برابرِ word یعنی «بی‌اعراب بخوان» — اصلاحِ واقعی است
-    /* شنونده متنِ بی‌اعراب دیده (۹.۰۷)، پس `word` بی‌اعراب است و در متنِ اعراب‌دار عیناً نیست: واژه با
-       **حروفش** پیدا می‌شود و اعرابِ غلطش جای خودش را به اصلاح می‌دهد. جست‌وجوی زیررشته («ماه» درونِ «ماهِ»)
-       همان واژهٔ غلط را دست‌نخورده می‌گذاشت. */
-    var wl = speakLetters_(e.word);
-    s = s.replace(/[^\s،؛:.!؟?«»()\-—]+/g, function (tok) { return speakLetters_(tok) === wl ? e.fix : tok; });
+    var at = ttsWordAt_(s, e.word), lat = ttsLatKey_(e.lat);
+    e.put = at.length;
+    for (var j = at.length - 1; j >= 0; j--) {
+      var was = s.slice(at[j].a, at[j].b), now = String(e.fix);
+      /* کسرهٔ اضافهٔ جمله: شنونده تلفظِ درست را با آن گفته («tabyīn-e»، پس از «ه» «nāme-ye») ولی در اصلاحش ننوشته ⇒
+         می‌مانَد. «e»ِ تنها پس از «ه» خودِ واژه است، نه اضافه. */
+      var ez = /ه$/.test(speakLetters_(was)) ? /ye$/ : /e$/;
+      if (/[\u0650\u0654]$/.test(was) && !/[\u064B-\u0650\u0654]$/.test(now) && ez.test(lat)) {
+        now = now.replace(/\u0652$/, '') + was.charAt(was.length - 1);
+      }
+      s = s.slice(0, at[j].a) + now + s.slice(at[j].b);
+    }
   }
   return s;
+}
+
+/** تنها فرقِ شنیده و درست، کسرهٔ اضافهٔ پایانی است؟ آن مالِ جمله است؛ ردیفِ تب گناهی ندارد و چیزی هم نمی‌آموزد. */
+function ttsEzafeOnly_(e) {
+  var a = ttsLatKey_(e && e.hl), b = ttsLatKey_(e && e.lat), t = /(?:ye|e|i|y)$/;
+  if (!a || !b || a === b) return false;
+  return a.replace(t, '') === b.replace(t, '') || a + 'ye' === b || b + 'ye' === a;       // «xāne» / «xāne-ye»
+}
+
+/** روی این واژه چه گفته شد (`e.was`) و کدام ردیفِ خودکار آن را ساخت (`e.row`) ⇒ املای خودِ جمله، یا ''. */
+function ttsRowOn_(text, e, raw) {
+  var at = ttsWordAt_(text, e.word)[0], u = null;
+  e.was = at ? pronCore_(String(text).slice(at.a, at.b)) : '';
+  try { u = pronUsed_(text, e.word, raw); } catch (eU) { u = null; }
+  e.row = u ? u.c : null;
+  return u ? u.plain : '';
+}
+
+/**
+ * اصلاحِ هر واژه پیش از ساختِ دوباره (۲۴.۰). شکلی که شنونده داد اول است. ولی اگر ردیفِ **خودکارِ** تب روی همین واژه نشسته و
+ * شنونده شکلی نداد — یا همان را گفت که همین حالا بد شنیده شد — واژه بی آن شکل، با املای خودِ جمله، گفته می‌شود: ساختِ
+ * دوباره با همان متن فقط یک تاسِ دیگر است.
+ */
+function ttsFixPlan_(text, errs, raw) {
+  for (var i = 0; i < errs.length; i++) {
+    if (errs[i].kind !== 'تلفظ') continue;
+    var plain = ttsRowOn_(text, errs[i], raw);
+    if (plain && (!errs[i].fix || pronCore_(errs[i].fix) === errs[i].was)) errs[i].fix = plain;
+  }
+  return errs;
+}
+
+/**
+ * کدام واژه‌ها در این شنیدن دیگر خطا نیستند — با حروف، نه با نوشته: شنونده همان واژه را یک بار «راه» می‌نویسد و یک بار «راهِ»،
+ * و یک بار «درس‌نامه» و یک بار «درس‌نامه است».
+ */
+function ttsHealedOf_(errs, after) {
+  var bad = {}, key = function (w) {
+    return String(w || '').split(/\s+/).concat([w]).map(speakLetters_).filter(function (x) { return !!x; });
+  };
+  (after || []).forEach(function (e) { key(e.word).forEach(function (k) { bad[k] = 1; }); });
+  return errs.filter(function (e) {
+    return e.kind === 'تلفظ' && e.fix && e.put > 0 && !key(e.word).some(function (k) { return bad[k] === 1; });
+  });
+}
+
+/**
+ * از واژه‌هایی که با شکلِ تازه درست شنیده شدند (`ttsHealedOf_`: فقط شکلی که واقعاً گفته شد): ردیفِ خودکاری که شکلش بد
+ * شنیده شده بود کنار می‌رود — مگر همان شکل این بار درست شنیده شده باشد — و شکلِ تازه، اگر چیزی جز اعراب دارد، به تب
+ * می‌رود. کسرهٔ اضافه هرگز: آن مالِ جمله است.
+ */
+function ttsHealed_(errs, label, acc) {
+  var rows = [];
+  for (var i = 0; i < errs.length; i++) {
+    var e = errs[i], fx = String(e.fix || '');
+    if (ttsEzafeOnly_(e)) continue;
+    if (e.row && pronCore_(fx) !== e.was &&
+        pronRetire_(e.row, '«' + e.word + '» با این شکل «' + String(e.heard || '').slice(0, 40) + '» شنیده شد و با «' + fx + '» درست')) {
+      acc.gone.push(e.word);
+    }
+    /* اصلاحی که فقط کسرهٔ پایانی را برمی‌دارد یا می‌گذارد، یا اعرابی ندارد، به تب نمی‌رود — آن تب همه‌جا اعمال می‌شود (۹.۰۷). */
+    if (/[\u064B-\u0652]/.test(fx.replace(/[\u0650\u0652]$/, ''))) rows.push(e.word + ' => ' + fx);
+  }
+  if (rows.length) acc.learned += speakLearn_(speakHardRows_(rows.join('\n'), 5), label);
+  return acc;
+}
+
+/* ══ تکهٔ خطادارِ آخرِ یک اجرا به اجرای بعد می‌رود (۲۴.۰) ══
+   تکه تا ۱۱۰ ثانیه مانده به پایانِ اجرا شروع می‌شود و ساختِ دوباره ۱۲۰ ثانیه می‌خواهد؛ پس خطای تکهٔ آخرِ هر اجرا هرگز درمان
+   نمی‌شد و همان نسخهٔ غلط پخش می‌شد: ۱۸ از ۲۰ واژهٔ ماندهٔ ۵ تا ۲۶ دسامبر، ۴۷ تکه از ۲۶۲. حالا آن تکه نگه داشته نمی‌شود و اجرای
+   بعد با **کلِ** وقتش از همان آغاز می‌کند. اجازه را `synthesizeStep_` می‌دهد و فقط برای تکه‌ای که اولین تکهٔ اجرا نیست —
+   پس هر اجرا دست‌کم یک تکه جلو می‌رود و هیچ تکه‌ای دو بار پیاپی به تعویق نمی‌افتد. */
+var TTS_DEFER_OK_ = false, TTS_DEFERRED_ = false;
+function ttsDefer_(bad, ev) {
+  if (!bad || !TTS_DEFER_OK_ ||
+      new Date().getTime() <= TTS_LB_DEADLINE_ - (Number(CFG.TTS_LISTEN_RETRY_MS) || 60000)) return false;
+  TTS_DEFERRED_ = true;
+  ev = ev || {};
+  ttsListenNote_({ what: 'deferred', learned: ev.learned, gone: ev.gone });
+  return true;
 }
 
 /** شمارش و شاهد — `_STATUS.json` → `ttsListen`. */
@@ -1759,17 +1871,24 @@ function ttsListenNote_(ev) {
     try { st = JSON.parse(props_().getProperty(PK.TTS_LISTEN) || '{}') || {}; } catch (e0) { st = {}; }
     if (st.day !== day) st = { day: day, prev: st.day ? { day: st.day, chunks: st.chunks, clean: st.clean,
                                                           fixed: st.fixed, residual: st.residual, failed: st.failed,
-                                                          skipped: st.skipped } : (st.prev || null),
-                               chunks: 0, clean: 0, fixed: 0, residual: 0, failed: 0, skipped: 0, learned: 0,
-                               words: (st.words || []) };
+                                                          skipped: st.skipped, deferred: st.deferred || 0 } : (st.prev || null),
+                               chunks: 0, clean: 0, fixed: 0, residual: 0, failed: 0, skipped: 0, deferred: 0, learned: 0,
+                               words: (st.words || []), gone: (st.gone || []) };
     st[ev.what] = (Number(st[ev.what]) || 0) + 1;
-    if (ev.what !== 'skipped') st.chunks = (Number(st.chunks) || 0) + 1;
+    /* تکهٔ به‌تعویق‌افتاده در اجرای بعد دوباره شنیده و همان‌جا شمرده می‌شود؛ این‌جا فقط «چند بار» (۲۴.۰). */
+    if (ev.what !== 'skipped' && ev.what !== 'deferred') st.chunks = (Number(st.chunks) || 0) + 1;
     if (ev.learned) st.learned = (Number(st.learned) || 0) + ev.learned;
     if (ev.syl) st.syl = (Number(st.syl) || 0) + ev.syl;
+    if (ev.gone && ev.gone.length) {
+      st.gone = ev.gone.map(function (w) { return { w: w, at: nowStr_() }; }).concat(st.gone || []).slice(0, 10);
+    }
+    pronMap_();                                                  // پس از آموختن/کنارگذاشتن، شمارِ تازه — نه شمارِ پیش از آن
+    if (PRON_STAT_) st.pron = { man: PRON_STAT_.man, auto: PRON_STAT_.auto, off: PRON_STAT_.off };
     if (ev.errs && ev.errs.length) {
       for (var i = 0; i < ev.errs.length; i++) {
-        st.words.unshift({ w: ev.errs[i].word, h: ev.errs[i].heard, k: ev.errs[i].kind,
-                           r: ev.what, at: nowStr_() });
+        var we = { w: ev.errs[i].word, h: ev.errs[i].heard, k: ev.errs[i].kind, r: ev.what, at: nowStr_() };
+        if (ev.what === 'residual' && ev.why) we.y = ev.why;          // چرا مانْد — کنارِ خودِ واژه، نه فقط آخرین علت
+        st.words.unshift(we);
       }
       st.words = st.words.slice(0, 30);
     }
@@ -1838,10 +1957,27 @@ function ttsProsLine_(st) {
     ((st.ex || []).length ? ' · نمونه: ' + st.ex.slice(0, 2).map(function (x) { return x.w + ' («' + x.t + '»)'; }).join(' · ') : '') + '.';
 }
 
+/** خطِ شنیدنِ تلفظ (۲۴.۰): چند تکه، چه درمان شد، چه با کدام علت ماند، و حالِ تبِ «تلفظ» — تا شمردنِ رکورد کارِ خواننده نباشد. */
+function ttsListenLine_(st) {
+  if (!st || !(Number(st.chunks) > 0)) return 'شنیدنِ تکه‌های گفتار: هنوز تکه‌ای شنیده نشده.';
+  var fa = function (x) { try { return faDigitsOut_(String(Number(x) || 0)); } catch (e) { return String(Number(x) || 0); } };
+  var bad = (st.words || []).filter(function (w) { return w.r === 'residual' && String(w.at || '').slice(0, 10) === st.day; });
+  var P = st.pron || null;
+  return 'شنیدنِ تکه‌های گفتار (' + st.day + '): ' + fa(st.chunks) + ' تکه — ' + fa(st.clean) + ' از اول درست، ' +
+    fa(st.fixed) + ' پس از ساختِ دوباره درست، ' + fa(st.residual) + ' با واژهٔ بدخوانده پخش شد' +
+    (bad.length ? ' (' + bad.slice(0, 4).map(function (w) {
+      return '«' + w.w + '» ← ' + w.h + (w.y ? ' — ' + w.y : ''); }).join('؛ ') + ')' : '') +
+    (st.failed ? '، ' + fa(st.failed) + ' شنیده نشد' : '') + (st.skipped ? '، ' + fa(st.skipped) + ' بی‌وقت' : '') +
+    (st.deferred ? '؛ ' + fa(st.deferred) + ' تکهٔ خطادار به اجرای بعد رفت تا وقتِ ساختِ دوباره باشد' : '') +
+    (P ? '. تبِ «تلفظ»: ' + fa(P.man) + ' ردیفِ شما و ' + fa(P.auto) + ' ردیفِ خودکار در کار، ' + fa(P.off) + ' خودکار نادیده' : '') +
+    ((st.gone || []).length ? '؛ کنار رفته: ' + st.gone.slice(0, 4).map(function (g) { return '«' + g.w + '»'; }).join('، ') : '') + '.';
+}
+
 /** برای `_STATUS.json` — فقط Properties. */
 function ttsListenStatus_() {
   var st = null;
   try { st = JSON.parse(props_().getProperty(PK.TTS_LISTEN) || 'null'); } catch (e) { st = null; }
+  try { if (st) st.line = ttsListenLine_(st); } catch (eL) {}
   try {
     var pr = JSON.parse(props_().getProperty(PK.TTS_PROS) || 'null');
     if (pr) { st = st || {}; st.pros = pr; st.prosLine = ttsProsLine_(pr); }
@@ -1850,7 +1986,7 @@ function ttsListenStatus_() {
 }
 
 /** تکهٔ ساخته‌شده ⇒ شنیدن ⇒ در صورتِ خطا یک بار دوباره ⇒ کم‌خطاتر. */
-function ttsListenGuard_(b64, text, sectionStyle, voice) {
+function ttsListenGuard_(b64, text, sectionStyle, voice, raw) {
   if (!b64 || CFG.TTS_LISTEN_ON === false || !TTS_LB_DEADLINE_) return b64;
   var now = new Date().getTime();
   if (now > TTS_LB_DEADLINE_ - (Number(CFG.TTS_LISTEN_MIN_MS) || 5000)) {
@@ -1860,6 +1996,7 @@ function ttsListenGuard_(b64, text, sectionStyle, voice) {
   runStage_('صدا: شنیدنِ دوبارهٔ تکه');
   var v1 = ttsListenCheck_(b64, text, sectionStyle);
   if (v1.failed) { ttsListenNote_({ what: 'failed', why: v1.why }); return b64; }
+  if (ttsDefer_(v1.errs.length)) return b64;                    // ۲۴.۰: با وقتِ کامل، در اجرای بعد
   try { ttsProsNote_(v1.pros, text, sectionStyle); } catch (ePr) {}
   if (!v1.errs.length) { ttsListenNote_({ what: 'clean' }); return b64; }
 
@@ -1870,28 +2007,17 @@ function ttsListenGuard_(b64, text, sectionStyle, voice) {
   /* دوباره بی‌دستور: دستورِ لحن یک متغیرِ دیگر است و این‌جا فقط درستیِ خواندن
      مهم است؛ مهرش می‌خورَد تا حالت از راهِ صدا/نشانه بنشیند، نه «دستور». */
   runStage_('صدا: ساختِ دوبارهٔ تکهٔ خطادار');
-  var t2 = ttsListenApplyFix_(text, v1.errs), b2 = null;
+  var t2 = ttsListenApplyFix_(text, ttsFixPlan_(text, v1.errs, raw)), b2 = null;
   try { ttsCueDropMark_(); b2 = ttsChunkTry_(t2, sectionStyle, voice, false); } catch (eT) { b2 = null; }
   if (!b2) { ttsListenNote_({ what: 'residual', errs: v1.errs, why: 'ساختِ دوباره نشد' }); return b64; }
   var v2 = ttsListenCheck_(b2, text);
-  var learned = 0;
+  /* آموختن و کنارگذاشتن: فقط از واژه‌ای که در شنیدنِ دوم دیگر خطا نیست (`ttsHealed_`). */
+  var acc = { learned: 0, gone: [] };
   try {
-    var rows = [];
-    for (var i = 0; i < v1.errs.length; i++) {
-      /* کسرهٔ اضافه مالِ جمله است نه واژه (۹.۰۷): «ماهِ» در «دو ماهِ جدا» غلط است و در «ماهِ مهر» درست.
-         اصلاحی که فقط کسرهٔ پایانی را برمی‌دارد یا می‌گذارد، یا اعرابی ندارد، به تبِ «تلفظ» نمی‌رود — آن تب
-         همه‌جا اعمال می‌شود. */
-      var fx = String(v1.errs[i].fix || '');
-      if (fx && /[\u064B-\u0652]/.test(fx.replace(/[\u0650\u0652]$/, ''))) rows.push(v1.errs[i].word + ' => ' + fx);
+    if (!v2.failed) {
+      ttsHealed_(ttsHealedOf_(v1.errs, v2.errs), 'شنیدنِ دوباره', acc);
     }
-    if (rows.length && !v2.failed) {
-      /* فقط اصلاحی که واقعاً کار کرد: واژه‌ای که در شنیدنِ دوم دیگر خطا نیست. */
-      var still = {};
-      for (var s2 = 0; s2 < v2.errs.length; s2++) still[v2.errs[s2].word] = 1;
-      rows = rows.filter(function (r) { return !still[r.split(' => ')[0]]; });
-      learned = speakLearn_(speakHardRows_(rows.join('\n'), 5), 'شنیدنِ دوباره');
-    }
-  } catch (eL) { learned = 0; }
+  } catch (eL) { logLine_('آموختن از شنیدنِ دوباره ناموفق: ' + eL.message); }
   var better2 = !v2.failed && v2.errs.length < v1.errs.length;
   var bestB = better2 ? b2 : b64, bestE = better2 ? v2.errs : v1.errs;
   /* ══ پلهٔ سوم: بخش‌بندی، وقتی اعراب کافی نبود (۹.۲۳) ══
@@ -1903,36 +2029,42 @@ function ttsListenGuard_(b64, text, sectionStyle, voice) {
      از این پس همه‌جا از اول درست خوانده شود. فهرستی از واژه‌ها نیست؛ هر واژه‌ای که گوش غلط شنید، همین راه را می‌رود. */
   var syl = 0;
   var still3 = bestE.filter(function (e) { return e.kind === 'تلفظ'; });
+  if (CFG.TTS_LISTEN_SYL !== false && ttsDefer_(still3.length, acc)) return b64;      // ۲۴.۰: پلهٔ سوم هم وقت می‌خواهد
+  var why3 = '';
   if (still3.length && CFG.TTS_LISTEN_SYL !== false &&
       new Date().getTime() < TTS_LB_DEADLINE_ - (Number(CFG.TTS_LISTEN_RETRY_MS) || 60000)) {
     runStage_('صدا: بخش‌بندیِ واژهٔ بدخوانده');
     var forms = {};
     try { forms = ttsSyllableForms_(still3); } catch (eF) { forms = {}; }
-    var errs3 = [];
-    for (var f3 = 0; f3 < still3.length; f3++) {
-      var fm = forms[still3[f3].word];
-      if (fm) errs3.push({ word: still3[f3].word, kind: 'تلفظ', fix: fm });
-    }
+    /* روی متنی که بهترین نسخه از آن ساخته شد: وگرنه واژه‌ای که در پلهٔ دوم درست شده بود با شکلِ قدیمش برمی‌گشت. */
+    var errs3 = [], base = better2 ? t2 : text;
+    still3.forEach(function (e) {
+      if (!forms[e.word]) return;
+      var x = { word: e.word, kind: 'تلفظ', fix: forms[e.word], heard: e.heard, lat: e.lat, hl: e.hl };
+      ttsRowOn_(base, x, raw);
+      /* شکلی که در شنیدنِ **اول** بد شنیده شد، گرچه ساختِ دوم نداشتش: ردیف با همان سنجیده می‌شود، نه با املای خودِ جمله. */
+      v1.errs.forEach(function (o) { if (o.row && speakLetters_(o.word) === speakLetters_(e.word)) x.was = o.was; });
+      errs3.push(x);
+    });
     if (errs3.length) {
-      var t3 = ttsListenApplyFix_(text, errs3), b3 = null;
+      var t3 = ttsListenApplyFix_(base, errs3), b3 = null;
       try { ttsCueDropMark_(); b3 = ttsChunkTry_(t3, sectionStyle, voice, false); } catch (eT3) { b3 = null; }
       var v3 = b3 ? ttsListenCheck_(b3, text) : { failed: true, errs: [] };
       if (!v3.failed && v3.errs.length < bestE.length) {
-        var bad3 = {};
-        for (var q3 = 0; q3 < v3.errs.length; q3++) bad3[v3.errs[q3].word] = 1;
-        var rows3 = errs3.filter(function (e) { return !bad3[e.word]; }).map(function (e) { return e.word + ' => ' + e.fix; });
-        syl = rows3.length;
-        try { if (rows3.length) learned += speakLearn_(speakHardRows_(rows3.join('\n'), 5), 'بخش‌بندی پس از شنیدن'); } catch (eL3) {}
+        var well = ttsHealedOf_(errs3, v3.errs);
+        syl = well.length;
+        try { ttsHealed_(well, 'بخش‌بندی پس از شنیدن', acc); } catch (eL3) { logLine_('آموختن از بخش‌بندی ناموفق: ' + eL3.message); }
         bestB = b3; bestE = v3.errs;
       }
     }
-  }
+  } else if (still3.length) why3 = 'وقتِ بخش‌بندی نماند';
   if (bestB !== b64) {
-    ttsListenNote_({ what: bestE.length ? 'residual' : 'fixed', errs: bestE.length ? bestE : v1.errs, learned: learned, syl: syl });
+    ttsListenNote_({ what: bestE.length ? 'residual' : 'fixed', errs: bestE.length ? bestE : v1.errs, learned: acc.learned, syl: syl,
+                     gone: acc.gone, why: bestE.length ? (why3 || 'تا ساختِ آخر درست نشد') : '' });
     return bestB;
   }
-  ttsListenNote_({ what: 'residual', errs: v1.errs, learned: learned, syl: syl,
-                   why: v2.failed ? 'شنیدنِ دوم نشد' : 'نسخهٔ دوم و سوم بهتر نبودند' });
+  ttsListenNote_({ what: 'residual', errs: v1.errs, learned: acc.learned, syl: syl, gone: acc.gone,
+                   why: v2.failed ? 'شنیدنِ دوم نشد' : (why3 || 'نسخهٔ دوم و سوم بهتر نبودند') });
   return b64;
 }
 
@@ -1961,9 +2093,12 @@ function ttsSyllableForms_(errs) {
   var out = {}, want = {};
   for (var w = 0; w < errs.length; w++) want[speakLetters_(errs[w].word)] = errs[w].word;
   ((r && r.forms) || []).forEach(function (x) {
-    var fm = String((x && x.form) || '').replace(/\s+/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
-    var key = speakLetters_(fm), word = want[key];
+    var F = pronParse_(pronNorm_((x && x.form) || '')), word = want[speakLetters_(F.L.join(''))];
     if (!word || out[word]) return;                         // حروفِ دیگر ⇒ کنار
+    /* فاصله‌ای که مدل میانِ هجاها گذاشته نیم‌فاصله می‌شود؛ فاصلهٔ خودِ واژه («درس‌نامه است») همان فاصله می‌مانَد (۲۴.۰). */
+    var A = pronParse_(word);
+    for (var g = 1; g < F.L.length; g++) F.G[g] = /\s/.test(A.G[g] || '') ? ' ' : (F.G[g] ? '\u200c' : '');
+    var fm = pronForm_(F);
     if (fm.indexOf('\u200c') === -1 && !/\u0652/.test(fm)) return;   // نه هجا جدا شد، نه سکون ⇒ همان شکلِ پیشین
     out[word] = fm;
   });
@@ -4144,13 +4279,32 @@ function speakMoodsStep_(ep, segs, deadline, persist, show, epNum) {
 }
 
 /**
+ * تکه‌های متن برای تصویرِ قسمتی که صدایش **از پیش** ساخته شده (۲۴.۰). `cut` در `_times.json` یعنی صدا با ترتیبِ تازه ساخته شد:
+ * متن اول شکسته شد و تبِ «تلفظ» روی هر تکه نشست. بی آن، قسمت پیش از ۲۴.۰ است و متنش باید **به روشِ همان روز** شکسته شود،
+ * وگرنه مرزِ تکه‌ها با زمان‌های ثبت‌شده نمی‌خوانَد: روی ده قسمتِ واقعی با زمان‌های خودشان، ترتیبِ تازه درسِ ۱۳۰ را ۲۹ تکه داد
+ * در برابرِ ۳۰ زمان — یعنی ویدئوی بی‌تصویر — و در سه درسِ دیگر جمله‌ها را یک تکه جابه‌جا کرد؛ به روشِ همان روز هر ده تا می‌خوانَد.
+ */
+var SPEAK_CUT_OLD_ = false;
+function speakTextAs_(build, tj) {
+  if (tj && Number(tj.cut) >= 2) return build();
+  SPEAK_CUT_OLD_ = true;
+  try { return build(); } finally { SPEAK_CUT_OLD_ = false; }
+}
+
+/**
  * تکه‌های یک بخش، با حالتِ هر تکه — **یک تعریف** برای صداسازیِ هر دو برنامه و
  * برای بازسازیِ متنِ ویدئو (`specialTextChunks_`). دو نسخه یعنی روزی شمارِ
  * تکه‌های ویدئو با صدا نخوانَد و کارت‌ها جابه‌جا شوند (۸.۳۱).
  * `{t, k, pre}` — `pre` سکوتِ پیش از تکه (حالتِ «مکث»)، به ثانیه.
  */
 function speakSegPieces_(ep, i, spoken) {
-  var txt = applyPron_(spoken);
+  /* ══ مرزِ تکه‌ها از متنِ ذخیره‌شده، واژه‌ها از تبِ همین لحظه (۲۴.۰) ══
+     تا ۲۳.۹ تبِ «تلفظ» **پیش از** شکستنِ متن می‌نشست. ردیفی که وسطِ صداسازی آموخته می‌شد چند نویسه می‌افزود و مرزِ تکه‌ها را
+     جابه‌جا می‌کرد، در حالی که `chunkIdx` از آرایهٔ اجرای پیش بود. روی ده قسمتِ واقعی و هر ردیفِ آموخته: ۲ بار شمارِ تکه‌ها عوض
+     شد (که `chunkDriftReset_` می‌دید و صدا را از صفر می‌ساخت) و ۱۷ بار فقط مرز — جمله‌ای دو بار، یا هیچ‌بار، بی هیچ خطا.
+     حالا متن اول شکسته می‌شود و تب روی هر تکه می‌نشیند؛ `raw` متنِ پیش از تب است تا صداسازی همان لحظه از نو بنشاند. */
+  var txt = SPEAK_CUT_OLD_ ? pronAsBefore24_(spoken) : String(spoken || '');
+  var word = function (o) { if (!SPEAK_CUT_OLD_) { o.raw = o.t; o.t = applyPron_(o.t); } return o; };
   var M = ep && ep.__moods;
   /* سبکِ مکثِ گوینده (۸.۴۱) — مستقل از اینکه این بخش حالتی دارد یا نه، و از
      همان نقشه‌ای که یک بار ساخته شد. `edge` مکثِ پیش از تکه است: سرِ هر بخش
@@ -4167,19 +4321,19 @@ function speakSegPieces_(ep, i, spoken) {
     return arr;
   };
   var plain = function () {
-    return deco(splitForTts_(txt).map(function (t) { return { t: t, k: '', pre: 0 }; }));
+    return deco(splitForTts_(txt).map(function (t) { return word({ t: t, k: '', pre: 0 }); }));
   };
   if (!speakMoodsOn_()) return plain();
   var m = M && M.done && M.segs && M.segs[i];
   if (!m || !m.s || !m.s.length || !m.h || m.h !== speakHash_(spoken)) return plain();
-  /* جدولِ تلفظ نباید شمارِ جمله‌ها را عوض کند؛ اگر کرد، «آرام» روی جملهٔ
-     کناری می‌نشست — پس بی‌حالت، و کارنامه کمبودش را می‌شمارد. */
+  /* شمارِ جمله‌ها با نقشه نخوانَد، «آرام» روی جملهٔ کناری می‌نشیند — پس بی‌حالت، و کارنامه کمبودش را می‌شمارد. (جدولِ تلفظ
+     از ۲۴.۰ پس از جاگذاری می‌نشیند و دیگر نمی‌تواند این شمار را عوض کند.) */
   if (speakSentSplit_(txt).length !== Number(m.n)) return plain();
   var ps = speakSpanPieces_(txt, m.s, Number(M.pause) || 0);
   var out = [], pre = 0, pa = 0;
   for (var q = 0; q < ps.length; q++) {
     if (ps[q].pause) { pre += ps[q].pause; pa = ps[q].sa || pa; continue; }
-    var o = { t: ps[q].t, k: ps[q].k || '', pre: pre };
+    var o = word({ t: ps[q].t, k: ps[q].k || '', pre: pre });
     /* نشانیِ حالت در نقشه («بخش:جمله») — فقط برچسب، برای فایلِ «حالت‌ها و
        نشانه‌ها»؛ شمار و ترتیبِ تکه‌ها را عوض نمی‌کند (۸.۴۱). */
     if (o.k && ps[q].sa) o.mref = i + ':' + ps[q].sa;
@@ -4193,6 +4347,7 @@ function speakSegPieces_(ep, i, spoken) {
 /** تکهٔ آمادهٔ گفتارساز از یک تکهٔ `speakSegPieces_` — یک تعریف برای هر دو برنامه. */
 function speakMoodChunk_(pc, style, voice) {
   var ch = { text: pc.t, style: style, voice: voice };
+  if (pc.raw != null) ch.raw = pc.raw;
   if (pc.k) { ch.mood = pc.k; ch.style = speakSpanStyle_(pc.k, style); }
   if (Number(pc.pre) > 0) ch.pre = Number(pc.pre);
   if (pc.mref) ch.mref = pc.mref;
@@ -5186,10 +5341,18 @@ function speakHardRows_(hard, cap) {
     // جهانی روی آن‌ها بیش از سودش است، و این دسته همیشه فعل است و بلند.
     if (speakLetters_(a).length < 4) continue;
     if (seen[a]) continue;
+    /* همان صافیِ خواندن (۲۴.۰): آنچه هنگامِ کار کنار می‌رفت، از اول نوشته نمی‌شود — و آنچه نوشته می‌شود همان است که می‌نشیند. */
+    var cr = pronComp_([a, b, true]);
+    if (!cr) continue;
     seen[a] = 1;
-    out.push([a, b]);
+    out.push([a, cr.to]);
   }
   return out;
+}
+
+/** کلیدِ یک واژه در تب: بی اعراب، بی نیم‌فاصله، بی نشانهٔ دو سر. */
+function pronKey_(w) {
+  return pronNorm_(pronStrip_(String(w || '')).text).replace(/^[\s،؛:.!؟?«»()]+|[\s،؛:.!؟?«»()]+$/g, '');
 }
 
 /**
@@ -5207,16 +5370,22 @@ function speakLearn_(rows, epLabel) {
     if (!sh) return 0;
     var have = {}, last = sh.getLastRow();
     if (last > 1) {
-      var cur = sh.getRange(2, 1, last - 1, 1).getValues();
+      var cur = sh.getRange(2, 1, last - 1, 4).getValues();
       for (var i = 0; i < cur.length; i++) {
-        var k = pronStrip_(String(cur[i][0] || '').trim()).text;
-        if (k) have[k] = 1;
+        var k = pronKey_(cur[i][0]);
+        if (!k) continue;
+        /* سطرِ آدم — روشن یا خاموش — همیشه جلودار است. سطرِ خودکار فقط تا وقتی کار می‌کند (۲۴.۰): آن‌که کنار رفته راهِ
+           شکلِ درست را نمی‌بندد؛ فقط خودِ همان شکل — چنان که می‌نشست، نه چنان که نوشته بود — دوباره نوشته نمی‌شود. */
+        var tk = String(cur[i][1] || '').trim(), auto = pronIsAuto_(cur[i][3]);
+        var cc = auto ? pronComp_([String(cur[i][0]).trim(), tk, true]) : null;
+        if (!auto || (cc && pronOn_(cur[i][2]))) have[k] = 1;
+        else have[k + '⇒' + (cc ? cc.to : tk)] = 1;
       }
     }
     var add = [];
     for (var j = 0; j < rows.length; j++) {
-      var key = pronStrip_(rows[j][0]).text;
-      if (!key || have[key]) continue;
+      var key = pronKey_(rows[j][0]);
+      if (!key || have[key] || have[key + '⇒' + rows[j][1]]) continue;
       have[key] = 1;
       add.push([rows[j][0], rows[j][1], 'بله',
                 'خودکار — بازبینیِ ' + epLabel + ' — ' + nowStr_()]);
@@ -6259,27 +6428,44 @@ function buildChunks_(ep, cat, epNum) {
 
 // ------------------------------------------------------ اصلاح تلفظ پیش از صدا
 
-var _pronCache = null;
+var _pronCache = null, _pronAll = null;
+/* کارنامهٔ تب در همین اجرا: ردیف‌های آدم، ردیف‌های خودکارِ در کار، و خودکارهای کنارگذاشته (۲۴.۰). */
+var PRON_STAT_ = null;
 
+/** ⇒ [واژه، شکل، خودکار است؟، شمارهٔ سطر]. ردیفِ دوخانه‌ای یعنی ردیفِ آدم. */
 function pronMap_() {
   if (_pronCache) return _pronCache;
-  _pronCache = [];
+  _pronCache = []; _pronAll = [];
+  PRON_STAT_ = { man: 0, auto: 0, off: 0 };
   try {
     var sh = getHub_().getSheetByName(CFG.TAB_PRON);
     if (sh && sh.getLastRow() > 1) {
-      var v = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+      var v = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
       for (var i = 0; i < v.length; i++) {
         var from = String(v[i][0] || '').trim();
         var to = String(v[i][1] || '').trim();
-        var on = String(v[i][2] || '').trim().toLowerCase();
         if (!from || !to) continue;
-        if (['خیر', 'نه', 'no', 'false', '0', 'off'].indexOf(on) !== -1) continue;
-        _pronCache.push([from, to]);
+        if (pronOn_(v[i][2]) || String(v[i][3] || '').indexOf(PRON_GONE_) !== -1) _pronAll.push([from, to]);
+        if (!pronOn_(v[i][2])) continue;
+        var row = [from, to, pronIsAuto_(v[i][3]), i + 2];
+        if (!pronComp_(row)) { PRON_STAT_.off++; continue; }
+        PRON_STAT_[row[2] ? 'auto' : 'man']++;
+        _pronCache.push(row);
       }
     }
   } catch (e) { /* نبود جدول نباید تولید را متوقف کند */ }
   return _pronCache;
 }
+
+function pronOn_(v) {
+  return ['خیر', 'نه', 'no', 'false', '0', 'off'].indexOf(String(v || '').trim().toLowerCase()) === -1;
+}
+
+/* نشانهٔ ردیفی که خودِ موتور کنارش گذاشت (`pronRetire_`)، در ستونِ «منبعِ سطر». */
+var PRON_GONE_ = ' — کنار رفت ';
+
+/** سطری که خودِ موتور آموخته (ستونِ «منبعِ سطر» با «خودکار» آغاز می‌شود). */
+function pronIsAuto_(v) { return /^\s*خودکار/.test(String(v || '')); }
 
 /* نویسه‌هایی که در جست‌وجوی واژه باید نادیده گرفته شوند: اعراب، کشیده، و
    نیم‌فاصله. اینها «شکلِ» واژه‌اند نه خودش. */
@@ -6298,6 +6484,268 @@ function pronStrip_(s) {
   return { text: out, idx: idx };
 }
 
+/* ══ یک ردیف، یک واژهٔ کامل، و آنچه از جملهٔ دیگری آمده کنار (۲۴.۰) ══
+   تا ۲۳.۹ هر ردیف به‌صورتِ **زیررشته** می‌نشست و با همان شکلی که در یک جمله آموخته شده بود. روی متنِ ده قسمتِ
+   واقعی (۲۴٬۷۹۱ واژه) ۹۷۹ جایگزینی شد و فقط ۵۸۲تایش سالم بود: «قدرت» ⇒ «قَدرت» و «مهندسی» ⇒ «مُهِندِسی» (ردیفِ
+   «قدر» و «هندسی» درونِ واژهٔ دیگر)، «حرفه‌ای» ⇒ «حَرْفْ‌هایِ»، «شیوه‌های» ⇒ «شی‌وِ‌هِٔ‌های»، «قطعه» همیشه با کسرهٔ
+   جمله‌ای که از آن آموخته شد، «پژوهشگر» ⇒ «پَ‌ژو‌هِ‌شِگر». شنونده هم متنِ همین شکل‌ها را می‌گرفت و ردیفِ تازه روی
+   ردیفِ کهنه آموخته می‌شد؛ در ۵ تا ۲۶ دسامبر ۱۲ واژهٔ بدخوانده همین شکل‌ها بودند و ۹تایشان همان‌طور پخش شد. حالا:
+   • ردیف فقط روی **واژهٔ کامل** می‌نشیند (لبه = فاصله، نشانه یا نیم‌فاصله؛ یا پسوندِ چسبیدهٔ «ها/های/ات/ی»)؛
+   • هر واژه حداکثر **یک** ردیف می‌گیرد: ردیفِ آدم پیش از خودکار، بلندتر پیش از کوتاه‌تر؛
+   • ردیفِ **خودکار** پیش از کار پاک می‌شود (`pronComp_`)؛ ردیفِ آدم همان است که نوشته شده. */
+var PRON_LET_ = /[\u0621-\u063A\u0641-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06EE-\u06FF0-9A-Za-z]/;
+/* پسوندی که چسبیده هم بیاید، واژه همان واژه است: «باورها»، «باورهای»، «توضیحات»، «توجیهی». «ت»، «ه» و «گر» نه:
+   «قدرت»، «خاطره» و «پژوهشگر» واژهٔ دیگرند. */
+var PRON_SFX_ = /^(?:ها(?:ی(?:ی|م|ت|ش|مان|تان|شان)?)?|ات|ی)$/;
+/* و آنچه فقط ردیفِ **آدم** (چهار حرف به بالا) با خود می‌پذیرد: او «توجیه» و «موضوع» را نامِ یک خانواده گفت (۷.۶۹) —
+   «ناموجود»، «بازتولید»، «توضیحش»، «موضوعیت»، «تولیدکننده». «م»ِ پیشوند نه: «مهندسی» از «هندسی» نیست. */
+var PRON_PRE_MAN_ = /^(?:نا|باز|خود|بی|هم|پیش|غیر|پر|کم|به)$/;
+var PRON_SFX_MAN_ = /^(?:ه|اتی|یت(?:ی|ها(?:ی|یی)?)?|(?:ها|ات|ی|یت)?(?:ش|م|ت|مان|تان|شان|اش|ام|اند|یم|ید|ند|ست|است)|(?:کنند|شد|گر|پذیر|مند|محور|ناپذیر)[^\s]*)$/;
+
+/** «ي/ك»ِ عربی همان «ی/ک» است — یک‌به‌یک، پس نقشهٔ جاها عوض نمی‌شود. */
+function pronNorm_(s) { return String(s || '').replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9'); }
+
+/** رشته ⇒ حرف‌ها، نشانه‌های هر حرف، و آنچه پیش از هر حرف آمده (نیم‌فاصله، فاصله، نشانهٔ جمله). */
+function pronParse_(s) {
+  var o = { L: [], M: [], G: [] }, gap = '';
+  s = String(s || '');
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charAt(i);
+    if (c === '\u0640') continue;
+    if (c !== '\u200C' && pronIsMark_(c)) { if (o.L.length) o.M[o.L.length - 1] += c; continue; }
+    if (PRON_LET_.test(c)) { o.G.push(o.L.length ? gap : ''); o.L.push(c); o.M.push(''); gap = ''; }
+    else gap += c;
+  }
+  for (var k = 1; k < o.G.length; k++) {
+    o.G[k] = /\s/.test(o.G[k]) ? o.G[k].replace(/\u200C/g, '').replace(/\s+/g, ' ') : o.G[k].replace(/\u200C+/g, '\u200C');
+  }
+  return o;
+}
+
+function pronForm_(P) {
+  var out = '';
+  for (var k = 0; k < P.L.length; k++) out += (k ? P.G[k] : '') + P.L[k] + P.M[k];
+  return out;
+}
+
+/**
+ * یک ردیف ⇒ کلید و شکلِ آمادهٔ کار؛ ردیفِ خودکاری که نباید بنشیند ⇒ null.
+ *
+ * ردیفِ خودکار از **یک** بدخوانی در **یک** جمله آمده، ولی همه‌جا و همیشه می‌نشیند. پس فقط آنچه مالِ خودِ واژه است
+ * می‌مانَد:
+ *   • کسرهٔ اضافهٔ پایانی مالِ جمله است (۹.۰۷) ⇒ برداشته می‌شود؛ و هجای پایانی‌ای که با رفتنش یک حرفِ تنها شد به هجای
+ *     پیشین می‌چسبد («تَبْ‌یی‌نِ» ⇒ «تَبْ‌یین»)؛
+ *   • «ه»ی ناملفوظ سکون نمی‌گیرد («تا‌زِهْ» را «تازِه» با «ه»ی شنیدنی می‌خواندند)؛
+ *   • اگر چیزی جز اعراب نمانْد (نه نیم‌فاصله‌ای، نه فاصله‌ای)، ردیف کنار می‌رود — همان سدِ `speakHardRows_`؛
+ *   • اگر فاصلهٔ دو واژه را خورده باشد («درس‌نامه است» ⇒ «دَرْسْ‌نا‌مِهاَسْتْ»)، کنار می‌رود؛
+ *   • واژهٔ رایج را گفتارساز از هزاران بار شنیدن بلد است (۹.۱۶) و یک بار بدخوانده شدنش تصادف است: بخش‌بندیِ هجایی‌اش
+ *     («فَلْ‌سَ‌فِه»، «نِسْ‌بَتْ») همیشگی نمی‌شود. هم‌نگاشت («کشتی») هم همین‌طور: خوانشش را جمله می‌داند، نه جدول.
+ *     استثنا «ب/ن» پیش از «ا/آ» است («بِ‌ایستیم»)، که اعراب درمانش نمی‌کند؛
+ *   • «بِ‌یا…» («بِ‌یایَد»، «بِ‌یُفته») معیار نیست — «بیاید» را «biyāyad» می‌گوییم، و املای خودش همین را می‌دهد؛ «بِ‌ال…»
+ *     هم («بِ‌اَل‌اَخَرِه»، «بِ‌اِلْ‌فِعْل»)، که الفش اصلاً خوانده نمی‌شود: «بِالاَخَرِه»؛
+ *   • پیشوند کسرهٔ اضافه نمی‌گیرد («بی‌دلالت» ⇒ «بیِ دلالت»).
+ */
+function pronComp_(row) {
+  if (row.c !== undefined) return row.c;
+  row.c = null;
+  var A = pronParse_(pronNorm_(row[0])), B = pronParse_(pronNorm_(row[1])), n = B.L.length, k;
+  var same = n > 0 && A.L.join('') === B.L.join('');
+  var sep = {};
+  for (k = 1; k < A.G.length; k++) if (A.G[k]) sep[k] = 1;
+  if (!row[2] || !same) {                       // ردیفِ آدم: همان که نوشته
+    if (same) for (k = 1; k < n; k++) if (B.G[k]) sep[k] = 1;
+    var hk = pronNorm_(pronStrip_(String(row[0])).text);
+    if (hk) row.c = { key: hk, auto: false, to: String(row[1]), A: A, B: same ? B : null, sep: sep, row: row };
+    return row.c;
+  }
+  var ZW = '\u200C', key = '', fresh = false;
+  for (k = 0; k < n; k++) {
+    if (k) {
+      if (/\s/.test(A.G[k]) && !/[\s\u200C]/.test(B.G[k])) return null;
+      if (B.G[k]) sep[k] = 1;
+    }
+    key += (k ? A.G[k].replace(/\u200C/g, '') : '') + A.L[k];
+  }
+  B.M[n - 1] = B.M[n - 1].replace(/[\u0650\u0654]/g, '');
+  var part = '';
+  for (k = 0; k < n; k++) {
+    part = (k && B.G[k] ? '' : part) + B.L[k];
+    var end = k === n - 1 || !!B.G[k + 1];
+    if (k && end && B.L[k] === 'ه' && /\u0650/.test(B.M[k - 1])) B.M[k] = B.M[k].replace(/\u0652/g, '');
+    if (end && /^(?:بی|می|نمی|هم|نا)$/.test(part)) B.M[k] = B.M[k].replace(/[\u0650\u0654]/g, '');
+  }
+  if (n > 1 && B.G[n - 1] === ZW && A.G[n - 1] !== ZW && !/[\u064B-\u0650\u0670]/.test(B.M[n - 1]) &&
+      'اویآ'.indexOf(B.L[n - 1]) === -1) B.G[n - 1] = '';
+  for (k = 1; k < n; k++) if (B.G[k] && B.G[k] !== A.G[k]) fresh = true;
+  if (!fresh) return null;
+  if (n > 2 && B.L[0] === 'ب' && B.G[1] && (B.L[1] === 'ی' || (B.L[1] === 'ا' && B.L[2] === 'ل'))) return null;
+  if (key.indexOf(' ') === -1 && (faCommon_(key) || SPEAK_HOMOGRAPHS.indexOf(key) !== -1) &&
+      !(n > 1 && /[بن]/.test(B.L[0]) && B.G[1] && /[اآ]/.test(B.L[1]))) return null;
+  row.c = { key: key, auto: true, to: pronForm_(B), A: A, B: B, sep: sep, row: row };
+  return row.c;
+}
+
+/**
+ * ردیف‌هایی که در این متن واقعاً می‌نشینند ⇒ [{a, b, c, sfx}] به ترتیبِ جا، بی هم‌پوشانی. `a..b` جای واژه در خودِ
+ * متن است، تا آخرین نشانهٔ حرفِ پایانی. نیم‌فاصلهٔ متن درونِ واژه فقط جایی پذیرفته است که خودِ ردیف هم آن‌جا جدا
+ * می‌کند: «حرف‌های» و «حرفه‌ای» یک رشتهٔ حرف‌اند و دو واژه.
+ */
+function pronFind_(s) {
+  var m = pronMap_(), H = [], st = pronStrip_(s), T = pronNorm_(st.text), i, j;
+  if (!m.length || !T) return [];
+  var zw = function (x) {
+    return x > 0 && x < T.length && s.slice(st.idx[x - 1] + 1, st.idx[x]).indexOf('\u200C') !== -1;
+  };
+  var edge = function (x) {
+    return x <= 0 || x >= T.length || !PRON_LET_.test(T.charAt(x - 1)) || !PRON_LET_.test(T.charAt(x)) || zw(x);
+  };
+  for (i = 0; i < m.length; i++) {
+    var c = pronComp_(m[i]);
+    if (!c || !c.key) continue;
+    for (var at = T.indexOf(c.key); at !== -1; at = T.indexOf(c.key, at + 1)) {
+      var end = at + c.key.length, sfx = false, okIn = true, li = 0, e = 0, x = '';
+      var kin = !c.auto && c.key.length > 3;              // خانوادهٔ واژه فقط برای ردیفِ آدم
+      if (!edge(at)) {
+        if (!kin) continue;
+        for (e = at; !edge(e); ) e--;
+        if (!PRON_PRE_MAN_.test(T.slice(e, at))) continue;
+      }
+      if (!edge(end)) {
+        for (e = end; !edge(e); ) e++;
+        x = T.slice(end, e);
+        if (!PRON_SFX_.test(x) && !(kin && PRON_SFX_MAN_.test(x))) continue;
+        sfx = true;
+      }
+      for (j = at; j < end; j++) {
+        if (!PRON_LET_.test(T.charAt(j))) continue;
+        if (li && zw(j) && !c.sep[li]) { okIn = false; break; }
+        li++;
+      }
+      if (okIn) H.push({ at: at, end: end, c: c, i: i, sfx: sfx });
+    }
+  }
+  H.sort(function (x, y) {
+    return (x.c.auto ? 1 : 0) - (y.c.auto ? 1 : 0) || (y.end - y.at) - (x.end - x.at) || x.i - y.i || x.at - y.at;
+  });
+  var out = [];
+  for (i = 0; i < H.length; i++) {
+    var h = H[i], free = true;
+    for (j = 0; j < out.length; j++) if (h.at < out[j].end && out[j].at < h.end) { free = false; break; }
+    if (!free) continue;
+    h.a = st.idx[h.at];
+    h.b = st.idx[h.end - 1] + 1;
+    while (h.b < s.length && s.charAt(h.b) !== '\u200C' && pronIsMark_(s.charAt(h.b))) h.b++;
+    out.push(h);
+  }
+  return out.sort(function (x, y) { return x.a - y.a; });
+}
+
+/** نشانه‌های یک حرف از دو منبع: `p` اول، `q` فقط جای خالی را پر می‌کند. هرگز دو واکه، هرگز «سکون با تشدید». */
+function pronMarks_(p, q) {
+  var V = /[\u064B-\u0650\u0652\u0670]/g, h = '';
+  var vp = (p.match(V) || []).join(''), vq = (q.match(V) || []).join(''), v = vp || vq;
+  var sh = /\u0651/.test(p + q) ? '\u0651' : '';
+  if (sh && v === '\u0652') v = vq !== '\u0652' ? vq : '';
+  (p + q).replace(/[\u0653-\u0655]/g, function (x) { if (h.indexOf(x) === -1) h += x; return x; });
+  return h + sh + v;
+}
+
+/**
+ * واکهٔ این حرف را ردیف از پیش روی همسایه‌اش گذاشته؟ یک نویسنده «خُود» می‌نویسد و دیگری «خوُد»؛ تلفیقِ حرف‌به‌حرفِ این
+ * دو «خُوُد» می‌شد — دو ضمهٔ پشتِ هم برای یک واکه، که گفتارساز «خُوُد» می‌خوانَد.
+ */
+function pronTwin_(B, k) {
+  var V = /[\u064E-\u0650]/, W = 'ویا';
+  if (k && !B.G[k] && W.indexOf(B.L[k]) !== -1 && V.test(B.M[k - 1])) return true;
+  return k + 1 < B.L.length && !B.G[k + 1] && W.indexOf(B.L[k + 1]) !== -1 && V.test(B.M[k + 1]);
+}
+
+/**
+ * شکلِ یک ردیف روی همین واژهٔ متن. نشانهٔ حرفِ پایانی — کسرهٔ اضافه — همیشه مالِ جمله است. در ردیفِ خودکار جداکننده و
+ * اعرابِ درونی از ردیف می‌آید (از شنیدنِ همان واژه است) و جمله فقط جای خالی را پر می‌کند.
+ */
+function pronPut_(seg, h) {
+  var c = h.c, k, T = pronParse_(seg);
+  if (!c.auto) {
+    var tail = /[\u064B-\u0655\u0670]*$/, tm = tail.exec(seg)[0], m1 = tail.exec(c.to)[0];
+    var body = c.to.slice(0, c.to.length - m1.length);
+    if (h.sfx) m1 = m1.replace(/\u0652/g, '');
+    return body + (tm ? pronMarks_(tm, m1) : m1);
+  }
+  var B = c.B, n = B.L.length, out = '';
+  if (T.L.length !== n) return seg;
+  for (k = 0; k < n; k++) {
+    var rm = B.M[k], tk = T.M[k], last = k === n - 1;
+    if (last && h.sfx) rm = rm.replace(/\u0652/g, '');
+    if (!last && pronTwin_(B, k)) tk = tk.replace(/[\u064E-\u0650]/g, '');
+    out += (k ? (B.G[k] || T.G[k]) : '') + T.L[k] + (last ? pronMarks_(tk, rm) : pronMarks_(rm, tk));
+  }
+  return out;
+}
+
+/**
+ * همان متن با املای طبیعیِ واژه‌ها — برای شنونده (۲۴.۰). نیم‌فاصله‌ای که ردیف میانِ هجاها گذاشته برای گفتارساز است؛
+ * شنونده‌ای که «تب‌یین» یا «درس‌نام‌هاست» را بخواند، درست را غلط می‌شمرد و ردیفِ تازه را روی همان شکل می‌آموخت.
+ */
+function pronPlain_(text) {
+  var s = String(text || ''), H = pronFind_(s);
+  for (var i = H.length - 1; i >= 0; i--) {
+    var c = H[i].c, T = pronParse_(s.slice(H[i].a, H[i].b));
+    if (!c.B || T.L.length !== c.B.L.length) continue;
+    for (var k = 1; k < T.L.length; k++) if (c.B.G[k] === '\u200C' && !c.A.G[k] && T.G[k] === '\u200C') T.G[k] = '';
+    s = s.slice(0, H[i].a) + pronForm_(T) + s.slice(H[i].b);
+  }
+  return s;
+}
+
+/** شکلِ یک واژه بی سکون و بی نشانهٔ حرفِ پایانی — «همان شکل است؟» را این می‌گوید؛ کسرهٔ اضافه و سکون شکلِ دیگری نمی‌سازد. */
+function pronCore_(f) {
+  return pronForm_(pronParse_(pronNorm_(f))).replace(/\u0652/g, '').replace(/[\u064B-\u0655\u0670]+$/, '');
+}
+
+/**
+ * ردیفِ خودکاری که روی این واژهٔ متن نشسته، و املای خودِ جمله برای همان واژه ⇒ {c, plain} یا null. جا با **شمارِ حرف** پیدا
+ * می‌شود: تب حرف را عوض نمی‌کند ولی فاصله را چرا («قانع کننده» ⇒ «قانِع‌کُنَنده»، «دادوستد» ⇒ «داد وُ سِتَد»)، و جست‌وجوی خودِ ردیف
+ * در متنِ پس از تب ۲۸ ردیف از ۱۱۳ را نمی‌دید. `raw` متنِ پیش از تب است.
+ */
+function pronUsed_(text, word, raw) {
+  var s = String(text || ''), r = raw != null ? String(raw) : pronPlain_(s), at = ttsWordAt_(s, word), H = at.length ? pronFind_(r) : [];
+  var n = function (t) { return pronParse_(t).L.length; };
+  for (var i = 0; i < at.length; i++) {
+    var a = n(s.slice(0, at[i].a)), b = a + n(s.slice(at[i].a, at[i].b));
+    for (var j = 0; j < H.length; j++) {
+      var x = n(r.slice(0, H[j].a)), y = x + n(r.slice(H[j].a, H[j].b));
+      if (!H[j].c.auto || x >= b || a >= y) continue;
+      var P = pronParse_(r), plain = '';
+      for (var k = a; k < b && k < P.L.length; k++) plain += (k > a ? P.G[k] : '') + P.L[k] + P.M[k];
+      if (speakLetters_(plain) === speakLetters_(word)) return { c: H[j].c, plain: plain };
+    }
+  }
+  return null;
+}
+
+/**
+ * ردیفِ خودکاری که با شکلش بد شنیده شد و بی آن شکل درست، کنار می‌رود — «فعال» می‌شود «خیر» و علتش کنارِ منبع. فقط سطرِ
+ * خودِ موتور، و فقط اگر همان سطر هنوز همان است. تا ۲۳.۹ ردیفِ غلط برای همیشه می‌ماند: «بگذارید» ۹ دسامبر با شکلِ ردیف
+ * بد شنیده شد و با شکلِ دیگر درست؛ چون «در تب هست»، چیزی عوض نشد و ۱۶ دسامبر همان خطا پخش شد.
+ */
+function pronRetire_(c, why) {
+  try {
+    var n = c && c.auto && c.row ? Number(c.row[3]) : 0;
+    if (!(n > 1)) return false;
+    var sh = getHub_().getSheetByName(CFG.TAB_PRON);
+    if (!sh) return false;
+    var r = sh.getRange(n, 1, 1, 4).getValues()[0];
+    if (String(r[0] || '').trim() !== c.row[0] || String(r[1] || '').trim() !== c.row[1] || !pronIsAuto_(r[3])) return false;
+    sh.getRange(n, 3, 1, 2).setValues([['خیر', String(r[3]) + PRON_GONE_ + nowStr_() + ': ' + why]]);
+    _pronCache = null;
+    return true;
+  } catch (e) {
+    logLine_('کنارگذاشتنِ ردیفِ تلفظ ناموفق: ' + e.message);
+    return false;
+  }
+}
+
 /**
  * جدولِ تلفظ را روی متن اعمال می‌کند — بی‌اعتنا به اعراب.
  *
@@ -6309,8 +6757,9 @@ function pronStrip_(s) {
  * می‌نوشت، هیچ خطایی هم نمی‌آمد، و هیچ‌کدام اعمال نمی‌شد.
  *
  * حالا جست‌وجو روی متنِ بی‌علامت انجام می‌شود و جایگزینی روی متنِ اصلی —
- * با همان نقشهٔ برگشت. علامت‌هایی که به دُمِ واژه چسبیده‌اند هم با خودِ واژه
- * برداشته می‌شوند، وگرنه کسرهٔ اضافه پس از جایگزینی جا می‌ماند.
+ * با همان نقشهٔ برگشت. کسرهٔ اضافه («هدایتِ او») نشانهٔ دستور زبان است نه بخشی از
+ * واژه، پس نشانهٔ حرفِ پایانی همان می‌ماند که جمله گذاشته. «کجا می‌نشیند و کدام ردیف»
+ * در `pronFind_` است (۲۴.۰)، نه این‌جا.
  */
 /**
  * الگوی «فَعّالی» — اسمِ پیشه یا کار (۸.۹۹).
@@ -6336,25 +6785,30 @@ function speakPatternFix_(text) {
 }
 
 function applyPron_(text) {
-  var m = pronMap_();
   var s = speakPatternFix_(String(text));
-  if (!m.length) return s;
-  for (var i = 0; i < m.length; i++) {
-    var needle = pronStrip_(String(m[i][0])).text;
-    var to = String(m[i][1]);
-    if (!needle) continue;
-    var st = pronStrip_(s);
-    var hits = [], at = st.text.indexOf(needle);
-    while (at !== -1) { hits.push(at); at = st.text.indexOf(needle, at + needle.length); }
-    for (var h = hits.length - 1; h >= 0; h--) {
-      var a = st.idx[hits[h]];
-      // فقط تا آخرین *حرفِ* واژه. علامتِ پس از آن دستِ خودش می‌ماند، چون
-      // کسرهٔ اضافه («هدایتِ او») نشانهٔ دستور زبان است نه بخشی از واژه؛
-      // برداشتنش معنا را عوض می‌کند.
-      var b = st.idx[hits[h] + needle.length - 1] + 1;
-      s = s.slice(0, a) + to + s.slice(b);
-    }
+  var H = pronFind_(s);
+  // از آخر به اول، تا جاهای پیدا‌شده جابه‌جا نشوند.
+  for (var h = H.length - 1; h >= 0; h--) {
+    s = s.slice(0, H[h].a) + pronPut_(s.slice(H[h].a, H[h].b), H[h]) + s.slice(H[h].b);
   }
+  return s;
+}
+
+/**
+ * تب به روشِ پیش از ۲۴.۰ — هر ردیف، هرجا که همان حرف‌ها بیاید، درونِ واژهٔ دیگر هم. **فقط** برای بازسازیِ متنِ قسمتی که صدایش
+ * همان روزها ساخته شد (`speakTextAs_`)؛ به گفتارساز نمی‌رسد. ردیفی که موتور بعداً کنار گذاشت هم هست: آن روز در کار بود.
+ */
+function pronAsBefore24_(text) {
+  var s = speakPatternFix_(String(text || ''));
+  pronMap_();
+  (_pronAll || []).forEach(function (r) {
+    var needle = pronStrip_(r[0]).text, st = pronStrip_(s), hits = [];
+    if (!needle) return;
+    for (var at = st.text.indexOf(needle); at !== -1; at = st.text.indexOf(needle, at + needle.length)) hits.push(at);
+    for (var h = hits.length - 1; h >= 0; h--) {
+      s = s.slice(0, st.idx[hits[h]]) + r[1] + s.slice(st.idx[hits[h] + needle.length - 1] + 1);
+    }
+  });
   return s;
 }
 
@@ -6379,15 +6833,7 @@ function allTextForPron_(ep) {
 }
 
 function pronHits_(text) {
-  var m = pronMap_(), s = String(text), n = 0;
-  var st = pronStrip_(s);
-  for (var i = 0; i < m.length; i++) {
-    var needle = pronStrip_(String(m[i][0])).text;
-    if (!needle) continue;
-    var at = st.text.indexOf(needle);
-    while (at !== -1) { n++; at = st.text.indexOf(needle, at + needle.length); }
-  }
-  return { rules: m.length, hits: n };
+  return { rules: pronMap_().length, hits: pronFind_(String(text)).length };
 }
 
 /**
@@ -6697,7 +7143,8 @@ function b64Sec_(len) {
 function epTimesSave_(folder, times, secs) {
   try {
     if (!folder || !Array.isArray(times) || !times.length) return false;
-    var body = JSON.stringify({ v: 1, at: nowStr_(), secs: Number(secs) || 0,
+    /* `cut` (۲۴.۰): متن پیش از نشستنِ تبِ «تلفظ» شکسته شد — `speakTextAs_` از همین می‌فهمد متن را چطور بازبسازد. */
+    var body = JSON.stringify({ v: 1, cut: 2, at: nowStr_(), secs: Number(secs) || 0,
                                 sr: Number(CFG.SAMPLE_RATE) || 24000, times: times });
     var it = folder.getFilesByName(CFG.EP_TIMES_FILE || '_times.json');
     if (it.hasNext()) { it.next().setContent(body); return true; }
@@ -6807,6 +7254,7 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
   var tAcc = Number(t0) || 0;
   var times = [];
   TTS_LB_DEADLINE_ = Number(deadline) || 0;   // ۸.۸۲: شنیدنِ دوباره فقط در ساختِ قسمت
+  TTS_DEFER_OK_ = false; TTS_DEFERRED_ = false;
   /* ۲۳.۲: بلندیِ هر تکه. همراهِ هر بخش ذخیره می‌شود تا اجرای کشته‌شده کارنامه را نصفه نگذارد. فقط برای قسمت — «نمونه
      صدا»ی آزمونِ اتصال `onPart` ندارد. */
   var lvNote = speakLevelNote_(), lvFirst = startChunk === 0;
@@ -6830,7 +7278,16 @@ function synthesizeStep_(chunks, baseName, folder, startChunk, startPart, deadli
     } else {
       runStage_('صدا: تکهٔ ' + (i + 1) + ' از ' + chunks.length);      // ۸.۸۵: کجا مُرد
       var withCue = ttsCueWanted_(chunks, i);
-      b64 = alignB64_(ttsChunk_(chunks[i].text, chunks[i].style, chunks[i].voice, withCue));
+      /* تب همین لحظه می‌نشیند (۲۴.۰): آنچه در تکهٔ پیش آموخته یا کنار گذاشته شد از همین تکه اثر دارد. */
+      var tx = chunks[i].raw != null ? applyPron_(chunks[i].raw) : chunks[i].text;
+      TTS_DEFER_OK_ = i > startChunk;
+      b64 = alignB64_(ttsChunk_(tx, chunks[i].style, chunks[i].voice, withCue, chunks[i].raw));
+      TTS_DEFER_OK_ = false;
+      if (TTS_DEFERRED_) {
+        TTS_DEFERRED_ = false;
+        logLine_('تکهٔ ' + (i + 1) + ' واژهٔ بدخوانده داشت و وقتِ ساختِ دوباره نبود؛ اجرای بعد از همین تکه آغاز می‌کند.');
+        break;
+      }
       /* بلندیِ یکنواخت (۲۳.۲) — روی خامِ گفتارساز، پیش از هر سکوت و سرعتی که پایین‌تر افزوده می‌شود. */
       b64 = speakLevelChunk_(b64, i, lvNote, deadline);
       /* ══ حالتِ این تکه رسید یا نه — از رویدادِ همین تکه (۸.۲۷، در قسمت از ۸.۴۰) ══

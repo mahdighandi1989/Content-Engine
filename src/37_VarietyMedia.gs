@@ -81,7 +81,7 @@ function vmReplay_(folder, meta) {
   var tj = epTimesRead_(folder);
   if (!tj) { out.why = '`_times.json` در پوشهٔ قسمت نبود'; return out; }
   var tc = null;
-  try { tc = varietyTextChunks_((meta && meta.ep) || {}, (meta && meta.cat) || ''); }
+  try { tc = speakTextAs_(function () { return varietyTextChunks_((meta && meta.ep) || {}, (meta && meta.cat) || ''); }, tj); }
   catch (e) { out.why = 'تکه‌های گفتار دوباره ساخته نشد: ' + e.message; return out; }
   if (!tc || !tc.length) { out.why = 'تکه‌های گفتار دوباره ساخته نشد'; return out; }
   var secs = Number(tj.secs) || 0;
