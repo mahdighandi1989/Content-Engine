@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27 12:34",
+ "updatedAt": "2026-12-27 14:31",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -19662,6 +19662,23 @@
    "subs": 38,
    "kicker": "درآمدی بر فلسفهٔ تحلیلی",
    "at": "2026-12-27 12:34"
+  },
+  "ig:special:131.9": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-131-9.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-131-9-cover.jpg",
+   "sig": "681e5d0468e1",
+   "seconds": 36.7,
+   "bytes": 6455774,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-131-9-short.mp4",
+   "shortSeconds": 32.7,
+   "align": "faster-whisper",
+   "phrases": 19,
+   "trans": 3,
+   "imgs": 4,
+   "segs": 4,
+   "subs": 13,
+   "kicker": "درآمدی بر تحلیل فلسفی",
+   "at": "2026-12-27 14:31"
   }
  },
  "musicPrev": {
@@ -20897,8 +20914,8 @@
   }
  },
  "release": {
-  "assets": 725,
-  "gb": 4.59,
-  "at": "2026-12-27 12:34"
+  "assets": 728,
+  "gb": 4.6,
+  "at": "2026-12-27 14:31"
  }
 }
