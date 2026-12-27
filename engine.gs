@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 23.8
+ *  موتور محتوا و پادکست — نسخهٔ 23.9
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -2375,7 +2375,9 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
      یکی نسبتِ واقعی دارد، همان یکی را می‌گیرد. پیش از ۶٫۸۳ سقفِ عملی با
      یک مجموعهٔ مرجع **یک** بود، هرچه کشف می‌شد. */
   BRIDGE_MAX_LINKS: 6,         // سقفِ شمارِ ارجاع در یک قسمت
-  BRIDGE_CORPUS_CHARS: 20000,  // سهمِ هر مجموعهٔ مرجع در *فهرستِ* پرامپت
+  /* ۲۳.۹: ۲۰٬۰۰۰ برای کتابِ آئودی (۲۸۵ بخش) حتی عنوان‌ها را جا نمی‌داد (۲۱٬۰۰۳)، پس چکیدهٔ هر ۲۸۵ بخش می‌افتاد و پیش‌آهنگ فقط
+     عنوان می‌دید — هر درس، با خطِ «سقف باید بالا برود» در سیاهه. با این عدد هر بخش ۱۱۸ نویسه چکیده دارد (میانه‌شان ۱۱۱). */
+  BRIDGE_CORPUS_CHARS: 56000,  // سهمِ هر مجموعهٔ مرجع در *فهرستِ* پرامپت
   /* کوتاه‌ترین چیزی که هنوز «یک جمله» است. زیرِ این، یعنی مدل نامِ دسته یا
      یک واژه داده — و ستونِ «نسبتش با این درس» در جزوه باید خالی بمانَد تا
      دیده شود، نه اینکه با تکرارِ نامِ دسته پر به‌نظر برسد (۶٫۹۵). */
@@ -2387,6 +2389,11 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   BRIDGE_QUOTE_GATE: true,
   BRIDGE_QUOTE_MIN_WORDS: 5,   // کوتاه‌تر از این «نقلِ قول» نیست، یک عبارتِ رایج است
   BRIDGE_QUOTE_MATCH: 0.8,     // سهمِ سه‌واژه‌های quote که باید عیناً در کتاب باشند
+  /* ── حافظه و داوریِ پیش از نوشتن (۲۳.۹) ── */
+  BRIDGE_REPEAT_LESSONS: 12,   // بخشی از کتابِ مرجع که در این چند درسِ اخیرِ همین مجموعه گفته شده، دوباره گفته نمی‌شود
+  BRIDGE_PREJUDGE: true,       // داورِ جدا پیش از نوشتن: ارجاعِ سطحی به نویسنده نمی‌رسد
+  BRIDGE_ASK_SEC: 120,         // پرسشِ دوم فقط تا این ثانیه از آغازِ اجرا (سقفِ گوگل ۳۶۰ است و نوشتن هنوز مانده)
+  BRIDGE_JUDGE_SEC: 150,       // و داوری تا این ثانیه؛ پس از آن ارجاع‌ها بی‌داوری می‌مانند و گفته می‌شود
   /* ── دو مرحله‌ایِ ارجاع (۶٫۸۱) ──
      تا امروز کاشفِ نسبت فقط اسکلتِ کتابِ مرجع را می‌دید (عنوان‌ها + یک خط
      چکیده)، پس نسبت‌هایی مثل «تأیید» و «نقض» — که در تنِ متن‌اند نه در
@@ -2485,7 +2492,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '23.8',
+  CODE_VERSION: '23.9',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -3566,6 +3573,7 @@ var PK = {
   RECAP_LOG: 'RECAP_LOG',         // کارنامهٔ مرورهای ساخته‌شده
   BRIDGE_DONE: 'BRIDGE_AUDIT_DONE',   // عکس‌های داوری‌شدهٔ ارجاع
   BRIDGE_STRICT: 'BRIDGE_STRICT_KEYS', // مجموعه‌هایی که سخت‌گیریِ خودکار گرفته‌اند
+  BRIDGE_GATE: 'BRIDGE_GATE_LOG',      // دوازده درسِ اخیر: چند ارجاع پیشنهاد شد و هر کدام چرا کنار رفت (۲۳.۹)
   BRIDGE_AUD_BAD: 'BRIDGE_AUDIT_BADNIGHTS', // شب‌های پیاپی که داوری هیچ نکرد (۶٫۸۴)
   SERIES_INV: 'SERIES_SOURCE_INVENTORY', // صورت‌برداریِ آخرین اسکنِ منبع‌ها
   SERIES_REJECTED: 'SERIES_REJECTED_LAST', // گروه‌هایی که اسکنِ آخر «دوره» ندانستشان
@@ -3702,6 +3710,7 @@ var PK = {
   LV_AUD_KNOWN: 'LV_AUD_KNOWN',    // مدل‌های تصویری که تا امروز دیده شده‌اند
   LV_AUD_DUE: 'LV_AUD_DUE',        // مدل‌های تازه‌ای که هنوز آزموده نشده‌اند
   LV_AUD_LOG: 'LV_AUD_LOG',        // نتیجهٔ آزمون‌ها، برای خطِ روزانه
+  CODE_ANSWERED: 'CODE_ANSWERED_TO', // جواب‌های (`answers`) تا کدام نسخه روی ردیف‌ها اعمال شده — تا نصبِ بعدی ردیفِ دوباره‌بازشده را نبندد (۲۳.۹)
   CODE_CLAIMS: 'CODE_CLAIMS',      // ادعای نسخه‌ای که سرِ نصب رد شد چون شرط هنوز زنده بود: {کلید: نسخه} — سنجشِ روزانه با مشاهده می‌بندد (۲۱.۴)
   LV_OV_LAST: 'LV_OV_LAST',        // کارت‌های نوشتاریِ آخرین ویدئوی صحنه‌ای: چند نشست، و شمارِ نحیفِ پیاپی (۸.۵۶)
   LV_SCENE_FB: 'LV_SCENE_FB',      // آخرین درسی که از صحنه به کارتِ ساده افتاد: کدام، کِی، چرا، چند بارِ پیاپی (۸.۶۰)
@@ -13078,6 +13087,14 @@ function kindOf_(x) {
   return KINDS.indexOf(k) === -1 ? 'عکس' : k;
 }
 
+/** شمارِ هر نوع در یک فهرست. */
+function kindCount_(list) {
+  var c = {};
+  KINDS.forEach(function (k) { c[k] = 0; });
+  (list || []).forEach(function (x) { c[kindOf_(x)]++; });
+  return c;
+}
+
 /**
  * تضمین تلفیقِ چهار نوع و محدودکردن به تعداد هدف.
  * حداقلِ هر نوع فقط وقتی اعمال می‌شود که آن نوع در فهرست نامزدهای همین دسته
@@ -15045,7 +15062,7 @@ function produceEpisode(opt) {
        (یعنی بی هیچ معنایی)، و `enforceMix_` که حداقلِ هر نوع را از **کلِ دسته** پر می‌کرد. حالا پر
        کردن فقط از اعضای همان سیر است، کم بودن یعنی تلاشِ دوم با نامزدهای دسته‌های بعدی، و داورِ جدا
        هر عضو را می‌سنجد. گزینشِ بی‌نخ فقط وقتی که هیچ‌کدام نشد — و آن‌وقت بلند گفته می‌شود. */
-    var route = '', curNote = '', reusedIn = [], vgJudged = [], gateDrop = [];
+    var route = '', curNote = '', reusedIn = [], vgJudged = [], gateDrop = [], poolKinds = null;
     runStage_('متن: سردبیری و داوریِ آیتم‌ها');
     if (CFG.CURATE && pool.length > 4) {
       var minN = Math.max(3, Number(CFG.CURATE_MIN) || 5);
@@ -15065,6 +15082,9 @@ function produceEpisode(opt) {
             var mixed = enforceMix_(cur.chosen, memberPool, CFG.ITEMS_PER_EPISODE);
             var jd = curateJudge_(cur.theme, cur.connection, cur.route, mixed, cur.references || []);
             items = jd.keep;
+            /* ۲۳.۹: اعضای سیر از هر نوع، بی آنچه داور بیرون گذاشت — تا «تک‌نوع» از نبودِ عضو جدا شود از تلفیقِ انجام‌نشده. */
+            var outJ = (jd.dropped || []).map(function (x) { return x.item; });
+            poolKinds = kindCount_(memberPool.filter(function (x) { return outJ.indexOf(x) === -1; }));
             refs = (cur.references || []).filter(function (x) { return CFG.VG_ON === false || !x.vgLoose || x.vgSci; });   // ۱۳.۴: ارجاعِ بی‌مجموعه فقط با «بله»ی داور
             theme = cur.theme; connection = cur.connection; route = cur.route;
             rejected = (cur.rejected || []).concat((jd.dropped || []).map(function (x) { return x.item; })
@@ -15331,8 +15351,7 @@ function produceEpisode(opt) {
     // قسمتی ساخته شده باشد؛ دو بار که تکرار می‌شد، برای همیشه کنار می‌رفتند.
     if (rejected.length) { try { bumpRejections_(hub, rejected); } catch (eBr) {} }
 
-    var cnt = { 'ویدیو': 0, 'عکس': 0, 'صدا': 0, 'سند': 0 };
-    for (var q = 0; q < items.length; q++) cnt[kindOf_(items[q])]++;
+    var cnt = kindCount_(items);
 
     runStage_('متن: ثبتِ قسمت در شیت‌ها');
     var pod = ensureTab_(hub, CFG.TAB_PODCASTS, PODCAST_HEADERS);
@@ -15341,7 +15360,7 @@ function produceEpisode(opt) {
                    items.map(function (x) { return x.id; }).join(', '),
                    '', cnt['صدا'], cnt['سند']]);
     /* ۱۳.۴ (ج): منبع و قطعه‌های همین قسمت — ایمیلِ ۱۰ و تلگرام. شکستِ گزارش قسمت را نمی‌اندازد. */
-    try { if (CFG.VG_ON !== false && typeof vgReport_ === 'function') vgReport_(epNum, ep.title, items, vgJudged); }
+    try { if (CFG.VG_ON !== false && typeof vgReport_ === 'function') vgReport_(epNum, ep.title, items, vgJudged, poolKinds); }
     catch (eVr) { logLine_('گزارشِ منبعِ قسمت نوشته نشد: ' + eVr.message); }
 
     // دستورهای بازبینی این‌جا بسته نمی‌شوند. اگر صداگذاری یا ارسال شکست بخورد،
@@ -20635,8 +20654,15 @@ function saveHealthSnapshot_(problems, notes, chronic) {
    • ذخیرهٔ فشرده (۱۸.۷): کلیدِ هشت‌هگز و [آغاز، آخرین، روزها]؛ تا ۳۰۰ امضا زیرِ نُه کیلوبایتِ Script Properties.
      سقف اول نیامده‌های امروز را می‌اندازد، بعد تازه‌ترین — هرگز قدیمی‌ترین را.
    • «📒» (دفترِ درخواست‌ها) بیرون است: شمارِ روزِ خودش را دارد و کارِ ناظر است.
+   • ایرادِ یک قسمتِ **تمام‌شده** با قسمت شمرده می‌شود، نه با روز (۲۳.۹، `healthEpFact_`): تا قسمتِ بعد نیاید همان سطر هر روز
+     هست و هیچ نسخه‌ای آن قسمت را عوض نمی‌کند. با دو روز تولید در هفته، یک «پیوندِ ساختگی»ِ قسمتِ ۱۲۲ و یکیِ ۱۲۳ شد «چهار روزِ
+     پیاپی» و ردیفِ `chronic-43e9a819` را دوباره باز کرد. پرسشِ درست: همان خطا در چند قسمتِ پیاپی آمده؟
 */
 var CHRONIC_HEAD_ = 'ایرادهای مزمن';
+var HEALTH_EP_ = Object.create(null);
+
+/** این سطر دربارهٔ قسمتِ تمام‌شدهٔ `ep` است. همان متن را برمی‌گرداند. شماره‌ای که نیامد ⇒ همان شمارشِ روزانه. */
+function healthEpFact_(ep, text) { HEALTH_EP_[text] = String(ep || ''); return text; }
 /* ۲۰.۰: سطرِ اندازهٔ صفِ کد («N مورد در انتظار تعویض کد است») هم بیرون است. آن سطر تا صف خالی نشود هر روز هست، پس همیشه
    «مزمن» می‌شد و `healthChronicFind_` از آن یک ردیفِ تازهٔ NEEDS_CODE می‌ساخت — یعنی درست به همان صفی اضافه می‌کرد که اندازه‌اش را
    می‌گفت؛ و چون آن سطر عنوانِ «کارِ کدِ امروز» را نقل می‌کند، ۳۰ نوامبر خودِ ردیفِ مزمن کارِ امروز شد و سطر خودش را نقل کرد
@@ -20693,11 +20719,16 @@ function healthChronic_(problems) {
       var k = healthSigKey_(sg);
       if (seen[k]) continue;
       seen[k] = true;
-      todayList.push({ k: k, sig: sg, text: p.slice(0, 160) });
+      var ep = HEALTH_EP_[p] || '';
+      todayList.push({ k: k, sig: sg, text: p.slice(0, 160), ep: ep });
       var r = m[k];
+      if (r && ep && !r[3]) r = null;                                     // پیش از ۲۳.۹ روز شمرده بود؛ از نو، با قسمت
       if (r && r[1] === today) continue;                                  // اجرای دومِ همان روز
-      if (r && (r[1] === today - 1 || r[1] === today - 2)) { r[2] = (Number(r[2]) || 1) + 1; r[1] = today; }
-      else m[k] = [today, today, 1];
+      if (r && (r[1] === today - 1 || r[1] === today - 2)) {
+        if (!ep || r[3] !== ep) r[2] = (Number(r[2]) || 1) + 1;            // همان قسمت ⇒ روز می‌گذرد، شمار نه
+        r[1] = today;
+      } else m[k] = r = [today, today, 1];
+      if (ep) r[3] = ep;
     }
     /* زنجیرهٔ بریده (دو روز غیبت) پاک می‌شود. */
     for (var k2 in m) if (Object.prototype.hasOwnProperty.call(m, k2)) {
@@ -20719,15 +20750,17 @@ function healthChronic_(problems) {
     for (var j = 0; j < todayList.length; j++) {
       var q = m[todayList[j].k];
       if (!q || q[1] !== today || (Number(q[2]) || 0) < need) continue;
-      out.list.push({ sig: todayList[j].sig, since: ds(q[0]), days: Number(q[2]) || 0, text: todayList[j].text });
+      var it = { sig: todayList[j].sig, since: ds(q[0]), days: Number(q[2]) || 0, text: todayList[j].text };
+      if (todayList[j].ep) { it.unit = 'قسمت'; it.ep = todayList[j].ep; }  // `days` این‌جا شمارِ قسمت است
+      out.list.push(it);
     }
     /* ترتیبِ پایدار: آغاز، بعد امضا — ترتیبِ سطرهای امروز عوض می‌شود و پنج یافتهٔ کدِ روز (`healthChronicFind_`) باید همان پنج بمانند. */
     out.list.sort(function (a, b) { return String(a.since).localeCompare(String(b.since)) || (a.sig < b.sig ? -1 : a.sig > b.sig ? 1 : 0); });
     out.n = out.list.length;
     var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (x) { return String(n); } };
     out.line = out.n
-      ? CHRONIC_HEAD_ + ': ' + fa(out.n) + ' ایراد دست‌کم ' + fa(need) + ' روزِ پیاپی تکرار شده و هنوز رفع نشده — ' +
-        'قدیمی‌ترین: «' + auditCut_(out.list[0].text, 90) + '» (از ' + out.list[0].since + '، ' + fa(out.list[0].days) + ' روز).'
+      ? CHRONIC_HEAD_ + ': ' + fa(out.n) + ' ایراد دست‌کم ' + fa(need) + ' روز یا ' + fa(need) + ' قسمتِ پیاپی تکرار شده و هنوز رفع نشده — ' +
+        'قدیمی‌ترین: «' + auditCut_(out.list[0].text, 90) + '» (از ' + out.list[0].since + '، ' + fa(out.list[0].days) + ' ' + (out.list[0].unit || 'روز') + ').'
       : 'ایرادِ مزمن: هیچ ایرادی دو روزِ پیاپی تکرار نشده.';
     if (out.saved === false) out.line += ' ⚠ حافظهٔ روزها ذخیره نشد (' + out.saveWhy + ') — فردا از صفر می‌شمارد.';
   } catch (e) { out.line = 'ایرادِ مزمن: سنجیده نشد (' + e.message + ').'; }
@@ -20768,9 +20801,10 @@ function healthChronicFind_(hub, chr) {
         key: 'chronic-' + hx,
         priority: (Number(c.days) || 0) >= 5 ? 'جدی' : 'متوسط',
         category: 'ایرادِ مزمن',
-        title: 'ایرادِ مزمن (' + c.days + ' روزِ پیاپی): ' + auditCut_(c.text, 90),
-        detail: 'این سطر از ' + c.since + ' هر روز در وارسیِ سلامت آمده و رفع نشده: «' +
-                auditCut_(c.text, 300) + '». ایرادی که دیروز هم بود تازه نیست — بدتر است.',
+        title: 'ایرادِ مزمن (' + c.days + ' ' + (c.unit || 'روز') + 'ِ پیاپی): ' + auditCut_(c.text, 90),
+        detail: (c.unit ? 'همین ایراد از ' + c.since + ' در ' + c.days + ' قسمتِ پیاپی آمده (آخری: قسمتِ ' + c.ep + '): «'
+                        : 'این سطر از ' + c.since + ' هر روز در وارسیِ سلامت آمده و رفع نشده: «') +
+                auditCut_(c.text, 300) + '». ایرادی که ' + (c.unit ? 'در قسمتِ پیش' : 'دیروز') + ' هم بود تازه نیست — بدتر است.',
         instruction: 'علتِ ریشه‌ای را پیدا کن و نسخه بده — نه اینکه دوباره ثبتش کنی. اگر ' +
                      'کارِ صاحبِ برنامه است، سطرِ سلامتش باید «⟨شما⟩» بگیرد؛ اگر کاری است ' +
                      'که موتور می‌تواند، راهِ خودکارش را بساز. شناسه را در `answers`ِ ' +
@@ -21751,6 +21785,7 @@ function healthStatusFresh_(hub) {
   try { st.lastEpisode = lastEpisode_(hub); } catch (e2) {}
   try { st.recentLog = recentLog_(hub, 25); } catch (e3) {}
   try { st.logErrors = logErrors_(hub); } catch (e4) {}
+  try { if (typeof vgStatus_ === 'function') st.varietyGate = vgStatus_(); } catch (e5) {}   // ۲۳.۹: همراهِ `lastEpisode`، وگرنه مالِ قسمتِ پیشین است
   st.fromFile = String(c.at);
   return st;
 }
@@ -21783,7 +21818,7 @@ function healthCheck() {
   var st = null;
   /* ۱۶.۹ — ۴ نوامبر وارسیِ ۱۰:۰۰ در گامِ «وضعیت: نوشتنِ فایل» سرِ ثانیهٔ ۳۲۰ مُرد و ایمیلِ روز نرفت؛ ۳ نوامبر ۳۰۸ ثانیه و
      دو بخشِ جامانده. ساختنِ `_STATUS` درونِ همین شش دقیقه، بیشترِ بودجهٔ وارسی را می‌خورد. حالا `statusBeforeHealth` (۰۹:۳۰)
-     آن را در اجرای خودش می‌نویسد و این‌جا فقط خوانده می‌شود — و سه فیلدِ تازه‌ای که ممکن است پس از آن عوض شده باشند تازه می‌شوند. */
+     آن را در اجرای خودش می‌نویسد و این‌جا فقط خوانده می‌شود — و چند فیلدی که ممکن است پس از آن عوض شده باشند تازه می‌شوند. */
   try { st = healthStatusFresh_(hub); } catch (eFr) { st = null; }
   if (!st) try {
     st = writeStatus_(hub, 'وارسی سلامت');
@@ -21959,12 +21994,13 @@ function healthCheck() {
         var cx = ca.items[ci];
         if (!cx) continue;
         if (cx.broken) {
-          problems.push('سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
-                        cx.episode + ': ' + cx.broken + ' اِسنادِ شکسته.');
+          problems.push(healthEpFact_(cx.episode, 'سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
+                        cx.episode + ': ' + cx.broken + ' اِسنادِ شکسته.'));
         } else if (cx.unfaith || cx.fake) {
-          problems.push('سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
-                        cx.episode + ' — فراتر از خام: ' + (cx.unfaith || 0) +
-                        '، پیوندِ ساختگی: ' + (cx.fake || 0) + '.');
+          /* ۲۳.۹: فقط ایرادی که هست. «فراتر از خام: ۰، پیوندِ ساختگی: ۱» و برعکسش یک امضا داشتند و دو خطای جدا یکی شمرده می‌شد. */
+          problems.push(healthEpFact_(cx.episode, 'سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' + cx.episode + ' — ' +
+                        [cx.unfaith ? 'فراتر از خام: ' + cx.unfaith : '', cx.fake ? 'پیوندِ ساختگی: ' + cx.fake : '']
+                          .filter(function (x) { return x; }).join('، ') + '.'));
         } else if (cx.verdict) {
           notes.push('سنجهٔ محتوا «' + (cx.showName || cx.show) + '» قسمت ' +
                      cx.episode + ': ' + cx.verdict + ' (اِسناد ' + cx.attribPct + '٪)' +
@@ -22022,9 +22058,17 @@ function healthCheck() {
     var biggest = Math.max(Number(ep.videos), Number(ep.photos),
                            Number(ep.audioFiles), Number(ep.docs));
     if (mix >= 6 && biggest >= mix - 1) {
-      problems.push('قسمت ' + ep.number + ' تقریباً تک‌نوع بود (' + ep.videos + ' ویدیو، ' +
-                    ep.photos + ' عکس، ' + ep.audioFiles + ' صدا، ' + ep.docs + ' سند)؛ ' +
-                    'تلفیق نوع‌ها آن‌طور که باید انجام نشده.');
+      /* ۲۳.۹: از ۸.۹۹ تلفیق فقط در میانِ اعضای همان سیر است (`enforceMix_`). شش صفحهٔ پیاپیِ یک دوره عضوی از نوعِ دیگر ندارد و
+         آن‌وقت چیزی خراب نیست — خرابی وقتی است که سیر داشت و به قسمت نرسید. قسمتِ پیش از ۲۳.۹ این شمار را ندارد: همان سطرِ پیشین. */
+      var vgL = (st.varietyGate || {}).last || {}, pl = String(vgL.ep) === String(ep.number) ? vgL.pool : null;
+      var epK = { 'ویدیو': ep.videos, 'عکس': ep.photos, 'صدا': ep.audioFiles, 'سند': ep.docs };
+      var spare = biggest - mix;                       // عضوهای نوعِ دیگر در سیر، منهای آن‌ها که به قسمت رسیدند
+      KINDS.forEach(function (k) { if (pl && Number(epK[k]) !== biggest) spare += Number(pl[k]) || 0; });
+      var oneK = 'قسمت ' + ep.number + ' تقریباً تک‌نوع بود (' + ep.videos + ' ویدیو، ' +
+                 ep.photos + ' عکس، ' + ep.audioFiles + ' صدا، ' + ep.docs + ' سند)؛ ';
+      if (pl && spare <= 0) notes.push(oneK + 'سیرِ برگزیده عضوِ دیگری از نوعِ دیگر نداشت.');
+      else problems.push(healthEpFact_(ep.number, oneK + 'تلفیق نوع‌ها آن‌طور که باید انجام نشده' +
+                                       (pl ? ' — سیر ' + spare + ' عضو از نوعِ دیگر هم داشت' : '') + '.'));
     }
     if (!ep.audioLinks.length) problems.push('قسمت ' + ep.number + ' فایل صوتی ندارد.');
 
@@ -22034,8 +22078,8 @@ function healthCheck() {
     // فایل‌های «کلِ قسمت» است که در حافظه نگه داشته می‌شود.
     var epa = st.lastEpisodeAudio || null;
     if (epa && Number(epa.files) > 1 && String(epa.episode) === String(ep.number)) {
-      problems.push('قسمت ' + ep.number + ' در ' + epa.files +
-                    ' فایلِ صوتی فرستاده شد، نه یکی — متن از سقفِ یک فایل بلندتر شده.');
+      problems.push(healthEpFact_(ep.number, 'قسمت ' + ep.number + ' در ' + epa.files +
+                    ' فایلِ صوتی فرستاده شد، نه یکی — متن از سقفِ یک فایل بلندتر شده.'));
     }
     // با هدفِ *مؤثر* سنجیده می‌شود، نه با هدفِ اسمی — وگرنه وارسی همان
     // عددی را معیار می‌گیرد که خودِ پرامپت دیگر دنبالش نیست (درسِ ۵٫۹۰).
@@ -22043,8 +22087,8 @@ function healthCheck() {
                                 catch (e) { return CFG.TARGET_MINUTES; } })();
     var overP = epTooLong_(ep.duration, effMin);
     if (overP) {
-      problems.push('قسمت ' + ep.number + ' ' + ep.duration + ' شد در برابرِ هدفِ ' +
-                    effMin + ' دقیقه (' + overP + '٪ بلندتر).');
+      problems.push(healthEpFact_(ep.number, 'قسمت ' + ep.number + ' ' + ep.duration + ' شد در برابرِ هدفِ ' +
+                    effMin + ' دقیقه (' + overP + '٪ بلندتر).'));
     }
   }
 
@@ -22059,9 +22103,9 @@ function healthCheck() {
         notes.push('بانکِ موسیقی خالی است؛ قسمت‌ها بی‌موسیقی ساخته می‌شوند. ' +
                    'برای پرکردنش: منو ← «بانکِ موسیقی — پویش و برچسبِ خودکار».');
       } else if (mus.last && (!mus.last.tracks || !mus.last.tracks.length)) {
-        problems.push('در «' + mus.last.episode + '» هیچ موسیقی‌ای پخش نشد' +
+        problems.push(healthEpFact_(mus.last.episode, 'در «' + mus.last.episode + '» هیچ موسیقی‌ای پخش نشد' +
                       ((mus.last.missing || []).length
-                        ? ' — جای خالی: ' + mus.last.missing.join('، ') : '') + '.');
+                        ? ' — جای خالی: ' + mus.last.missing.join('، ') : '') + '.'));
       } else if (mus.last && (mus.last.missing || []).length) {
         notes.push('موسیقیِ «' + mus.last.episode + '»: ' + mus.last.tracks.join(' · ') +
                    ' — ولی برای ' + mus.last.missing.join('، ') + ' قطعه‌ای نبود.');
@@ -22105,8 +22149,8 @@ function healthCheck() {
     var spx = st.special || {};
     var spFiles = Number(spx.lastFiles || 0);
     if (spFiles > 1 && CFG.SPECIAL_ONE_FILE === true) {
-      problems.push('درس‌نامه در ' + spFiles + ' فایلِ صوتی فرستاده شد، نه یکی — ' +
-                    'متن از سقفِ یک فایل بلندتر شده.');
+      problems.push(healthEpFact_(spx.lastEp, 'درس‌نامه در ' + spFiles + ' فایلِ صوتی فرستاده شد، نه یکی — ' +
+                    'متن از سقفِ یک فایل بلندتر شده.'));
     }
     // با هدفِ *مؤثر* سنجیده می‌شود، نه با ۱۵ دقیقهٔ خام. وقتی «یک فایل» روشن
     // است هدف عملاً ~۱۱ دقیقه است؛ سنجیدن با ۱۵ یعنی قسمتِ ۱۳:۲۷ — که دقیقاً
@@ -22116,8 +22160,8 @@ function healthCheck() {
     try { tMin = specialFinishedMin_(); } catch (eT) {}
     var overS = spx.lastRecap ? 0 : epTooLong_(spx.lastDuration, tMin);
     if (overS) {
-      problems.push('درس‌نامه ' + spx.lastDuration + ' شد در برابرِ هدفِ ' +
-                    tMin + ' دقیقه (' + overS + '٪ بلندتر).');
+      problems.push(healthEpFact_(spx.lastEp, 'درس‌نامه ' + spx.lastDuration + ' شد در برابرِ هدفِ ' +
+                    tMin + ' دقیقه (' + overS + '٪ بلندتر).'));
     }
   } catch (eSp) {}
 
@@ -22411,7 +22455,7 @@ function healthCheck() {
      پس سیاههٔ ارجاع‌ها اگر فقط در تب بماند، از نظرِ او وجود ندارد. */
   try {
     var bxS = bridgeStatus_(hub);
-    if (bxS && bxS.line) notes.push(bxS.line);
+    if (bxS && bxS.line) { if (bxS.alarm) problems.push(healthEpFact_(bxS.ep, bxS.line)); else notes.push(bxS.line); }
   } catch (eBx2) {}
   try {
     var ivS = seriesInvStatus_();
@@ -22443,7 +22487,7 @@ function healthCheck() {
   } catch (eHv) {}
   try {
     var baS = bridgeAuditStatus_(hub);
-    if (baS && baS.line) { if (baS.recentBad) problems.push(baS.line); else notes.push(baS.line); }
+    if (baS && baS.line) { if (baS.alarm) problems.push(healthEpFact_(baS.last.ep, baS.line)); else notes.push(baS.line); }
   } catch (eBa2) {}
   /* ══ موسیقی، هر روز، حتی وقتی خبری نیست (۷٫۶۸) ══
      تا ۷٫۶۶ موسیقی فقط وقتی حرف می‌زد که بانک خالی بود. «چند قطعه هست»
@@ -23004,6 +23048,7 @@ function specialStatus_(hub) {
     if (sp && sp.getLastRow() >= 2) {
       out.episodes = sp.getLastRow() - 1;
       var last = sp.getRange(sp.getLastRow(), 1, 1, SPECIAL_HEADERS.length).getValues()[0];
+      out.lastEp = String(last[XC.NUM - 1] || '');
       out.lastAt = String(last[XC.AT - 1] || '');
       out.lastTitle = String(last[XC.SERIES - 1] || '') + ' — ' + String(last[XC.TITLE - 1] || '');
       out.lastMail = String(last[XC.MAIL - 1] || '');
@@ -26289,15 +26334,17 @@ function codeQueue_(hub) {
     var r = st.rows[i].vals;
     var stt = String(r[RC.STATUS - 1] || '');
     /* آخرین باری که یک نسخه واقعاً ردیفی را به‌نام بست. متنش را خودِ
-       `markCodeRowsInstalled_` می‌نویسد، پس منبعش رویدادِ واقعی است. */
+       `markCodeRowsInstalled_` می‌نویسد، پس منبعش رویدادِ واقعی است.
+       ۲۳.۹: مُهرِ **آخرِ** هر ردیف، و از ردیف‌های همان روز بالاترین نسخه. تا ۲۳.۸ مُهرِ اول خوانده می‌شد: ۲۷ دسامبر «آخرین جواب: ۲۰.۱،
+       ۲۶ دسامبر» — روزی که ۲۳.۶ نصب شده بود. */
     var done = String(r[RC.DONE - 1] || '');
-    var mv = done.match(/کدِ نسخهٔ\s*([\d.]+)\s*خودکار نصب شد/);
+    var mv = (done.match(/کدِ نسخهٔ\s*[\d.]+\s*خودکار نصب شد/g) || []).pop();
     if (mv) {
-      var da = days(r[RC.DONE_AT - 1]);
-      if (da >= 0 && (newestAnswer < 0 || da < newestAnswer)) {
+      var da = days(r[RC.DONE_AT - 1]), ver = mv.match(/[\d.]+/)[0];
+      if (da >= 0 && (newestAnswer < 0 || da < newestAnswer || (da === newestAnswer && verCmp_(ver, out.answeredVersion) > 0))) {
         newestAnswer = da;
         out.answeredAt = String(r[RC.DONE_AT - 1] || '');
-        out.answeredVersion = mv[1];
+        out.answeredVersion = ver;
       }
     }
     if (stt !== RST.NEEDS_CODE) continue;
@@ -26315,6 +26362,7 @@ function codeQueue_(hub) {
     }
   }
   out.noAnswerDays = newestAnswer < 0 ? -1 : newestAnswer;
+  out.answeredTo = String(props_().getProperty(PK.CODE_ANSWERED) || '');       // جواب‌ها تا کدام نسخه اعمال شده (۲۳.۹، `codeAnsweredTo_`)
   /* ══ فهرستِ خودِ صف، نه فقط شمارش (۸.۹۳) ══
      صاحبِ برنامه خواست «۳۷ ردیف را تعیینِ تکلیف کن» — و فهرست فقط در تبِ ۶۵۵ردیفیِ هابِ ۳۹ مگابایتی بود،
      که نه صادر می‌شود نه از بیرون خواندنی است. شمارِ بی‌نام همان «عددِ بی‌علت» است (۸.۴۸): نمی‌شود دربارهٔ
@@ -30606,12 +30654,14 @@ function produceSpecialEpisode(opt) {
          نیمهٔ دومِ درس داشتند هرگز پیدا نمی‌شدند. */
       runStage_('متن: ارجاعِ میان‌مجموعه‌ای');
       var digest = bridgeDigest_(allText, 12000);
-      var bctx = { seriesName: seriesName, partName: ctx.partName,
+      /* شماره و کلید برای حافظهٔ «چه گفته شده»، و `t0` تا داوری و پرسشِ دوم جای نوشتنِ درس را نگیرند (۲۳.۹). */
+      var bctx = { seriesName: seriesName, partName: ctx.partName, seriesKey: seriesKey, epNum: epNum, t0: tStart,
                    digest: digest, headings: [] };
       var br = bridgeFor_(hub, reg, rec, bctx);
       ctx.bridgeBlock = br.block;
       ctx.__bridges = br.links;
       ctx.__bridgeNone = br.none;
+      ctx.__bridgeDropped = br.dropped;
     } catch (eBr) { logLine_('ارجاع رد شد: ' + eBr.message); }
 
     var prompt = buildSpecialPrompt_(ctx);
@@ -30947,7 +30997,8 @@ function produceSpecialEpisode(opt) {
       bridgesMissed: (ctx.__bridgesMissed || []).map(function (b) {
         return b.seriesName + ' (' + b.kind + ')';
       }),
-      bridgeNone: String(ctx.__bridgeNone || '')
+      bridgeNone: String(ctx.__bridgeNone || ''),
+      bridgesDropped: ctx.__bridgeDropped || []      // ۲۳.۹: چه پیشنهادی به نویسنده نرسید و چرا — تا ردِ نابه‌جا هم دیده شود
     });
 
     /* و در سیاههٔ مشترک، یک ردیف برای هر ارجاعی که **واقعاً گفته شد** —
@@ -41599,6 +41650,22 @@ function afterCodeSwap() {
   return { ok: true, version: want, marked: marked };
 }
 
+/**
+ * جواب‌ها تا کدام نسخه اعمال شده‌اند (۲۳.۹)؟ حافظه همان نسخه‌ای است که آخرین بار از `markCodeRowsInstalled_` گذشت — نه «بالاترین»:
+ * پس از بازگشت به نسخهٔ پیشین، جوابِ نسخهٔ برگشته با نصبِ بعدی دوباره نوبت می‌گیرد. نصبِ نخست با این حافظه از خودِ مُهرها می‌پرسد.
+ */
+function codeAnsweredTo_(vals, version) {
+  var at = String(props_().getProperty(PK.CODE_ANSWERED) || '');
+  if (at) return at;
+  vals.forEach(function (r) {
+    (String(r[RC.DONE - 1] || '').match(/کدِ نسخهٔ\s*[\d.]+\s*خودکار نصب شد/g) || []).forEach(function (m) {
+      var v = m.match(/[\d.]+/)[0];
+      if (verCmp_(v, version) < 0 && (!at || verCmp_(v, at) > 0)) at = v;
+    });
+  });
+  return at;
+}
+
 /** ردیف‌های «نیازمند تعویض کد» که این نسخه جوابشان است، مُهرِ نصب می‌گیرند. */
 function markCodeRowsInstalled_(version) {
   var hub = getHub_();
@@ -41619,22 +41686,30 @@ function markCodeRowsInstalled_(version) {
 
      `answers` نقشه‌ای است که فقط **اضافه** می‌شود: `{نسخه: [کلیدها]}`.
      هر نویسنده فقط ردیفِ خودش را می‌افزاید و لازم نیست بداند کدام نسخه
-     نصب شده — و موتور هر بار **اجتماعِ همه** را اعمال می‌کند. بستنِ ردیفی
-     که از قبل بسته است بی‌اثر است (بالاتر رد می‌شود)، پس تکرارش بی‌ضرر
-     است و هیچ حافظه‌ای لازم نیست.
+     نصب شده — موتور جوابِ همهٔ نسخه‌های پریده را هم اعمال می‌کند.
 
      این سومین لایهٔ همان در است: ۷٫۴۲ در را پشتِ کارِ دستی گذاشت، ۷٫۴۸
      کلیدش را در دسترس کرد، و اینجا معلوم شد در فقط برای **یک** نسخه باز
      می‌شود و کلیدِ بقیه دور ریخته می‌شد. */
-  var ids = {};
+  /* ══ …و هر جواب **یک بار** اعمال می‌شود (۲۳.۹) ══
+     تا ۲۳.۸ هر نصب **اجتماعِ همهٔ** جواب‌های تاریخ را دوباره اعمال می‌کرد، با این یادداشت که «تکرارش بی‌ضرر است و هیچ حافظه‌ای
+     لازم نیست». برای ردیفِ بسته درست بود و برای ردیفی که **پس از جواب دوباره باز شده** غلط: آن ردیف خودش شاهد است که جواب کافی
+     نبود، و نصبِ بعدی — که هیچ کاری رویش نکرده — دوباره «کد نصب شد» می‌زدش و از صفِ کد بیرون می‌بُرد. دادهٔ زندهٔ ۲۷ دسامبر:
+     `run-died` را ۲۰.۱ جواب داد و پنج نصبِ بی‌ربطِ دیگر هم بستش، و ۲۳.۸ که هیچ جوابی نداشت دو ردیفِ زنده را بست (`ig-stuck` ۳۶ بار
+     دیده شده بود). پس فقط جوابِ نسخه‌هایی اعمال می‌شود که پس از آخرین اعمال آمده‌اند — یکی، یا چند تای پریده. بیانیه‌ای که خوانده
+     نشد حافظه را جلو نمی‌بَرد، پس چیزی جا نمی‌افتد. کلیدی که جا مانده زیرِ نسخهٔ **تازه** می‌رود، نه
+     زیرِ نسخه‌ای که نصب شده: آن دیگر خوانده نمی‌شود. */
+  var ids = {}, from = codeAnsweredTo_(vals, version), read = false;
   try {
     var got = readCodeManifest_();
+    read = !!(got && got.info);
     var src = (got && got.info && got.info.sourceReportIds) || [];
     for (var s = 0; s < src.length; s++) ids[String(src[s])] = true;
     var ans = (got && got.info && got.info.answers) || null;
     if (ans && typeof ans === 'object') {
       for (var v in ans) {
         if (!Object.prototype.hasOwnProperty.call(ans, v)) continue;
+        if ((from && verCmp_(v, from) <= 0) || verCmp_(v, version) > 0) continue;
         var lst = ans[v];
         if (Object.prototype.toString.call(lst) !== '[object Array]') continue;
         for (var a = 0; a < lst.length; a++) ids[String(lst[a])] = true;
@@ -41750,6 +41825,7 @@ function markCodeRowsInstalled_(version) {
     marked++;
   }
   codeClaimsSave_(claims);
+  if (read) props_().setProperty(PK.CODE_ANSWERED, String(version));
   if (refused) {
     try { logLine_('markCodeRowsInstalled_: ' + refused + ' ردیف باز ماند — شرطشان هنوز برقرار بود.'); } catch (eL) {}
   }
@@ -63868,16 +63944,28 @@ function ytThumbAudit_(budgetMs) {
   return out;
 }
 
-/** خطِ روزانهٔ «آنچه بیننده می‌بیند» — از شاهدِ آخرین سنجش، بی هیچ خواندنِ تازه. */
+/** خطِ روزانهٔ «آنچه بیننده می‌بیند» — از شاهدِ خودِ سنجش‌ها، بی هیچ خواندنِ تازه.
+ *  ۲۳.۹: از **پنجرهٔ یک دورِ کامل** حرف می‌زند، نه از آخرین نوبت. سنجش هر دو ساعت یکی‌دو ویدئو می‌بیند و وقتی نوبتِ هیچ‌کدام نرسیده صفر؛
+ *  ۲۶ و ۲۷ دسامبر خط «۰ ویدئو» گفت، با ده‌ها سنجشِ سالم در همان هفته، و ناظر درست نوشت «سنجشِ خالی شاهدِ سلامت نیست». */
 function ytThumbAuditLine_() {
   var m = ytThumbAuditMap_(), L = m.__last;
   var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
   if (!L) return 'کاورِ عمومیِ ویدئوها: هنوز سنجیده نشده.';
-  var bad = [];
-  for (var k in m) if (k !== '__last' && m[k] && m[k].v === 'bad') bad.push(k);
-  return 'کاورِ عمومیِ ویدئوها (آنچه بیننده می‌بیند): آخرین سنجش ' + L.at + ' — ' + fa(L.checked) +
-         ' ویدئو، ' + fa(L.same) + ' همان نقاشی' + (L.bad ? '، ' + fa(L.bad) + ' عوض‌شده که برگردانده شد' : '') +
-         (L.unsure ? '، ' + fa(L.unsure) + ' نامعلوم' : '') + (bad.length ? ' (' + bad.slice(0, 4).join('، ') + ')' : '') + '.';
+  var days = Math.max(1, Number(CFG.YT_THUMB_AUDIT_EVERY_DAYS) || 7) + 1, from = new Date().getTime() - days * 86400000;
+  var bad = [], n = 0, ok = 0, last = '';
+  for (var k in m) {
+    var at = k === '__last' || !m[k] ? NaN : parseWhen_(String(m[k].at || ''));
+    if (isNaN(at) || at < from) continue;
+    n++;
+    if (String(m[k].at) > last) last = String(m[k].at);
+    if (m[k].v === 'ok') ok++; else if (m[k].v === 'bad') bad.push(k);
+  }
+  var un = n - ok - bad.length;
+  return 'کاورِ عمومیِ ویدئوها (آنچه بیننده می‌بیند): ' +
+         (n ? 'در ' + fa(days) + ' روزِ اخیر ' + fa(n) + ' ویدئو سنجیده شد، ' + fa(ok) + ' همان نقاشی' +
+              (bad.length ? '، ' + fa(bad.length) + ' عوض‌شده که برگردانده شد (' + bad.slice(0, 4).join('، ') + ')' : '') +
+              (un ? '، ' + fa(un) + ' نامعلوم' : '') + '؛ آخرین سنجش ' + last + '.'
+            : '⚠️ ' + fa(days) + ' روز است هیچ کاوری سنجیده نشده؛ آخرین نوبت ' + L.at + '.');
 }
 
 /**
@@ -74037,7 +74125,8 @@ function runRecapEpisode(opt) {
   try {
     fresh = bridgeFor_(hub, reg, pick.rec, {
       seriesName: pick.name, partName: 'مرورِ بزرگِ کلِ مجموعه',
-      digest: recapBookText_(book, 12000), headings: []
+      digest: recapBookText_(book, 12000), headings: [],
+      recap: true          // ۲۳.۹: مرور دوباره می‌گوید؛ سدِ «شنونده شنیده» مالِ درس‌هاست
     });
   } catch (eBf) { logLine_('کشفِ ارجاعِ مرور رد شد: ' + eBf.message); }
 
@@ -74120,7 +74209,8 @@ function runRecapEpisode(opt) {
     bridgesMissed: bMissed.map(function (b) {
       return b.seriesName + ' (' + b.kind + ')';
     }),
-    bridgeNone: String(fresh.none || '')
+    bridgeNone: String(fresh.none || ''),
+    bridgesDropped: fresh.dropped || []
   };
   writeSpecialJson_(folder, meta);
 
@@ -74608,12 +74698,13 @@ var BRIDGE_SCHEMA = {
           quote: { type: 'string' },       // عینِ تکه‌ای از متنِ همان کتاب — شاهدِ claim
           chapter: { type: 'string' },     // کدام فصلِ آن کتاب
           relation: { type: 'string' },    // نسبتش با این درس، در یک جمله
+          gain: { type: 'string' },        // شنونده چه می‌فهمد که خودِ درس نگفته بود (۲۳.۹)
           atHeading: { type: 'string' },   // عنوانِ بخشی از این درس که ارجاع آنجا بنشیند
           say: { type: 'string' },         // متنِ پیشنهادیِ گفتاری، دو تا چهار جمله
           spoken: { type: 'string' },      // فقط برای مجموعهٔ لاتین‌نام: نامِ فارسی‌ای که در say گفته شده (۲۳.۳)
           strength: { type: 'string' }     // «قوی» | «متوسط» | «ضعیف»
         },
-        required: ['seriesKey', 'kind', 'claim', 'quote', 'relation', 'atHeading', 'say']
+        required: ['seriesKey', 'kind', 'claim', 'quote', 'relation', 'gain', 'atHeading', 'say']
       }
     },
     none: { type: 'string' }               // اگر هیچ نسبتِ واقعی‌ای نبود، علتش
@@ -74850,7 +74941,8 @@ function bridgeScoutPrompt_(ctx, corpus) {
     'موضوعِ این قسمت: ' + String(ctx.partName || ''),
     '',
     'متنِ این قسمت:',
-    String(ctx.digest || '').slice(0, 9000),
+    /* ۲۳.۹: تا اینجا ۹٬۰۰۰ بود و خلاصه ۱۲٬۰۰۰ — پنجره‌ها به ترتیبِ متن‌اند، پس یک‌چهارمِ آخرِ هر درس را پیش‌آهنگ هرگز نمی‌دید. */
+    String(ctx.digest || '').slice(0, 12000),
     ''
   ];
   for (var i = 0; i < corpus.length; i++) {
@@ -74874,6 +74966,8 @@ function bridgeScoutPrompt_(ctx, corpus) {
   L.push('۳) حداکثر ' + n + ' بخش، از میانِ همهٔ کتاب‌ها روی‌هم. کمتر از این');
   L.push('   اشکالی ندارد، ولی اگر واقعاً چیزی هست خالی برنگردان.');
   L.push('۴) `sectionId` باید **عیناً** همان چیزی باشد که داخلِ [] آمده.');
+  L.push('۵) بخشی که کنارش ' + BRIDGE_SAID_MARK + ' آمده در درس‌های اخیر به شنونده گفته شده؛');
+  L.push('   انتخابش نکن. کتاب بخش‌های نگفتهٔ بسیار دارد.');
   return L.join('\n');
 }
 
@@ -74920,15 +75014,19 @@ function bridgeDeepText_(corpus, picks, secMax) {
   return { text: out.join('\n\n'), n: n };
 }
 
-function bridgeScout_(ctx, corpus) {
+function bridgeScout_(ctx, corpus, said) {
   var r = null;
   try { r = geminiText_(bridgeScoutPrompt_(ctx, corpus), BRIDGE_SCOUT_SCHEMA, 8192); }
   catch (e) { logLine_('پیش‌آهنگِ ارجاع نتیجه نداد: ' + e.message); return null; }
-  if (!r || !(r.picks instanceof Array) || !r.picks.length) return null;
-  return r.picks.slice(0, Math.max(2, Number(CFG.BRIDGE_DEEP_MAX) || 10));
+  if (!r || !(r.picks instanceof Array)) return null;
+  var picks = r.picks.filter(function (p) {
+    return p && !(said && said.map[String(p.seriesKey || '') + '\u0000' + String(p.sectionId || '')]);
+  });
+  if (!picks.length) return null;
+  return picks.slice(0, Math.max(2, Number(CFG.BRIDGE_DEEP_MAX) || 10));
 }
 
-function bridgePrompt_(ctx, corpus, deep) {
+function bridgePrompt_(ctx, corpus, deep, said) {
   var L = [
     'کارِ تو: کشفِ **نسبت** میان یک درسِ در حالِ نوشته‌شدن و یک یا چند مجموعهٔ',
     'درسیِ دیگر که پیش‌تر تدریس شده‌اند. تو درس را نمی‌نویسی؛ فقط می‌گویی کجا و',
@@ -74962,6 +75060,12 @@ function bridgePrompt_(ctx, corpus, deep) {
     L.push('(این‌ها را یک مرحلهٔ پیشین از میانِ کلِ کتاب انتخاب کرده است.)');
     L.push('');
     L.push(deep.text);
+    L.push('');
+  }
+  var heard = bridgeSaidLines_(said);
+  if (heard) {
+    L.push('── شنونده این‌ها را در درس‌های اخیرِ همین مجموعه از همین کتاب‌ها شنیده است ──');
+    L.push(heard);
     L.push('');
   }
   L.push('── نسبت‌های مجاز ──');
@@ -75066,22 +75170,39 @@ function bridgePrompt_(ctx, corpus, deep) {
   L.push('');
   L.push('۷) اگر هیچ نسبتِ واقعی‌ای پیدا نکردی، `links` را خالی بگذار و در `none`');
   L.push('   یک جمله بنویس که چرا. این جوابِ درستی است، نه شکست.');
+  L.push('');
+  /* ══ ۲۳.۹ ══ در ۲۱ ارجاعِ درس‌های ۱۲۱ تا ۱۳۱ داورِ شب ده‌تا را «سطحی» خواند، و علت‌هایش چهار شکل بیشتر نداشت: فقط نامِ دیگری
+     برای همان حرفِ درس؛ بخشی که به پرسشِ دیگری جواب می‌دهد؛ لو دادنِ جوابِ تمرین؛ و حرفی که خودِ آن کتاب از نویسندهٔ همین درس
+     نقل کرده. و «عوالمِ سه‌گانه» از کتابِ مصباح در هفده درس گفته شده بود، چون این پرامپت هرگز نمی‌دانست چه گفته شده. */
+  L.push('۸) `gain` — شنونده با این ارجاع **چه چیزی می‌فهمد که خودِ درس نگفته**؟ یک جملهٔ');
+  L.push('   مشخص. اگر جوابش «همان حرفِ درس، با نام و اصطلاحِ دیگر» است، آن ارجاع را نده.');
+  L.push('   برای «تأیید» راهِ دیگر را نام ببر: دلیلِ **مستقلی** که درس نیاورده. اگر آن کتاب');
+  L.push('   همان دلیلِ درس را گفته، تأیید نیست، تکرار است.');
+  L.push('   در `say` ننویس «این دقیقاً همان است که …»؛ بگو آن کتاب چه به بحث می‌افزاید.');
+  L.push('۹) این‌ها ارجاع نیستند: بخشی که به پرسشِ دیگری جواب می‌دهد و فقط یک واژه‌اش مشترک');
+  L.push('   است؛ حرفی که خودِ آن کتاب از نویسندهٔ همین درس نقل کرده؛ و هر چه جوابِ تمرین و');
+  L.push('   پرسشِ درس را لو بدهد. `atHeading` هرگز بخشِ تمرین، پرسش یا کتاب‌شناسی نباشد.');
+  if (heard) {
+    L.push('۱۰) **آنچه شنونده شنیده، دوباره گفته نمی‌شود** — نه همان بخش، نه همان حرف با');
+    L.push('   واژه‌های دیگر. از بخش‌های نگفته نسبتِ تازه پیدا کن؛ اگر نبود، ارجاع نده.');
+  }
   return L.join('\n');
 }
 
 /**
- * نسبت‌ها را کشف می‌کند. برمی‌گرداند `{links, none, series}` یا null.
+ * نسبت‌ها را کشف می‌کند. برمی‌گرداند `{links, none, series, gate, dropped}` یا null.
  * هرگز پرتاب نمی‌کند: ارجاع یک **افزوده** است و نبودش نباید قسمت را بخواباند.
  */
-function bridgePlan_(ctx, corpus) {
+function bridgePlan_(ctx, corpus, said) {
   if (!corpus || !corpus.length) return null;
+  said = said || { list: [], map: Object.create(null) };
   /* دو مرحله: اول انتخابِ خواندنی‌ها از میانِ کلِ کتاب، بعد کشفِ نسبت از روی
      متنِ کاملِ همان‌ها. اگر پیش‌آهنگ به هر دلیل نتیجه نداد، همان مسیرِ
      پیشین (فقط فهرست) اجرا می‌شود — بدتر از دیروز نمی‌شود. */
   var deep = null;
   if (CFG.BRIDGE_DEEP !== false) {
     try {
-      var picks = bridgeScout_(ctx, corpus);
+      var picks = bridgeScout_(ctx, corpus, said);
       if (picks) {
         deep = bridgeDeepText_(corpus, picks);
         if (deep && deep.n) {
@@ -75092,58 +75213,373 @@ function bridgePlan_(ctx, corpus) {
   }
   var names = Object.create(null);
   for (var i = 0; i < corpus.length; i++) names[corpus[i].key] = corpus[i].name;
-  var strictKeys = bridgeStrict_();
+  var strictKeys = bridgeStrict_(), max = Math.max(1, Number(CFG.BRIDGE_MAX_LINKS) || 3);
 
-  /* ══ بندِ ۴-ب پرامپت به تنهایی کافی نبود (۶٫۹۹) ══
-     ۶٫۹۵ فقط خالی‌بودن را *دیدنی* کرد (بندِ ۴-ب + `bridgeRelation_`). دادهٔ
-     واقعیِ جزوهٔ «Audi» نشان داد که روزها بعد — حتی در تازه‌ترین درس‌ها،
-     زیرِ کدِ همین نسخه‌ها — نرخِ خالی‌بودن هنوز ۱۰۰٪ بود: نوشتنِ سخت‌گیرانه‌ترِ
-     یک پرامپتی که مدل همین حالا هم نادیده می‌گیرد، آن را عوض نمی‌کند.
-     الگویی که در بخشِ ۲۹ (عصری‌سازی، ۶٫۹۷) برای همین شکل از نافرمانی جواب
-     داد را همین‌جا هم به کار می‌بریم: وقتی *همهٔ* ارجاع‌ها relationِ خالی
-     برگرداندند، یک بار دیگر می‌پرسیم و این بار مقدارِ رد‌شده را عیناً
-     نشانش می‌دهیم — نه یک بندِ عمومی، بلکه دقیقاً همان اشتباهی که کرد. */
-  var r = null, tries = 0, more = '', links = [], keep = [];
-  while (tries < 2) {
-    tries++;
-    try { r = geminiText_(bridgePrompt_(ctx, corpus, deep) + more, BRIDGE_SCHEMA, 30000); }
-    catch (e) { logLine_('ارجاعِ میان‌مجموعه‌ای ساخته نشد: ' + e.message); return null; }
-    if (!r) return null;
-    links = bridgeTrim_(r.links, names, strictKeys);
-    var gr = bridgeGround_(links, corpus);
-    links = gr.links;
-    if (links.length > keep.length) keep = links;
-    if (gr.dropped.length && tries < 2) {
-      more = '\n\n── یک بار دیگر ──\n' +
-        'پاسخِ پیشینت رد شد: ' + gr.dropped.length + ' ارجاع شاهدی داشت که در متنِ کتاب نیست' +
+  /* ══ پرسشِ دوم، با همان اشتباهی که کرد (۶٫۹۹) ══
+     بندِ ۴-ب پرامپت به تنهایی کافی نبود: روی «Audi» نرخِ relationِ خالی ۱۰۰٪ ماند. نوشتنِ سخت‌گیرانه‌ترِ پرامپتی که
+     مدل نادیده می‌گیرد آن را عوض نمی‌کند؛ نشان‌دادنِ مقدارِ ردشده می‌کند.
+     ۲۳.۹: همهٔ علت‌ها با هم گفته می‌شود (نه فقط اولی)، ارجاعِ پذیرفته‌شدهٔ دورِ اول می‌ماند و دورِ دوم به آن **اضافه** می‌شود —
+     پیش‌تر دورِ دوم همه را از نو می‌ساخت و شکستِ خودش هر چه بود را هم می‌بُرد. */
+  var links = [], none = '', more = '', dropped = [], asked = false;
+  var gate = { offered: 0, kept: 0, quote: 0, place: 0, repeat: 0, shallow: 0, other: 0, judge: '' };
+  for (var tries = 1; tries <= 2; tries++) {
+    var r = null;
+    try { r = geminiText_(bridgePrompt_(ctx, corpus, deep, said) + more, BRIDGE_SCHEMA, 30000); }
+    catch (e) { logLine_('ارجاعِ میان‌مجموعه‌ای ساخته نشد: ' + e.message); r = null; }
+    if (!r) break;
+    asked = true;
+    none = String(r.none || '');
+    gate.offered += (r.links || []).length;
+    var gr = bridgeGround_(bridgeTrim_(r.links, names, strictKeys), corpus);
+    var sv = bridgeSieve_(gr.links, links, said, corpus);
+    var jd = bridgeJudge_(ctx, corpus, sv.links, said, strictKeys);
+    if (jd.state && (!gate.judge || gate.judge === 'شد')) gate.judge = jd.state;
+    links = links.concat(jd.links).slice(0, max);
+    var soft = sv.dropped.concat(jd.dropped);
+    gate.quote += gr.dropped.length;
+    soft.forEach(function (d) { gate[d.kind]++; });
+    dropped = dropped.concat(gr.dropped.map(function (d) { return { kind: 'quote', link: d, why: d.why }; }), soft);
+    if (soft.length) {
+      logLine_('ارجاع: ' + soft.length + ' پیشنهاد کنار رفت — ' + soft.slice(0, 4).map(function (d) {
+        return BRIDGE_DROP_FA[d.kind] + ' «' + String(d.link.claim || '').slice(0, 60) + '…» (' + d.why + ')'; }).join(' · '));
+    }
+    if (tries === 2) break;
+
+    var ask = [], gap = bridgeRelationGap_(links);
+    if (gr.dropped.length) {
+      ask.push('پاسخِ پیشینت رد شد: ' + gr.dropped.length + ' ارجاع شاهدی داشت که در متنِ کتاب نیست' +
         ' (نوشتی: «' + gr.dropped.slice(0, 3).map(function (d) { return d.quote || '—'; }).join('»، «') + '»).' +
         ' بندِ ۴-ج: `quote` باید عیناً از متنِ همان کتاب کپی شود و `claim` بیش از آن نگوید.' +
-        ' اگر برای ارجاعی تکهٔ عینی نیست، آن ارجاع را نده.';
+        ' اگر برای ارجاعی تکهٔ عینی نیست، آن ارجاع را نده.');
       logLine_('ارجاع: ' + gr.dropped.length + ' ارجاع شاهدش در کتابِ مرجع پیدا نشد — یک بار دیگر پرسیده شد.');
-      continue;
     }
-    if (!links.length) break;
-    var gap = bridgeRelationGap_(links);
-    if (!gap || tries >= 2) break;
-    var bad = (r.links || []).slice(0, links.length).map(function (x) {
-      return String((x || {}).relation || '');
-    }).filter(function (x) { return x; });
-    more = '\n\n── یک بار دیگر ──\n' +
-      'پاسخِ پیشینت رد شد: در ' + gap + ' ارجاع از ' + links.length +
-      ', relation را برابرِ نامِ نسبت گذاشتی' +
-      (bad.length ? (' (نوشتی: «' + bad.slice(0, 3).join('»، «') + '»)') : '') +
-      ' — این دقیقاً همان اشتباهی است که بندِ ۴-ب گفت نکن. برای **همان**' +
-      ' ارجاع‌ها یک relationِ تازه بنویس: یک جملهٔ کامل که می‌گوید این دو' +
-      ' چرا به هم مربوط‌اند، نه نامِ نسبت و نه چیزی کوتاه‌تر از یک جمله.';
-    logLine_('ارجاع: ' + gap + ' relation از ' + links.length +
-             ' فقط نامِ دسته بود — یک بار دیگر پرسیده شد.');
+    if (gap) {
+      var bad = (r.links || []).map(function (x) { return String((x || {}).relation || ''); })
+        .filter(function (x) { return x && !bridgeRelation_(x, ''); });
+      ask.push('پاسخِ پیشینت رد شد: در ' + gap + ' ارجاع از ' + links.length +
+        ', relation را برابرِ نامِ نسبت گذاشتی' +
+        (bad.length ? (' (نوشتی: «' + bad.slice(0, 3).join('»، «') + '»)') : '') +
+        ' — این دقیقاً همان اشتباهی است که بندِ ۴-ب گفت نکن. برای **همان**' +
+        ' ارجاع‌ها یک relationِ تازه بنویس: یک جملهٔ کامل که می‌گوید این دو' +
+        ' چرا به هم مربوط‌اند، نه نامِ نسبت و نه چیزی کوتاه‌تر از یک جمله.');
+      logLine_('ارجاع: ' + gap + ' relation از ' + links.length +
+               ' فقط نامِ دسته بود — یک بار دیگر پرسیده شد.');
+    }
+    if (!links.length && soft.length) {
+      ask.push('هیچ‌کدام از پیشنهادهایت پذیرفته نشد: ' + soft.slice(0, 6).map(function (d) {
+        return '«' + String(d.link.claim || '').slice(0, 90) + '» — ' + d.why; }).join('؛ ') +
+        '. از **بخش‌های دیگرِ** همان کتاب‌ها نسبتی پیدا کن که چیزی به درس بیفزاید؛ اگر نبود، `links` را خالی بگذار.');
+    }
+    if (!ask.length) break;
+    if (!bridgeYoung_(ctx, CFG.BRIDGE_ASK_SEC)) {
+      logLine_('ارجاع: پرسشِ دوم انجام نشد — وقتِ اجرا برای نوشتنِ درس نگه داشته شد.');
+      break;
+    }
+    var fine = links.filter(function (b) { return b.relation; });
+    more = '\n\n── یک بار دیگر ──\n' + ask.join('\n') + (fine.length
+      ? '\nاین ارجاع‌ها پذیرفته شده‌اند و دوباره نمی‌خواهیمشان: ' + fine.map(function (b) {
+          return '«' + b.claim.slice(0, 90) + '»'; }).join('، ') + '.' : '');
   }
-  /* پرسشِ دوم بدتر از اولی جواب داد؟ ارجاع‌های سنجیده‌شدهٔ اولی می‌مانند. */
-  if (links.length < keep.length) links = keep;
-  return { links: links,
-           none: String((r && r.none) || ''),
+  if (!asked) return null;
+  gate.kept = links.length;
+  gate.other = gate.offered - gate.kept - gate.quote - gate.place - gate.repeat - gate.shallow;
+  if (!links.length && gate.offered) none = 'هیچ‌کدام از ' + gate.offered + ' پیشنهاد نماند: ' + bridgeGateText_(gate);
+  return { links: links, none: none,
            deepRead: deep ? deep.n : 0,
-           series: corpus.map(function (c) { return c.key; }) };
+           series: corpus.map(function (c) { return c.key; }),
+           gate: gate,
+           dropped: dropped.map(function (d) {
+             return { series: String(d.link.seriesName || ''), kind: d.kind, why: String(d.why || '').slice(0, 200),
+                      claim: String(d.link.claim || d.link.quote || '').slice(0, 200) };
+           }) };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ * حافظه و داوریِ پیش از نوشتن (۲۳.۹)
+ * ═══════════════════════════════════════════════════════════════════
+ * ۲۶۱ ارجاع داوری شده بود و ۵۹ ایراددار، و هیچ‌جای این بخش نمی‌پرسید «این را قبلاً نگفتیم؟». روی سیاههٔ واقعی: در مجموعهٔ
+ * هاسپرز بخشِ «عوالمِ سه‌گانه»ی کتابِ مصباح در ۱۷ درس از ۲۹ گفته شده بود، تقریباً با همان جمله؛ و در درس‌های ۱۲۱ تا ۱۳۱ نیمِ
+ * ارجاع‌ها «سطحی» بود. داورِ شب همه را می‌دید — پس از انتشار، و دستش فقط به شمارنده‌ای می‌رسید که از آن پس ارجاعِ «قوی»
+ * می‌خواست: صفتی که مدل به همه‌چیز می‌دهد.
+ *
+ * حالا پیش از نوشتن سه پرسش هست: شنونده این را شنیده؟ (کد، از خودِ سیاهه) · جایش تمرین است؟ (کد) · چیزی به درس
+ * می‌افزاید؟ (داورِ جدا، با متنِ کاملِ همان بخش). تعریفِ «سطحی» در داورِ شب عوض نشد تا پیش و پسِ این نسخه با یک متر سنجیده شود.
+ * نوشتن و داوری دو فراخوانِ جدا هستند (قاعدهٔ `speak2`): مدلی که هم پیشنهاد بدهد هم داوری کند، پیشنهادِ خودش را تأیید می‌کند.
+ */
+var BRIDGE_SAID_MARK = '⟲گفته‌شده';
+var BRIDGE_DROP_FA = { quote: 'بی‌شاهد', place: 'در جای تمرین', repeat: 'تکراری', shallow: 'سطحی', other: 'نامعتبر یا هم‌جا' };
+var BRIDGE_SAME_CLAIM = 0.6;   // روی ۹۱۲ جفتِ واقعیِ ناهم‌بخش هیچ‌کدام به این نرسید؛ از ۱۴۰ جفتِ هم‌بخش ۷۶ تا رسید
+
+/** بخش‌های یک کتابِ مرجع، هر کدام یک بار هنجارشده — روی همان فقره می‌مانَد؛ شاهد، حافظه و داوری از یک خواندن می‌خورند. */
+function bridgeSecs_(c) {
+  if (!c) return [];
+  if (!c.secs) {
+    c.secs = [];
+    ((c.book && c.book.chapters) || []).forEach(function (ch) {
+      (ch.sections || []).forEach(function (sc) {
+        c.secs.push({ id: String(sc.id || ''), title: String(sc.title || ''), words: null,
+                      text: bridgeBookNorm_({ chapters: [{ title: '', sections: [sc] }] }) });
+      });
+    });
+  }
+  return c.secs;
+}
+
+/** این شاهد از کدام بخشِ کتاب است؟ */
+function bridgeSecOfQuote_(quote, c) {
+  var s = bridgeSecs_(c);
+  for (var i = 0; i < s.length; i++) if (bridgeQuoteFound_(quote, s[i].text)) return s[i];
+  return null;
+}
+
+/**
+ * این ادعا از کدام بخشِ کتاب است؟ `sid`: بخشی که سیاهه نوشته — فقط اگر هنوز همان بخش باشد (کتابی که از نو ساخته شود شماره‌اش عوض
+ * می‌شود). ردیف‌های پیش از ۲۳.۹ آن را ندارند، پس از واژه‌های خودِ ادعا: روی ۱۷ ارجاعی که شاهدشان مانده بود، ۱۶ تا همان بخشِ شاهد.
+ */
+function bridgeSecOfClaim_(claim, sid, c) {
+  var w = bridgeWords_(claim), few = Object.keys(w).length < 4, best = null, top = 0;
+  bridgeSecs_(c).forEach(function (s) {
+    if (!s.words) s.words = bridgeWords_(s.text);
+    var q = bridgeShare_(w, s.words);
+    if (sid && s.id === sid && q >= 0.3) q = 2;
+    if (q > top && (q === 2 || !few)) { best = s; top = q; }
+  });
+  return top >= 0.5 ? best : null;
+}
+
+/** چه سهمی از واژه‌های الف در ب هست؟ هر دو از `bridgeWords_`. */
+function bridgeShare_(a, b) {
+  var w = Object.keys(a), hit = 0;
+  for (var i = 0; i < w.length; i++) if (b[w[i]]) hit++;
+  return w.length ? hit / w.length : 0;
+}
+
+/** دو ادعا یک حرف‌اند، با هر واژه‌ای؟ ورودی: `bridgeWords_`ِ هر کدام. */
+function bridgeSameClaim_(x, y) {
+  if (Object.keys(x).length < 4 || Object.keys(y).length < 4) return false;
+  return Math.max(bridgeShare_(x, y), bridgeShare_(y, x)) >= BRIDGE_SAME_CLAIM;
+}
+
+/** ردیف‌های سیاههٔ ارجاع. تبی که هنوز ارتقا نیافته ستونِ آخر را ندارد. */
+function bridgeRows_(hub) {
+  var sh = (hub || getHub_()).getSheetByName(CFG.BRIDGE_TAB || 'ارجاع‌های میان‌مجموعه‌ای');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(BRIDGE_HEADERS.length, sh.getMaxColumns())).getValues();
+}
+
+/** این ردیفِ سیاهه مالِ همین مجموعهٔ درس است؟ کلید اگر هر دو داشته باشند، وگرنه نام (ردیف‌های پیش از ۶٫۸۲). */
+function bridgeRowOf_(row, seriesName, seriesKey) {
+  var rk = String(row[9] || ''), want = String(seriesKey || '');
+  return (want && rk) ? rk === want : String(row[2] || '') === String(seriesName || '');
+}
+
+/**
+ * شنوندهٔ این مجموعه در درس‌های اخیر چه چیزی از این کتاب‌ها شنیده؟ از خودِ سیاهه — یک منبع، نه فهرستِ دوم.
+ * فقط درس‌های **همین** مجموعه: شنوندهٔ مجموعهٔ دیگر چیزی نشنیده. مرورِ بزرگ حافظه ندارد (`ctx.recap`): کارش دوباره‌گفتن است.
+ */
+function bridgeSaid_(hub, ctx, corpus) {
+  var out = { list: [], map: Object.create(null) }, span = Number(CFG.BRIDGE_REPEAT_LESSONS) || 0;
+  if (span <= 0 || ctx.recap) return out;
+  try {
+    var rows = bridgeRows_(hub), epOf = function (r) { return Number(faDigits_(r[1])) || 0; };
+    var now = Number(ctx.epNum) || rows.reduce(function (m, r) { return Math.max(m, epOf(r) + 1); }, 0);
+    for (var i = rows.length - 1; i >= 0; i--) {                    // تازه‌ترین درس اول
+      var r = rows[i], ep = epOf(r), sc = null, c = null;
+      if (ep >= now || ep < now - span || !bridgeRowOf_(r, ctx.seriesName, ctx.seriesKey)) continue;
+      var sid = String(r[10] || '').split(' — ')[0].trim();
+      var mine = corpus.filter(function (x) { return x.name === String(r[3] || ''); });
+      (mine.length ? mine : corpus).forEach(function (x) {           // نامِ مرجع عوض شده؟ خودِ حرف کتابش را نشان می‌دهد
+        if (!sc) { sc = bridgeSecOfClaim_(r[6], sid, x); if (sc) c = x; }
+      });
+      if (!c) c = mine[0];
+      if (!c) continue;
+      var id = c.key + '\u0000' + (sc ? sc.id : 'ردیف' + i);
+      if (out.map[id]) continue;
+      out.map[id] = ep;
+      out.list.push({ seriesKey: c.key, name: bridgeSpoken_(c.name) || c.name, sectionId: sc ? sc.id : '',
+                      title: sc ? sc.title : '', ep: ep, claim: String(r[6] || ''), words: bridgeWords_(r[6]) });
+    }
+    /* و در خودِ فهرستِ کتاب نشانه می‌خورَد، تا پیش‌آهنگ و برنامه‌ریز پیش از انتخاب ببینندش. */
+    out.list.forEach(function (x) {
+      corpus.forEach(function (c2) {
+        var tag = '• [' + x.sectionId + '] ';
+        if (x.sectionId && c2.key === x.seriesKey) c2.text = c2.text.replace(tag, tag + BRIDGE_SAID_MARK + ' ');
+      });
+    });
+  } catch (e) { logLine_('حافظهٔ ارجاع خوانده نشد: ' + e.message); }
+  return out;
+}
+
+/** همان، برای پرامپت. خالی یعنی چیزی گفته نشده. */
+function bridgeSaidLines_(said) {
+  return ((said && said.list) || []).slice(0, 40).map(function (x) {
+    return '• «' + x.name + '»' + (x.title ? '، بخشِ «' + x.title + '»' : '') + ' (درسِ ' + x.ep + '): ' + x.claim.slice(0, 160);
+  }).join('\n');
+}
+
+/**
+ * سرتیتری که جای ارجاع نیست: تمرین، پرسش‌های پایانی، کتاب‌شناسی. درسِ ۱۳۱ سه ارجاع در «تمرین‌ها» داشت و داور گفت «جوابِ تمرین را لو می‌دهد».
+ * «تمایزِ پرسش از واژه و پرسش از شیء» و «منابعِ موجه‌سازی، معرفت و صدق» سرتیترِ درس‌اند، نه این.
+ */
+function bridgeNoPlace_(heading) {
+  var t = bridgeQuoteNorm_(heading).replace(/ /g, '');
+  return /^تمرین(ها|های.{0,24})?[0-9]*$/.test(t) || /^(خودازمایی|کتابشناسی|کتابنامه)/.test(t) ||
+    /^(پرسش|سوال)(ها|های|ات)?(مروری|پایانی|پایان|تمرینی|تکمیلی|درس|فصل|بخش|این|و|تمرین|ها|های)*[0-9]*$/.test(t) ||
+    /^(فهرست)?منابع(و|ماخذ|بیشتر|درس|فصل|برای|مطالعه)*$/.test(t);
+}
+
+/**
+ * دو سدِ کد پس از شاهد. بخشِ کتاب روی هر ارجاع نوشته می‌شود (سیاهه از همان می‌نویسد و درسِ بعد از همان می‌خوانَد).
+ * ارجاعی که همان پذیرفته‌شدهٔ دورِ پیش است دوباره شمرده نمی‌شود؛ فقط اگر آن یکی نسبت نداشت، نسبتش از این می‌آید.
+ */
+function bridgeSieve_(links, kept, said, corpus) {
+  var out = { links: [], dropped: [] }, byKey = Object.create(null);
+  (corpus || []).forEach(function (c) { byKey[c.key] = c; });
+  var place = function (b) { return bridgeQuoteNorm_(b.atHeading).replace(/ /g, ''); };
+  (links || []).forEach(function (b) {
+    var sc = b.quote ? bridgeSecOfQuote_(b.quote, byKey[b.seriesKey]) : null, w = bridgeWords_(b.claim), ep = 0;
+    b.sectionId = sc ? sc.id : ''; b.sectionTitle = sc ? sc.title.slice(0, 120) : '';
+    if (bridgeNoPlace_(b.atHeading)) {
+      out.dropped.push({ kind: 'place', link: b, why: 'جایش بخشِ «' + b.atHeading + '» است و جوابِ تمرین را لو می‌دهد' });
+      return;
+    }
+    if (sc) ep = said.map[b.seriesKey + '\u0000' + sc.id] || 0;
+    said.list.forEach(function (x) { if (!ep && x.seriesKey === b.seriesKey && bridgeSameClaim_(x.words, w)) ep = x.ep; });
+    if (ep) {
+      out.dropped.push({ kind: 'repeat', link: b, why: 'همین در درسِ ' + ep + ' گفته شده' });
+      return;
+    }
+    var twin = null;
+    kept.concat(out.links).forEach(function (x) {
+      if (!twin && x.seriesKey === b.seriesKey && (place(x) === place(b) || bridgeSameClaim_(bridgeWords_(x.claim), w))) twin = x;
+    });
+    if (!twin) { out.links.push(b); return; }
+    if (!twin.relation && b.relation) { twin.relation = b.relation; twin.gain = b.gain || twin.gain; }
+  });
+  return out;
+}
+
+/** اجرا هنوز آن‌قدر جوان است که یک فراخوانِ دیگر، جای نوشتنِ درس را نگیرد؟ بی `t0` (آزمون، مرور) بله. */
+function bridgeYoung_(ctx, sec) {
+  var t0 = Number(ctx && ctx.t0) || 0;
+  return !t0 || new Date().getTime() - t0 < (Number(sec) || 120) * 1000;
+}
+
+/* «سطحی» و «عمیق» یک تعریف دارند و دو خواننده: داورِ پیش از نوشتن و داورِ شب. */
+var BRIDGE_DEPTH_DEF = '«سطحی» یعنی چیزی جز «هر دو دربارهٔ یک موضوع حرف زده‌اند» نمی‌گوید. ' +
+  '«عمیق» یعنی نبودنش، فهمِ شنونده را کم می‌کرد.';
+
+/* `adds` پیش از `depth` است: مدل اول می‌گوید چه افزوده، بعد حکم می‌دهد. */
+var BRIDGE_PRE_SCHEMA = {
+  type: 'object',
+  properties: {
+    verdicts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          n: { type: 'string' },          // شمارهٔ ارجاع در فهرست
+          adds: { type: 'string' },       // شنونده چه می‌فهمد که خودِ درس نگفته؛ یا «هیچ»
+          depth: { type: 'string' },      // «عمیق» | «متوسط» | «سطحی»
+          repeat: { type: 'string' },     // «بله» | «خیر»
+          why: { type: 'string' }
+        },
+        required: ['n', 'adds', 'depth', 'repeat', 'why']
+      }
+    }
+  },
+  required: ['verdicts']
+};
+
+function bridgeJudgePrompt_(ctx, corpus, links, said) {
+  var L = ['کارِ تو: **داوریِ ارجاع‌ها پیش از نوشتنِ درس**. یک درسِ پادکست در حالِ ساخت است و چند ارجاع به کتاب‌های',
+           'دیگر پیشنهاد شده. تو پیشنهاددهنده نیستی؛ می‌گویی کدام‌ها ارزشِ گفتن دارند.',
+           '',
+           '── درسی که نوشته می‌شود ──',
+           'مجموعه: «' + String(ctx.seriesName || '') + '» — موضوعِ این قسمت: ' + String(ctx.partName || ''),
+           String(ctx.digest || '').slice(0, 12000),
+           ''];
+  var deep = bridgeDeepText_(corpus, links.map(function (b) { return { seriesKey: b.seriesKey, sectionId: b.sectionId }; }), 3000);
+  if (deep.n) L.push('══ متنِ کاملِ بخش‌هایی که این ارجاع‌ها از آن‌ها آمده ══', deep.text, '');
+  var heard = bridgeSaidLines_(said);
+  if (heard) L.push('── آنچه شنونده در درس‌های اخیر از همین کتاب‌ها شنیده ──', heard, '');
+  L.push('── ارجاع‌های پیشنهادی ──');
+  links.forEach(function (b, i) {
+    L.push((i + 1) + ') به «' + bridgeShown_(b) + '» — نسبت: ' + b.kind + ' — در بخشِ «' + b.atHeading + '»',
+           '   آنجا گفته: ' + b.claim,
+           '   نسبتش با این درس: ' + (b.relation || '—'),
+           '   پیشنهاددهنده می‌گوید می‌افزاید: ' + (b.gain || '—'),
+           '   متنِ گفتاری: ' + b.say);
+  });
+  L.push('',
+    'برای **هر** ارجاع یک حکم بده، با همان شماره در `n`:',
+    '• `adds` — شنونده از آن چه می‌فهمد که **خودِ درس نگفته**؟ یک جملهٔ مشخص؛ اگر هیچ، بنویس «هیچ».',
+    '• `depth` — «عمیق»، «متوسط» یا «سطحی». ' + BRIDGE_DEPTH_DEF,
+    '  این چهار شکل، هرچند درست باشند، سطحی‌اند:',
+    '    — همان حرفی که خودِ درس زده، فقط با نام یا اصطلاحِ کتابِ دیگر؛',
+    '    — بخشی از کتاب که به پرسشِ دیگری جواب می‌دهد و فقط یک واژه‌اش با این درس مشترک است؛',
+    '    — چیزی که جوابِ تمرین یا پرسشِ همین درس را لو می‌دهد؛',
+    '    — حرفی که خودِ آن کتاب از نویسندهٔ همین درس نقل کرده است.',
+    '  و این‌ها سطحی نیستند، حتی اگر هیچ سرفصلِ مشترکی نباشد: ابزاری که ادعای درس با آن سنجیده می‌شود،',
+    '  پیش‌نیازی که بی آن حرفِ درس روی هوا می‌مانَد، نقض یا تنشِ واقعی، و دلیلِ مستقلی که درس نیاورده.',
+    '• `repeat` — «بله» اگر همان حرفی است که شنونده شنیده، حتی با واژه‌های دیگر؛ وگرنه «خیر».',
+    '• `why` — در یک جمله.',
+    'سخت‌گیر باش، ولی ارجاعِ واقعی را هم نینداز: درسِ بی‌ارجاع سالم است، درس با ارجاعِ بی‌ثمر نه.');
+  return L.join('\n');
+}
+
+/**
+ * داورِ جدا، پیش از نوشتن. حکمی که نیامد ارجاع را نمی‌اندازد — نبودِ شاهد، شاهد نیست — ولی نوشته می‌شود که داوری نشد.
+ * زیرِ سخت‌گیریِ خودکار (دو درسِ بدِ پیاپی برای آن مجموعه) فقط «عمیق» می‌مانَد؛ این بار به حکمِ داور، نه به تعارفِ پیشنهاددهنده.
+ */
+function bridgeJudge_(ctx, corpus, links, said, strictKeys) {
+  var out = { links: links, dropped: [], state: '' };
+  if (CFG.BRIDGE_PREJUDGE === false || !links.length) return out;
+  var r = null, why = 'وقتِ اجرا';
+  if (bridgeYoung_(ctx, CFG.BRIDGE_JUDGE_SEC)) {
+    why = 'جوابی برنگشت';
+    try { r = geminiText_(bridgeJudgePrompt_(ctx, corpus, links, said), BRIDGE_PRE_SCHEMA, 6144, { exact: true }); }
+    catch (e) { why = e.message; }
+  }
+  var byN = Object.create(null), got = 0;
+  (r && r.verdicts instanceof Array ? r.verdicts : []).forEach(function (v) {
+    var n = Number((faDigits_((v || {}).n).match(/[0-9]+/) || [])[0]);
+    if (n >= 1 && n <= links.length && !byN[n]) { byN[n] = v; got++; }
+  });
+  out.state = got === links.length ? 'شد' : (got ? 'ناقص' : 'نشد');
+  if (got < links.length) {
+    logLine_('ارجاع: ' + (links.length - got) + ' پیشنهاد از ' + links.length + ' بی‌داوری ماند (' + (got ? 'حکمش نیامد' : why) + ').');
+  }
+  out.links = [];
+  links.forEach(function (b, i) {
+    var v = byN[i + 1] || {}, d = String(v.depth || '').trim(), st = (strictKeys || {})[b.seriesKey];
+    var kind = /^سطحی/.test(d) || (st && st.on && d && !/^عمیق/.test(d)) ? 'shallow'
+             : (said.list.length && /^بله/.test(String(v.repeat || '').trim())) ? 'repeat' : '';
+    if (!kind) { out.links.push(b); return; }
+    out.dropped.push({ kind: kind, link: b, why: String(v.why || d).slice(0, 160) });
+  });
+  return out;
+}
+
+/** «تکراری ۲ · سطحی ۱» — فقط آنچه بود. */
+function bridgeGateText_(g) {
+  return Object.keys(BRIDGE_DROP_FA).filter(function (k) { return g[k]; })
+    .map(function (k) { return BRIDGE_DROP_FA[k] + ' ' + faDigitsOut_(String(g[k])); }).join(' · ');
+}
+
+/** کارنامهٔ سدها، دوازده درسِ اخیر. ارجاعی که کنار رفت هیچ‌جای دیگری دیده نمی‌شود — نه در سیاهه، نه در داوریِ شب. */
+function bridgeGateLog_() {
+  try { var a = JSON.parse(props_().getProperty(PK.BRIDGE_GATE) || '[]'); return a instanceof Array ? a : []; }
+  catch (e) { return []; }
+}
+
+function bridgeGateSave_(ep, g) {
+  try {
+    var a = bridgeGateLog_().filter(function (x) { return x.ep !== ep; });
+    a.push({ ep: ep, offered: g.offered, kept: g.kept, quote: g.quote, place: g.place,
+             repeat: g.repeat, shallow: g.shallow, other: g.other, judge: g.judge });
+    props_().setProperty(PK.BRIDGE_GATE, JSON.stringify(a.slice(-12)));
+  } catch (e) { logLine_('کارنامهٔ سدِ ارجاع ذخیره نشد: ' + e.message); }
 }
 
 /**
@@ -75254,7 +75690,7 @@ function bridgeRelationBackfill_(maxRows, tokenBudget) {
   var hub = getHub_();
   var sh = hub.getSheetByName(CFG.BRIDGE_TAB || 'ارجاع‌های میان‌مجموعه‌ای');
   if (!sh || sh.getLastRow() < 2) return out;
-  var v = sh.getRange(2, 1, sh.getLastRow() - 1, BRIDGE_HEADERS.length).getValues();
+  var v = bridgeRows_(hub);
   out.scanned = v.length;
 
   var cap = Math.max(1, Number(maxRows) || Number(CFG.BRIDGE_RELFIX_MAX) || 24);
@@ -75363,6 +75799,7 @@ function bridgeTrim_(links, names, strictKeys) {
                quote: String(x.quote || '').slice(0, 400),
                chapter: String(x.chapter || '').slice(0, 160),
                relation: bridgeRelation_(x.relation, x.kind),
+               gain: String(x.gain || '').slice(0, 300),
                atHeading: String(x.atHeading || '').slice(0, 160),
                say: say.slice(0, 900),
                strength: String(x.strength || 'متوسط') });
@@ -75481,6 +75918,7 @@ function bridgeBlock_(plan, seriesName) {
            ' گفته: ' + b.claim);
     if (b.quote) L.push('  عینِ متنِ آن کتاب: «' + b.quote + '» — بیش از این به آن مجموعه نسبت نده.');
     L.push('  نسبتش با اینجا: ' + b.relation);
+    if (b.gain) L.push('  چیزی که شنونده با آن می‌فهمد و درس نگفته: ' + b.gain);
     L.push('  پیشنهادِ گفتاری: ' + b.say);
     L.push('');
   }
@@ -75495,6 +75933,8 @@ function bridgeBlock_(plan, seriesName) {
   L.push('• بحثِ آن مجموعه را اینجا باز نکن و درسش را از نو نده.');
   L.push('• نامِ آن مجموعه را صریح بگو — ارجاعِ بی‌نام، ارجاع نیست.');
   L.push('• ارجاع باید در دلِ حرف بنشیند، نه به‌شکلِ یک تکهٔ چسبانده‌شده.');
+  L.push('• ننویس «این دقیقاً همان است که …»؛ بگو آن کتاب چه چیزی به این بحث افزوده.');
+  L.push('• در بخشِ تمرین و پرسش هیچ ارجاعی نیاور: جوابِ تمرین را لو می‌دهد.');
   return L.join('\n');
 }
 
@@ -75630,11 +76070,15 @@ var BRIDGE_STOP_WORDS = 'است های برای این آن که از به در 
 
 /** واژه‌های پرمعنای یک متن (چهار حرف به بالا، بی واژه‌های دستوری)، هنجارشده. */
 function bridgeWords_(t) {
-  var stop = Object.create(null), out = Object.create(null);
-  bridgeQuoteNorm_(BRIDGE_STOP_WORDS).split(' ').forEach(function (w) { stop[w] = 1; });
-  bridgeQuoteNorm_(t).split(' ').forEach(function (w) { if (w.length >= 4 && !stop[w]) out[w] = 1; });
+  var out = Object.create(null);
+  if (!_bridgeStop) {
+    _bridgeStop = Object.create(null);
+    bridgeQuoteNorm_(BRIDGE_STOP_WORDS).split(' ').forEach(function (w) { _bridgeStop[w] = 1; });
+  }
+  bridgeQuoteNorm_(t).split(' ').forEach(function (w) { if (w.length >= 4 && !_bridgeStop[w]) out[w] = 1; });
   return out;
 }
+var _bridgeStop = null;
 
 /**
  * چه سهمی از واژه‌های خودِ ارجاع (ادعا، نسبت، شاهد) در این متن هست؟ ۰ تا ۱.
@@ -75642,11 +76086,8 @@ function bridgeWords_(t) {
  * ۰٫۳۲. ارجاعی با کمتر از شش واژه چیزی برای سنجیدن ندارد.
  */
 function bridgeOverlap_(b, text) {
-  var w = Object.keys(bridgeWords_([b.claim, b.relation, b.quote].join(' ')));
-  if (w.length < 6) return 0;
-  var s = bridgeWords_(text), hit = 0;
-  for (var i = 0; i < w.length; i++) if (s[w[i]]) hit++;
-  return hit / w.length;
+  var w = bridgeWords_([b.claim, b.relation, b.quote].join(' '));
+  return Object.keys(w).length < 6 ? 0 : bridgeShare_(w, bridgeWords_(text));
 }
 
 /**
@@ -75756,7 +76197,7 @@ function bridgeLog_(hub, epNum, seriesName, links, seriesKey) {
       var b = links[i];
       block.push([nowStr_(), String(epNum || ''), String(seriesName || ''),
                   b.seriesName, b.kind, b.atHeading, b.claim, b.relation, b.say,
-                  String(seriesKey || '')]);
+                  String(seriesKey || ''), b.sectionId ? b.sectionId + ' — ' + String(b.sectionTitle || '') : '']);
     }
     appendBlock_(sh, block, BRIDGE_HEADERS.length);
     return true;
@@ -75773,7 +76214,8 @@ function bridgeLog_(hub, epNum, seriesName, links, seriesKey) {
    بی‌کلید (هرچه پیش از امروز نوشته شده) همچنان با نام پیدا می‌شود. */
 var BRIDGE_HEADERS = ['زمان', 'قسمت', 'مجموعهٔ درس', 'مجموعهٔ مرجع', 'نسبت',
                       'در بخشِ', 'آن مجموعه چه گفته', 'نسبتش با این درس', 'متنِ گفته‌شده',
-                      'کلیدِ مجموعه'];
+                      'کلیدِ مجموعه',
+                      'بخشِ کتاب'];   // ۲۳.۹: شناسه و عنوانِ بخشی که شاهد از آن است — حافظهٔ «چه گفته شده»
 
 /**
  * همهٔ کار در یک فراخوان، برای مسیرِ تولید.
@@ -75781,7 +76223,7 @@ var BRIDGE_HEADERS = ['زمان', 'قسمت', 'مجموعهٔ درس', 'مجمو
  * قسمت مثلِ همیشه ساخته می‌شود.
  */
 function bridgeFor_(hub, reg, rec, ctx) {
-  var out = { block: '', links: [], none: '' };
+  var out = { block: '', links: [], none: '', dropped: [] };
   if (CFG.BRIDGE_ENABLED === false) return out;
   try {
     var keys = bridgeKeys_(rec);
@@ -75805,9 +76247,15 @@ function bridgeFor_(hub, reg, rec, ctx) {
       out.none = 'مجموعه‌های انتخاب‌شده هنوز جزوه ندارند';
       return out;
     }
-    var plan = bridgePlan_(ctx, corpus);
+    var said = bridgeSaid_(hub, ctx, corpus);
+    if (said.list.length) {
+      logLine_('ارجاع: ' + said.list.length + ' حرف از کتاب‌های مرجع در ' + (Number(CFG.BRIDGE_REPEAT_LESSONS) || 0) +
+               ' درسِ اخیر گفته شده؛ دوباره گفته نمی‌شود.');
+    }
+    var plan = bridgePlan_(ctx, corpus, said);
     if (!plan) return out;
-    out.links = plan.links; out.none = plan.none;
+    if (Number(ctx.epNum)) bridgeGateSave_(Number(ctx.epNum), plan.gate);
+    out.links = plan.links; out.none = plan.none; out.dropped = plan.dropped;
     out.block = bridgeBlock_(plan, ctx.seriesName);
     if (plan.links.length) {
       logLine_('ارجاع: ' + plan.links.length + ' ارجاع به ' +
@@ -75856,19 +76304,10 @@ function bridgeFor_(hub, reg, rec, ctx) {
  */
 function bridgeOfSeries_(hub, seriesName, cap, seriesKey) {
   var out = [];
-  var want = String(seriesKey || '');
   try {
-    var sh = (hub || getHub_()).getSheetByName(CFG.BRIDGE_TAB || 'ارجاع‌های میان‌مجموعه‌ای');
-    if (!sh || sh.getLastRow() < 2) return out;
-    var v = sh.getRange(2, 1, sh.getLastRow() - 1, BRIDGE_HEADERS.length).getValues();
-    var seen = Object.create(null);
+    var v = bridgeRows_(hub), seen = Object.create(null);
     for (var i = 0; i < v.length; i++) {
-      /* کلید اگر هر دو طرف داشته باشندش حرفِ آخر را می‌زند؛ وگرنه نام —
-         که برای ردیف‌های پیش از ۶٫۸۲ تنها چیزی است که هست. */
-      var rk = String(v[i][9] || '');
-      var hit = (want && rk) ? (rk === want)
-                             : (String(v[i][2] || '') === String(seriesName || ''));
-      if (!hit) continue;
+      if (!bridgeRowOf_(v[i], seriesName, seriesKey)) continue;
       var sig = String(v[i][3]) + '|' + String(v[i][4]) + '|' + String(v[i][6]).slice(0, 60);
       if (seen[sig]) continue;                 // همان نسبت در چند قسمت: یک بار بس است
       seen[sig] = 1;
@@ -75897,24 +76336,55 @@ function bridgeRecapBlock_(list) {
   return L.join('\n');
 }
 
-/** یک سطرِ فارسیِ آماده برای ایمیلِ روزانه — قاعدهٔ ۵٫۹۰. */
+/**
+ * یک سطرِ فارسیِ آماده برای ایمیلِ روزانه — قاعدهٔ ۵٫۹۰.
+ * `repeated`: در درس‌های اخیر چند ارجاع حرفی بود که کمتر از `BRIDGE_REPEAT_LESSONS` درس پیش از همان کتاب گفته شده بود — از خودِ سیاهه،
+ * یعنی از آنچه گفته شد. دو چیز ایراد است و هر دو از سه درسِ آخری که از سد گذشته سنجیده می‌شود: `leaked` — تکراری که با این همه گفته
+ * شد؛ یکی هم باشد یعنی سد کار نمی‌کند. `dry` — سه درسِ پیاپی همهٔ پیشنهادها کنار رفت؛ یعنی سد زیادی سخت است و درس‌ها بی‌ارجاع مانده‌اند.
+ */
 function bridgeStatus_(hub) {
-  var out = { n: 0, series: 0, line: '' };
+  var out = { n: 0, series: 0, recent: 0, repeated: 0, leaked: 0, dry: false, alarm: false, ep: '', gate: [], line: '' };
   try {
-    var sh = (hub || getHub_()).getSheetByName(CFG.BRIDGE_TAB || 'ارجاع‌های میان‌مجموعه‌ای');
-    if (!sh || sh.getLastRow() < 2) {
+    var v = bridgeRows_(hub), gate = bridgeGateLog_();
+    out.gate = gate.slice(-3);
+    out.dry = out.gate.length === 3 && out.gate.every(function (g) { return g.offered && !g.kept; });
+    if (!v.length) {
       out.line = 'ارجاعِ میان‌مجموعه‌ای: هنوز ارجاعی ساخته نشده' +
                  (CFG.BRIDGE_ENABLED === false ? ' (خاموش است)' :
                   '؛ در تختهٔ مجموعه‌ها برای هر مجموعه می‌توانید مرجع انتخاب کنید') + '.';
       return out;
     }
-    var v = sh.getRange(2, 3, sh.getLastRow() - 1, 2).getValues();
-    var s = Object.create(null);
-    for (var i = 0; i < v.length; i++) { out.n++; s[String(v[i][0])] = 1; }
-    for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) out.series++;
+    var s = Object.create(null), gated = Object.create(null), last = 0;
+    var span = Math.max(1, Number(CFG.BRIDGE_REPEAT_LESSONS) || 12);
+    out.gate.forEach(function (g) { gated[g.ep] = 1; out.ep = String(g.ep); });
+    var rows = v.map(function (r) {
+      var ep = Number(faDigits_(r[1])) || 0;
+      s[String(r[2])] = 1; last = Math.max(last, ep);
+      return { ep: ep, main: String(r[9] || r[2]), ref: String(r[3]), sid: String(r[10] || '').split(' — ')[0], claim: r[6] };
+    }).filter(function (x) { return x.ep; });
+    out.n = v.length; out.series = Object.keys(s).length;
+    var near = rows.filter(function (x) { return x.ep > last - 2 * span; });
+    near.forEach(function (x) { x.words = bridgeWords_(x.claim); });
+    near.forEach(function (x) {
+      if (x.ep <= last - span) return;
+      out.recent++;
+      if (!near.some(function (y) {
+        return y.ep < x.ep && y.ep >= x.ep - span && y.main === x.main && y.ref === x.ref &&
+               ((x.sid && x.sid === y.sid) || bridgeSameClaim_(x.words, y.words)); })) return;
+      out.repeated++;
+      if (gated[x.ep]) out.leaked++;
+    });
     var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
+    var g1 = gate[gate.length - 1];
     out.line = 'ارجاعِ میان‌مجموعه‌ای: ' + fa(out.n) + ' ارجاع در ' + fa(out.series) +
-               ' مجموعه ثبت شده.';
+               ' مجموعه ثبت شده' + (out.recent ? ' · در ' + fa(span) + ' درسِ اخیر ' + fa(out.recent) + ' ارجاع، ' +
+                 (out.repeated ? fa(out.repeated) + ' تکراری' : 'هیچ‌کدام تکراری نبود') : '') +
+               (g1 ? ' · درسِ ' + fa(g1.ep) + ': از ' + fa(g1.offered) + ' پیشنهاد ' + fa(g1.kept) + ' به نویسنده رسید' +
+                 (bridgeGateText_(g1) ? ' (' + bridgeGateText_(g1) + ')' : '') +
+                 (g1.judge && g1.judge !== 'شد' ? '، داوری ' + g1.judge : '') : '') + '.' +
+               (out.leaked ? ' ⚠ ' + fa(out.leaked) + ' ارجاعِ تکراری از سد گذشت.' : '') +
+               (out.dry ? ' ⚠ سه درسِ پیاپی همهٔ پیشنهادها کنار رفت و درس بی‌ارجاع ماند — سد را ببین.' : '');
+    out.alarm = out.leaked > 0 || out.dry;
   } catch (e) {}
   return out;
 }
@@ -75991,7 +76461,7 @@ function bridgeSnap_(epNum, seriesName, links, ep) {
       at: nowStr_(), epNum: Number(epNum) || 0, seriesName: String(seriesName || ''),
       links: links.map(function (b) {
         return { seriesKey: b.seriesKey, seriesName: b.seriesName, spoken: bridgeShown_(b), kind: b.kind,
-                 claim: b.claim, quote: b.quote || '', relation: b.relation, atHeading: b.atHeading,
+                 claim: b.claim, quote: b.quote || '', sectionId: b.sectionId || '', relation: b.relation, atHeading: b.atHeading,
                  plannedAt: b.plannedAt || '' };
       }),
       text: String(txt).slice(0, 24000)
@@ -76051,22 +76521,11 @@ function bridgeStrictBump_(seriesKey, bad) {
  * همان ایرادی که سنجهٔ محتوا ۳۵ روز داشت.
  */
 function bridgeQuotePicks_(links, books) {
-  var out = [], byKey = Object.create(null), cut = Object.create(null);
+  var out = [], byKey = Object.create(null);
   (books || []).forEach(function (bk) { byKey[bk.key] = bk; });
   (links || []).forEach(function (b) {
-    var k = String(b.seriesKey || ''), bk = byKey[k];
-    if (!b.quote || !bk) return;
-    if (!cut[k]) {                                         // هر کتاب یک بار هنجار می‌شود، نه برای هر ارجاع
-      cut[k] = [];
-      ((bk.book && bk.book.chapters) || []).forEach(function (ch) {
-        (ch.sections || []).forEach(function (sc) {
-          cut[k].push({ id: String(sc.id || ''), text: bridgeBookNorm_({ chapters: [{ title: '', sections: [sc] }] }) });
-        });
-      });
-    }
-    for (var i = 0; i < cut[k].length; i++) {
-      if (bridgeQuoteFound_(b.quote, cut[k][i].text)) { out.push({ seriesKey: k, sectionId: cut[k][i].id }); return; }
-    }
+    var k = String(b.seriesKey || ''), sc = b.quote ? bridgeSecOfQuote_(b.quote, byKey[k]) : null;
+    if (sc) out.push({ seriesKey: k, sectionId: sc.id });
   });
   return out;
 }
@@ -76112,9 +76571,7 @@ function bridgeAuditPrompt_(snap, books) {
   L.push('   فهرستِ بالا از کتابِ بلند فقط عنوان‌ها را دارد: نبودن در فهرست دلیلِ «خیر»');
   L.push('   نیست. متنِ کاملِ بخش را بخوان؛ اگر متنی برای سنجیدن نبود، «نامعلوم».');
   L.push('');
-  L.push('۲) `depth` — نسبت واقعی است یا سطحی؟ «سطحی» یعنی چیزی جز');
-  L.push('   «هر دو دربارهٔ یک موضوع حرف زده‌اند» نمی‌گوید. «عمیق» یعنی نبودنش،');
-  L.push('   فهمِ شنونده را کم می‌کرد.');
+  L.push('۲) `depth` — نسبت واقعی است یا سطحی؟ ' + BRIDGE_DEPTH_DEF);
   L.push('');
   L.push('۳) `backbone` — آیا مجموعهٔ «' + String(snap.seriesName || '') + '» ستون‌فقرات');
   L.push('   مانده؟ «قاطی شد» یعنی متن جوری رفته که شنونده دیگر نمی‌داند');
@@ -76144,7 +76601,8 @@ function bridgeAuditOne_(hub, file, reg) {
   var snap = null;
   try { snap = auditReadJson_(file); } catch (e) { snap = null; }
   if (!snap || !(snap.links || []).length) { out.why = 'عکسِ خالی'; return out; }
-  var keys = snap.links.map(function (b) { return b.seriesKey; });
+  /* هر کتاب یک بار (۲۳.۹): درسِ ۱۳۱ پنج ارجاع به دو کتاب داشت و فهرستِ آئودی سه بار پشتِ سرِ هم در پرامپت می‌رفت. */
+  var keys = snap.links.map(function (b) { return b.seriesKey; }).filter(function (k, i, all) { return all.indexOf(k) === i; });
   var books = bridgeCorpus_(reg, keys);
   if (!books.length) { out.why = 'کتابِ مرجع خوانده نشد؛ داوری انجام نشد'; return out; }
 
@@ -76156,7 +76614,7 @@ function bridgeAuditOne_(hub, file, reg) {
   }
 
   var sh = ensureTab_(hub, CFG.BRIDGE_AUDIT_TAB || 'داوریِ ارجاع‌ها', BRIDGE_AUDIT_HEADERS);
-  var block = [];
+  var block = [], per = Object.create(null);
   for (var i = 0; i < r.verdicts.length; i++) {
     var v = r.verdicts[i] || {};
     /* نام با نیم‌فاصله یا اعرابِ دیگر برمی‌گردد؛ سنجشِ حرف‌به‌حرف حکم را دور می‌ریخت (۲۳.۳). */
@@ -76171,15 +76629,17 @@ function bridgeAuditOne_(hub, file, reg) {
     var faithful = String(v.faithful || '');
     var depth = String(v.depth || '');
     var backbone = String(v.backbone || '');
-    var bad = (faithful === 'خیر') || (backbone === 'قاطی شد') || (depth === 'سطحی');
-    var act = bad ? (bridgeStrictBump_(link.seriesKey, true)
-                       ? 'سخت‌گیریِ خودکار روشن شد' : 'شمارندهٔ بد بالا رفت')
-                  : (bridgeStrictBump_(link.seriesKey, false) ? '' : 'بی‌اشکال');
+    var hard = (faithful === 'خیر') || (backbone === 'قاطی شد'), bad = hard || (depth === 'سطحی');
     if (bad) out.bad++;
     out.n++;
-    block.push([nowStr_(), String(snap.epNum || ''), String(snap.seriesName || ''),
-                link.seriesName, faithful, depth, backbone,
-                String(v.natural || ''), String(v.why || '').slice(0, 300), act]);
+    var row = [nowStr_(), String(snap.epNum || ''), String(snap.seriesName || ''),
+               link.seriesName, faithful, depth, backbone,
+               String(v.natural || ''), String(v.why || '').slice(0, 300), 'بی‌اشکال'];
+    block.push(row);
+    var tally = per[link.seriesKey] || (per[link.seriesKey] = { n: 0, hard: 0, bad: [] });
+    tally.n++;
+    if (hard) tally.hard++;
+    if (bad) tally.bad.push(row);
 
     /* یافته‌ها به‌تفکیکِ نوعِ ایراد، و کلید شاملِ جفتِ مجموعه‌ها — تا تکرارِ
        همان ایراد بین همان دو مجموعه، تکرار شمرده شود نه ردیفِ تازهٔ هر شب. */
@@ -76211,6 +76671,18 @@ function bridgeAuditOne_(hub, file, reg) {
       } catch (e2) {}
     }
   }
+  /* ══ یک درس، یک حکم برای هر مجموعه (۲۳.۹) ══ پیش‌تر هر ارجاع جدا می‌شمرد و یک «سالم» شمارنده را صفر می‌کرد: داوریِ درسِ ۱۲۶
+     با ارجاعِ اول سخت‌گیری را روشن کرد و با ارجاعِ دومِ همان درس برداشت — پس قفل هرگز به درسِ بعد نرسید.
+     بد: یک نسبتِ دروغ یا متنِ قاطی، یا دستِ‌کم نیمِ ارجاع‌های آن درس سطحی. سالم: هیچ ایرادی. میانه: شمارنده تکان نمی‌خورد. */
+  Object.keys(per).forEach(function (sk) {
+    var t = per[sk], worse = t.hard > 0 || t.bad.length * 2 >= t.n, on = false;
+    if (worse) on = bridgeStrictBump_(sk, true);
+    else if (!t.bad.length) bridgeStrictBump_(sk, false);
+    t.bad.forEach(function (rw) {
+      rw[9] = !worse ? 'کمتر از نیمِ ارجاع‌های این درس؛ شمارنده تکان نخورد'
+                     : (on ? 'سخت‌گیریِ خودکار روشن شد' : 'شمارندهٔ بد بالا رفت');
+    });
+  });
   if (block.length) appendBlock_(sh, block, BRIDGE_AUDIT_HEADERS.length);
   out.ok = true;
   return out;
@@ -76285,7 +76757,7 @@ function bridgeAuditRun_(maxN) {
 
 /** سطرِ روزانه — قاعدهٔ ۵٫۹۰. */
 function bridgeAuditStatus_(hub) {
-  var out = { n: 0, bad: 0, recentBad: 0, pending: 0, strict: 0, idleNights: 0, line: '' };
+  var out = { n: 0, bad: 0, recentBad: 0, pending: 0, strict: 0, idleNights: 0, last: { eps: 0, n: 0, bad: 0, ep: '' }, alarm: false, line: '' };
   try {
     try { out.idleNights = Number(props_().getProperty(PK.BRIDGE_AUD_BAD) || '0') || 0; }
     catch (eI) { out.idleNights = 0; }
@@ -76296,20 +76768,32 @@ function bridgeAuditStatus_(hub) {
     var sh = (hub || getHub_()).getSheetByName(CFG.BRIDGE_AUDIT_TAB || 'داوریِ ارجاع‌ها');
     if (sh && sh.getLastRow() > 1) {
       var v = sh.getRange(2, 5, sh.getLastRow() - 1, 3).getValues();
+      var ecol = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues(), byEp = Object.create(null), order = [];
       /* ۸.۸۷: «۲۲ ایراددار» شمارِ همهٔ تاریخ بود و هرگز پایین نمی‌آمد — هر روز ایراد، حتی وقتی سخت‌گیریِ
          خودکار کارش را کرده و ارجاع‌های تازه سالم‌اند. ایراد = بدِ **پنجرهٔ اخیر**؛ کلِ تاریخ در جمله می‌مانَد. */
       var tcol = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
       var win = Math.max(1, Number(CFG.BRIDGE_AUDIT_RECENT_DAYS) || 14) * 86400000, now = new Date().getTime();
       for (var i = 0; i < v.length; i++) {
         out.n++;
-        if (String(v[i][0]) === 'خیر' || String(v[i][2]) === 'قاطی شد' ||
-            String(v[i][1]) === 'سطحی') {
+        var hard = String(v[i][0]) === 'خیر' || String(v[i][2]) === 'قاطی شد', ek = String(ecol[i][0]);
+        if (!byEp[ek]) { byEp[ek] = { n: 0, bad: 0, hard: 0 }; order.push(ek); }
+        byEp[ek].n++;
+        if (hard) byEp[ek].hard++;
+        if (hard || String(v[i][1]) === 'سطحی') {
+          byEp[ek].bad++;
           out.bad++;
           var tb = NaN;
           try { tb = parseWhen_(tcol[i][0]); } catch (eT) { tb = NaN; }
           if (isNaN(tb) || now - tb < win) out.recentBad++;
         }
       }
+      /* ══ ایراد یعنی وضعِ حالا (۲۳.۹) ══ با دو درس در هفته پنجرهٔ ۱۴‌روزه چهار درس است و سطر تا دو هفته پس از درمان «ایراد» می‌ماند؛
+         پس سه درسِ آخری که داوری شد: یک نسبتِ دروغ یا متنِ قاطی، یا دستِ‌کم نیمِ ارجاع‌هایشان سطحی. شمارِ پنجره در جمله می‌مانَد. */
+      var hardN = 0;
+      order.slice(-3).forEach(function (e3) {
+        out.last.eps++; out.last.n += byEp[e3].n; out.last.bad += byEp[e3].bad; hardN += byEp[e3].hard; out.last.ep = e3;
+      });
+      out.alarm = hardN > 0 || (out.last.n > 1 && out.last.bad * 2 >= out.last.n);
     }
     /* ══ «۰ داوری‌شده · ۶ در صف» یک جمله بود که کسی نمی‌خواندش (۶٫۸۴) ══
        صفی که پر می‌شود و هرگز خالی نمی‌شود، همان‌قدر خبر است که یک ایراد.
@@ -76320,7 +76804,9 @@ function bridgeAuditStatus_(hub) {
                  ' (' + (out.recentBad ? fa(out.recentBad) : 'هیچ‌کدام') + ' در ' +
                  fa(Math.max(1, Number(CFG.BRIDGE_AUDIT_RECENT_DAYS) || 14)) + ' روزِ اخیر)' : ' · بی‌ایراد') +
                (out.pending ? ' · ' + fa(out.pending) + ' در صف' : '') +
-               (out.strict ? ' · ' + fa(out.strict) + ' مجموعه سخت‌گیریِ خودکار گرفته' : '') + '.';
+               (out.strict ? ' · ' + fa(out.strict) + ' مجموعه سخت‌گیریِ خودکار گرفته' : '') +
+               (out.last.eps ? ' · ' + fa(out.last.eps) + ' درسِ آخر: ' + (out.last.bad ? fa(out.last.bad) + ' ایراددار از ' + fa(out.last.n)
+                                                                                    : 'بی‌ایراد') : '') + '.';
     if (!out.n && out.pending) {
       out.line += ' هیچ ارجاعی تا امروز داوری نشده' +
                   (out.idleNights ? ' (' + fa(out.idleNights) + ' شبِ پیاپی)' : '') +
@@ -90023,9 +90509,10 @@ function vgSkipAdd_(cat) {
 
 /**
  * ج) گزارشِ منبع و قطعه‌های قسمتِ تازه — ایمیلِ ۱۰ و تلگرام، و `_STATUS.varietyGate`. هر عضو با مجموعه‌اش (یا «بی‌مجموعه،
- * با داور»)، دسته، نوع و موضوع؛ بعد کنارگذاشته‌ها با دلیل. ⇒ متن.
+ * با داور»)، دسته، نوع و موضوع؛ بعد کنارگذاشته‌ها با دلیل. ⇒ متن. `pool`: اعضای سیرِ برگزیده از هر نوع (`kindCount_`، ۲۳.۹) —
+ * وارسیِ سلامت از همین می‌فهمد «تک‌نوع» از نبودِ عضو بود یا از تلفیقِ انجام‌نشده.
  */
-function vgReport_(epNum, title, items, dropped) {
+function vgReport_(epNum, title, items, dropped, pool) {
   var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
   var L = [];
   for (var i = 0; i < (items || []).length; i++) {
@@ -90042,7 +90529,7 @@ function vgReport_(epNum, title, items, dropped) {
   var rec = { at: nowStr_(), ep: epNum, title: String(title || '').slice(0, 80), n: (items || []).length,
               series: (items || []).filter(function (x) { return x.vgSeries; }).length,
               loose: (items || []).filter(function (x) { return x.vgLoose; }).length, out: out.length,
-              outWhy: out.slice(0, 6).map(function (x) { return String(x.why || '').slice(0, 70); }) };
+              outWhy: out.slice(0, 6).map(function (x) { return String(x.why || '').slice(0, 70); }), pool: pool || null };
   try { props_().setProperty(PK.VG_LAST, JSON.stringify(rec)); } catch (eP) {}
   try { mailQueue_('variety-source', 'منبعِ قسمتِ ' + fa(epNum) + ' «' + CFG.SHOW_NAME + '»', body); } catch (eM) {}
   try { if (tgEnabled_()) tgSend_('🧭 <b>' + tgEsc_('منبعِ قسمتِ ' + fa(epNum) + ' «' + CFG.SHOW_NAME + '»') + '</b>\n' + tgEsc_(body).slice(0, 3500)); } catch (eT) {}
@@ -90811,6 +91298,29 @@ function igPlanTrim_(r, opt) {
 }
 
 /**
+ * ══ پرسشِ پایانی را خودمان خواسته‌ایم، پس ایراد نیست (۲۳.۹) ══
+ * نویسنده دستور دارد با «جوابِ روشنِ همان قلاب — و در یک جملهٔ پایانیِ کوتاه، پرسشِ بزرگ‌تری که جوابش در درسِ کامل است» تمام کند،
+ * و داور از همان متن می‌پرسید «جملهٔ پایانی جوابِ قلاب است؟». از ۲۳۰ ریلزِ آموزشی ۲۲۳تا با همان پرسش تمام می‌شوند؛ ۹۸تا دستِ‌کم
+ * یک بار رد شدند و در ۲۲تا علتِ نوشته‌شده خودِ همان پرسش بود — «یک پرسشِ باز است»، «به‌جای جواب، پرسشِ جدیدی مطرح کرد». ۱۲۸.۲
+ * بیست‌وهشت ساعت پشتش ماند و درسِ ۱۳۱ هر دو بخشش یک روز. همان خطای ۹.۸۰ (اعلامِ «مرور») از درِ دیگر.
+ * پس پرسشِ پایانی از متنِ داوری جدا می‌شود، حتی وقتی با «؛» به خودِ جواب چسبیده (۶۸ ریلز از ۲۲۳) یا یک جملهٔ کوتاهِ زمینه‌ساز
+ * دارد («ولی یک معمای بزرگ‌تر می‌ماند…»، ایرادِ ۱۳۱.۲)، و متن با جواب تمام می‌شود. ⇒ {body: [جمله‌ها], ask: پرسش یا ''}
+ */
+function igClosingAsk_(texts) {
+  var t = (texts || []).map(function (x) { return String(x || '').trim(); }), ask = '';
+  while (t.length > 3) {
+    var last = t[t.length - 1], but = /^(اما|ولی|حالا|اگر|وقتی)\s/;
+    if (!/[؟?]$/.test(last) && !(ask && but.test(last) && last.split(/\s+/).length <= 8)) break;
+    t.pop();
+    var cut = last.match(/^(.*\S)\s*(?:؛|،(?=\s*(?:اما|ولی|حالا)\s))\s*(.+)$/), ans = cut ? cut[1] : '';
+    var tied = ans.split(/\s+/).length >= 5 && !but.test(ans);             // «جواب؛ اما آیا …؟» و «جواب، اما آیا …؟»، نه «اما دربارهٔ …؛ آیا …؟»
+    ask = (tied ? cut[2] : last) + (ask ? ' ' + ask : '');
+    if (tied) { t.push(ans + '.'); break; }
+  }
+  return { body: t, ask: ask };
+}
+
+/**
  * داورِ پیوستگی (۹.۲۵) — فراخوانِ جدا: یک ایده؟ هر جمله از قبلی می‌آید؟ جملهٔ پایانی جوابِ قلاب است؟ همه از درس؟
  * ⇒ { ok, why, fix } — `fix` متنِ بازنویسی‌شده وقتی ایراد هست (همان قیدها). نشنیدنِ داور ⇒ رد، نه تأییدِ خاموش.
  */
@@ -90822,10 +91332,17 @@ function igJudge_(p, lesson, opt) {
      داشت: «جمله‌ای که بشود برداشت و چیزی کم نشود = خیر» (اعلام دقیقاً همین است)، «جملهٔ پایانی جوابِ جملهٔ اول است؟» (اعلام
      پرسش نیست)، و «هر ادعا در خودِ درس هست؟» — و متنِ مرور نمی‌گوید «درس‌های ۱ تا ۱۸». سه بار رد، دو تایش «سخت»، پس نرم‌شدنِ
      بیست‌وچهار ساعته هم نجاتش نمی‌داد: درسِ ۱۹ برای همیشه می‌ایستاد و ۲۰ پشتش. حالا اعلام از متنِ داوری بیرون است و بازه
-     به داور گفته می‌شود. */
+     به داور گفته می‌شود.
+     ۲۳.۹: ولی فقط اعلامی که با خودِ واژهٔ «مرور» **شروع** می‌شد، و مدل می‌نویسد «این مروری بر…» یا «این یک مرورِ بزرگ…»: هر هفت
+     مرورِ پس از ۹.۸۰ باز سرِ همان جمله رد شد («اعلانِ خشک و کلاسی»)، دو تایشان یک شبانه‌روز. جملهٔ اولِ «مرور»دار، اگر پرسش نباشد،
+     اعلام است. */
   var judged = (p.lines || []).filter(function (x) { return !x.cta; });
   var head = '';
-  if (opt.recap && judged.length > 1 && /^\s*مروری?\s/.test(String(judged[0].text || ''))) { head = String(judged[0].text); judged = judged.slice(1); }
+  if (opt.recap && judged.length > 1 && /(^|\s)مرور/.test(String(judged[0].text || '')) && !/[؟?]\s*$/.test(String(judged[0].text))) {
+    head = String(judged[0].text); judged = judged.slice(1);
+  }
+  var texts = judged.map(function (x) { return String(x.text || ''); });
+  var end = opt.quote ? { body: texts, ask: '' } : igClosingAsk_(texts);   // «جملهٔ کوتاه» پرسشِ پایانی نمی‌خواهد؛ همه‌اش داوری می‌شود
   var L = ['تو داورِ سخت‌گیرِ یک ریلزِ آموزشیِ فارسی هستی. متنِ ریلز را کنارِ درس بخوان و فقط با «بله» یا «خیر» جواب بده:',
            opt.recap ? 'oneIdea: متن **یک مسیرِ پیوسته** از درس‌های مرور، به همان ترتیب، است؟ (فهرستِ بی‌پیوند یا جاانداختنِ گامِ اصلی = خیر)'
                      : 'oneIdea: کلِ متن **فقط یک** ایده را باز می‌کند؟ (فهرستِ چند نکته = خیر)',
@@ -90841,9 +91358,14 @@ function igJudge_(p, lesson, opt) {
            '', 'ایدهٔ اعلام‌شده: ' + (p.idea || '—'),
            opt.recap ? 'این ریلزِ مرورِ ' + (String(opt.range || '').replace(/^مرورِ\s*(بزرگِ\s*)?/, '') || 'درس‌های گذشتهٔ مجموعه') +
              ' است' + (head ? '؛ جملهٔ اعلامِ «' + head + '» پیش از متن می‌آید و جزوِ داوری نیست — «جملهٔ اول» یعنی نخستین جملهٔ متنِ زیر.' : '.') : '',
-           '', 'متنِ ریلز:', judged.map(function (x) { return x.text; }).join(' '),
-           /* ۹.۸۸: داور همان متنی را می‌بیند که نویسنده دید — کمتر از آن یعنی «بیرون از درس» برای چیزی که در درس بود. */
-           '', opt.recap ? 'متنِ مرور:' : 'درس:', String(lesson || '').slice(0, opt.recap ? 16000 : 6000)];
+           '', 'متنِ ریلز:', end.body.join(' '),
+           end.ask ? 'و پس از این متن، ریلز با پرسشِ «' + end.ask + '» تمام می‌شود. این پرسش **عمدی** است و بیننده را به درسِ کامل می‌بَرد: ' +
+             'جواب نمی‌خواهد و رشته را نمی‌بُرد، پس در oneIdea و flows و answersHook و weak حسابش نکن («جملهٔ پایانی» یعنی آخرین جملهٔ ' +
+             'متنِ بالا). در faithful فقط اگر خودِ پرسش چیزِ **نادرستی** به درس نسبت می‌دهد — پرسیدن از چیزی که درس هنوز نگفته ادعا نیست. ' +
+             'در thirst بسنج که به همین موضوع مربوط است و کنجکاو می‌کند.' : '',
+           /* ۹.۸۸: داور همان متنی را می‌بیند که نویسنده دید — کمتر از آن یعنی «بیرون از درس» برای چیزی که در درس بود.
+              ۲۳.۹: ولی همین‌جا ۶۰۰۰ می‌بُرید و نویسنده تا ۹۰۰۰ می‌دید؛ بخشِ ۱ِ درسِ ۸۵ (۸۱۰۵ نویسه) و ۹۸ و ۱۱۵ تهشان به داور نرسید. */
+           '', opt.recap ? 'متنِ مرور:' : 'درس:', String(lesson || '').slice(0, opt.recap ? 16000 : (Number(CFG.IG_SRC_CHARS) || 9000))];
   var r = null;
   try { r = geminiText_(L.join('\n'), IG_JUDGE_SCHEMA, 4096); } catch (e) { return { ok: false, why: 'داور جواب نداد: ' + String(e.message || e).slice(0, 80), fix: '' }; }
   if (!r) return { ok: false, why: 'داور جواب نداد', fix: '' };
@@ -91556,6 +92078,7 @@ function igShortPub_(it, plan) {
   if (igShortLessonToday_(plan.ep || it.ep)) return { wait: 'از همین درس امروز یک شورتز رفته — بخشِ بعدی فردا', sameLesson: true };
   if (!igShortQuotaOk_()) return { wait: 'سهمیهٔ یوتیوب برای قسمت‌های کاملِ امروز کنار گذاشته شده' };
   if (!ytQuotaTake_(YT_COST.videosInsert, true)) return { wait: 'سهمیهٔ آپلودِ یوتیوب امروز تمام شد' };
+  try { if (igYtFresh_(plan)) { desc = igShortMeta_(plan, plUrl).desc; leaks = ytLeaks_(title + '\n' + desc); } } catch (eYf) {}
   var blob = null;
   try {
     var res = UrlFetchApp.fetch(plan.short, { muteHttpExceptions: true, followRedirects: true });
@@ -91590,10 +92113,28 @@ function igShortPub_(it, plan) {
   try {
     var rmS = [];
     if (plan.yt && !igLinkLive_(plan.yt)) rmS.push('پیوندِ درسِ کامل (مرده یا خصوصی): ' + plan.yt);
+    if (plan.ytWas) rmS.push('پیوندِ پیشینِ درسِ کامل: ' + plan.ytWas);
     if (plUrl && !igLinkLive_(plUrl)) rmS.push('پیوندِ پلی‌لیست (مرده یا خصوصی): ' + plUrl);
     tgCaptionLog_('یوتیوب — شورتز', title, plan.shortUrl, desc, rmS);
   } catch (eTc) {}
   return { ok: true };
+}
+
+/**
+ * پیوندِ «نسخهٔ کامل»، همان دم که شورتز می‌رود (۲۳.۹). برنامهٔ ریلز نشانیِ ویدئوی درس را روزِ ساخت می‌نویسد و شورتز هفته‌ها بعد از
+ * صف می‌رود (۲۷ دسامبر: ۱۰۰ تا، روزی دو). ریلزِ ۱۲۹ (بخشِ ۲) نشانیِ ویدئویی را داشت که همان شب خصوصی و جایگزین شد، و `igLinkLive_`
+ * که فقط فهرستِ «خصوصی‌های صاحبِ کانال» را می‌شناسد آن را زنده می‌دید. پس وضعِ زنده پرسیده می‌شود (۱ واحد) و فقط اگر عمومی نبود دفترِ
+ * انتشار باز می‌شود: ویدئوی عمومیِ همان قسمت جایش می‌نشیند؛ نبود و خصوصی است ⇒ بی پیوند. نامعلوم ⇒ دست نمی‌خورد. ⇒ عوض شد؟
+ */
+function igYtFresh_(plan) {
+  var m = String(plan.yt || '').match(/(?:[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/), p = m ? ytVidPrivacy_(m[1]) : '';
+  if (!m || p === 'public') return false;
+  var r = ytPublished_(getHub_())[ENRICH_SHOW_SPECIAL + ':' + plan.ep], was = plan.yt;
+  if (r && r.videoId && r.videoId !== m[1] && String(r.privacy || '').toLowerCase() === 'public') plan.yt = String(r.url || ('https://www.youtube.com/watch?v=' + r.videoId));
+  else if (p === 'private') plan.yt = '';
+  if (plan.yt === was) return false;
+  plan.ytWas = was;
+  return true;
 }
 
 /**

@@ -1419,7 +1419,7 @@ console.log('=== ۲۰) یافته‌ای که هیچ‌کس حلش نکرده، 
     const baseX = sh3.getLastRow() + 1;
     sh3.getRange(baseX, 1, 1, REPORT_HEADERS.length).setValues([rowX]);
     global.readCodeManifest_ = () => ({ info: {
-      version: '9.21', sourceReportIds: [], answers: { '9.20': 'abc' } } });
+      version: '9.21', sourceReportIds: [], answers: { '9.21': 'abc' } } });   // نسخهٔ خودش: از ۲۳.۹ جوابِ نسخهٔ اعمال‌شده دیگر خوانده نمی‌شود
     ok('۲۰.۱۳ رشته به‌جای فهرست، نویسه‌نویسه کلید نمی‌شود',
        markCodeRowsInstalled_('9.21') === 0,
        'بی گاردِ آرایه، «abc» ردیفی را که کلیدش «a» است می‌بندد');

@@ -1691,6 +1691,22 @@ function afterCodeSwap() {
   return { ok: true, version: want, marked: marked };
 }
 
+/**
+ * جواب‌ها تا کدام نسخه اعمال شده‌اند (۲۳.۹)؟ حافظه همان نسخه‌ای است که آخرین بار از `markCodeRowsInstalled_` گذشت — نه «بالاترین»:
+ * پس از بازگشت به نسخهٔ پیشین، جوابِ نسخهٔ برگشته با نصبِ بعدی دوباره نوبت می‌گیرد. نصبِ نخست با این حافظه از خودِ مُهرها می‌پرسد.
+ */
+function codeAnsweredTo_(vals, version) {
+  var at = String(props_().getProperty(PK.CODE_ANSWERED) || '');
+  if (at) return at;
+  vals.forEach(function (r) {
+    (String(r[RC.DONE - 1] || '').match(/کدِ نسخهٔ\s*[\d.]+\s*خودکار نصب شد/g) || []).forEach(function (m) {
+      var v = m.match(/[\d.]+/)[0];
+      if (verCmp_(v, version) < 0 && (!at || verCmp_(v, at) > 0)) at = v;
+    });
+  });
+  return at;
+}
+
 /** ردیف‌های «نیازمند تعویض کد» که این نسخه جوابشان است، مُهرِ نصب می‌گیرند. */
 function markCodeRowsInstalled_(version) {
   var hub = getHub_();
@@ -1711,22 +1727,30 @@ function markCodeRowsInstalled_(version) {
 
      `answers` نقشه‌ای است که فقط **اضافه** می‌شود: `{نسخه: [کلیدها]}`.
      هر نویسنده فقط ردیفِ خودش را می‌افزاید و لازم نیست بداند کدام نسخه
-     نصب شده — و موتور هر بار **اجتماعِ همه** را اعمال می‌کند. بستنِ ردیفی
-     که از قبل بسته است بی‌اثر است (بالاتر رد می‌شود)، پس تکرارش بی‌ضرر
-     است و هیچ حافظه‌ای لازم نیست.
+     نصب شده — موتور جوابِ همهٔ نسخه‌های پریده را هم اعمال می‌کند.
 
      این سومین لایهٔ همان در است: ۷٫۴۲ در را پشتِ کارِ دستی گذاشت، ۷٫۴۸
      کلیدش را در دسترس کرد، و اینجا معلوم شد در فقط برای **یک** نسخه باز
      می‌شود و کلیدِ بقیه دور ریخته می‌شد. */
-  var ids = {};
+  /* ══ …و هر جواب **یک بار** اعمال می‌شود (۲۳.۹) ══
+     تا ۲۳.۸ هر نصب **اجتماعِ همهٔ** جواب‌های تاریخ را دوباره اعمال می‌کرد، با این یادداشت که «تکرارش بی‌ضرر است و هیچ حافظه‌ای
+     لازم نیست». برای ردیفِ بسته درست بود و برای ردیفی که **پس از جواب دوباره باز شده** غلط: آن ردیف خودش شاهد است که جواب کافی
+     نبود، و نصبِ بعدی — که هیچ کاری رویش نکرده — دوباره «کد نصب شد» می‌زدش و از صفِ کد بیرون می‌بُرد. دادهٔ زندهٔ ۲۷ دسامبر:
+     `run-died` را ۲۰.۱ جواب داد و پنج نصبِ بی‌ربطِ دیگر هم بستش، و ۲۳.۸ که هیچ جوابی نداشت دو ردیفِ زنده را بست (`ig-stuck` ۳۶ بار
+     دیده شده بود). پس فقط جوابِ نسخه‌هایی اعمال می‌شود که پس از آخرین اعمال آمده‌اند — یکی، یا چند تای پریده. بیانیه‌ای که خوانده
+     نشد حافظه را جلو نمی‌بَرد، پس چیزی جا نمی‌افتد. کلیدی که جا مانده زیرِ نسخهٔ **تازه** می‌رود، نه
+     زیرِ نسخه‌ای که نصب شده: آن دیگر خوانده نمی‌شود. */
+  var ids = {}, from = codeAnsweredTo_(vals, version), read = false;
   try {
     var got = readCodeManifest_();
+    read = !!(got && got.info);
     var src = (got && got.info && got.info.sourceReportIds) || [];
     for (var s = 0; s < src.length; s++) ids[String(src[s])] = true;
     var ans = (got && got.info && got.info.answers) || null;
     if (ans && typeof ans === 'object') {
       for (var v in ans) {
         if (!Object.prototype.hasOwnProperty.call(ans, v)) continue;
+        if ((from && verCmp_(v, from) <= 0) || verCmp_(v, version) > 0) continue;
         var lst = ans[v];
         if (Object.prototype.toString.call(lst) !== '[object Array]') continue;
         for (var a = 0; a < lst.length; a++) ids[String(lst[a])] = true;
@@ -1842,6 +1866,7 @@ function markCodeRowsInstalled_(version) {
     marked++;
   }
   codeClaimsSave_(claims);
+  if (read) props_().setProperty(PK.CODE_ANSWERED, String(version));
   if (refused) {
     try { logLine_('markCodeRowsInstalled_: ' + refused + ' ردیف باز ماند — شرطشان هنوز برقرار بود.'); } catch (eL) {}
   }

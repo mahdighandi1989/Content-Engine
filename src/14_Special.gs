@@ -1347,12 +1347,14 @@ function produceSpecialEpisode(opt) {
          نیمهٔ دومِ درس داشتند هرگز پیدا نمی‌شدند. */
       runStage_('متن: ارجاعِ میان‌مجموعه‌ای');
       var digest = bridgeDigest_(allText, 12000);
-      var bctx = { seriesName: seriesName, partName: ctx.partName,
+      /* شماره و کلید برای حافظهٔ «چه گفته شده»، و `t0` تا داوری و پرسشِ دوم جای نوشتنِ درس را نگیرند (۲۳.۹). */
+      var bctx = { seriesName: seriesName, partName: ctx.partName, seriesKey: seriesKey, epNum: epNum, t0: tStart,
                    digest: digest, headings: [] };
       var br = bridgeFor_(hub, reg, rec, bctx);
       ctx.bridgeBlock = br.block;
       ctx.__bridges = br.links;
       ctx.__bridgeNone = br.none;
+      ctx.__bridgeDropped = br.dropped;
     } catch (eBr) { logLine_('ارجاع رد شد: ' + eBr.message); }
 
     var prompt = buildSpecialPrompt_(ctx);
@@ -1688,7 +1690,8 @@ function produceSpecialEpisode(opt) {
       bridgesMissed: (ctx.__bridgesMissed || []).map(function (b) {
         return b.seriesName + ' (' + b.kind + ')';
       }),
-      bridgeNone: String(ctx.__bridgeNone || '')
+      bridgeNone: String(ctx.__bridgeNone || ''),
+      bridgesDropped: ctx.__bridgeDropped || []      // ۲۳.۹: چه پیشنهادی به نویسنده نرسید و چرا — تا ردِ نابه‌جا هم دیده شود
     });
 
     /* و در سیاههٔ مشترک، یک ردیف برای هر ارجاعی که **واقعاً گفته شد** —

@@ -7870,6 +7870,14 @@ function kindOf_(x) {
   return KINDS.indexOf(k) === -1 ? 'عکس' : k;
 }
 
+/** شمارِ هر نوع در یک فهرست. */
+function kindCount_(list) {
+  var c = {};
+  KINDS.forEach(function (k) { c[k] = 0; });
+  (list || []).forEach(function (x) { c[kindOf_(x)]++; });
+  return c;
+}
+
 /**
  * تضمین تلفیقِ چهار نوع و محدودکردن به تعداد هدف.
  * حداقلِ هر نوع فقط وقتی اعمال می‌شود که آن نوع در فهرست نامزدهای همین دسته
@@ -9837,7 +9845,7 @@ function produceEpisode(opt) {
        (یعنی بی هیچ معنایی)، و `enforceMix_` که حداقلِ هر نوع را از **کلِ دسته** پر می‌کرد. حالا پر
        کردن فقط از اعضای همان سیر است، کم بودن یعنی تلاشِ دوم با نامزدهای دسته‌های بعدی، و داورِ جدا
        هر عضو را می‌سنجد. گزینشِ بی‌نخ فقط وقتی که هیچ‌کدام نشد — و آن‌وقت بلند گفته می‌شود. */
-    var route = '', curNote = '', reusedIn = [], vgJudged = [], gateDrop = [];
+    var route = '', curNote = '', reusedIn = [], vgJudged = [], gateDrop = [], poolKinds = null;
     runStage_('متن: سردبیری و داوریِ آیتم‌ها');
     if (CFG.CURATE && pool.length > 4) {
       var minN = Math.max(3, Number(CFG.CURATE_MIN) || 5);
@@ -9857,6 +9865,9 @@ function produceEpisode(opt) {
             var mixed = enforceMix_(cur.chosen, memberPool, CFG.ITEMS_PER_EPISODE);
             var jd = curateJudge_(cur.theme, cur.connection, cur.route, mixed, cur.references || []);
             items = jd.keep;
+            /* ۲۳.۹: اعضای سیر از هر نوع، بی آنچه داور بیرون گذاشت — تا «تک‌نوع» از نبودِ عضو جدا شود از تلفیقِ انجام‌نشده. */
+            var outJ = (jd.dropped || []).map(function (x) { return x.item; });
+            poolKinds = kindCount_(memberPool.filter(function (x) { return outJ.indexOf(x) === -1; }));
             refs = (cur.references || []).filter(function (x) { return CFG.VG_ON === false || !x.vgLoose || x.vgSci; });   // ۱۳.۴: ارجاعِ بی‌مجموعه فقط با «بله»ی داور
             theme = cur.theme; connection = cur.connection; route = cur.route;
             rejected = (cur.rejected || []).concat((jd.dropped || []).map(function (x) { return x.item; })
@@ -10123,8 +10134,7 @@ function produceEpisode(opt) {
     // قسمتی ساخته شده باشد؛ دو بار که تکرار می‌شد، برای همیشه کنار می‌رفتند.
     if (rejected.length) { try { bumpRejections_(hub, rejected); } catch (eBr) {} }
 
-    var cnt = { 'ویدیو': 0, 'عکس': 0, 'صدا': 0, 'سند': 0 };
-    for (var q = 0; q < items.length; q++) cnt[kindOf_(items[q])]++;
+    var cnt = kindCount_(items);
 
     runStage_('متن: ثبتِ قسمت در شیت‌ها');
     var pod = ensureTab_(hub, CFG.TAB_PODCASTS, PODCAST_HEADERS);
@@ -10133,7 +10143,7 @@ function produceEpisode(opt) {
                    items.map(function (x) { return x.id; }).join(', '),
                    '', cnt['صدا'], cnt['سند']]);
     /* ۱۳.۴ (ج): منبع و قطعه‌های همین قسمت — ایمیلِ ۱۰ و تلگرام. شکستِ گزارش قسمت را نمی‌اندازد. */
-    try { if (CFG.VG_ON !== false && typeof vgReport_ === 'function') vgReport_(epNum, ep.title, items, vgJudged); }
+    try { if (CFG.VG_ON !== false && typeof vgReport_ === 'function') vgReport_(epNum, ep.title, items, vgJudged, poolKinds); }
     catch (eVr) { logLine_('گزارشِ منبعِ قسمت نوشته نشد: ' + eVr.message); }
 
     // دستورهای بازبینی این‌جا بسته نمی‌شوند. اگر صداگذاری یا ارسال شکست بخورد،

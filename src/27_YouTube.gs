@@ -9252,16 +9252,28 @@ function ytThumbAudit_(budgetMs) {
   return out;
 }
 
-/** خطِ روزانهٔ «آنچه بیننده می‌بیند» — از شاهدِ آخرین سنجش، بی هیچ خواندنِ تازه. */
+/** خطِ روزانهٔ «آنچه بیننده می‌بیند» — از شاهدِ خودِ سنجش‌ها، بی هیچ خواندنِ تازه.
+ *  ۲۳.۹: از **پنجرهٔ یک دورِ کامل** حرف می‌زند، نه از آخرین نوبت. سنجش هر دو ساعت یکی‌دو ویدئو می‌بیند و وقتی نوبتِ هیچ‌کدام نرسیده صفر؛
+ *  ۲۶ و ۲۷ دسامبر خط «۰ ویدئو» گفت، با ده‌ها سنجشِ سالم در همان هفته، و ناظر درست نوشت «سنجشِ خالی شاهدِ سلامت نیست». */
 function ytThumbAuditLine_() {
   var m = ytThumbAuditMap_(), L = m.__last;
   var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (e) { return String(n); } };
   if (!L) return 'کاورِ عمومیِ ویدئوها: هنوز سنجیده نشده.';
-  var bad = [];
-  for (var k in m) if (k !== '__last' && m[k] && m[k].v === 'bad') bad.push(k);
-  return 'کاورِ عمومیِ ویدئوها (آنچه بیننده می‌بیند): آخرین سنجش ' + L.at + ' — ' + fa(L.checked) +
-         ' ویدئو، ' + fa(L.same) + ' همان نقاشی' + (L.bad ? '، ' + fa(L.bad) + ' عوض‌شده که برگردانده شد' : '') +
-         (L.unsure ? '، ' + fa(L.unsure) + ' نامعلوم' : '') + (bad.length ? ' (' + bad.slice(0, 4).join('، ') + ')' : '') + '.';
+  var days = Math.max(1, Number(CFG.YT_THUMB_AUDIT_EVERY_DAYS) || 7) + 1, from = new Date().getTime() - days * 86400000;
+  var bad = [], n = 0, ok = 0, last = '';
+  for (var k in m) {
+    var at = k === '__last' || !m[k] ? NaN : parseWhen_(String(m[k].at || ''));
+    if (isNaN(at) || at < from) continue;
+    n++;
+    if (String(m[k].at) > last) last = String(m[k].at);
+    if (m[k].v === 'ok') ok++; else if (m[k].v === 'bad') bad.push(k);
+  }
+  var un = n - ok - bad.length;
+  return 'کاورِ عمومیِ ویدئوها (آنچه بیننده می‌بیند): ' +
+         (n ? 'در ' + fa(days) + ' روزِ اخیر ' + fa(n) + ' ویدئو سنجیده شد، ' + fa(ok) + ' همان نقاشی' +
+              (bad.length ? '، ' + fa(bad.length) + ' عوض‌شده که برگردانده شد (' + bad.slice(0, 4).join('، ') + ')' : '') +
+              (un ? '، ' + fa(un) + ' نامعلوم' : '') + '؛ آخرین سنجش ' + last + '.'
+            : '⚠️ ' + fa(days) + ' روز است هیچ کاوری سنجیده نشده؛ آخرین نوبت ' + L.at + '.');
 }
 
 /**

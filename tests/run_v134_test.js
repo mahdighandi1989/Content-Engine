@@ -138,7 +138,7 @@ ok('۷.۳ `_STATUS.varietyGate`: آخرین گزارش با شمار و خطِ �
    /فقط مجموعه‌های علمیِ مطمئن/.test(st.line), JSON.stringify(st).slice(0, 300));
 const s03 = fs.readFileSync('src/03_Producer.gs', 'utf8'), s08 = fs.readFileSync('src/08_Health.gs', 'utf8');
 ok('۷.۴ سیم: گزارش پس از ثبتِ ردیفِ پادکست، و تلگرام در خودِ `vgReport_`',
-   /pod\.appendRow\(\[epNum[\s\S]{0,600}vgReport_\(epNum, ep\.title, items, vgJudged\)/.test(s03) && /tgSend_\('🧭/.test(fs.readFileSync('src/37_VarietyMedia.gs', 'utf8')));
+   /pod\.appendRow\(\[epNum[\s\S]{0,600}vgReport_\(epNum, ep\.title, items, vgJudged, poolKinds\)/.test(s03) && /tgSend_\('🧭/.test(fs.readFileSync('src/37_VarietyMedia.gs', 'utf8')));
 ok('۷.۵ سیم: `_STATUS.varietyGate` و خطِ روزانه', /varietyGate: \(function/.test(s08) && /vgStatus_\(\)\.line/.test(s08));
 
 /* ── ۸) سیم‌های دروازه در انتخاب و «پادکست متوقف نشود» ── */

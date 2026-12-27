@@ -1006,7 +1006,8 @@ function runRecapEpisode(opt) {
   try {
     fresh = bridgeFor_(hub, reg, pick.rec, {
       seriesName: pick.name, partName: 'مرورِ بزرگِ کلِ مجموعه',
-      digest: recapBookText_(book, 12000), headings: []
+      digest: recapBookText_(book, 12000), headings: [],
+      recap: true          // ۲۳.۹: مرور دوباره می‌گوید؛ سدِ «شنونده شنیده» مالِ درس‌هاست
     });
   } catch (eBf) { logLine_('کشفِ ارجاعِ مرور رد شد: ' + eBf.message); }
 
@@ -1089,7 +1090,8 @@ function runRecapEpisode(opt) {
     bridgesMissed: bMissed.map(function (b) {
       return b.seriesName + ' (' + b.kind + ')';
     }),
-    bridgeNone: String(fresh.none || '')
+    bridgeNone: String(fresh.none || ''),
+    bridgesDropped: fresh.dropped || []
   };
   writeSpecialJson_(folder, meta);
 

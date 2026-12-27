@@ -388,6 +388,16 @@ console.log('=== ۳-ب) داورِ پیوستگی: بازنویسی یا رد (�
   global.__asks = []; global.__writer = [RAW]; global.__judge = [null];
   const rF4 = igStepPlan_(Object.assign({}, it, { tryN: 0, ageH: 99 }), fo2);
   ok('۳-ب.۲-ل و داورِ بی‌جواب هم تأییدِ خاموش نیست', !!rF4.fail, rF4.fail);
+  /* ۲۳.۹: درسِ ۱۳۱ یک روز پشتِ پرسشی ماند که خودِ دستورِ نویسنده خواسته بود. داورِ این‌جا مثلِ داورِ واقعی متنی را که با پرسش تمام
+     شود «جوابِ قلاب نمی‌آید» می‌خوانَد؛ ریلز باید همان بارِ اول پذیرفته شود **و** پرسشش را نگه دارد. */
+  {
+    const kG = global.geminiText_, Q = 'اما آن چیزِ کم واقعاً چیست؟'; let seen = [];
+    global.geminiText_ = (pr) => { if (pr.indexOf('داورِ سخت‌گیر') === -1) return Object.assign({}, RAW, { script: SCRIPT + ' ' + Q });
+      const b = pr.split('متنِ ریلز:\n')[1].split('\n')[0]; seen.push(b); return /[؟?]\s*$/.test(b) ? Object.assign({}, J_OK, { flows: 'خیر', answersHook: 'خیر', weak: 'جملهٔ پایانی پرسشِ باز است' }) : J_OK; };
+    let rQ; try { rQ = igStepPlan_(Object.assign({}, it, { tryN: 0 }), fo2); } finally { global.geminiText_ = kG; }
+    const T = rQ.ok ? rQ.plan.plan.lines.filter((x) => !x.cta).map((x) => x.text) : [];
+    ok('۳-ب.۲-ل-ب پرسشِ کنجکاویِ پایان ریلز را گیر نمی‌اندازد و در خودِ ریلز می‌مانَد', rQ.ok && seen.length === 1 && T[T.length - 1] === Q && rQ.plan.plan.judge === 'پیوسته', rQ.fail || T[T.length - 1]);
+  }
   {
     const stH = { fails: { '13': 3, '20': 9, '14': 1 }, failWhy: { '13': 'داورِ پیوستگی نپذیرفت: سنگین' }, firstAt: { '13': Date.now() - 30 * 3600000 } };
     const hl = igHeld_(stH);

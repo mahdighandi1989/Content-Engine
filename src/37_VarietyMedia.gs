@@ -1690,9 +1690,10 @@ function vgSkipAdd_(cat) {
 
 /**
  * ج) گزارشِ منبع و قطعه‌های قسمتِ تازه — ایمیلِ ۱۰ و تلگرام، و `_STATUS.varietyGate`. هر عضو با مجموعه‌اش (یا «بی‌مجموعه،
- * با داور»)، دسته، نوع و موضوع؛ بعد کنارگذاشته‌ها با دلیل. ⇒ متن.
+ * با داور»)، دسته، نوع و موضوع؛ بعد کنارگذاشته‌ها با دلیل. ⇒ متن. `pool`: اعضای سیرِ برگزیده از هر نوع (`kindCount_`، ۲۳.۹) —
+ * وارسیِ سلامت از همین می‌فهمد «تک‌نوع» از نبودِ عضو بود یا از تلفیقِ انجام‌نشده.
  */
-function vgReport_(epNum, title, items, dropped) {
+function vgReport_(epNum, title, items, dropped, pool) {
   var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
   var L = [];
   for (var i = 0; i < (items || []).length; i++) {
@@ -1709,7 +1710,7 @@ function vgReport_(epNum, title, items, dropped) {
   var rec = { at: nowStr_(), ep: epNum, title: String(title || '').slice(0, 80), n: (items || []).length,
               series: (items || []).filter(function (x) { return x.vgSeries; }).length,
               loose: (items || []).filter(function (x) { return x.vgLoose; }).length, out: out.length,
-              outWhy: out.slice(0, 6).map(function (x) { return String(x.why || '').slice(0, 70); }) };
+              outWhy: out.slice(0, 6).map(function (x) { return String(x.why || '').slice(0, 70); }), pool: pool || null };
   try { props_().setProperty(PK.VG_LAST, JSON.stringify(rec)); } catch (eP) {}
   try { mailQueue_('variety-source', 'منبعِ قسمتِ ' + fa(epNum) + ' «' + CFG.SHOW_NAME + '»', body); } catch (eM) {}
   try { if (tgEnabled_()) tgSend_('🧭 <b>' + tgEsc_('منبعِ قسمتِ ' + fa(epNum) + ' «' + CFG.SHOW_NAME + '»') + '</b>\n' + tgEsc_(body).slice(0, 3500)); } catch (eT) {}

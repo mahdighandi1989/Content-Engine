@@ -1086,8 +1086,15 @@ function saveHealthSnapshot_(problems, notes, chronic) {
    • ذخیرهٔ فشرده (۱۸.۷): کلیدِ هشت‌هگز و [آغاز، آخرین، روزها]؛ تا ۳۰۰ امضا زیرِ نُه کیلوبایتِ Script Properties.
      سقف اول نیامده‌های امروز را می‌اندازد، بعد تازه‌ترین — هرگز قدیمی‌ترین را.
    • «📒» (دفترِ درخواست‌ها) بیرون است: شمارِ روزِ خودش را دارد و کارِ ناظر است.
+   • ایرادِ یک قسمتِ **تمام‌شده** با قسمت شمرده می‌شود، نه با روز (۲۳.۹، `healthEpFact_`): تا قسمتِ بعد نیاید همان سطر هر روز
+     هست و هیچ نسخه‌ای آن قسمت را عوض نمی‌کند. با دو روز تولید در هفته، یک «پیوندِ ساختگی»ِ قسمتِ ۱۲۲ و یکیِ ۱۲۳ شد «چهار روزِ
+     پیاپی» و ردیفِ `chronic-43e9a819` را دوباره باز کرد. پرسشِ درست: همان خطا در چند قسمتِ پیاپی آمده؟
 */
 var CHRONIC_HEAD_ = 'ایرادهای مزمن';
+var HEALTH_EP_ = Object.create(null);
+
+/** این سطر دربارهٔ قسمتِ تمام‌شدهٔ `ep` است. همان متن را برمی‌گرداند. شماره‌ای که نیامد ⇒ همان شمارشِ روزانه. */
+function healthEpFact_(ep, text) { HEALTH_EP_[text] = String(ep || ''); return text; }
 /* ۲۰.۰: سطرِ اندازهٔ صفِ کد («N مورد در انتظار تعویض کد است») هم بیرون است. آن سطر تا صف خالی نشود هر روز هست، پس همیشه
    «مزمن» می‌شد و `healthChronicFind_` از آن یک ردیفِ تازهٔ NEEDS_CODE می‌ساخت — یعنی درست به همان صفی اضافه می‌کرد که اندازه‌اش را
    می‌گفت؛ و چون آن سطر عنوانِ «کارِ کدِ امروز» را نقل می‌کند، ۳۰ نوامبر خودِ ردیفِ مزمن کارِ امروز شد و سطر خودش را نقل کرد
@@ -1144,11 +1151,16 @@ function healthChronic_(problems) {
       var k = healthSigKey_(sg);
       if (seen[k]) continue;
       seen[k] = true;
-      todayList.push({ k: k, sig: sg, text: p.slice(0, 160) });
+      var ep = HEALTH_EP_[p] || '';
+      todayList.push({ k: k, sig: sg, text: p.slice(0, 160), ep: ep });
       var r = m[k];
+      if (r && ep && !r[3]) r = null;                                     // پیش از ۲۳.۹ روز شمرده بود؛ از نو، با قسمت
       if (r && r[1] === today) continue;                                  // اجرای دومِ همان روز
-      if (r && (r[1] === today - 1 || r[1] === today - 2)) { r[2] = (Number(r[2]) || 1) + 1; r[1] = today; }
-      else m[k] = [today, today, 1];
+      if (r && (r[1] === today - 1 || r[1] === today - 2)) {
+        if (!ep || r[3] !== ep) r[2] = (Number(r[2]) || 1) + 1;            // همان قسمت ⇒ روز می‌گذرد، شمار نه
+        r[1] = today;
+      } else m[k] = r = [today, today, 1];
+      if (ep) r[3] = ep;
     }
     /* زنجیرهٔ بریده (دو روز غیبت) پاک می‌شود. */
     for (var k2 in m) if (Object.prototype.hasOwnProperty.call(m, k2)) {
@@ -1170,15 +1182,17 @@ function healthChronic_(problems) {
     for (var j = 0; j < todayList.length; j++) {
       var q = m[todayList[j].k];
       if (!q || q[1] !== today || (Number(q[2]) || 0) < need) continue;
-      out.list.push({ sig: todayList[j].sig, since: ds(q[0]), days: Number(q[2]) || 0, text: todayList[j].text });
+      var it = { sig: todayList[j].sig, since: ds(q[0]), days: Number(q[2]) || 0, text: todayList[j].text };
+      if (todayList[j].ep) { it.unit = 'قسمت'; it.ep = todayList[j].ep; }  // `days` این‌جا شمارِ قسمت است
+      out.list.push(it);
     }
     /* ترتیبِ پایدار: آغاز، بعد امضا — ترتیبِ سطرهای امروز عوض می‌شود و پنج یافتهٔ کدِ روز (`healthChronicFind_`) باید همان پنج بمانند. */
     out.list.sort(function (a, b) { return String(a.since).localeCompare(String(b.since)) || (a.sig < b.sig ? -1 : a.sig > b.sig ? 1 : 0); });
     out.n = out.list.length;
     var fa = function (n) { try { return faDigitsOut_(String(n)); } catch (x) { return String(n); } };
     out.line = out.n
-      ? CHRONIC_HEAD_ + ': ' + fa(out.n) + ' ایراد دست‌کم ' + fa(need) + ' روزِ پیاپی تکرار شده و هنوز رفع نشده — ' +
-        'قدیمی‌ترین: «' + auditCut_(out.list[0].text, 90) + '» (از ' + out.list[0].since + '، ' + fa(out.list[0].days) + ' روز).'
+      ? CHRONIC_HEAD_ + ': ' + fa(out.n) + ' ایراد دست‌کم ' + fa(need) + ' روز یا ' + fa(need) + ' قسمتِ پیاپی تکرار شده و هنوز رفع نشده — ' +
+        'قدیمی‌ترین: «' + auditCut_(out.list[0].text, 90) + '» (از ' + out.list[0].since + '، ' + fa(out.list[0].days) + ' ' + (out.list[0].unit || 'روز') + ').'
       : 'ایرادِ مزمن: هیچ ایرادی دو روزِ پیاپی تکرار نشده.';
     if (out.saved === false) out.line += ' ⚠ حافظهٔ روزها ذخیره نشد (' + out.saveWhy + ') — فردا از صفر می‌شمارد.';
   } catch (e) { out.line = 'ایرادِ مزمن: سنجیده نشد (' + e.message + ').'; }
@@ -1219,9 +1233,10 @@ function healthChronicFind_(hub, chr) {
         key: 'chronic-' + hx,
         priority: (Number(c.days) || 0) >= 5 ? 'جدی' : 'متوسط',
         category: 'ایرادِ مزمن',
-        title: 'ایرادِ مزمن (' + c.days + ' روزِ پیاپی): ' + auditCut_(c.text, 90),
-        detail: 'این سطر از ' + c.since + ' هر روز در وارسیِ سلامت آمده و رفع نشده: «' +
-                auditCut_(c.text, 300) + '». ایرادی که دیروز هم بود تازه نیست — بدتر است.',
+        title: 'ایرادِ مزمن (' + c.days + ' ' + (c.unit || 'روز') + 'ِ پیاپی): ' + auditCut_(c.text, 90),
+        detail: (c.unit ? 'همین ایراد از ' + c.since + ' در ' + c.days + ' قسمتِ پیاپی آمده (آخری: قسمتِ ' + c.ep + '): «'
+                        : 'این سطر از ' + c.since + ' هر روز در وارسیِ سلامت آمده و رفع نشده: «') +
+                auditCut_(c.text, 300) + '». ایرادی که ' + (c.unit ? 'در قسمتِ پیش' : 'دیروز') + ' هم بود تازه نیست — بدتر است.',
         instruction: 'علتِ ریشه‌ای را پیدا کن و نسخه بده — نه اینکه دوباره ثبتش کنی. اگر ' +
                      'کارِ صاحبِ برنامه است، سطرِ سلامتش باید «⟨شما⟩» بگیرد؛ اگر کاری است ' +
                      'که موتور می‌تواند، راهِ خودکارش را بساز. شناسه را در `answers`ِ ' +
@@ -2202,6 +2217,7 @@ function healthStatusFresh_(hub) {
   try { st.lastEpisode = lastEpisode_(hub); } catch (e2) {}
   try { st.recentLog = recentLog_(hub, 25); } catch (e3) {}
   try { st.logErrors = logErrors_(hub); } catch (e4) {}
+  try { if (typeof vgStatus_ === 'function') st.varietyGate = vgStatus_(); } catch (e5) {}   // ۲۳.۹: همراهِ `lastEpisode`، وگرنه مالِ قسمتِ پیشین است
   st.fromFile = String(c.at);
   return st;
 }
@@ -2234,7 +2250,7 @@ function healthCheck() {
   var st = null;
   /* ۱۶.۹ — ۴ نوامبر وارسیِ ۱۰:۰۰ در گامِ «وضعیت: نوشتنِ فایل» سرِ ثانیهٔ ۳۲۰ مُرد و ایمیلِ روز نرفت؛ ۳ نوامبر ۳۰۸ ثانیه و
      دو بخشِ جامانده. ساختنِ `_STATUS` درونِ همین شش دقیقه، بیشترِ بودجهٔ وارسی را می‌خورد. حالا `statusBeforeHealth` (۰۹:۳۰)
-     آن را در اجرای خودش می‌نویسد و این‌جا فقط خوانده می‌شود — و سه فیلدِ تازه‌ای که ممکن است پس از آن عوض شده باشند تازه می‌شوند. */
+     آن را در اجرای خودش می‌نویسد و این‌جا فقط خوانده می‌شود — و چند فیلدی که ممکن است پس از آن عوض شده باشند تازه می‌شوند. */
   try { st = healthStatusFresh_(hub); } catch (eFr) { st = null; }
   if (!st) try {
     st = writeStatus_(hub, 'وارسی سلامت');
@@ -2410,12 +2426,13 @@ function healthCheck() {
         var cx = ca.items[ci];
         if (!cx) continue;
         if (cx.broken) {
-          problems.push('سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
-                        cx.episode + ': ' + cx.broken + ' اِسنادِ شکسته.');
+          problems.push(healthEpFact_(cx.episode, 'سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
+                        cx.episode + ': ' + cx.broken + ' اِسنادِ شکسته.'));
         } else if (cx.unfaith || cx.fake) {
-          problems.push('سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' +
-                        cx.episode + ' — فراتر از خام: ' + (cx.unfaith || 0) +
-                        '، پیوندِ ساختگی: ' + (cx.fake || 0) + '.');
+          /* ۲۳.۹: فقط ایرادی که هست. «فراتر از خام: ۰، پیوندِ ساختگی: ۱» و برعکسش یک امضا داشتند و دو خطای جدا یکی شمرده می‌شد. */
+          problems.push(healthEpFact_(cx.episode, 'سنجهٔ محتوا در «' + (cx.showName || cx.show) + '» قسمت ' + cx.episode + ' — ' +
+                        [cx.unfaith ? 'فراتر از خام: ' + cx.unfaith : '', cx.fake ? 'پیوندِ ساختگی: ' + cx.fake : '']
+                          .filter(function (x) { return x; }).join('، ') + '.'));
         } else if (cx.verdict) {
           notes.push('سنجهٔ محتوا «' + (cx.showName || cx.show) + '» قسمت ' +
                      cx.episode + ': ' + cx.verdict + ' (اِسناد ' + cx.attribPct + '٪)' +
@@ -2473,9 +2490,17 @@ function healthCheck() {
     var biggest = Math.max(Number(ep.videos), Number(ep.photos),
                            Number(ep.audioFiles), Number(ep.docs));
     if (mix >= 6 && biggest >= mix - 1) {
-      problems.push('قسمت ' + ep.number + ' تقریباً تک‌نوع بود (' + ep.videos + ' ویدیو، ' +
-                    ep.photos + ' عکس، ' + ep.audioFiles + ' صدا، ' + ep.docs + ' سند)؛ ' +
-                    'تلفیق نوع‌ها آن‌طور که باید انجام نشده.');
+      /* ۲۳.۹: از ۸.۹۹ تلفیق فقط در میانِ اعضای همان سیر است (`enforceMix_`). شش صفحهٔ پیاپیِ یک دوره عضوی از نوعِ دیگر ندارد و
+         آن‌وقت چیزی خراب نیست — خرابی وقتی است که سیر داشت و به قسمت نرسید. قسمتِ پیش از ۲۳.۹ این شمار را ندارد: همان سطرِ پیشین. */
+      var vgL = (st.varietyGate || {}).last || {}, pl = String(vgL.ep) === String(ep.number) ? vgL.pool : null;
+      var epK = { 'ویدیو': ep.videos, 'عکس': ep.photos, 'صدا': ep.audioFiles, 'سند': ep.docs };
+      var spare = biggest - mix;                       // عضوهای نوعِ دیگر در سیر، منهای آن‌ها که به قسمت رسیدند
+      KINDS.forEach(function (k) { if (pl && Number(epK[k]) !== biggest) spare += Number(pl[k]) || 0; });
+      var oneK = 'قسمت ' + ep.number + ' تقریباً تک‌نوع بود (' + ep.videos + ' ویدیو، ' +
+                 ep.photos + ' عکس، ' + ep.audioFiles + ' صدا، ' + ep.docs + ' سند)؛ ';
+      if (pl && spare <= 0) notes.push(oneK + 'سیرِ برگزیده عضوِ دیگری از نوعِ دیگر نداشت.');
+      else problems.push(healthEpFact_(ep.number, oneK + 'تلفیق نوع‌ها آن‌طور که باید انجام نشده' +
+                                       (pl ? ' — سیر ' + spare + ' عضو از نوعِ دیگر هم داشت' : '') + '.'));
     }
     if (!ep.audioLinks.length) problems.push('قسمت ' + ep.number + ' فایل صوتی ندارد.');
 
@@ -2485,8 +2510,8 @@ function healthCheck() {
     // فایل‌های «کلِ قسمت» است که در حافظه نگه داشته می‌شود.
     var epa = st.lastEpisodeAudio || null;
     if (epa && Number(epa.files) > 1 && String(epa.episode) === String(ep.number)) {
-      problems.push('قسمت ' + ep.number + ' در ' + epa.files +
-                    ' فایلِ صوتی فرستاده شد، نه یکی — متن از سقفِ یک فایل بلندتر شده.');
+      problems.push(healthEpFact_(ep.number, 'قسمت ' + ep.number + ' در ' + epa.files +
+                    ' فایلِ صوتی فرستاده شد، نه یکی — متن از سقفِ یک فایل بلندتر شده.'));
     }
     // با هدفِ *مؤثر* سنجیده می‌شود، نه با هدفِ اسمی — وگرنه وارسی همان
     // عددی را معیار می‌گیرد که خودِ پرامپت دیگر دنبالش نیست (درسِ ۵٫۹۰).
@@ -2494,8 +2519,8 @@ function healthCheck() {
                                 catch (e) { return CFG.TARGET_MINUTES; } })();
     var overP = epTooLong_(ep.duration, effMin);
     if (overP) {
-      problems.push('قسمت ' + ep.number + ' ' + ep.duration + ' شد در برابرِ هدفِ ' +
-                    effMin + ' دقیقه (' + overP + '٪ بلندتر).');
+      problems.push(healthEpFact_(ep.number, 'قسمت ' + ep.number + ' ' + ep.duration + ' شد در برابرِ هدفِ ' +
+                    effMin + ' دقیقه (' + overP + '٪ بلندتر).'));
     }
   }
 
@@ -2510,9 +2535,9 @@ function healthCheck() {
         notes.push('بانکِ موسیقی خالی است؛ قسمت‌ها بی‌موسیقی ساخته می‌شوند. ' +
                    'برای پرکردنش: منو ← «بانکِ موسیقی — پویش و برچسبِ خودکار».');
       } else if (mus.last && (!mus.last.tracks || !mus.last.tracks.length)) {
-        problems.push('در «' + mus.last.episode + '» هیچ موسیقی‌ای پخش نشد' +
+        problems.push(healthEpFact_(mus.last.episode, 'در «' + mus.last.episode + '» هیچ موسیقی‌ای پخش نشد' +
                       ((mus.last.missing || []).length
-                        ? ' — جای خالی: ' + mus.last.missing.join('، ') : '') + '.');
+                        ? ' — جای خالی: ' + mus.last.missing.join('، ') : '') + '.'));
       } else if (mus.last && (mus.last.missing || []).length) {
         notes.push('موسیقیِ «' + mus.last.episode + '»: ' + mus.last.tracks.join(' · ') +
                    ' — ولی برای ' + mus.last.missing.join('، ') + ' قطعه‌ای نبود.');
@@ -2556,8 +2581,8 @@ function healthCheck() {
     var spx = st.special || {};
     var spFiles = Number(spx.lastFiles || 0);
     if (spFiles > 1 && CFG.SPECIAL_ONE_FILE === true) {
-      problems.push('درس‌نامه در ' + spFiles + ' فایلِ صوتی فرستاده شد، نه یکی — ' +
-                    'متن از سقفِ یک فایل بلندتر شده.');
+      problems.push(healthEpFact_(spx.lastEp, 'درس‌نامه در ' + spFiles + ' فایلِ صوتی فرستاده شد، نه یکی — ' +
+                    'متن از سقفِ یک فایل بلندتر شده.'));
     }
     // با هدفِ *مؤثر* سنجیده می‌شود، نه با ۱۵ دقیقهٔ خام. وقتی «یک فایل» روشن
     // است هدف عملاً ~۱۱ دقیقه است؛ سنجیدن با ۱۵ یعنی قسمتِ ۱۳:۲۷ — که دقیقاً
@@ -2567,8 +2592,8 @@ function healthCheck() {
     try { tMin = specialFinishedMin_(); } catch (eT) {}
     var overS = spx.lastRecap ? 0 : epTooLong_(spx.lastDuration, tMin);
     if (overS) {
-      problems.push('درس‌نامه ' + spx.lastDuration + ' شد در برابرِ هدفِ ' +
-                    tMin + ' دقیقه (' + overS + '٪ بلندتر).');
+      problems.push(healthEpFact_(spx.lastEp, 'درس‌نامه ' + spx.lastDuration + ' شد در برابرِ هدفِ ' +
+                    tMin + ' دقیقه (' + overS + '٪ بلندتر).'));
     }
   } catch (eSp) {}
 
@@ -2862,7 +2887,7 @@ function healthCheck() {
      پس سیاههٔ ارجاع‌ها اگر فقط در تب بماند، از نظرِ او وجود ندارد. */
   try {
     var bxS = bridgeStatus_(hub);
-    if (bxS && bxS.line) notes.push(bxS.line);
+    if (bxS && bxS.line) { if (bxS.alarm) problems.push(healthEpFact_(bxS.ep, bxS.line)); else notes.push(bxS.line); }
   } catch (eBx2) {}
   try {
     var ivS = seriesInvStatus_();
@@ -2894,7 +2919,7 @@ function healthCheck() {
   } catch (eHv) {}
   try {
     var baS = bridgeAuditStatus_(hub);
-    if (baS && baS.line) { if (baS.recentBad) problems.push(baS.line); else notes.push(baS.line); }
+    if (baS && baS.line) { if (baS.alarm) problems.push(healthEpFact_(baS.last.ep, baS.line)); else notes.push(baS.line); }
   } catch (eBa2) {}
   /* ══ موسیقی، هر روز، حتی وقتی خبری نیست (۷٫۶۸) ══
      تا ۷٫۶۶ موسیقی فقط وقتی حرف می‌زد که بانک خالی بود. «چند قطعه هست»
@@ -3455,6 +3480,7 @@ function specialStatus_(hub) {
     if (sp && sp.getLastRow() >= 2) {
       out.episodes = sp.getLastRow() - 1;
       var last = sp.getRange(sp.getLastRow(), 1, 1, SPECIAL_HEADERS.length).getValues()[0];
+      out.lastEp = String(last[XC.NUM - 1] || '');
       out.lastAt = String(last[XC.AT - 1] || '');
       out.lastTitle = String(last[XC.SERIES - 1] || '') + ' — ' + String(last[XC.TITLE - 1] || '');
       out.lastMail = String(last[XC.MAIL - 1] || '');

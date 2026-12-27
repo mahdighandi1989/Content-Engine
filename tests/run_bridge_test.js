@@ -812,7 +812,10 @@ console.log('=== ۱۵) قولِ «کلِ کتاب دیده می‌شود» نب�
       { id: 'HS' + i, title: 'بخشِ ' + i, body: 'x', takeaway: 'چکیده', addedIn: String(i) }] });
   }
   putBook(addSeries('kHuge', 'کتابِ عظیم', '۰۵ — عظیم'), huge);
+  /* سقفِ همان روز (۲۰٬۰۰۰)، نه عددِ امروزِ پیکربندی: این سنجه شاخهٔ «جا نمی‌شود» را می‌سنجد، نه اندازه را. */
+  const cap15 = CFG.BRIDGE_CORPUS_CHARS; CFG.BRIDGE_CORPUS_CHARS = 20000;
   const cp2 = bridgeCorpus_(readSeriesReg_(hub), ['kHuge']);
+  CFG.BRIDGE_CORPUS_CHARS = cap15;
   let all2 = true;
   for (let i = 1; i <= 400; i++) if (cp2[0].text.indexOf('[HS' + i + ']') === -1) all2 = false;
   ok('۱۵.۶ حتی در کتابِ ۴۰۰بخشی هم هر بخش نام برده می‌شود', all2);
@@ -830,8 +833,9 @@ console.log('=== ۱۶) سیاههٔ ارجاع باید تغییرِ نامِ م
                  say: 'متنِ گفته‌شده' };
   ok('۱۶.۱ سیاهه با کلید نوشته می‌شود',
      bridgeLog_(hub, 7, 'خداشناسی', [link], 'kGod') === true);
-  ok('۱۶.۲ ستونِ کلید در سرستون‌ها هست',
-     BRIDGE_HEADERS[BRIDGE_HEADERS.length - 1] === 'کلیدِ مجموعه');
+  /* جای ستون، نه «آخرین بودن»: کد با شمارهٔ ستون می‌خوانَد، و ستونِ تازه (بخشِ کتاب، ۲۳.۹) باید بعد از آن بیاید. */
+  ok('۱۶.۲ ستونِ کلید در سرستون‌ها هست، همان‌جا که کد می‌خوانَد',
+     BRIDGE_HEADERS[9] === 'کلیدِ مجموعه' && BRIDGE_HEADERS[10] === 'بخشِ کتاب');
   const has = (l, c) => l.some((x) => x.claim === c);
   ok('۱۶.۳ با نامِ امروز پیدا می‌شود',
      has(bridgeOfSeries_(hub, 'خداشناسی', 24, 'kGod'), 'ادعای مرجع'));
@@ -1008,8 +1012,10 @@ console.log('\n══ ۲۰) نسبتِ خالی: یک بار دیگر با نم�
 
   // حالتِ ۱: بارِ اول همه خالی، بارِ دوم واقعی — دومی باید بنشیند.
   let calls = 0, sawFeedback = false;
+  /* پیش‌آهنگ خاموش، و داورِ پیش از نوشتن (۲۳.۹) بی‌جواب: این بخش فقط پرسش‌های خودِ برنامه‌ریز را می‌شمارد. */
+  const other = (pr) => pr.indexOf('کشفِ نسبت نیست') !== -1 || pr.indexOf('داوریِ ارجاع‌ها پیش از نوشتنِ درس') !== -1;
   global.geminiText_ = (pr) => {
-    if (pr.indexOf('کشفِ نسبت نیست') !== -1) return null;          // پیش‌آهنگ خاموش
+    if (other(pr)) return null;
     calls++;
     if (calls === 1) {
       return { links: [{ seriesKey: 'kEp', kind: 'تکمیل', claim: 'ج', quote: 'صدق با تطابق و انسجام سنجیده می‌شود', chapter: 'ف',
@@ -1034,7 +1040,7 @@ console.log('\n══ ۲۰) نسبتِ خالی: یک بار دیگر با نم�
   // حالتِ ۲: بارِ دوم هم باز خالی — نباید حلقه ادامه بدهد، relation خالی می‌مانَد.
   calls = 0;
   global.geminiText_ = (pr) => {
-    if (pr.indexOf('کشفِ نسبت نیست') !== -1) return null;
+    if (other(pr)) return null;
     calls++;
     return { links: [{ seriesKey: 'kEp', kind: 'تکمیل', claim: 'ج', quote: 'صدق با تطابق و انسجام سنجیده می‌شود', chapter: 'ف',
                        relation: 'تکمیل', atHeading: 'ب', say: 'م'.repeat(60),
@@ -1050,7 +1056,7 @@ console.log('\n══ ۲۰) نسبتِ خالی: یک بار دیگر با نم�
   // حالتِ ۳: بارِ اول سالم — نباید هیچ فراخوانِ اضافه‌ای برود.
   calls = 0;
   global.geminiText_ = (pr) => {
-    if (pr.indexOf('کشفِ نسبت نیست') !== -1) return null;
+    if (other(pr)) return null;
     calls++;
     const real = 'آنجا خطای حسی به قضاوتِ ذهن نسبت داده شده و همین‌جا همان تفکیک ادامه پیدا می‌کند.';
     return { links: [{ seriesKey: 'kEp', kind: 'تکمیل', claim: 'ج', quote: 'صدق با تطابق و انسجام سنجیده می‌شود', chapter: 'ف',
@@ -1076,26 +1082,27 @@ console.log('\n══ ۲۱) گذشته‌نگرِ نسبتِ خالی ══');
   // بخش‌های پیشین هم به همین سیاهه نوشته‌اند؛ سنجه‌های این بخش شمارشی‌اند،
   // پس صفحه پاک می‌شود — بخش‌های پیش از این دیگر به محتوایش کاری ندارند.
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+  // ستونِ یازدهم (بخشِ کتاب، ۲۳.۹) در ردیف‌های پیشین خالی است — همان شکلِ تبِ واقعی.
   // ردیفِ ۱: نسبتش برابرِ نامِ دسته — خالی حساب می‌شود.
   sh.getRange(2, 1, 1, BRIDGE_HEADERS.length).setValues([[
     'زمان1', '22', 'Audi', 'معرفت شناسی مجتبی مصباح', 'تکمیل', 'بخشِ ۱',
-    'ادعای ۱', 'تکمیل', 'گفته‌شدهٔ ۱', 'kAudi'
+    'ادعای ۱', 'تکمیل', 'گفته‌شدهٔ ۱', 'kAudi', ''
   ]]);
   // ردیفِ ۲: ستونِ نسبت اصلاً خالی است.
   sh.getRange(3, 1, 1, BRIDGE_HEADERS.length).setValues([[
     'زمان2', '23', 'Audi', 'معرفت شناسی مجتبی مصباح', 'تأیید', 'بخشِ ۲',
-    'ادعای ۲', '', 'گفته‌شدهٔ ۲', 'kAudi'
+    'ادعای ۲', '', 'گفته‌شدهٔ ۲', 'kAudi', ''
   ]]);
   // ردیفِ ۳: نسبتِ واقعی از پیش هست — نباید دست بخورد یا پرسیده شود.
   const goodRel = 'آنجا خطای حسی به قضاوتِ ذهن نسبت داده شده و همین‌جا همان تفکیک ادامه پیدا می‌کند.';
   sh.getRange(4, 1, 1, BRIDGE_HEADERS.length).setValues([[
     'زمان3', '24', 'Audi', 'معرفت شناسی مجتبی مصباح', 'نقض', 'بخشِ ۳',
-    'ادعای ۳', goodRel, 'گفته‌شدهٔ ۳', 'kAudi'
+    'ادعای ۳', goodRel, 'گفته‌شدهٔ ۳', 'kAudi', ''
   ]]);
   // ردیفِ ۴: claim خالی — چیزی برای پرسیدن نیست، رد می‌شود.
   sh.getRange(5, 1, 1, BRIDGE_HEADERS.length).setValues([[
     'زمان4', '25', 'Audi', 'معرفت شناسی مجتبی مصباح', 'کاربرد', 'بخشِ ۴',
-    '', '', '', 'kAudi'
+    '', '', '', 'kAudi', ''
   ]]);
 
   const realG = global.geminiText_;

@@ -1752,15 +1752,17 @@ function codeQueue_(hub) {
     var r = st.rows[i].vals;
     var stt = String(r[RC.STATUS - 1] || '');
     /* آخرین باری که یک نسخه واقعاً ردیفی را به‌نام بست. متنش را خودِ
-       `markCodeRowsInstalled_` می‌نویسد، پس منبعش رویدادِ واقعی است. */
+       `markCodeRowsInstalled_` می‌نویسد، پس منبعش رویدادِ واقعی است.
+       ۲۳.۹: مُهرِ **آخرِ** هر ردیف، و از ردیف‌های همان روز بالاترین نسخه. تا ۲۳.۸ مُهرِ اول خوانده می‌شد: ۲۷ دسامبر «آخرین جواب: ۲۰.۱،
+       ۲۶ دسامبر» — روزی که ۲۳.۶ نصب شده بود. */
     var done = String(r[RC.DONE - 1] || '');
-    var mv = done.match(/کدِ نسخهٔ\s*([\d.]+)\s*خودکار نصب شد/);
+    var mv = (done.match(/کدِ نسخهٔ\s*[\d.]+\s*خودکار نصب شد/g) || []).pop();
     if (mv) {
-      var da = days(r[RC.DONE_AT - 1]);
-      if (da >= 0 && (newestAnswer < 0 || da < newestAnswer)) {
+      var da = days(r[RC.DONE_AT - 1]), ver = mv.match(/[\d.]+/)[0];
+      if (da >= 0 && (newestAnswer < 0 || da < newestAnswer || (da === newestAnswer && verCmp_(ver, out.answeredVersion) > 0))) {
         newestAnswer = da;
         out.answeredAt = String(r[RC.DONE_AT - 1] || '');
-        out.answeredVersion = mv[1];
+        out.answeredVersion = ver;
       }
     }
     if (stt !== RST.NEEDS_CODE) continue;
@@ -1778,6 +1780,7 @@ function codeQueue_(hub) {
     }
   }
   out.noAnswerDays = newestAnswer < 0 ? -1 : newestAnswer;
+  out.answeredTo = String(props_().getProperty(PK.CODE_ANSWERED) || '');       // جواب‌ها تا کدام نسخه اعمال شده (۲۳.۹، `codeAnsweredTo_`)
   /* ══ فهرستِ خودِ صف، نه فقط شمارش (۸.۹۳) ══
      صاحبِ برنامه خواست «۳۷ ردیف را تعیینِ تکلیف کن» — و فهرست فقط در تبِ ۶۵۵ردیفیِ هابِ ۳۹ مگابایتی بود،
      که نه صادر می‌شود نه از بیرون خواندنی است. شمارِ بی‌نام همان «عددِ بی‌علت» است (۸.۴۸): نمی‌شود دربارهٔ

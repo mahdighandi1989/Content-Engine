@@ -716,6 +716,8 @@ stated **twice** — once to the model that proposes, once to the model that wri
 because the writer never saw the first prompt and is the one who could blend the
 texts.
 
+**Told once, judged before writing (23.9).** What the last 12 lessons told is refused in code; a separate judge drops shallow links; `bridgesDropped` says why.
+
 **No real relationship means no reference.** «بدونِ لوث شدن … جوری که حرفه‌ای بودن
 رو زیرِ سؤال نبره.» An episode without references is healthy; one with a fabricated
 reference is not.
@@ -912,6 +914,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- یک تکهٔ کتاب در هفده درس، و قسمتی که سه روز «مزمن» شمرده شد (23.9)
 - شورتزی که «بیرون از موتور» شمرده می‌شد، یافته‌ای که زیرِ یادداشت گم می‌شد، و الگویی که «۰ از ۰» بود (23.8)
 - کارتی که نیمهٔ جمله را می‌نوشت، حرفی که دو بار شنیده شد، و مدلِ صوتی‌ای که دگرگون نشده بود (23.7)
 - دو قسمتی که دیر و بی غنی‌سازی رسیدند، و دفتری که نمی‌چرخید (23.6)

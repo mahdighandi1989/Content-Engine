@@ -1156,6 +1156,9 @@ console.log('\n=== ۱۵) ارجاعِ تازه در خودِ مرور ===');
     rg.sheet.getRange(rc.row, SC.XREF, 1, 1).setValue('kRef');
   }
   recapQueueSet_(['kEp'], hub);
+  /* ۲۳.۹: همان بخشِ آئودی دو درس پیش‌تر گفته شده. در یک درس تکراری بود و کنار می‌رفت؛ کارِ مرور دوباره‌گفتن است (۱۵.۵). */
+  ensureTab_(hub, CFG.BRIDGE_TAB, BRIDGE_HEADERS).appendRow(['2026-08-01 07:00', '49', 'معرفت‌شناسی', 'معرفت‌شناسی آئودی', 'پیش‌نیاز', 'x',
+    'بی معیارِ توجیه ادعا از حدس جدا نمی‌شود', 'y', 'z', 'kEp', 'x1 — چرا معیار']);
   const keepGem = global.geminiText_;
   const prompts = [];
   global.geminiText_ = function (prompt) {
@@ -1200,6 +1203,9 @@ console.log('\n=== ۱۵) ارجاعِ تازه در خودِ مرور ===');
      meta15.bridges.length === 1 && meta15.bridges[0].series === 'معرفت‌شناسی آئودی' &&
      meta15.bridges[0].kind === 'پیش‌نیاز' && meta15.bridges[0].thin === false,
      JSON.stringify(meta15.bridges));
+  ok('۱۵.۶ حرفی که درسِ ۴۹ گفته بود در مرور کنار نرفت، و پرونده جای «چه نرسید» را دارد (۲۳.۹)',
+     bridgeSaid_(hub, { seriesName: 'معرفت‌شناسی', seriesKey: 'kEp', epNum: 51 }, bridgeCorpus_(readSeriesReg_(hub), ['kRef'])).list.length === 1 &&
+     meta15.bridges.length === 1 && JSON.stringify(meta15.bridgesDropped) === '[]', JSON.stringify([meta15.bridges, meta15.bridgesDropped]));
   delete global.__PROPS[PK.SP_PENDING];
 }
 

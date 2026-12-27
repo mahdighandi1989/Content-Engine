@@ -690,6 +690,29 @@ function igPlanTrim_(r, opt) {
 }
 
 /**
+ * ══ پرسشِ پایانی را خودمان خواسته‌ایم، پس ایراد نیست (۲۳.۹) ══
+ * نویسنده دستور دارد با «جوابِ روشنِ همان قلاب — و در یک جملهٔ پایانیِ کوتاه، پرسشِ بزرگ‌تری که جوابش در درسِ کامل است» تمام کند،
+ * و داور از همان متن می‌پرسید «جملهٔ پایانی جوابِ قلاب است؟». از ۲۳۰ ریلزِ آموزشی ۲۲۳تا با همان پرسش تمام می‌شوند؛ ۹۸تا دستِ‌کم
+ * یک بار رد شدند و در ۲۲تا علتِ نوشته‌شده خودِ همان پرسش بود — «یک پرسشِ باز است»، «به‌جای جواب، پرسشِ جدیدی مطرح کرد». ۱۲۸.۲
+ * بیست‌وهشت ساعت پشتش ماند و درسِ ۱۳۱ هر دو بخشش یک روز. همان خطای ۹.۸۰ (اعلامِ «مرور») از درِ دیگر.
+ * پس پرسشِ پایانی از متنِ داوری جدا می‌شود، حتی وقتی با «؛» به خودِ جواب چسبیده (۶۸ ریلز از ۲۲۳) یا یک جملهٔ کوتاهِ زمینه‌ساز
+ * دارد («ولی یک معمای بزرگ‌تر می‌ماند…»، ایرادِ ۱۳۱.۲)، و متن با جواب تمام می‌شود. ⇒ {body: [جمله‌ها], ask: پرسش یا ''}
+ */
+function igClosingAsk_(texts) {
+  var t = (texts || []).map(function (x) { return String(x || '').trim(); }), ask = '';
+  while (t.length > 3) {
+    var last = t[t.length - 1], but = /^(اما|ولی|حالا|اگر|وقتی)\s/;
+    if (!/[؟?]$/.test(last) && !(ask && but.test(last) && last.split(/\s+/).length <= 8)) break;
+    t.pop();
+    var cut = last.match(/^(.*\S)\s*(?:؛|،(?=\s*(?:اما|ولی|حالا)\s))\s*(.+)$/), ans = cut ? cut[1] : '';
+    var tied = ans.split(/\s+/).length >= 5 && !but.test(ans);             // «جواب؛ اما آیا …؟» و «جواب، اما آیا …؟»، نه «اما دربارهٔ …؛ آیا …؟»
+    ask = (tied ? cut[2] : last) + (ask ? ' ' + ask : '');
+    if (tied) { t.push(ans + '.'); break; }
+  }
+  return { body: t, ask: ask };
+}
+
+/**
  * داورِ پیوستگی (۹.۲۵) — فراخوانِ جدا: یک ایده؟ هر جمله از قبلی می‌آید؟ جملهٔ پایانی جوابِ قلاب است؟ همه از درس؟
  * ⇒ { ok, why, fix } — `fix` متنِ بازنویسی‌شده وقتی ایراد هست (همان قیدها). نشنیدنِ داور ⇒ رد، نه تأییدِ خاموش.
  */
@@ -701,10 +724,17 @@ function igJudge_(p, lesson, opt) {
      داشت: «جمله‌ای که بشود برداشت و چیزی کم نشود = خیر» (اعلام دقیقاً همین است)، «جملهٔ پایانی جوابِ جملهٔ اول است؟» (اعلام
      پرسش نیست)، و «هر ادعا در خودِ درس هست؟» — و متنِ مرور نمی‌گوید «درس‌های ۱ تا ۱۸». سه بار رد، دو تایش «سخت»، پس نرم‌شدنِ
      بیست‌وچهار ساعته هم نجاتش نمی‌داد: درسِ ۱۹ برای همیشه می‌ایستاد و ۲۰ پشتش. حالا اعلام از متنِ داوری بیرون است و بازه
-     به داور گفته می‌شود. */
+     به داور گفته می‌شود.
+     ۲۳.۹: ولی فقط اعلامی که با خودِ واژهٔ «مرور» **شروع** می‌شد، و مدل می‌نویسد «این مروری بر…» یا «این یک مرورِ بزرگ…»: هر هفت
+     مرورِ پس از ۹.۸۰ باز سرِ همان جمله رد شد («اعلانِ خشک و کلاسی»)، دو تایشان یک شبانه‌روز. جملهٔ اولِ «مرور»دار، اگر پرسش نباشد،
+     اعلام است. */
   var judged = (p.lines || []).filter(function (x) { return !x.cta; });
   var head = '';
-  if (opt.recap && judged.length > 1 && /^\s*مروری?\s/.test(String(judged[0].text || ''))) { head = String(judged[0].text); judged = judged.slice(1); }
+  if (opt.recap && judged.length > 1 && /(^|\s)مرور/.test(String(judged[0].text || '')) && !/[؟?]\s*$/.test(String(judged[0].text))) {
+    head = String(judged[0].text); judged = judged.slice(1);
+  }
+  var texts = judged.map(function (x) { return String(x.text || ''); });
+  var end = opt.quote ? { body: texts, ask: '' } : igClosingAsk_(texts);   // «جملهٔ کوتاه» پرسشِ پایانی نمی‌خواهد؛ همه‌اش داوری می‌شود
   var L = ['تو داورِ سخت‌گیرِ یک ریلزِ آموزشیِ فارسی هستی. متنِ ریلز را کنارِ درس بخوان و فقط با «بله» یا «خیر» جواب بده:',
            opt.recap ? 'oneIdea: متن **یک مسیرِ پیوسته** از درس‌های مرور، به همان ترتیب، است؟ (فهرستِ بی‌پیوند یا جاانداختنِ گامِ اصلی = خیر)'
                      : 'oneIdea: کلِ متن **فقط یک** ایده را باز می‌کند؟ (فهرستِ چند نکته = خیر)',
@@ -720,9 +750,14 @@ function igJudge_(p, lesson, opt) {
            '', 'ایدهٔ اعلام‌شده: ' + (p.idea || '—'),
            opt.recap ? 'این ریلزِ مرورِ ' + (String(opt.range || '').replace(/^مرورِ\s*(بزرگِ\s*)?/, '') || 'درس‌های گذشتهٔ مجموعه') +
              ' است' + (head ? '؛ جملهٔ اعلامِ «' + head + '» پیش از متن می‌آید و جزوِ داوری نیست — «جملهٔ اول» یعنی نخستین جملهٔ متنِ زیر.' : '.') : '',
-           '', 'متنِ ریلز:', judged.map(function (x) { return x.text; }).join(' '),
-           /* ۹.۸۸: داور همان متنی را می‌بیند که نویسنده دید — کمتر از آن یعنی «بیرون از درس» برای چیزی که در درس بود. */
-           '', opt.recap ? 'متنِ مرور:' : 'درس:', String(lesson || '').slice(0, opt.recap ? 16000 : 6000)];
+           '', 'متنِ ریلز:', end.body.join(' '),
+           end.ask ? 'و پس از این متن، ریلز با پرسشِ «' + end.ask + '» تمام می‌شود. این پرسش **عمدی** است و بیننده را به درسِ کامل می‌بَرد: ' +
+             'جواب نمی‌خواهد و رشته را نمی‌بُرد، پس در oneIdea و flows و answersHook و weak حسابش نکن («جملهٔ پایانی» یعنی آخرین جملهٔ ' +
+             'متنِ بالا). در faithful فقط اگر خودِ پرسش چیزِ **نادرستی** به درس نسبت می‌دهد — پرسیدن از چیزی که درس هنوز نگفته ادعا نیست. ' +
+             'در thirst بسنج که به همین موضوع مربوط است و کنجکاو می‌کند.' : '',
+           /* ۹.۸۸: داور همان متنی را می‌بیند که نویسنده دید — کمتر از آن یعنی «بیرون از درس» برای چیزی که در درس بود.
+              ۲۳.۹: ولی همین‌جا ۶۰۰۰ می‌بُرید و نویسنده تا ۹۰۰۰ می‌دید؛ بخشِ ۱ِ درسِ ۸۵ (۸۱۰۵ نویسه) و ۹۸ و ۱۱۵ تهشان به داور نرسید. */
+           '', opt.recap ? 'متنِ مرور:' : 'درس:', String(lesson || '').slice(0, opt.recap ? 16000 : (Number(CFG.IG_SRC_CHARS) || 9000))];
   var r = null;
   try { r = geminiText_(L.join('\n'), IG_JUDGE_SCHEMA, 4096); } catch (e) { return { ok: false, why: 'داور جواب نداد: ' + String(e.message || e).slice(0, 80), fix: '' }; }
   if (!r) return { ok: false, why: 'داور جواب نداد', fix: '' };
@@ -1435,6 +1470,7 @@ function igShortPub_(it, plan) {
   if (igShortLessonToday_(plan.ep || it.ep)) return { wait: 'از همین درس امروز یک شورتز رفته — بخشِ بعدی فردا', sameLesson: true };
   if (!igShortQuotaOk_()) return { wait: 'سهمیهٔ یوتیوب برای قسمت‌های کاملِ امروز کنار گذاشته شده' };
   if (!ytQuotaTake_(YT_COST.videosInsert, true)) return { wait: 'سهمیهٔ آپلودِ یوتیوب امروز تمام شد' };
+  try { if (igYtFresh_(plan)) { desc = igShortMeta_(plan, plUrl).desc; leaks = ytLeaks_(title + '\n' + desc); } } catch (eYf) {}
   var blob = null;
   try {
     var res = UrlFetchApp.fetch(plan.short, { muteHttpExceptions: true, followRedirects: true });
@@ -1469,10 +1505,28 @@ function igShortPub_(it, plan) {
   try {
     var rmS = [];
     if (plan.yt && !igLinkLive_(plan.yt)) rmS.push('پیوندِ درسِ کامل (مرده یا خصوصی): ' + plan.yt);
+    if (plan.ytWas) rmS.push('پیوندِ پیشینِ درسِ کامل: ' + plan.ytWas);
     if (plUrl && !igLinkLive_(plUrl)) rmS.push('پیوندِ پلی‌لیست (مرده یا خصوصی): ' + plUrl);
     tgCaptionLog_('یوتیوب — شورتز', title, plan.shortUrl, desc, rmS);
   } catch (eTc) {}
   return { ok: true };
+}
+
+/**
+ * پیوندِ «نسخهٔ کامل»، همان دم که شورتز می‌رود (۲۳.۹). برنامهٔ ریلز نشانیِ ویدئوی درس را روزِ ساخت می‌نویسد و شورتز هفته‌ها بعد از
+ * صف می‌رود (۲۷ دسامبر: ۱۰۰ تا، روزی دو). ریلزِ ۱۲۹ (بخشِ ۲) نشانیِ ویدئویی را داشت که همان شب خصوصی و جایگزین شد، و `igLinkLive_`
+ * که فقط فهرستِ «خصوصی‌های صاحبِ کانال» را می‌شناسد آن را زنده می‌دید. پس وضعِ زنده پرسیده می‌شود (۱ واحد) و فقط اگر عمومی نبود دفترِ
+ * انتشار باز می‌شود: ویدئوی عمومیِ همان قسمت جایش می‌نشیند؛ نبود و خصوصی است ⇒ بی پیوند. نامعلوم ⇒ دست نمی‌خورد. ⇒ عوض شد؟
+ */
+function igYtFresh_(plan) {
+  var m = String(plan.yt || '').match(/(?:[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/), p = m ? ytVidPrivacy_(m[1]) : '';
+  if (!m || p === 'public') return false;
+  var r = ytPublished_(getHub_())[ENRICH_SHOW_SPECIAL + ':' + plan.ep], was = plan.yt;
+  if (r && r.videoId && r.videoId !== m[1] && String(r.privacy || '').toLowerCase() === 'public') plan.yt = String(r.url || ('https://www.youtube.com/watch?v=' + r.videoId));
+  else if (p === 'private') plan.yt = '';
+  if (plan.yt === was) return false;
+  plan.ytWas = was;
+  return true;
 }
 
 /**
