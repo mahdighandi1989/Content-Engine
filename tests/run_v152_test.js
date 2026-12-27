@@ -55,9 +55,17 @@ console.log('\n=== ۲) جداسازیِ موسیقی (رانر) ===');
   ok('۲.۱ خروجیِ ابزار خوانده می‌شود', v.ok === true && fs.existsSync(v.file) && v.sec === 3.2, JSON.stringify(v));
   ok('۲.۲ شکست ⇒ علت، بی پرتاب', w.ok === false && /demucs/.test(w.why), JSON.stringify(w));
   const rj = fs.readFileSync('tools/render.js', 'utf8');
-  ok('۲.۳ فقط وقتی سنجه پس از جداسازی دیگر موسیقی نشنود، گفتارِ جداشده جای صدای کلیپ می‌نشیند',
-     /const mg2 = musicGateOf\(vs\.file\);\s*if \(!mg2\.music\) \{\s*fs\.copyFileSync\(vs\.file, a\);/.test(rj));
-  ok('۲.۴ جداسازی پیش از کنار گذاشتنِ لحظه، و کنار گذاشتن همچنان پیش‌فرضِ شک', rj.indexOf('const vs = vocalsOf(a, dir);') < rj.indexOf("موسیقی در صدای کلیپ (' + mg.why"));
+  /* ۲۴.۲: این سنجه متنِ دو سطرِ رانر را می‌خواند، نه رفتارش را — و همان دو سطر گفتارِ پاک را «موسیقی» می‌خواندند. حالا هر دو سو
+     با ابزارِ بدل اجرا می‌شود؛ با صدای واقعی‌نما و ffmpeg در `run_v242_test.js` §ت. */
+  fs.writeFileSync(path.join(tmp, 'b.wav'), 'RIFF-اصل');
+  fs.writeFileSync(path.join(bin, 'python3'), '#!/bin/sh\ncase "$1" in\n*vocalsep.py) echo RIFF-گفتار > "$3"; echo RIFF-باقی > "$4"; echo \'{"ok": true, "why": "", "sec": 3.2}\' ;;\n' +
+    '*) echo \'{"music": true, "why": "موسیقی مانده", "voice": -20}\' ;;\nesac\n');
+  process.env.PATH = bin + ':' + keepP;
+  const bad = R.voiceOnly(path.join(tmp, 'b.wav'), tmp);
+  process.env.PATH = keepP;
+  ok('۲.۳ تا سنجه پس از جداسازی موسیقی می‌شنود، گفتارِ جداشده جای صدای کلیپ نمی‌نشیند و علت گفته می‌شود',
+     bad.ok === false && /پس از جداسازی هم: موسیقی مانده/.test(bad.why) && fs.readFileSync(path.join(tmp, 'b.wav'), 'utf8') === 'RIFF-اصل', JSON.stringify(bad));
+  ok('۲.۴ جداسازی پیش از کنار گذاشتنِ لحظه، و کنار گذاشتن همچنان پیش‌فرضِ شک', rj.indexOf('const vo = voiceOnly(a, dir);') > 0 && rj.indexOf('const vo = voiceOnly(a, dir);') < rj.indexOf("موسیقی در صدای کلیپ (' + mg.why"));
   const py = fs.readFileSync('tools/vocalsep.py', 'utf8');
   ok('۲.۵ ابزار: demucs دوشاخه روی CPU، و نصب فقط وقتی لازم است', /--two-stems=vocals/.test(py) && /download\.pytorch\.org\/whl\/cpu/.test(py) && /import demucs/.test(py));
 }

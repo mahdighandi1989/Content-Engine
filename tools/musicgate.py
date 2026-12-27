@@ -10,6 +10,8 @@
   tonal — سهمِ قاب‌های فعالی که دست‌کم دو قلهٔ طیفی‌شان ≥۲۵۰ میلی‌ثانیه سرِ یک بسامد مانده (نُتِ نگه‌داشته)؛
   fill  — سهمِ قاب‌هایی که انرژی دارند (گفتارِ تنها مکث دارد؛ زیرِ موسیقی مکث پر می‌شود).
 خروجی JSON روی stdout. آستانه‌ها در musicVerdict، جدا از اندازه‌گیری.
+
+`--voice گفتار باقی` (۲۴.۲): داوریِ دوم، پس از جداسازی — پرسشش دیگر «موسیقی هست؟» نیست، «چه‌قدرش مانده؟» است.
 """
 import json
 import sys
@@ -20,7 +22,7 @@ import numpy as np
 SR = 16000
 
 
-def readMono16k(path):
+def readMono16k(path, clean=False):
     with wave.open(path, "rb") as w:
         sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
         raw = w.readframes(n)
@@ -29,6 +31,10 @@ def readMono16k(path):
     x = np.frombuffer(raw, "<i2").astype(np.float32) / 32768.0
     if ch > 1:
         x = x.reshape(-1, ch).mean(1)
+    if clean and sr > SR:           # درون‌یابیِ خطی بالای ۸ کیلوهرتز را به پایین تا می‌زند؛ پیش از آن بریده می‌شود
+        F = np.fft.rfft(x)
+        F[int(len(F) * 7800.0 / (sr / 2.0)):] = 0
+        x = np.fft.irfft(F, len(x)).astype(np.float32)
     if sr != SR:
         m = int(len(x) * SR / sr)
         x = np.interp(np.linspace(0, len(x) - 1, m), np.arange(len(x)), x).astype(np.float32)
@@ -80,7 +86,70 @@ def musicVerdict(r, tonalMax=0.12, fillMax=0.97, tonalWithFill=0.08):
     return {"music": bool(why), "why": "؛ ".join(why)}
 
 
+def heldNotes(x, win=2048, hop=512, sustain=10, tol=8.0, rel=0.015):
+    """سهمِ قاب‌های فعالی که دست‌کم دو قله‌شان ۳۲۰ میلی‌ثانیه سرِ همان بسامد مانده — با بسامدِ **دقیق** (سهمی)، نه شمارهٔ خانه.
+
+    سنجهٔ بالا یک خانه (۱۵٫۶ هرتز) جابه‌جایی را «همان نُت» می‌شمارد و واکهٔ آرامِ گفتارِ خالص از آن می‌گذرد: گفتارِ جداشدهٔ ۲۴
+    لحظهٔ کنارگذاشته ۰٫۱۴ تا ۰٫۴۴ گرفت (سقف ۰٫۱۲). این یکی به همان گفتارها ۰ تا ۰٫۰۱۸ می‌دهد و به آواز ۰٫۰۷ تا ۰٫۲۱."""
+    nf = max(0, (len(x) - win) // hop)
+    if nf < sustain + 4:
+        return 0.0
+    w = np.hanning(win).astype(np.float32)
+    db = 20 * np.log10(np.abs(np.fft.rfft(x[np.arange(win)[None, :] + hop * np.arange(nf)[:, None]] * w, axis=1)) + 1e-9)
+    df = SR / float(win)
+    a, b = int(np.ceil(80 / df)), int(4000 / df)
+    d, lo, hi = db[:, a:b], db[:, a - 1:b - 1], db[:, a + 1:b + 1]
+    pk = (d >= lo) & (d >= hi) & (d > np.median(d, axis=1, keepdims=True) + 12)
+    den = lo - 2 * d + hi
+    den[np.abs(den) < 1e-6] = 1e-6
+    f = (np.arange(a, b)[None, :] + np.clip(0.5 * (lo - hi) / den, -0.5, 0.5)) * df
+    e = 10 * np.log10((10 ** (d / 10)).sum(1) + 1e-12)
+    act = e > np.percentile(e, 95) - 35
+    fr = [f[i][pk[i]] for i in range(nf)]
+    n = 0
+    for i in range(sustain, nf):
+        g = fr[i]
+        for k in range(1, sustain):
+            if len(g) < 2 or not len(fr[i - k]):
+                g = g[:0]
+                break
+            g = g[np.abs(fr[i - k][None, :] - g[:, None]).min(1) <= np.minimum(tol, rel * g)]
+        n += len(g) >= 2 and bool(act[i])
+    return round(n / float(max(1, int(act.sum()))), 3)
+
+
+def voiceScan(v, rest):
+    """گفتارِ جداشده و باقی‌مانده‌اش. همه نسبت به بلندیِ خودِ گفتار (dB):
+      voice — بلندیِ گفتار (dBFS)؛  bed — بلندیِ هرچه جدا شد؛
+      left  — موسیقیِ مانده در گفتار: کفِ صدا در مکث‌ها (صدکِ ۵ِ قاب‌ها)، یا برای گفتارِ بی‌مکث کرانی از روی `bed`
+              (در ۲۴ مخلوطِ معلوم جداسازی همیشه بیش از ۸ دسی‌بل از موسیقی کم کرد)؛  sung — نُتِ نگه‌داشته در خودِ گفتار."""
+    lev = lambda x: 10 * np.log10((x[np.arange(1024)[None, :] + 512 * np.arange((len(x) - 1024) // 512)[:, None]] ** 2).mean(1) + 1e-12)
+    lv, lm = lev(v), lev(rest)
+    voice = 10 * np.log10((10 ** (lv[lv > np.percentile(lv, 95) - 20] / 10)).mean())
+    bed = 10 * np.log10((10 ** (lm / 10)).mean()) - voice
+    return {"voice": round(float(voice), 1), "bed": round(float(bed), 1), "sung": heldNotes(v),
+            "left": round(float(min(np.percentile(lv, 5) - voice, bed - 8)), 1)}
+
+
+def voiceVerdict(r, voiceMin=-35.0, bedMax=6.0, sungMax=0.035, leftMax=-28.0):
+    """چهار پرسش، و هر کدام یک «نه»ِ جدا با علتِ خودش. شک یعنی نه: ویدئوی مسدود برنمی‌گردد."""
+    if r["voice"] < voiceMin:
+        return {"music": True, "why": "گفتاری در صدای کلیپ نبود"}
+    if r["bed"] > bedMax:
+        return {"music": True, "why": "موسیقی %.0f دسی‌بل از گفتار بلندتر است" % r["bed"]}
+    if r["sung"] > sungMax:
+        return {"music": True, "why": "آواز است، نه گفتار (نُتِ نگه‌داشته %.0f٪)" % (r["sung"] * 100)}
+    if r["left"] > leftMax:
+        return {"music": True, "why": "موسیقی در گفتار مانده (%.0f دسی‌بل زیرِ گفتار؛ حدّ %.0f)" % (-r["left"], -leftMax)}
+    return {"music": False, "why": ""}
+
+
 def main(argv):
+    if argv[1] == "--voice":
+        r = voiceScan(readMono16k(argv[2], True), readMono16k(argv[3], True))
+        r.update(voiceVerdict(r))
+        print(json.dumps(r, ensure_ascii=False))
+        return
     path = argv[1]
     t0 = float(argv[2]) if len(argv) > 2 else 0.0
     t1 = float(argv[3]) if len(argv) > 3 else None

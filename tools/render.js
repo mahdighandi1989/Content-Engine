@@ -1035,11 +1035,11 @@ function fitSize(dest, dir, notes, capMB) {
 }
 
 /** ۱۴.۱: موسیقی در یک فایلِ صوتی هست؟ {music, why, tonal, fill}. هر خطا ⇒ music:true با علت (پیش‌فرضِ رد). */
-function musicGateOf(wavPath) {
+function musicGateOf(wavPath, rest) {
   try {
-    const o = execFileSync('python3', [path.join(__dirname, 'musicgate.py'), wavPath], { encoding: 'utf8', maxBuffer: 1 << 20, timeout: 120000 });
+    const o = execFileSync('python3', [path.join(__dirname, 'musicgate.py')].concat(rest ? ['--voice', wavPath, rest] : [wavPath]), { encoding: 'utf8', maxBuffer: 1 << 20, timeout: 120000 });
     const r = JSON.parse(String(o).trim().split('\n').pop());
-    return { music: !!r.music, why: String(r.why || ''), tonal: r.tonal, fill: r.fill };
+    return { music: !!r.music, why: String(r.why || ''), tonal: r.tonal, fill: r.fill, voice: r.voice, left: r.left };
   } catch (e) {
     return { music: true, why: 'سنجهٔ موسیقی نشد: ' + String((e && e.message) || e).split('\n')[0].slice(0, 60) };
   }
@@ -1070,18 +1070,36 @@ function clipSoundOf(dest, mo, stat) {
   return out;
 }
 
-/** ۱۵.۲: گفتارِ جداشده از موسیقی (`vocalsep.py`). ⇒ {ok, file, why, sec} */
+/** ۱۵.۲: گفتارِ جداشده از موسیقی (`vocalsep.py`). ⇒ {ok, file, rest, why, sec} */
 function vocalsOf(wavPath, dir) {
-  const out = path.join(dir, 'vs-' + path.basename(wavPath));
+  const out = path.join(dir, 'vs-' + path.basename(wavPath)), rest = path.join(dir, 'vr-' + path.basename(wavPath));
   try {
-    const o = execFileSync('python3', [path.join(__dirname, 'vocalsep.py'), wavPath, out],
+    const o = execFileSync('python3', [path.join(__dirname, 'vocalsep.py'), wavPath, out, rest],
                            { encoding: 'utf8', maxBuffer: 1 << 22, timeout: Number(process.env.VSEP_TIMEOUT_MS) || 15 * 60 * 1000 });
     const r = JSON.parse(String(o).trim().split('\n').pop());
-    if (r.ok && fs.existsSync(out)) return { ok: true, file: out, why: '', sec: r.sec };
+    if (r.ok && fs.existsSync(out)) return { ok: true, file: out, rest: rest, why: '', sec: r.sec };
     return { ok: false, why: String(r.why || 'جداسازی نشد') };
   } catch (e) {
     return { ok: false, why: 'جداسازی نشد: ' + String((e && e.message) || e).split('\n')[0].slice(0, 60) };
   }
+}
+
+/**
+ * ۲۴.۲: صدای یک لحظه ⇒ فقط گفتارش، در همان فایل. ⇒ {ok, why, sec}
+ *
+ * «زمانِ پخشِ خودِ کلیپ خیلی کم است» — از ۲ نوامبر ۶۵ لحظه با «پس از جداسازی هم: نُتِ نگه‌داشته ۱۳٪» کنار رفت. داورِ دوم همان
+ * سنجهٔ اول بود و واکهٔ آرامِ گفتارِ پاک را نُت می‌خواند. حالا پرسشِ درست پرسیده می‌شود — چه‌قدر از موسیقی در گفتار **مانده**
+ * (`musicgate.py --voice`) — و از ۲۴ لحظهٔ واقعیِ کنارگذاشته ۲۱ تا می‌گذرد؛ در آن سه، موسیقی از گفتار بلندتر بود یا
+ * گفتارِ بی‌مکث روی موسیقی (پاک‌بودنش ثابت نمی‌شود). گفتارِ جداشده به بلندیِ گوینده می‌رسد، با گینِ ثابت: گینِ پویا همان ته‌ماندهٔ مکث‌ها را بالا می‌کشید.
+ */
+function voiceOnly(a, dir) {
+  const vs = vocalsOf(a, dir);
+  if (!vs.ok) return vs;
+  const g = musicGateOf(vs.file, vs.rest);
+  if (g.music) return { ok: false, why: 'پس از جداسازی هم: ' + g.why };
+  ff(['-i', vs.file, '-af', 'volume=' + Math.max(0, Math.min(8, -17 - g.voice)).toFixed(1) + 'dB,alimiter=limit=0.84:level=disabled,aresample=48000',
+      '-ac', '2', '-c:a', 'pcm_s16le', a]);
+  return { ok: true, why: '', sec: vs.sec };
 }
 
 function spliceMoments(it, placed, mp, silent, wav, dest, dir, notes) {
@@ -1120,16 +1138,12 @@ function spliceMoments(it, placed, mp, silent, wav, dest, dir, notes) {
         /* ۱۵.۲ — «جداسازیِ موسیقی از گفتار در صدای کلیپ را بساز»: آهنگ‌دار ⇒ گفتار جدا، و **دوباره** شنیده می‌شود. فقط اگر
            سنجه دیگر موسیقی نشنود، گفتارِ جداشده جای صدای کلیپ می‌نشیند؛ وگرنه مثلِ پیش کنار (شک یعنی نه). */
         if (mg.music && it.vocalSep !== false) {
-          const vs = vocalsOf(a, dir);
-          if (vs.ok) {
-            const mg2 = musicGateOf(vs.file);
-            if (!mg2.music) {
-              fs.copyFileSync(vs.file, a);
-              st.separated = (st.separated || 0) + 1;
-              notes.push('لحظهٔ ' + Math.round(m.at) + 's: موسیقی جدا شد (' + vs.sec + 'ث)؛ فقط گفتارِ کلیپ پخش می‌شود');
-              mg = mg2;
-            } else mg = { music: true, why: mg.why + '؛ پس از جداسازی هم: ' + mg2.why };
-          } else mg = { music: true, why: mg.why + '؛ ' + vs.why };
+          const vo = voiceOnly(a, dir);
+          if (vo.ok) {
+            st.separated = (st.separated || 0) + 1;
+            notes.push('لحظهٔ ' + Math.round(m.at) + 's: موسیقی جدا شد (' + vo.sec + 'ث)؛ فقط گفتارِ کلیپ پخش می‌شود');
+            mg = { music: false, why: '' };
+          } else mg = { music: true, why: mg.why + '؛ ' + vo.why };
         }
         if (mg.music) {
           st.music = (st.music || 0) + 1;
@@ -2043,7 +2057,7 @@ if (require.main === module) main();
 
 module.exports = {
   reelRow: reelRow,
-  pruneRelease, pruneTodo, musicGateOf, vocalsOf, clipSoundOf, meanDbAt, relStat, RELSTAT, isWav, isPng, sniffKind, wavSeconds, ffmpegExe, makeMp4,
+  pruneRelease, pruneTodo, musicGateOf, vocalsOf, voiceOnly, clipSoundOf, meanDbAt, relStat, RELSTAT, isWav, isPng, sniffKind, wavSeconds, ffmpegExe, makeMp4,
   vmaxFor, timelineOf, visualsOf, buildSlideshow, buildVideo,
   specOf, buildSpecVideo, specBackdrops, visFilter, heldNow, readHold, buildScenesVideo, prepMedia, spliceMoments, fitSize,
   momentSize, plCoversTodo, plCoverSig, buildPlCovers, bannerTodo, buildBanner, brandMark, itemsTodo, slugOf, probeWork, builtFor,

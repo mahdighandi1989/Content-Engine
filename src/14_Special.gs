@@ -182,6 +182,8 @@ function chunkTextCols_(headers) {
     // خلاصه فقط وقتی به کار می‌آید که هیچ متنِ خامی نباشد
     summary: colsAll_(headers, ['Executive_Summary', 'خلاصه اجرایی', 'Content_Summary',
                                 'خلاصه محتوا', 'General_Executive_Summary']),
+    // متنِ خامِ سند با سطرهای خودش — فقط برای شناختنِ نمایه و کتاب‌نامه (`backMatter_`)
+    raw: colsAll_(headers, ['Full_Text_Extraction']),
     chunkNo: m.chunkNo,
     range: findAny_(headers, ['Chunk_Time_Range', 'Chunk_Range', 'Chunk_Page_Range', 'بازه زمانی']),
     status: m.status
@@ -189,12 +191,17 @@ function chunkTextCols_(headers) {
 }
 
 /**
- * متنِ یک قطعه. ترتیب مهم است: اول متنِ خامِ گفتار/نوشتار، بعد نکته‌ها و
+ * متنِ یک قطعه: `{text, body, rest}`. ترتیب مهم است: اول متنِ خامِ گفتار/نوشتار، بعد نکته‌ها و
  * مفهوم‌ها. خلاصهٔ اجرایی فقط وقتی می‌آید که متنِ خامی نباشد — چون قرار نیست
  * پادکست از روی خلاصه ساخته شود.
+ *
+ * ══ متنِ خام سقف ندارد (۲۴.۲) ══
+ * هر ستونِ متن سرِ ۱۲٬۰۰۰ نویسه بریده می‌شد، پیش از آنکه `sliceChunkText_` — که قولِ «هیچ نویسه‌ای دور ریخته
+ * نمی‌شود» می‌دهد — اصلاً آن را ببیند. تکهٔ کتاب پنج صفحه است: در کتابِ آئودی ۶۳ تکه از ۸۶ و در هاسپرس ۹۶ از ۱۱۰
+ * بلندتر از این بود (تا ۱۷٪ِ متنِ کتاب)، و دُمِ بریده در تکهٔ بعد هم نمی‌آمد. نگهبان یک لایه بالاتر از شکستگی بود.
  */
 function chunkTextOf_(row, c, lo) {
-  var grab = function (idxs, cap, label) {
+  var bitsOf = function (idxs, cap) {
     var bits = [], seen = {};
     for (var i = 0; i < idxs.length; i++) {
       var k = idxs[i] - lo;
@@ -204,24 +211,94 @@ function chunkTextOf_(row, c, lo) {
       seen[t] = true;
       bits.push(t);
     }
-    if (!bits.length) return '';
-    return (label ? label + ': ' : '') + bits.join(' · ');
+    return bits;
+  };
+  var grab = function (idxs, cap, label) {
+    var bits = bitsOf(idxs, cap);
+    return bits.length ? label + ': ' + bits.join(' · ') : '';
   };
 
-  var parts = [];
-  var body = grab(c.body, 12000, '');
-  if (body) parts.push(body);
-  var pts = grab(c.points, 1800, 'نکته‌ها و مفهوم‌های همین قطعه');
-  if (pts) parts.push(pts);
-  var cont = grab(c.content, 1500, 'تحلیل');
-  if (cont) parts.push(cont);
-  var tk = grab(c.takeaway, 900, 'آنچه مخاطب باید ببرد');
-  if (tk) parts.push(tk);
-  if (!parts.length) {
-    var sm = grab(c.summary, 1500, '');
-    if (sm) parts.push(sm);
+  var body = bitsOf(c.body, 0);
+  var rest = [grab(c.points, 1800, 'نکته‌ها و مفهوم‌های همین قطعه'), grab(c.content, 1500, 'تحلیل'),
+              grab(c.takeaway, 900, 'آنچه مخاطب باید ببرد')].filter(String).join('\n');
+  if (!body.length && !rest) body = bitsOf(c.summary, 1500);
+  return { text: [body.join(' · '), rest].filter(String).join('\n'), body: body, rest: rest };
+}
+
+/** متن را به `n` سهمِ نزدیک به هم می‌بُرد، روی نزدیک‌ترین پایانِ جمله به هر مرز. هیچ نویسه‌ای گم نمی‌شود. */
+function evenCut_(t, n) {
+  var s = String(t || ''), out = [], from = 0;
+  for (var i = 1; i < n; i++) {
+    var at = Math.round(s.length * i / n), w = Math.round(s.length / n * 0.2), cut = -1, m;
+    var re = /[.!?؟…]\s/g;
+    re.lastIndex = Math.max(from, at - w);
+    while ((m = re.exec(s)) && m.index < at + w) {
+      if (cut < 0 || Math.abs(m.index + 1 - at) < Math.abs(cut - at)) cut = m.index + 1;
+    }
+    if (cut < 0) cut = s.indexOf(' ', Math.max(from, at));
+    if (cut < 0) cut = s.length;
+    out.push(s.slice(from, cut));
+    from = cut;
   }
-  return parts.join('\n');
+  out.push(s.slice(from));
+  return out;
+}
+
+/**
+ * برش‌های یک قطعه، هر کدام با شمارهٔ «واحد»ش: `[{text, unit}]` (۲۴.۲).
+ *
+ * واحد گذری از کتاب است که باید یک‌جا در یک درس بیاید: متن، ترجمهٔ همان متن، و نکته‌هایش. تا ۲۴.۱ مرزِ درس روی هر برشی
+ * می‌افتاد و متنِ انگلیسی برشِ اول است: درسِ ۸۹ متنِ انگلیسیِ قطعهٔ ۷۷ را گرفت و درسِ ۹۰ ترجمهٔ همان پنج صفحه را — یک گذر، دو
+ * درس. قطعه‌ای که کامل در یک درس جا می‌شود یک واحد است. بزرگ‌ترها به سهم‌های برابر بریده می‌شوند و هر سهم همان جای متن **و**
+ * همان جای ترجمه را دارد. اندازه فقط از تنظیم می‌آید نه از بودجهٔ فراخوان: مکان‌نما شمارهٔ برش را ذخیره می‌کند، پس برش‌ها
+ * در هر خواندنی باید یکی باشند.
+ */
+function chunkSlices_(p) {
+  var room = Number(CFG.SPECIAL_SOURCE_CHARS) || 42000, out = [];
+  var n = p.text.length > room * (CFG.SPECIAL_BUDGET_SLACK || 1.15) ? Math.ceil(p.text.length / room) : 1;
+  var cols = n > 1 ? p.body.map(function (t) { return evenCut_(t, n); }) : [];
+  for (var u = 0; u < n; u++) {
+    var txt = n > 1 ? [cols.map(function (x) { return x[u].trim(); }).filter(String).join(' · '),
+                       u === n - 1 ? p.rest : ''].filter(String).join('\n') : p.text;
+    sliceChunkText_(txt, CFG.SPECIAL_CHUNK_CHARS || 14000).forEach(function (t) { out.push({ text: t, unit: u }); });
+  }
+  return out;
+}
+
+/* ══ نمایه، فهرستِ مطالب و کتاب‌نامه درس نیست (۲۴.۲) ══
+ * درس‌های ۹۶ تا ۹۸ از قطعه‌های آخرِ کتابِ آئودی ساخته شد: کتاب‌شناسی و نمایه — ۸۹ دقیقه نام و شمارهٔ صفحه. متنِ قطعه پُر
+ * بود و هیچ صافی‌ای نپرسید «این اصلاً درس است؟». نشانه از شکلِ سطرهاست، نه از عنوان: سطرِ نمایه به شمارهٔ صفحه ختم می‌شود؛
+ * سطرِ کتاب‌نامه با نامِ نویسنده آغاز می‌شود و سالِ چاپ دارد. سهم به **نویسه** است تا فهرستِ «برای مطالعهٔ بیشتر» در تهِ یک
+ * قطعهٔ درس، خودِ درس را نیندازد. سنجیده روی همهٔ قطعه‌های یازده سند: نمایه/فهرست ≥۰٫۷۲ و بقیه ≤۰٫۴۳، کتاب‌نامه ≥۰٫۹۱ و
+ * بقیه ≤۰٫۳۹. رونوشتِ ویدئو و صوت هرگز به این سنجه نمی‌رسد (`raw` فقط ستونِ سند است). */
+var BACK_PAGE_ = /^\[?\s*(?:page|صفحه|صفحهٔ|p\.)\s*[\divx]+.*$/i;
+var BACK_INDEX_ = new RegExp('[\\p{L}_)\\]”"’\'][^=+×÷]*?[,،;؛:\\s]\\s*(?:pp?\\.?\\s*|ص\\s*\\.?\\s*)?\\d{1,4}' +
+  '(?:\\s*[-–—]\\s*\\d{1,4})?(?:\\s*\\((?:nn?\\.|پاورقی|n\\s)[^)]*\\)?)?\\s*[.;,]?$', 'u');
+var BACK_SEE_ = /(?:^|[^\p{L}\p{N}])see(?: also)?(?![\p{L}\p{N}]).{2,60}$|رجوع کنید|نگاه کنید به|→/iu;
+var BACK_YEAR_ = /(?:^|\D)(?:1[3-9]|20)\d\d[a-z]?(?!\d)/;
+var BACK_AUTHOR_ = /^(?:[-–—_]{2,}\s*[,.،]|(?:\[?\d{1,3}[\].)]\s*)?\p{L}[^\n,،]{1,40}[,،]\s)/u;
+
+/** این متنِ خامِ سند نمایه/فهرستِ مطالب یا کتاب‌نامه است؟ نامش، یا رشتهٔ تهی. */
+function backMatter_(raw) {
+  var all = 0, ix = 0, ixN = 0, bib = 0, bibN = 0;
+  faDigits_(raw).split('\n').forEach(function (l) {
+    var x = l.trim();
+    if (!x || BACK_PAGE_.test(x)) return;
+    all += x.length;
+    if (x.length <= 400 && /\p{L}{2}/u.test(x) && (BACK_INDEX_.test(x) || BACK_SEE_.test(x))) { ix += x.length; ixN++; }
+    if (x.length <= 900 && BACK_YEAR_.test(x) && BACK_AUTHOR_.test(x)) { bib += x.length; bibN++; }
+  });
+  if (bibN >= 12 && bib >= all * 0.8) return 'کتاب‌نامه';      // اول این: سطرِ کتاب‌نامه هم به شمارهٔ صفحه ختم می‌شود
+  if (ixN >= 20 && ix >= all * 0.65) return 'نمایه یا فهرستِ مطالب';
+  return '';
+}
+
+/** «درس نشد: قطعهٔ ۸۳ و ۸۴ (کتاب‌نامه)…» — ردِ بی‌صدا نداریم؛ تهی یعنی چیزی رد نشد. */
+function backNote_(back) {
+  var by = {}, L = [];
+  (back || []).forEach(function (b) { (by[b.kind] = by[b.kind] || []).push(b.no); });
+  for (var k in by) if (Object.prototype.hasOwnProperty.call(by, k)) L.push('قطعهٔ ' + by[k].join('، ') + ' (' + k + ')');
+  return L.length ? 'درس نشد: ' + L.join(' — ') : '';
 }
 
 /**
@@ -275,7 +352,9 @@ function sliceChunkText_(text, cap) {
 
 /**
  * قطعه‌های یک «قسمت» را از شمارهٔ مشخصی به بعد می‌خواند، تا سقفِ بودجهٔ متن.
- * خروجی: { chunks:[{no, range, text}], fromNo, toNo, more, chars }
+ * خروجی: { chunks:[{no, range, text}], fromNo, toNo, more, chars, back:[{no, kind}], full }
+ * مرزِ خروجی همیشه مرزِ یک «واحد» است (`chunkSlices_`)؛ `back` قطعه‌هایی است که درس نیستند (`backMatter_`).
+ * `mayRefuse` برای قسمتِ دومِ همان پادکست است: اگر واحدِ اول در بودجهٔ مانده جا نشد، هیچ نمی‌دهد و `full` می‌گوید.
  *
  * ردیف‌های قطعه در شیت پراکنده‌اند، پس از فهرستِ ردیف‌های ثبت‌شده در رجیستری
  * استفاده می‌کنیم و ردیف‌ها را تک‌تک با شمارهٔ خودشان می‌خوانیم — نه یک بازهٔ
@@ -283,7 +362,7 @@ function sliceChunkText_(text, cap) {
  */
 var __hdrCache = null;
 
-function readPartChunks_(partRec, fromNo, budget, fromSlice, minCharsOpt) {
+function readPartChunks_(partRec, fromNo, budget, fromSlice, minCharsOpt, mayRefuse) {
   fromSlice = fromSlice || 1;
   // کفِ طولِ متن. تولید کفِ چهل نویسه دارد (ردیفِ جمع‌بندی و متنِ نشانگر نباید
   // واردِ قسمت شود)، ولی داوری کفِ پایین‌تری می‌خواهد: مجموعه‌ای که همهٔ
@@ -291,7 +370,7 @@ function readPartChunks_(partRec, fromNo, budget, fromSlice, minCharsOpt) {
   // «مشکوک» واردِ نوبتِ درس‌نامه گردد.
   var minChars = Number(minCharsOpt) > 0 ? Number(minCharsOpt) : 40;
   var out = { chunks: [], fromNo: fromNo, toNo: fromNo - 1, more: false, chars: 0,
-              toSlice: 0, toSlices: 0,
+              toSlice: 0, toSlices: 0, back: [], full: false,
               total: Number(partRec.vals[SP.CHUNKS - 1]) || 0 };
   var srcTitle = String(partRec.vals[SP.SRC - 1] || '');
   var tabName = String(partRec.vals[SP.TAB - 1] || '');
@@ -356,7 +435,9 @@ function readPartChunks_(partRec, fromNo, budget, fromSlice, minCharsOpt) {
   var stop = false;
   for (var g = 0; g < got.length && !stop; g++) {
     if (got[g].no < fromNo) continue;
-    var text = chunkTextOf_(got[g].raw, c, lo);
+    var bk = c.raw.length ? backMatter_(c.raw.map(function (k) { return String(got[g].raw[k - lo] || ''); }).join('\n')) : '';
+    if (bk) { out.back.push({ no: got[g].no, kind: bk }); continue; }
+    var parts = chunkTextOf_(got[g].raw, c, lo), text = parts.text;
     // ردیفِ جمع‌بندیِ پایانی («ترکیب از همه قطعات») متنِ درس نیست و عمداً
     // کنار گذاشته می‌شود: خواستهٔ صریح این بود که پادکست از دلِ خودِ قطعه‌ها
     // ساخته شود، نه از روی خلاصهٔ آخر.
@@ -366,30 +447,39 @@ function readPartChunks_(partRec, fromNo, budget, fromSlice, minCharsOpt) {
     if (minChars >= 40 && isStubRollup_({ body: text, summary: '', keyMessage: '' })) continue;
     if (minChars < 40 && STUB_PAT.test(text)) continue;
 
-    var slices = sliceChunkText_(text, CFG.SPECIAL_CHUNK_CHARS || 14000);
+    var slices = chunkSlices_(parts);
     var startSlice = (got[g].no === fromNo) ? fromSlice : 1;
     if (startSlice > slices.length) continue;          // این قطعه قبلاً تمام شده
     var rng = c.range >= 0 ? String(got[g].raw[c.range] || '') : '';
 
-    for (var si = startSlice; si <= slices.length; si++) {
-      var piece = slices[si - 1];
+    for (var si = startSlice; si <= slices.length;) {
+      // واحد یا همه‌اش در این درس می‌آید یا هیچ‌چیزش (۲۴.۲) — نه متنش امروز و ترجمه‌اش فردا
+      var end = si, len = 0;
+      while (end <= slices.length && slices[end - 1].unit === slices[si - 1].unit) len += slices[end++ - 1].text.length;
       var haveMin = out.chunks.length >= CFG.SPECIAL_MIN_CHUNKS;
       // سقفِ سخت بر کفِ حداقلِ قطعه مقدم است، وگرنه سه قطعهٔ غول‌پیکر یک
       // پرامپتِ صدوشصت‌هزار نویسه‌ای می‌ساختند و پاسخِ مدل بریده برمی‌گشت.
-      if (out.chunks.length && (out.chars + piece.length > hardCap ||
-          (out.chars + piece.length > budget && haveMin) ||
-          out.chunks.length >= CFG.SPECIAL_MAX_CHUNKS)) {
-        out.more = true; stop = true; break;
+      var over = out.chars + len > hardCap || (out.chars + len > budget && haveMin);
+      // ته‌ماندهٔ یک قطعه به‌تنهایی درس نمی‌شود: تا وقتی دستمان خالی است، واحدِ بعدی با کمی اضافه هم می‌آید
+      var poor = out.chars < budget * CFG.SPECIAL_POOR_RATIO && out.chars + len <= budget * CFG.SPECIAL_POOR_SLACK;
+      if (out.chunks.length ? (over && !poor) || out.chunks.length + (end - si) > CFG.SPECIAL_MAX_CHUNKS
+                            : over && mayRefuse) {
+        out.more = true; out.full = !out.chunks.length; stop = true; break;
       }
-      out.chunks.push({ no: got[g].no, slice: si, slices: slices.length,
-                        range: rng, text: piece, row: got[g].row });
-      out.chars += piece.length;
-      out.toNo = got[g].no; out.toSlice = si; out.toSlices = slices.length;
+      if (!out.chunks.length && out.back.length) out.fromNo = got[g].no;
+      for (; si < end; si++) {
+        out.chunks.push({ no: got[g].no, slice: si, slices: slices.length,
+                          range: rng, text: slices[si - 1].text, row: got[g].row });
+        out.chars += slices[si - 1].text.length;
+        out.toNo = got[g].no; out.toSlice = si; out.toSlices = slices.length;
+      }
     }
   }
   if (!out.more) {
-    if (out.toSlices && out.toSlice < out.toSlices) out.more = true;
-    else for (var h = 0; h < got.length; h++) if (got[h].no > out.toNo) { out.more = true; break; }
+    // پس از آخرین درس فقط نمایه و کتاب‌نامه مانده؟ پس این قسمت همین‌جا تمام است
+    var isBack = {};
+    out.back.forEach(function (b) { isBack[b.no] = 1; });
+    for (var h = 0; h < got.length; h++) if (got[h].no > out.toNo && !isBack[got[h].no]) { out.more = true; break; }
   }
   return out;
 }
@@ -1143,7 +1233,8 @@ function produceSpecialEpisode(opt) {
                   .setValues([partRec.vals]); } catch (eEP) {}
           badParts[String(partRec.vals[SP.FILE - 1])] = true;
           logLine_('درس‌نامه: قطعهٔ قابل‌استفاده‌ای در «' + partRec.vals[SP.NAME - 1] +
-                   '» از شمارهٔ ' + fromNo + ' به بعد نبود؛ تمام‌شده علامت خورد.');
+                   '» از شمارهٔ ' + fromNo + ' به بعد نبود؛ تمام‌شده علامت خورد.' +
+                   (seg.back.length ? ' ' + backNote_(seg.back) + '.' : ''));
           seg = null; partRec = null;
           hop--;
           continue;
@@ -1168,7 +1259,8 @@ function produceSpecialEpisode(opt) {
           }
           if (!nxt) break;
           var c2 = spCursor_(Number(nxt.vals[SP.DONE_TO - 1]) || 0);
-          var seg2 = readPartChunks_(nxt, c2.no, srcChars - used, c2.slice);
+          var seg2 = readPartChunks_(nxt, c2.no, srcChars - used, c2.slice, 0, true);
+          if (seg2.full) break;          // گذرِ بعدی کامل جا نمی‌شود؛ نصفه نمی‌آید (۲۴.۲) — نوبتش درسِ بعد است
           if (seg2.error || !seg2.chunks.length) {
             badParts[String(nxt.vals[SP.FILE - 1])] = true;
             continue;
@@ -1318,7 +1410,7 @@ function produceSpecialEpisode(opt) {
     logLine_('درس‌نامه ' + epNum + ': «' + seriesName + '» — ' +
              covers.map(function (cv3) {
                return 'قسمت ' + cv3.rec.vals[SP.SEQ - 1] + ' قطعهٔ ' + cv3.seg.fromNo +
-                      '–' + cv3.seg.toNo;
+                      '–' + cv3.seg.toNo + (cv3.seg.back.length ? ' [' + backNote_(cv3.seg.back) + ']' : '');
              }).join(' + ') + ' (' + stream.length + ' قطعه، ' + totalChars + ' نویسه).');
 
     // مکمل: از همهٔ شیت‌ها، نه فقط ردیف‌های آخر
@@ -1337,7 +1429,7 @@ function produceSpecialEpisode(opt) {
                partName: String(cv2.rec.vals[SP.NAME - 1] || ''),
                partFile: String(cv2.rec.vals[SP.FILE - 1] || ''),
                fromNo: cv2.seg.fromNo, toNo: cv2.seg.toNo,
-               totalChunks: cv2.seg.total, more: !!cv2.seg.more };
+               totalChunks: cv2.seg.total, more: !!cv2.seg.more, back: backNote_(cv2.seg.back) };
     });
     var ctx = { seriesName: seriesName, partName: String(partRec.vals[SP.NAME - 1] || ''),
                 partSeq: Number(partRec.vals[SP.SEQ - 1]) || 0,
@@ -1682,8 +1774,8 @@ function produceSpecialEpisode(opt) {
       partFile: String(partRec.vals[SP.FILE - 1]), partName: ctx.partName, partSeq: ctx.partSeq,
       covers: coverInfo,
       fromNo: seg.fromNo, toNo: seg.toNo, totalChunks: seg.total,
-      more: coverInfo.some(function (x) { return x.more; }) ||
-            coverInfo[coverInfo.length - 1].toNo < coverInfo[coverInfo.length - 1].totalChunks,
+      // فقط پاسخِ خودِ خواننده: شمارِ قطعه نمایه و کتاب‌نامه را هم می‌شمارد و تلگرامِ آخرین درس می‌گفت «ادامه دارد» (۲۴.۲)
+      more: coverInfo.some(function (x) { return x.more; }),
       chunkNos: seg.chunks.map(function (c) { return c.no; }),
       enrich: usedEnrich, enrichOffered: enrich.length,
       // دستهٔ مجموعه، تا نقش‌گزینیِ گویندگان بداند این درس از چه جنسی است
@@ -1726,7 +1818,8 @@ function produceSpecialEpisode(opt) {
     var partsCell = coverInfo.map(function (x) {
       return 'قسمت ' + x.partSeq + ' (' + x.partName + ')'; }).join('  +  ');
     var chunkCell = coverInfo.map(function (x) {
-      return 'قسمت ' + x.partSeq + ': قطعهٔ ' + x.fromNo + '–' + x.toNo + ' از ' + x.totalChunks;
+      return 'قسمت ' + x.partSeq + ': قطعهٔ ' + x.fromNo + '–' + x.toNo + ' از ' + x.totalChunks +
+             (x.back ? ' (' + x.back + ')' : '');
     }).join('  |  ');
     var anyMore = coverInfo.some(function (x) { return x.more; });
     sp.appendRow([epNum, nowStr_(), seriesName, String(ep.title || ''),

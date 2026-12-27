@@ -571,7 +571,8 @@ and avsync all come for free. `row.media` + `scene.media` is the only switch.
 - **Gate:** mode `media` has its own approval counter (`YT_MEDIA_APPROVE`/`PK.YT_MEDIA_OK`): two درس‌نامه
   approvals say nothing about how a source clip is cut and framed.
 - **Content-ID (14.1):** a moment plays the clip's *own* audio, and Instagram clips usually carry a music bed — that
-  is what claimed 85. `tools/musicgate.py` hears every moment first; music or a failed check ⇒ dropped. And 82's
+  is what claimed 85. `tools/musicgate.py` hears every moment first; music ⇒ the voice is separated and asked a *different* question
+  (`--voice`: how much music is left in it, 24.2); left-over, singing or a failed check ⇒ dropped. And 82's
   *visual* claim (14.2): a cut from a TV series/film is never shown — `rights` judges every item, doubt ⇒ out.
 - The only generated image is the cover (`vmCover_`). Watched daily: `_STATUS.varietyMedia`, finding
   `vm-fallback`, required monitor check `variety-media` (prompt v104), ledger `R-20261014-07..10`.
@@ -729,6 +730,9 @@ reference is not.
 
 Recorded in three places, and the handout and the recap both read from the same
 log — «چون در واقع جزوِ خودِ محتوا شده». One source, never a second copy.
+
+**A lesson never ends inside a chunk, and never loses its tail (24.2).** Source text has no cap; slices depend only on
+config (the cursor stores a slice number); index/bibliography chunks are skipped, and named (`backMatter_`).
 
 ## Two settings that must move together (6.43)
 `SPECIAL_ONE_FILE` is now **false**, by the owner's explicit decision: «سقفِ هر
@@ -919,6 +923,7 @@ mistake shows as a repeat instead of a fresh row every night.
 `run_wiring_test.js` §۱۷ سقفِ اندازهٔ این فایل را نگه می‌دارد. هیچ‌چیز پاک نشد: ۱۱۸ بخشِ پیشین عیناً در
 `docs/claude_history.md` است و هر سطرِ زیر نامِ همان بخش است — پیش از کار روی همان حوزه، بخشش را بخوان.
 
+- تهِ هر گذرِ کتاب به درس نمی‌رسید، نمایه درس شد، و گفتارِ پاک «موسیقی» خوانده می‌شد (24.2)
 - سنجه‌ای که جملهٔ نمونهٔ خودمان را رد می‌کرد، و ۷۰ ردیفِ کهنه‌ای که هیچ دری نداشتند (24.1)
 - «حرفه‌ای» را جدولِ خودمان خراب می‌کرد، و تکهٔ آخرِ هر اجرا هرگز از نو ساخته نمی‌شد (24.0)
 - یک تکهٔ کتاب در هفده درس، و قسمتی که سه روز «مزمن» شمرده شد (23.9)
