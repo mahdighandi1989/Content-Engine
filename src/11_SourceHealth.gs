@@ -480,7 +480,7 @@ function paceWords_(f) {
  * ایرادهای سمتِ منبع، به زبان آدمیزاد — برای ایمیل هشدار و برای گزارش Cowork.
  */
 function sourceProblems_(hub, report, errs) {
-  var problems = [], notes = [];
+  var problems = [], notes = [], idle = [], idleD = Math.max(1, Number(CFG.PULSE_IDLE_DAYS) || 60);
 
   for (var i = 0; i < report.feeds.length; i++) {
     var f = report.feeds[i];
@@ -488,7 +488,11 @@ function sourceProblems_(hub, report, errs) {
       problems.push('منبع «' + f.source + '» اصلاً خوانده نشد: ' + f.error);
       continue;
     }
-    if (f.verdict === 'راکد' || f.verdict === 'کم‌کار') {
+    /* ۲۴.۳: تبی که دو ماه است ردیفِ تازه ندارد متوقف شده، نه خراب: ۶ تب (۸۰ تا ۳۸۳ روز) هر روز شش سطرِ «⟨شما⟩» بودند و دو تبِ
+       واقعاً تازه‌ساکت میانشان گم می‌شد. حالا همه یک سطرِ یادداشت‌اند، با شمارِ روز؛ با نخستین ردیفِ تازه خودشان به پایش برمی‌گردند. */
+    if (f.verdict === 'راکد' && Number(f.daysSinceLast) >= idleD) {
+      idle.push('«' + f.source + ' › ' + f.tab + '» ' + daysWords_(f.daysSinceLast));
+    } else if (f.verdict === 'راکد' || f.verdict === 'کم‌کار') {
       var line;
       if (f.reason === 'افت ظرفیت') {
         line = '«' + f.source + ' › ' + f.tab + '» کم‌کار شده: در هفتهٔ اخیر روزی حدود ' +
@@ -511,6 +515,10 @@ function sourceProblems_(hub, report, errs) {
     }
   }
 
+  if (idle.length) {
+    notes.push('تب‌های منبعی که بیش از ' + idleD + ' روز است ردیفِ تازه ندارند و متوقف حساب می‌شوند: ' + idle.join('، ') +
+               '. اگر یکی باید کار کند، تحلیلگرِ همان تب را ببینید؛ با نخستین ردیفِ تازه دوباره پاییده می‌شود.');
+  }
   if (errs && errs.last24h) {
     var top = '', best = 0;
     for (var k in errs.byType) if (errs.byType.hasOwnProperty(k) && errs.byType[k] > best) {

@@ -207,9 +207,10 @@ print(json.dumps({"ok": r.get("ok"), "mode": r.get("mode"), "frames": r.get("fra
                              'R-20261001-03': { v: 'درست', ev: 'x', okDays: 1, at: '2026-10-20 10:00' },
                              'R-20261001-04': { v: 'درست', ev: 'x', okDays: 2, at: '2026-10-20 10:00' } });
   const r = reqStatus_();
-  ok('۸.۱ سهمِ امروز: حداکثر REQ_DAY_MAX، اول «نادرست»، بعد «روزِ دوم مانده»، بعد سنجیده‌نشده‌ها؛ نه «انجام‌شده» و نه «کارِ شما»',
-     r.today.length === CFG.REQ_DAY_MAX && r.today[0] === 'R-20261001-15' && r.today[1] === 'R-20261001-03' &&
-     r.today.indexOf('R-20261001-04') === -1 && r.today.indexOf('R-20261002-01') === -1, JSON.stringify(r.today));
+  /* ۲۴.۳: «کارِ شما» هم نوبتِ خودش را دارد (سه روزِ اول و بعد هفته‌ای یک روز)، ولی پس از سهم و نه به‌جای یکی از آن‌ها. */
+  ok('۸.۱ سهمِ امروز: حداکثر REQ_DAY_MAX، اول «نادرست»، بعد «روزِ دوم مانده»، بعد سنجیده‌نشده‌ها؛ نه «انجام‌شده»، و «کارِ شما» جای هیچ‌کدام را نمی‌گیرد',
+     r.today.length === CFG.REQ_DAY_MAX + 1 && r.today[0] === 'R-20261001-15' && r.today[1] === 'R-20261001-03' &&
+     r.today.indexOf('R-20261001-04') === -1 && r.today.indexOf('R-20261002-01') === CFG.REQ_DAY_MAX, JSON.stringify(r.today));
   ok('۸.۲ در خطِ ایمیل و در _STATUS (کش)', /سهمِ سنجشِ امروزِ ناظر: R-20261001-15/.test(r.line) &&
      reqStatusSave_(r) && (reqStatusCached_() || {}).today && reqStatusCached_().today[0] === 'R-20261001-15');
   global.reqDefs_ = sv.d; global.reqLoad_ = sv.l;

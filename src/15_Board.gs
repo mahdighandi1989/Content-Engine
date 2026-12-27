@@ -2799,7 +2799,7 @@ function uiParSave(key, on) {
     if (!r.ok) return r;
     var msg = '«' + r.name + '»: ' + (r.on ? 'وارد گردشِ تولیدِ موازی شد' : 'از گردشِ موازی بیرون آمد') +
               (r.ticked.length ? ' — تیک‌خورده‌ها: ' + r.ticked.join('، ') : ' — هیچ مجموعه‌ای تیک ندارد؛ رفتار همان پیشین (یک مجموعه تا پایان)') + '.';
-    boardReceipt_(true, msg, ['از قسمتِ بعدیِ درس‌نامه اعمال می‌شود. هر روز یک قسمت؛ نوبت با آنکه دیرتر از همه قسمت گرفته.']);
+    boardReceipt_(true, msg, ['از قسمتِ بعدیِ درس‌نامه اعمال می‌شود. هر روزِ تولید یک قسمت؛ نوبت با آنکه دیرتر از همه قسمت گرفته.']);
     return { ok: true, message: msg };
   } catch (e) { return { ok: false, message: 'ثبت نشد: ' + e.message }; }
 }

@@ -3211,7 +3211,7 @@ function healthCheck() {
   try { var daL = ytDescArchLine_(); if (daL) notes.push(daL); } catch (eDa) {}   // ۱۱.۶
   try { var plL = ytPlLockLine_(); if (plL) notes.push(plL); } catch (ePl) {}   // ۱۲.۸: قفلِ پلی‌لیست، هر روز
   try { var hyp = ytHypoRun_(); if (hyp && hyp.line) notes.push(hyp.line); } catch (eHy) {}   // ۱۲.۰: فقط سنجش
-  try { bioSuggest_(false); } catch (eBio) {}   // ۱۲.۲: پیشنهادِ بیوها، هفتگی به تلگرام
+  try { bioSuggest_(false); notes.push(bioStatus_().line); } catch (eBio) {}   // ۱۲.۲: پیشنهادِ بیوها، هفتگی به تلگرام · ۲۴.۳: و شاهدش
   try { var clL = ytClaimLine_(); if (clL) notes.push(clL); } catch (eCl) {}   // ۱۲.۵: فقط سنجش
   /* ۱۹.۲ (chronic-d71aef3f): «کور»ِ خودآزمون حدِ ثابتِ Data API است، نه ایرادِ امروز — هیچ نسخه و هیچ کارِ صاحبِ کانال آن را
      عوض نمی‌کند، و در «ایرادها» هر روز یک یافتهٔ مزمنِ کد می‌ساخت. فقط مسدودیِ دیده‌شده (`hit`) ایراد است؛ خطِ کور هر روز در یادداشت‌ها می‌مانَد. */

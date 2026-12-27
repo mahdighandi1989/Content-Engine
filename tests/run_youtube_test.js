@@ -1244,8 +1244,8 @@ console.log('=== ۳۴) سه ایرادِ اولین اجرای واقعی (۶٫�
      wmSet.contentType.indexOf('multipart/related') === 0,
      String(r34) + ' | ' + (wmSet ? wmSet.url + ' | ' + wmSet.contentType : 'هیچ'));
   const wmBody = wmSet ? Buffer.from(wmSet.payload).toString('binary') : '';
-  ok('۳۴.۲ و بدنه‌اش InvideoBranding است — نه فقط تصویر',
-     wmBody.indexOf('cornerPosition') !== -1 &&
+  ok('۳۴.۲ و بدنه‌اش InvideoBranding است — نه فقط تصویر — با `timing` که مستند اجباری می‌داند (۲۴.۳)',
+     wmBody.indexOf('cornerPosition') !== -1 && /"timing":\{"type":"offsetFromStart","offsetMs":"0"\}/.test(wmBody) &&
      wmBody.indexOf('application/json') !== -1, wmBody.slice(0, 120));
   delete global.YouTube;
   const wm = src27.slice(src27.indexOf('function ytWatermarkSet_'),
@@ -1755,7 +1755,9 @@ console.log('=== ۴۱) تبِ پادکست شدنی است، تبِ پست نه 
     return stubW(url, body);
   };
   const was = global.__FETCHES.length;
-  const r = ytPlPodcast_('PL9', 'مجموعهٔ آزمون');
+  /* ۲۴.۳: پیش از نوشتن متنِ زنده خوانده می‌شود (آنچه نفرستیم را یوتیوب پاک می‌کند)؛ پس بدَل پلی‌لیستِ زنده هم دارد. */
+  const kSv = global.ytSvc_; global.ytSvc_ = () => ({ Playlists: { list: () => ({ items: [{ snippet: { title: 'مجموعهٔ آزمون', description: 'متنِ زنده' }, status: { privacyStatus: 'public' } }] }) } });
+  const r = ytPlPodcast_('PL9', 'مجموعهٔ آزمون'); global.ytSvc_ = kSv;
   const f = global.__FETCHES.slice(was).filter(x => x.url.indexOf('playlists?part') !== -1)[0];
   ok('۴۱.۱ پلی‌لیست با podcastStatus پادکست می‌شود', r === 'نشست' && !!f, r);
   ok('۴۱.۲ و فیلدش واقعاً در بدنه می‌رود',

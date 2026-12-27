@@ -1442,30 +1442,40 @@ function reqStatus_() {
   var running = String(CFG.CODE_VERSION || '');
   var age = function (at) { var t = parseWhen_(String(at || '')); return isNaN(t) ? null : Math.floor((new Date().getTime() - t) / 86400000); };
   /* ۲۳.۶: ردیف‌های بازی که کسی باید بسنجد، در دو صف: ناظر، و سشنی که ریپو دارد. */
+  /* ══ «کارِ شما» هم نوبت دارد (۲۴.۳) ══ تا ۲۴.۲ هر ردیفِ `owner` هر روز یک سطرِ «⟨شما⟩» بود و هرگز به سهمِ ناظر نمی‌رسید، با اینکه
+     دستورِ ناظر همان را می‌خواهد («کارِ شما را هم بسنج»). نتیجه: ۲۷ دسامبر ۹ سطر از ۱۴ کاری بود که انجام شده یا تصمیمش گرفته شده بود، و ۲ تا کارِ خودِ موتور.
+     حالا هر کدام سه روزِ اول و بعد هفته‌ای یک روز گفته می‌شود، و همان روز به سهمِ ناظر اضافه می‌شود. نوبت از تاریخ و جای ردیف می‌آید، نه از جوابِ
+     ناظر: دستور می‌گوید «اگر هنوز نه، چیزی ننویس»، و صفی که با جواب بچرخد با سکوت می‌ایستد. */
+  var ownDue = [], ownN = 0, dayNo = Math.floor(new Date().getTime() / 86400000);
   var q = { mon: [], repo: [] }, seen = { mon: { real: 0, no: 0, doneNow: 0 }, repo: { real: 0, no: 0, doneNow: 0 } }, whys = {};
   for (var i = 0; i < defs.list.length; i++) {
     var d = defs.list[i], rec = m[d.id] || null;
     if (d.closed) continue;                                    // بسته به تصمیمِ صاحبِ برنامه
     out.n++;
     var it = { id: d.id, ask: String(d.ask || '').slice(0, 90), state: '', ev: rec ? String(rec.ev || '') : '', at: rec ? rec.at : '', ver: String(d.ver || '') };
+    var born = String(d.at || '') || String(d.id).replace(/^R-(\d{4})(\d{2})(\d{2})-\d+$/, '$1-$2-$3');
+    var yours = !!d.owner && !(rec && rec.v === 'درست');         // «نادرست»ِ کارِ شما یعنی هنوز نه — همان «کارِ شما»
     if (rec && rec.okDays >= need && rec.v !== 'نادرست') { it.state = 'انجام و سنجیده شد'; out.done++; }
     else if (d.ver && running && verCmp_(d.ver, running) > 0) { it.state = 'در راهِ نصب (' + d.ver + ')'; out.waiting++; }
-    else if (rec && rec.v === 'نادرست') {
+    else if (rec && rec.v === 'نادرست' && !yours) {
       it.state = 'نادرست: ' + String(rec.ev || '').slice(0, 120); out.bad++;
       out.problems.push('📒 درخواستِ ' + d.id + ' («' + it.ask + '») — ناظر نادرست دید: ' + String(rec.ev || '').slice(0, 160));
     } else {
-      if (d.owner && !(rec && rec.v === 'درست')) { it.state = 'کارِ شما' + (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 120) : ''); out.owner++; }
+      if (yours) { it.state = 'کارِ شما' + (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 120) : ''); out.owner++; }
       else if (rec && rec.v === 'درست') { it.state = 'یک روز درست دیده شد؛ روزِ دوم مانده'; out.half++; }
       else { it.state = rec ? 'ناظر نتوانست بسنجد' + (rec.ev ? ' (' + String(rec.ev).slice(0, 80) + ')' : '') : 'هنوز سنجیده نشده'; }
-      if (d.owner && !(rec && rec.v === 'درست')) {
-        out.problems.push((typeof HY_ === 'string' ? HY_ : '') + 'درخواستِ ' + d.id + ': ' + it.ask +
-                          (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 160) : ''));
+      if (yours) {
+        var oAge = age(born), fresh = oAge !== null && oAge < 3;
+        if ((dayNo + ownN++) % 7 === 0 || fresh) {
+          ownDue.push({ d: d, rec: rec });
+          out.problems.push((typeof HY_ === 'string' ? HY_ : '') + 'درخواستِ ' + d.id + ': ' + it.ask +
+                            (d.ownerHow ? ' — ' + String(d.ownerHow).slice(0, 160) : '') + (fresh ? '' : ' (یادآوریِ هفتگی)'));
+        }
       }
     }
     out.items.push(it);
-    if (d.owner || /^در راهِ نصب/.test(it.state)) continue;
+    if (yours || /^در راهِ نصب/.test(it.state)) continue;        // کارِ شما که یک روز «درست» دیده شد، برای روزِ دوم به صف می‌آید
     var lane = reqNeedsRepo_(d, rec) ? 'repo' : 'mon', isDone = it.state === 'انجام و سنجیده شد';
-    var born = String(d.at || '') || String(d.id).replace(/^R-(\d{4})(\d{2})(\d{2})-\d+$/, '$1-$2-$3');
     if (!isDone) q[lane].push({ id: d.id, ask: it.ask, d: d, rec: rec, since: rec ? String(rec.at) : born, wait: age(rec ? rec.at : born),
                                 k: !rec ? 'new' : (rec.v === 'نادرست' ? 'bad' : (rec.v === 'درست' ? 'half' : 'no')) });
     if (rec && age(rec.at) !== null && age(rec.at) < (lane === 'repo' ? 7 : 3)) {
@@ -1484,6 +1494,12 @@ function reqStatus_() {
   out.todayItems = shareM.map(function (x) {
     return { id: x.id, ask: String(x.d.ask || ''), done: String(x.d.done || ''), how: String(x.d.how || ''), ver: String(x.d.ver || ''),
              last: x.rec ? x.rec.v + ' (' + String(x.rec.at).slice(0, 10) + ')' + (x.rec.ev ? ': ' + String(x.rec.ev) : '') : 'هرگز' };
+  });
+  ownDue.forEach(function (x) {
+    out.today.push(x.d.id);
+    out.todayItems.push({ id: x.d.id, ask: String(x.d.ask || ''), done: String(x.d.done || ''), ver: String(x.d.ver || ''),
+      how: 'کارِ خودِ صاحبِ برنامه است: فقط اگر انجامش داده «درست» با شاهد بنویس، وگرنه این ردیف را ننویس. شاهد: ' + String(x.d.how || ''),
+      last: x.rec ? x.rec.v + ' (' + String(x.rec.at).slice(0, 10) + ')' : 'هرگز' });
   });
   /* ══ چه چیزی ایراد است (۲۳.۶) ══ «دو روز سنجیده نشده» با ۲۱۰ ردیفِ باز و روزی هشت تا همیشه راست است، و هر ردیفش یک سطرِ
      ایمیل بود: ۷۱ سطر از ۱۰۴ «ایراد»ِ ۲۶ دسامبر. ایراد این است که صف **نچرخد**: در سه روزِ گذشته نصفِ سهمِ یک روز هم داوری
@@ -1517,7 +1533,8 @@ function reqStatus_() {
   var rest = out.n - out.done - out.half - out.waiting - out.owner - out.bad;
   if (rest > 0) parts.push(fa(rest) + ' در انتظارِ سنجش');
   out.line = '📒 دفترِ درخواست‌های شما: ' + fa(out.n) + ' درخواست' + (parts.length ? ' — ' + parts.join('، ') : '') + '.' +
-    (out.today.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + out.today.join('، ') + ' (روزی ' + fa(dayMax) + ' تا؛ یک دورِ کامل ' + fa(turn) + ' روز).' : '') +
+    (shareM.length ? ' سهمِ سنجشِ امروزِ ناظر: ' + shareM.map(function (x) { return x.id; }).join('، ') + ' (روزی ' + fa(dayMax) + ' تا؛ یک دورِ کامل ' + fa(turn) + ' روز).' : '') +
+    (ownDue.length ? ' نوبتِ هفتگیِ «کارِ شما»: ' + ownDue.map(function (x) { return x.d.id; }).join('، ') + '.' : '') +
     (lateT ? ' ' + lateT + '.' : '') +
     (out.todayRepo.length ? ' سهمِ سشنی که ریپو دارد: ' + out.todayRepo.join('، ') + ' (از ' + fa(q.repo.length) + ' ردیف).' : '') +
     /* ۱۳.۴: «جدولِ پوشش با این درخواست‌ها به‌روز شود و در ایمیل بیاید» — فهرست به ترتیبِ دفتر بود، پس درخواستِ تازه پشتِ
@@ -2128,7 +2145,7 @@ function selfVerifyMap_() {
     /* «ترتیبِ قسمت‌ها» عمداً اینجا نیست: کلیدش `series-order-<مجموعه>` است
        و وضعیتش سراسری. نگاشتنِ یکی به دیگری یعنی با خرابیِ **یک** مجموعه
        ردیفِ همهٔ مجموعه‌ها باز شود — سنجنده‌ای که چیزِ دیگری را می‌سنجد از
-       نبودنش بدتر است. پوشش‌نداشته بماند و در شمارِ «بی‌سنجنده» دیده شود. */
+       نبودنش بدتر است. پس‌گرفتنش از ۲۴.۳ با کلیدِ همان مجموعه است (`seriesAskGone_`). */
     'handout-viz-stuck':   { what: 'handoutViz', still: bad('handoutViz') },
     /* تصویرهای درس (۷.۹۵). `lvStatus_().ok` فقط با بدهیِ **کهنه** نادرست
        می‌شود، که همان شرطی است که ردیف را ساخت — پس چیزِ دیگری را
@@ -2268,6 +2285,19 @@ function codeStateGone_(r, key, st, chr) {
   return by.length >= Math.max(1, want.length) ? 'دستورِ تازه‌تر این نسخه را می‌پوشانَد (' + by.join('، ') + ')' : '';
 }
 
+/**
+ * پرسشِ «ترتیبِ قسمت‌های مجموعهٔ X» که دیگر برقرار نیست (۲۴.۳) ⇒ علتِ پس‌گرفتن؛ وگرنه ''.
+ * این کلید برای هر مجموعه یکی است، پس سنجندهٔ سراسری ندارد (یادداشتِ `selfVerifyMap_`)؛ شاهدش فهرستِ مجموعه‌هایی است که همین
+ * حالا هم مشکوک‌اند و هم نوبتشان نزدیک است. کلیدِ کامل از ستونِ اثرِ انگشت می‌آید: شناسهٔ ردیف حرفِ فارسی را می‌اندازد. فهرست
+ * نبود (وضعیتِ نسخهٔ پیش، یا وارسی خوانده نشد) یعنی «نمی‌دانم» و هیچ‌چیز بسته نمی‌شود.
+ */
+function seriesAskGone_(r, st) {
+  var fp = String(r[RC.FP - 1] || ''), near = st && st.seriesOrder && st.seriesOrder.nearKeys;
+  if (!/^k: series order /.test(fp) || !near || typeof near.length !== 'number') return '';
+  for (var i = 0; i < near.length; i++) if (reportFp_({ key: 'series-order-' + near[i] }).trim() === fp.trim()) return '';
+  return 'در وارسیِ امروز این مجموعه یا ترتیبش درست است یا نوبتِ ساختش نزدیک نیست؛ اگر هر دو برقرار شد، همین ردیف خودش باز می‌شود';
+}
+
 /** حافظهٔ روزهای وارسیِ سلامت با کلیدِ هشت‌هگز؛ خوانده نشد ⇒ null، یعنی «نمی‌دانم». */
 function healthChronicMem_() {
   try {
@@ -2302,12 +2332,14 @@ function selfVerifySweep_(hub, st) {
     var isOpen = (stt === RST.NEW || stt === RST.NEEDS_CODE || stt.indexOf('تکرار') !== -1);
     if (!v.known) {
       /* ۲۴.۱: حالتی که ردیف را ساخته بود دیگر نیست. سقفِ هر دور برای وقت است، نه برای قاعده: هر نوشتن یک رفت‌وبرگشت است. */
-      var goneWhy = (stt === RST.NEEDS_CODE && gone < Math.max(1, Number(CFG.CODE_GONE_MAX) || 25)) ? codeStateGone_(r, key, st, chr) : '';
+      var ask = isOpen && stt !== RST.NEEDS_CODE;        // پرسش از صاحبِ برنامه، نه کارِ کد (۲۴.۳)
+      var goneWhy = ask ? seriesAskGone_(r, st)
+        : (stt === RST.NEEDS_CODE && gone < Math.max(1, Number(CFG.CODE_GONE_MAX) || 25)) ? codeStateGone_(r, key, st, chr) : '';
       if (goneWhy) {
         try {
           sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[RST.CLOSED,
-            (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') + 'با مشاهده بسته شد: ' + goneWhy, nowStr_()]]);
-          gone++;
+            (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') + (ask ? 'پرسش پس گرفته شد: ' : 'با مشاهده بسته شد: ') + goneWhy, nowStr_()]]);
+          if (ask) out.withdrawn = (out.withdrawn || 0) + 1; else gone++;
         } catch (eG) { out.ok = false; out.error = eG.message; }
         continue;
       }

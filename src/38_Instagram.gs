@@ -2295,7 +2295,8 @@ function igStatus_() {
         Object.keys(st.quoteDropped).slice(-5).join('، ') : '') +
       (out.held.length ? '. ⏸ کنار تا تلاشِ بعد: ' + out.held.map(function (h) { return 'درسِ ' + h.ep + ' (' + h.tries + ' بار، ' + h.ageH + ' ساعت؛ ' + h.why + ')'; }).join(' · ') : '') +
       (igBookUrl_() ? '. دفتر: ' + igBookUrl_() : '') +
-      '. ⟨شما⟩ هایلایت، بیو و برچسبِ پیوندِ استوری از API در دسترس نیست — از خودِ اپ.';
+      '. ⟨شما⟩ هایلایت، نوشتنِ بیو و برچسبِ پیوندِ استوری از API در دسترس نیست — از خودِ اپ.';
+  try { out.bio = bioStatus_(); } catch (eBs) {}                 // ۲۴.۳: بیو و پیوندِ پروفایل، و آخرین پیشنهادِ هفتگی
   /* ۱۳.۷: دفترِ بیرونیِ NotebookLM — چه چیزی خوانده شد و کدام مجموعه کنار رفت، در همان خط. */
   try { out.ext = extNlmStatus_(); if (a && out.ext && out.ext.line) out.line += ' · ' + out.ext.line; } catch (eX) {}
   try { out.ear = igEarStatus_(); if (a && out.ear && out.ear.list.length) out.line += ' · ' + out.ear.line; } catch (eE) {}
@@ -2811,6 +2812,12 @@ function igInsights_(st, deadline) {
   var acc = igApi_('get', '/' + a.ig, { fields: 'followers_count,media_count' });
   if (acc.code === 200) { ins.followers = Number(acc.j.followers_count) || 0; ins.mediaCount = Number(acc.j.media_count) || 0; }
   else ins.why.account = igErr_(acc);
+  /* ۲۴.۳: پرسشِ جدا — اگر اجازهٔ این دو فیلد نباشد، شمارِ دنبال‌کننده و بقیهٔ آمار با آن نمی‌افتد. */
+  try {
+    var bi = igApi_('get', '/' + a.ig, { fields: 'biography,website' }), okB = bi.code === 200;
+    props_().setProperty(PK.IG_BIO, JSON.stringify({ at: nowStr_(), bio: okB ? String(bi.j.biography || '').slice(0, 300) : '',
+                                                     site: okB ? String(bi.j.website || '').slice(0, 200) : '', why: okB ? '' : igErr_(bi).slice(0, 120) }));
+  } catch (eB) {}
   var p = { posts: 0, comments: 0, newComments: [], why: '' };
   try { p = igInsightsPosts_(a, st, deadline); } catch (eP) { p.why = String(eP.message || eP).slice(0, 140); }
   ins.posts = p.posts; ins.newComments = p.comments;

@@ -163,13 +163,16 @@ console.log('=== الف-۳) «مالِ موتور» از همین دفتر ===')
 
 console.log('=== الف-۴) رشد «از آغاز» یعنی همهٔ ویدئوها ===');
 { const seen = [], V = {}, S = {}, H = (n) => n.map((x) => ({ name: x }));
-  for (let i = 1; i <= 130; i++) V['variety:' + i] = { videoId: 'VID_' + String(1000 + i), title: 'ق' + i };
+  for (let i = 1; i <= 130; i++) V['variety:' + i] = { videoId: 'VID_' + String(1000 + i), title: 'ق' + i, at: '2026-03-' + String(1 + i % 28).padStart(2, '0') + ' 05:00' };
   V['special:1'] = { videoId: 'SPC_0001', title: 'د۱' };
   let bad = '';
   const http = (url) => { const f = /filters=([^&]+)/.exec(url), ids = f ? decodeURIComponent(f[1]).replace('video==', '').split(',') : null;
     if (/dimensions=video/.test(url)) return { code: 200, json: { columnHeaders: H(['video', 'views', 'averageViewDuration', 'averageViewPercentage']), rows: Array.from({ length: S.top }, (_, i) => [i < 3 ? 'VID_' + (1001 + i) : 'OLD' + i, 50, 60, 40]) } };
     if (/dimensions=/.test(url)) return { code: 200, json: { columnHeaders: H(['x', 'views']), rows: [] } };
-    if (/startDate=2015/.test(url)) { seen.push({ n: ids ? ids.length : 0, len: url.length, ids });
+    const from = (/startDate=(\d{4}-\d\d-\d\d)/.exec(url) || [])[1] || '';
+    if (from < '2026-05') { seen.push({ n: ids ? ids.length : 0, len: url.length, ids, from });
+      /* ۲۴.۳: همان مرزِ خودِ یوتیوب — «شمارِ ویدئو × شمارِ روز» بیش از ۵۰٬۰۰۰ رد می‌شود. تا ۲۴.۲ این بدَل همه‌چیز را می‌پذیرفت و سبز بود. */
+      if (ids && ids.length * Math.ceil((Date.now() - new Date(from + 'T00:00:00Z').getTime()) / 86400000) > 50000) return { code: 400, json: { error: { message: 'too many video days' } } };
       if (bad && ids && ids.indexOf(bad) !== -1) return { code: 400, json: { error: { message: 'x' } } };
       return { code: 200, json: { columnHeaders: H(['views', 'averageViewPercentage']), rows: [ids ? [ids.length * 10, 50] : [S.all, 40]] } }; }
     return { code: 200, json: { columnHeaders: H(['views']), rows: [[500]] } }; };

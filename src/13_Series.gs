@@ -594,10 +594,12 @@ function seriesOrderStatus_(hub) {
   var out = { line: '', ok: true, bad: 0, notes: 0, worst: '' };
   try {
     var fa = function (x) { try { return faDigitsOut_(String(x)); } catch (e) { return String(x); } };
-    var r = seriesOrderCheck_(hub);
+    var hb = hub || getHub_(), reg = readSeriesReg_(hb), parts = readSeriesParts_(hb);      // یک خواندن برای سنجش و برای صف
+    var r = seriesOrderCheck_(hb, reg, parts);
     out.bad = r.bad; out.notes = r.notes;
     if (!r.checked) { out.line = 'ترتیبِ قسمت‌ها: هنوز مجموعه‌ای با قسمت ثبت نشده.'; return out; }
     if (!r.series.length) {
+      out.nearKeys = [];
       out.line = 'ترتیبِ قسمت‌ها: ' + fa(r.checked) + ' مجموعه وارسی شد، همه مرتب.';
       return out;
     }
@@ -619,11 +621,27 @@ function seriesOrderStatus_(hub) {
        مجموعهٔ زنده‌ای مشکوک است، درمانش (Episode_Seq یا نامِ فایل در خطِ لوله) فقط از صاحبِ برنامه برمی‌آید — موتور ترتیب
        را حدس نمی‌زند و شیتِ منبع را نمی‌نویسد — پس سطر «⟨شما⟩» می‌گیرد (همان پیشوندِ `HY_` در بخشِ ۸؛ این‌جا لفظی، چون
        بخشِ ۱۳ نباید رو به جلو وابسته شود). */
-    var liveBad = r.series.filter(function (x) { return x.severe && x.live; });
+    /* ۲۴.۳: «زنده» کافی نیست. تنها مشکوکِ زندهٔ دسامبر کارگاهی است که شمارهٔ دستی ندارد، یعنی از ۱۱.۷ موتور اصلاً نمی‌سازدش:
+       هر روز سطرِ «⟨شما⟩»، خودآزمونِ سرخ و یافتهٔ «جدی» برای درسی که نوبتی ندارد. حالا فاصله از همان صفی می‌آید که درس را
+       می‌سازد (`seriesQueuePlan_`) و ایراد وقتی است که تا `SERIES_ORDER_NEAR` قسمتِ دیگر نوبتش می‌شود. صف خوانده نشد ⇒ مثلِ پیش، ایراد. */
+    var live = r.series.filter(function (x) { return x.severe && x.live; });
+    if (live.length) {
+      var from = null;
+      try { from = Object.create(null); seriesQueuePlan_(hb, reg, parts).rows.forEach(function (q) { from[q.key] = q.fromDay; }); } catch (eQ) { from = null; }
+      live.forEach(function (x) {
+        x.wait = from ? (from[x.key] || 0) : 1;                // صفر ⇒ در صف نیست (شمارهٔ دستی ندارد): بی تصمیمِ صاحبِ برنامه ساخته نمی‌شود
+        x.near = x.wait > 0 && x.wait <= Math.max(1, Number(CFG.SERIES_ORDER_NEAR) || 12);
+      });
+    }
+    var liveBad = live.filter(function (x) { return x.near; }), far = live.filter(function (x) { return !x.near; });
     out.liveBad = liveBad.length;
+    out.nearKeys = liveBad.map(function (x) { return x.key; });       // شاهدِ `seriesAskGone_`: پرسشی که این‌جا نیست پس گرفته می‌شود
+    out.farBad = far.length;
     out.line = (liveBad.length ? '⟨شما⟩ ' : '') + 'ترتیبِ قسمت‌ها: ' + fa(r.checked) + ' مجموعه وارسی شد، ' +
                (r.bad ? fa(r.bad) + ' مشکوک' + (liveBad.length ? ' (' + fa(liveBad.length) + ' هنوز در نوبتِ تولید)'
-                                                               : ' (هیچ‌کدام در نوبتِ تولید نیست)') : 'بی مشکلِ جدی') +
+                          : far.length ? ' (نوبتِ «' + far[0].name + '» ' + (far[0].wait ? 'پس از ~' + fa(far[0].wait - 1) + ' قسمتِ دیگر است' : 'با شمارهٔ دستیِ شما می‌رسد') +
+                                         '؛ پیش از آن یادآوری می‌شود)'
+                          : ' (هیچ‌کدام در نوبتِ تولید نیست)') : 'بی مشکلِ جدی') +
                (r.notes ? ' و ' + fa(r.notes) + ' با یادداشت' : '') + ' — ' +
                bits.join(' | ') +
                (r.series.length > 3 ? ' …' : '') + '.';
@@ -633,7 +651,7 @@ function seriesOrderStatus_(hub) {
        که تمام شده، دیگر چیزی را خراب نمی‌کند و هشدارش فقط نویز است. */
     for (var k = 0; k < r.series.length; k++) {
       var y = r.series[k];
-      if (!y.severe || !y.live || !hub) continue;
+      if (!y.near || !hub) continue;
       try {
         logSelfFinding_(hub, {
           priority: 'جدی', category: 'ترتیبِ قسمت‌ها', key: 'series-order-' + y.key,

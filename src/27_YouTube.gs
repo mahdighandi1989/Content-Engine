@@ -2374,7 +2374,8 @@ function ytPlEnsure_(key, title, desc) {
     try {
       body.id = rec.id;
       /* ۹.۳۱: `update` بخشِ status را کامل جایگزین می‌کند؛ بی این خط، تغییرِ نامِ یک مجموعه پادکستِ روشن را خاموش می‌کرد. */
-      if (rec.podcast) body.status.podcastStatus = 'enabled';
+      if (rec.podcast || liveR.podcast === 'enabled') body.status.podcastStatus = 'enabled';
+      if (liveR.privacy) body.status.privacyStatus = liveR.privacy;   // ۲۴.۳: پلی‌لیستی که خصوصی کرده‌اید، با تغییرِ نام عمومی نمی‌شود
       yt.Playlists.update(body, 'snippet,status');
       rec.title = body.snippet.title; rec.at = nowStr_();
       map[key] = rec; ytPlMapSave_(map);
@@ -11516,6 +11517,9 @@ function ytPlOrderFix_(budgetMs, hubIn) {
     out.checked++;
     var plan = ytPlOrderPlan_(items, function (vid) { return (eps[vid] || {}).ep || 0; });
     var row = { key: key, n: items.length, wrong: plan.wrong, moved: 0 };
+    /* ۲۴.۳: ویدئویی که مالِ موتور نیست به ته می‌رود (`ytPlOrderPlan_`) و هیچ‌جا نامش نمی‌آمد؛ حالا در وضعیت هست. دست نمی‌خورد. */
+    var alien = items.filter(function (x) { return !eps[x.videoId]; }).map(function (x) { return x.videoId; });
+    if (alien.length) { row.foreign = alien.slice(0, 6); row.foreignN = alien.length; }
     out.wrong += plan.wrong;
     for (var m = 0; m < plan.moves.length; m++) {
       if (out.moved >= allow) { out.why = out.why || (allow < (Number(CFG.YT_PL_ORDER_MOVES) || 40) ? 'سهمیهٔ امروز' : 'سقفِ جابه‌جاییِ این دور'); break; }
@@ -13261,7 +13265,8 @@ function ytStatus_() {
      فایلی که سشنِ ناظر واقعاً می‌خواند. چیزی که فقط در Properties باشد،
      برای ناظر وجود ندارد. */
   try {
-    var pmapS = ytPlMap_(), pls = [];
+    var pmapS = ytPlMap_(), pls = [], ordS = Object.create(null);
+    (ytPlOrderState_().pls || []).forEach(function (x) { ordS[x.key] = x; });
     for (var pkS in pmapS) {
       if (!Object.prototype.hasOwnProperty.call(pmapS, pkS)) continue;
       var rS = pmapS[pkS] || {};
@@ -13269,7 +13274,7 @@ function ytStatus_() {
       pls.push({ key: pkS, title: String(rS.title || ''), url: ytPlUrl_(rS.id),
                  cover: !!rS.cover, podcast: !!rS.podcast,
                  coverWhy: String(rS.coverWhy || ''), podWhy: String(rS.podWhy || ''),
-                 coverLast: rS.coverLast || null });
+                 coverLast: rS.coverLast || null, foreign: (ordS[pkS] || {}).foreign || [], foreignN: Number((ordS[pkS] || {}).foreignN) || 0 });
     }
     out.playlistList = pls;
     out.noCover = pls.filter(function (x) { return !x.cover; }).length;
@@ -14031,11 +14036,11 @@ function ytStatsStatus_() {
  */
 var YTA_HEADERS = ['تاریخ', 'از', 'تا', 'نمایش', 'ساعتِ تماشا', 'میانگینِ دیدن (ثانیه)',
                    'درصدِ دیده‌شده', 'مشترکِ تازه', 'مشترکِ رفته', 'جست‌وجو٪', 'پیشنهادِ یوتیوب٪',
-                   'بیرونی٪', 'کلیک روی کاور٪', 'ماندن تا ثانیهٔ ۳۰٪', 'تشخیص'];
+                   'بیرونی٪', 'کلیک روی کاور٪', 'ماندن تا ثانیهٔ ۳۰٪', 'تشخیص', 'تبلیغ٪', 'نمایشِ طبیعی', 'ساعتِ طبیعی'];
 
-/** منابعِ ترافیک، به سه گروهی که تصمیم از آن‌ها درمی‌آید. */
+/** منابعِ ترافیک، به گروه‌هایی که تصمیم از آن‌ها درمی‌آید. ۲۴.۳: تبلیغِ پولی گروهِ خودش است — پیش‌تر در «دیگر» گم می‌شد. */
 var YTA_SRC_GROUP = {
-  YT_SEARCH: 'search', RELATED_VIDEO: 'suggest', SUBSCRIBER: 'suggest', YT_CHANNEL: 'suggest',
+  ADVERTISING: 'ads', YT_SEARCH: 'search', RELATED_VIDEO: 'suggest', SUBSCRIBER: 'suggest', YT_CHANNEL: 'suggest',
   SHORTS: 'suggest', HASHTAGS: 'suggest', NOTIFICATION: 'suggest', END_SCREEN: 'suggest',
   YT_OTHER_PAGE: 'suggest', PLAYLIST: 'suggest', YT_PLAYLIST_PAGE: 'suggest',
   EXT_URL: 'external', NO_LINK_OTHER: 'external', NO_LINK_EMBEDDED: 'external'
@@ -14092,6 +14097,27 @@ function ytaDue_() {
   return isNaN(t) || (new Date().getTime() - t) / 3600000 >= everyH;
 }
 
+/**
+ * ══ از کجا آمد — و چه‌قدرش طبیعی است (۲۴.۳) ══
+ * تا نیمهٔ نوامبر بیشترِ نمایش‌ها از تبلیغِ پولیِ یک شورتز بود و گزارشِ روزانه نه این را می‌گفت و نه دورهٔ پیش را؛ وقتی تبلیغ تمام شد، نمایش یک‌باره
+ * افتاد و هیچ سطری علتش را نمی‌گفت. پس نمایش و ساعتِ **طبیعی** (همه منهای تبلیغ) جدا نگه داشته می‌شود.
+ * ⇒ {total, list, search, suggest, external, ads, other (درصد), natV, natH (null ⇒ دقیقه در پاسخ نبود)}
+ */
+function ytaSrc_(res) {
+  var g = { search: 0, suggest: 0, external: 0, ads: 0, other: 0 }, tot = 0, min = 0, adMin = 0, out = { total: 0, list: [] };
+  ytaRows_(res).forEach(function (r) {
+    var v = Number(r.views || 0), m = Number(r.estimatedMinutesWatched || 0), ty = String(r.insightTrafficSourceType || ''), k = YTA_SRC_GROUP[ty] || 'other';
+    tot += v; min += m; g[k] += v;
+    if (k === 'ads') adMin += m;
+    if (out.list.length < 6) out.list.push(ty + ':' + v);
+  });
+  out.total = tot;
+  for (var gk in g) if (Object.prototype.hasOwnProperty.call(g, gk)) out[gk] = tot ? Math.round(g[gk] / tot * 100) : 0;
+  out.natV = tot - g.ads;
+  out.natH = (res.cols || []).indexOf('estimatedMinutesWatched') === -1 ? null : Math.round((min - adMin) / 6) / 10;
+  return out;
+}
+
 /** نقطهٔ نزدیک به نسبتِ r از منحنیِ ماندگاری (۱۰۰ نقطه). */
 function ytaRetAt_(curve, r) {
   var best = null, bd = 1e9;
@@ -14133,10 +14159,12 @@ function ytaRun_(budgetMs) {
               subsIn: Number(c0.subscribersGained || 0), subsOut: Number(c0.subscribersLost || 0) };
 
   /* کدام ویدئو مالِ این موتور است، و مالِ کدام برنامه — کانال ویدئوهای پیش از موتور هم دارد. */
-  var pub = ytPublished_(), mine = Object.create(null);
+  var pub = ytPublished_(), mine = Object.create(null), first = '';
   for (var k in pub) {
     if (!Object.prototype.hasOwnProperty.call(pub, k) || !pub[k].videoId) continue;
     mine[pub[k].videoId] = { show: k.split(':')[0], ep: k.split(':')[1], title: String(pub[k].title || '').slice(0, 70) };
+    var d1 = String(pub[k].at || '').slice(0, 10);
+    if (/^\d{4}-\d\d-\d\d$/.test(d1) && (!first || d1 < first)) first = d1;
   }
   /* ۱۲.۷: شورتزهای خودِ موتور هم «مالِ موتور»اند (پیش‌تر در «دیگر» بودند)، و بیرونی‌ها سطلِ خودشان را دارند. */
   try { var ownI = igOwnSet_(igState_()); if (ownI) Object.keys(ownI.shorts).forEach(function (v) { if (!mine[v]) mine[v] = { show: 'shorts', ep: '', title: '' }; }); } catch (eOs) {}
@@ -14172,8 +14200,9 @@ function ytaRun_(budgetMs) {
       delete shows[sk].w;
     }
   }
-  snap.shows = ytaShowTotals_(q, mine, extY, left, shows, vids.length);
-  if (!snap.shows) { snap.shows = shows; if (vids.length >= YTA_TOP_) snap.showsTop = vids.length; }
+  var nt = {};
+  snap.shows = ytaShowTotals_(q, mine, extY, left, shows, vids.length, first, nt);
+  if (!snap.shows) { snap.shows = shows; if (vids.length >= YTA_TOP_) { snap.showsTop = vids.length; snap.showsWhy = nt.why; } }
   /* ۱۲.۱: درصدِ دیده‌شدنِ هر ویدئوی خودمان، جدا از عکس (سقفِ ۹ کیلوبایتِ Properties) — سنجشِ فرضیه‌ها گروه‌به‌گروه می‌خوانَدش. */
   try {
     var avpMap = {};
@@ -14189,17 +14218,19 @@ function ytaRun_(budgetMs) {
   snap.worst = ours.slice(Math.max(half, ours.length - 4)).reverse().map(pick);
 
   if (left() > 6000) {
-    var src = q({ dims: 'insightTrafficSourceType', metrics: 'views', sort: '-views' });
-    if (src.ok) {
-      var g = { search: 0, suggest: 0, external: 0, other: 0 }, tot = 0, list = [];
-      var sr = ytaRows_(src);
-      for (var j = 0; j < sr.length; j++) {
-        var nv = Number(sr[j].views || 0), ty = String(sr[j].insightTrafficSourceType || '');
-        tot += nv; g[YTA_SRC_GROUP[ty] || 'other'] += nv;
-        if (list.length < 6) list.push(ty + ':' + nv);
-      }
-      snap.src = { total: tot, list: list };
-      for (var gk in g) if (Object.prototype.hasOwnProperty.call(g, gk)) snap.src[gk] = tot ? Math.round(g[gk] / tot * 100) : 0;
+    var srcQ = { dims: 'insightTrafficSourceType', metrics: 'views,estimatedMinutesWatched', sort: '-views' };
+    var src = q(srcQ);
+    if (src.ok) snap.src = ytaSrc_(src);
+    /* ۲۴.۳: همان پنجره، یک دورِ کامل عقب‌تر — شمارِ نمایش بی عددِ کنارش نه خوب است نه بد. */
+    if (src.ok && left() > 6000) {
+      var p0 = ytaDate_(1 + 2 * days), p1 = ytaDate_(2 + days);
+      var pc = q({ start: p0, end: p1, metrics: 'subscribersGained,subscribersLost' });
+      var ps = q({ start: p0, end: p1, dims: srcQ.dims, metrics: srcQ.metrics, sort: srcQ.sort });
+      if (pc.ok && ps.ok) {
+        var pr0 = ytaRows_(pc)[0] || {};
+        snap.prev = { start: p0, end: p1, src: ytaSrc_(ps), subsIn: Number(pr0.subscribersGained || 0), subsOut: Number(pr0.subscribersLost || 0) };
+        delete snap.prev.src.list;
+      } else snap.prevWhy = pc.why || ps.why;
     }
   }
   /* ۱۲.۱: «کشور» — مخاطبِ عراق/هند/پاکستان را فقط همین عدد نشان می‌دهد. */
@@ -14249,7 +14280,8 @@ function ytaRun_(budgetMs) {
       [[nowStr_(), start, end, snap.ch.views, snap.ch.hours, snap.ch.avd, snap.ch.avp, snap.ch.subsIn, snap.ch.subsOut,
         snap.src ? snap.src.search : '', snap.src ? snap.src.suggest : '', snap.src ? snap.src.external : '',
         snap.ctr ? snap.ctr.rate : '', a30 === null ? '' : a30,
-        snap.diag.map(function (d) { return d.text; }).join(' | ').slice(0, 4000)]], YTA_HEADERS.length);
+        snap.diag.map(function (d) { return d.text; }).join(' | ').slice(0, 4000),
+        snap.src ? snap.src.ads : '', snap.src ? snap.src.natV : '', snap.src ? snap.src.natH : '']], YTA_HEADERS.length);
   } catch (eT) { out.why = 'ثبتِ تب نشد: ' + String(eT.message).slice(0, 60); }
   out.ok = true;
   return out;
@@ -14258,31 +14290,35 @@ function ytaRun_(budgetMs) {
 /* ══ «از آغاز» یعنی همهٔ ویدئوها، نه ۲۰۰ ویدئوی پربیننده (۲۳.۸) ══ فهرستِ بالا سقف دارد و کانال ۵۴۹ ویدئو: ایمیلِ ۲۶ دسامبر
  * «از همه جا: ۱۲ ویدئو، ۶۹۶ نمایش» و «درس‌نامه: ۲۳ ویدئو» نوشت، برای برنامه‌هایی با ۹۵ و ۱۳۰ قسمت. حالا هر گروه با شناسه‌های خودش
  * پرسیده می‌شود (فیلترِ `video` تا ۵۰۰ شناسه می‌پذیرد؛ این‌جا ۱۰۰ تا، چون نشانی در Apps Script سقفِ ۲ کیلوبایت دارد) و «پیش از موتور»
- * = کلِ کانال منهای آن‌ها. هر پرسشی نشد ⇒ null، و خط می‌گوید عددها فقط از پربیننده‌هاست. */
-var YTA_TOP_ = 200;
-function ytaShowTotals_(q, mine, extY, left, list, listN) {
-  var g = Object.create(null), out = {}, sum = 0, w = 0;
+ * = کلِ کانال منهای آن‌ها. هر پرسشی نشد ⇒ null، و خط می‌گوید عددها فقط از پربیننده‌هاست، و چرا.
+ * ۲۴.۳: یوتیوب پرسشی را که «شمارِ ویدئو × شمارِ روز»ش از ۵۰٬۰۰۰ بگذرد رد می‌کند؛ ۱۰۰ ویدئو از ۲۰۱۵ نزدیکِ ۴۳۸٬۰۰۰ است. پس ویدئوهای موتور از روزِ
+ * نخستین انتشارش پرسیده می‌شوند (پیش از آن نمایشی ندارند)، بیرونی‌ها از ۲۰۱۵ ولی در دسته‌های کوچک، و اندازهٔ دسته از همین مرز می‌آید. */
+var YTA_TOP_ = 200, YTA_VIDEO_DAYS_ = 50000;
+function ytaShowTotals_(q, mine, extY, left, list, listN, first, nt) {
+  var g = Object.create(null), out = {}, sum = 0, w = 0, OLD = '2015-01-01';
   Object.keys(mine).forEach(function (v) { var k = mine[v].show; (g[k] = g[k] || []).push(v); });
   Object.keys(extY).forEach(function (v) { if (!mine[v]) (g.ext = g.ext || []).push(v); });
-  var ask = function (ids) {
-    if (left() < 5000) return null;
-    var r = q({ start: '2015-01-01', metrics: 'views,averageViewPercentage', filters: ids ? 'video==' + ids.join(',') : '' });
+  var ask = function (ids, from) {
+    if (left() < 5000) { nt.why = 'وقت نماند'; return null; }
+    var r = q({ start: from, metrics: 'views,averageViewPercentage', filters: ids ? 'video==' + ids.join(',') : '' });
+    if (!r.ok) nt.why = r.why;
     var x = r.ok ? ytaRows_(r)[0] || {} : null, n = x ? Number(x.views || 0) : 0;
     return x ? { v: n, w: n * Number(x.averageViewPercentage || 0) } : null;
   };
-  var all = ask(null);
+  var all = ask(null, OLD);
   if (!all || !all.v) return null;
   for (var k in g) {
-    var o = { v: 0, w: 0 };
-    for (var i = 0; i < g[k].length; i += 100) {
-      var a = ask(g[k].slice(i, i + 100));
+    var o = { v: 0, w: 0 }, from = k !== 'ext' && first ? first : OLD;
+    var step = Math.max(1, Math.min(100, Math.floor(YTA_VIDEO_DAYS_ / (Math.ceil((new Date().getTime() - new Date(from + 'T00:00:00Z').getTime()) / 86400000) + 1))));
+    for (var i = 0; i < g[k].length; i += step) {
+      var a = ask(g[k].slice(i, i + step), from);
       if (!a) return null;
       o.v += a.v; o.w += a.w;
     }
     out[k] = { n: g[k].length, views: o.v, avp: o.v ? Math.round(o.w / o.v * 10) / 10 : 0 };
     sum += o.v; w += o.w;
   }
-  if (sum > all.v) return null;
+  if (sum > all.v) { nt.why = 'جمعِ گروه‌ها از کلِ کانال بیشتر شد'; return null; }
   if (sum < all.v) {
     out.other = { n: listN < YTA_TOP_ && list.other ? list.other.n : 0, views: all.v - sum, avp: Math.round((all.w - w) / (all.v - sum) * 10) / 10 };
   }
@@ -14320,6 +14356,22 @@ function ytaDiagnose_(s) {
   var yearH = Math.round(ch.hours * 365 / Math.max(1, Number(CFG.YTA_DAYS) || 28));
   D.push({ k: 'pace', text: 'در ' + fa(Number(CFG.YTA_DAYS) || 28) + ' روزِ گذشته ' + fa(ch.views) + ' نمایش و ' +
            fa(ch.hours) + ' ساعت تماشا — با این آهنگ ~' + fa(yearH) + ' ساعت در سال، از ۴۰۰۰ ساعتِ لازم برای درآمد.' });
+  /* ۲۴.۳: سهمِ تبلیغ، و طبیعی در برابرِ طبیعی. مشترکِ تازه را یوتیوب به تفکیکِ منبع نمی‌دهد، پس برای همه است و همین را می‌گوید. */
+  var ads = s.src ? Number(s.src.ads) || 0 : 0, pv = s.src && s.prev && s.prev.src ? s.prev : null;
+  if (ads) {
+    D.push({ k: 'ads', text: fa(ads) + '٪ِ این نمایش‌ها از تبلیغِ پولی بود؛ طبیعی: ' + fa(s.src.natV) + ' نمایش' +
+             (s.src.natH === null || s.src.natH === undefined ? '' : ' و ' + fa(s.src.natH) + ' ساعت') + '.' });
+  }
+  if (pv) {
+    var chg = function (a, b) {
+      a = Number(a) || 0; b = Number(b) || 0;
+      return fa(a) + ' ⇒ ' + fa(b) + (a ? ' (' + (b < a ? '−' : '+') + fa(Math.round(Math.abs(b - a) / a * 100)) + '٪)' : '');
+    };
+    var fell = Number(pv.src.natV) > 0 && (Number(s.src.natV) || 0) <= pv.src.natV * 0.7;
+    D.push({ k: 'trend', bad: fell, text: 'نسبت به ۲۸ روزِ پیش‌تر (' + pv.start + ' تا ' + pv.end + ')' + (ads || pv.src.ads ? '، فقط طبیعی و بی تبلیغ' : '') +
+             ': نمایش ' + chg(pv.src.natV, s.src.natV) + (pv.src.natH === null || s.src.natH === null ? '' : '، ساعتِ تماشا ' + chg(pv.src.natH, s.src.natH)) +
+             '؛ مشترکِ تازه از همهٔ راه‌ها ' + chg(pv.subsIn, ch.subsIn) + '.' });
+  }
   if (ch.avp && ch.avp < (Number(CFG.YTA_AVP_LOW) || 35)) {
     D.push({ k: 'retention', bad: true, text: 'بیننده به‌طورِ میانگین فقط ' + fa(ch.avp) + '٪ از هر ویدئو را می‌بیند (' +
              fa(ch.avd) + ' ثانیه). ساعتِ تماشا از همین‌جا کم است، نه فقط از کمیِ بیننده.' });
@@ -14331,11 +14383,12 @@ function ytaDiagnose_(s) {
   }
   if (s.src && s.src.total) {
     if (s.src.external >= 50) {
-      D.push({ k: 'external', bad: true, text: fa(s.src.external) + '٪ نمایش‌ها از لینکِ بیرونی (تبلیغِ خودت) است و فقط ' +
+      D.push({ k: 'external', bad: true, text: fa(s.src.external) + '٪ نمایش‌ها از لینکِ بیرونی (بیرون از یوتیوب) است و فقط ' +
                fa(s.src.suggest) + '٪ از پیشنهادِ خودِ یوتیوب — یوتیوب هنوز این ویدئوها را به کسی پیشنهاد نمی‌دهد.' });
     }
-    if (s.src.search < 10) {
-      D.push({ k: 'search', bad: true, text: 'جست‌وجو فقط ' + fa(s.src.search) + '٪ نمایش‌ها را آورده — عنوان‌ها و توضیح‌ها ' +
+    var sNat = ads < 100 ? Math.round(s.src.search * 100 / (100 - ads)) : 0;      // از طبیعی‌ها؛ تبلیغ سهمِ جست‌وجو را کوچک نشان می‌داد
+    if (ads < 100 && sNat < 10) {
+      D.push({ k: 'search', bad: true, text: 'جست‌وجو فقط ' + fa(sNat) + '٪ نمایش‌ها' + (ads ? 'ِ طبیعی' : '') + ' را آورده — عنوان‌ها و توضیح‌ها ' +
                'واژه‌ای ندارند که کسی دنبالش بگردد.' });
     }
   }
@@ -14355,7 +14408,7 @@ function ytaDiagnose_(s) {
       parts.push((nm[k] || k) + ': ' + (sh[k].n ? fa(sh[k].n) + ' ویدئو، ' : '') + fa(sh[k].views) + ' نمایش، دیده‌شدن ' + fa(sh[k].avp) + '٪');
     }
   }
-  if (parts.length) D.push({ k: 'shows', text: 'به تفکیک (از آغاز' + (s.showsTop ? '؛ فقط در ' + fa(s.showsTop) + ' ویدئوی پربیننده' : '') + '): ' + parts.join(' · ') + '.' });
+  if (parts.length) D.push({ k: 'shows', text: 'به تفکیک (از آغاز' + (s.showsTop ? '؛ فقط در ' + fa(s.showsTop) + ' ویدئوی پربیننده' + (s.showsWhy ? ' — ' + s.showsWhy : '') : '') + '): ' + parts.join(' · ') + '.' });
   if ((s.geo || []).length) {
     D.push({ k: 'geo', text: 'کشورِ بیننده‌ها: ' + s.geo.map(function (g) { return g.c + ' ' + fa(g.pct) + '٪ (دیده‌شدن ' + fa(g.avp) + '٪)'; }).join('، ') + '.' });
   }
@@ -14376,6 +14429,7 @@ function ytaStatus_() {
     out.line = 'رشدِ کانال: آمار خوانده نشد (' + String(s.why || '').slice(0, 120) + ').';
   } else {
     out.diag = s.diag || []; out.best = s.best || []; out.worst = s.worst || []; out.ret = s.ret || [];
+    out.src = s.src || null; out.prev = s.prev || null; out.prevWhy = s.prevWhy || '';
     out.line = 'رشدِ کانال (' + s.start + ' تا ' + s.end + '): ' +
                out.diag.map(function (d) { return d.text; }).join(' ');
   }
@@ -15236,14 +15290,22 @@ function ytHttp_(url, method, payload, mime) {
  * پس جدا، بعد از ساخت، و شکستش فقط لاگ می‌شود.
  *
  * یک بار برای هر پلی‌لیست: نتیجه در همان نقشه‌ای می‌نشیند که کاور در آن است.
+ *
+ * ══ چرا اول متنِ زنده خوانده می‌شود (۲۴.۳) ══
+ * مستندِ `playlists.update`: `snippet` اجباری است و «Omitting snippet.description, snippet.defaultLanguage … clears their
+ * existing values». تا ۲۴.۲ فقط عنوان می‌رفت: ۲۳ نوامبر پلی‌لیستِ هاسپرس پادکست شد و همان دم توضیحش پاک. حالا عنوان، توضیح و
+ * وضعِ عمومی/خصوصیِ **زنده** با همان درخواست برمی‌گردند؛ خوانده نشد ⇒ چیزی فرستاده نمی‌شود و دورِ بعد.
  */
 function ytPlPodcast_(plId, title) {
   if (!plId) return 'شناسه ندارد';
   if (CFG.YT_PODCAST === false) return 'خاموش';
+  var yt = ytSvc_(), live = yt ? ytPlLive_(yt, plId) : null;
+  if (!live) return 'متنِ زندهٔ پلی‌لیست خوانده نشد — چیزی فرستاده نشد، دورِ بعد';
   if (!ytQuotaTake_(YT_COST.playlistsUpdate, false)) return 'سهمیه';
   var body = { id: String(plId),
-               snippet: { title: ytScrub_(String(title || '')).slice(0, 150) },
-               status: { privacyStatus: 'public', podcastStatus: 'enabled' } };
+               snippet: { title: (live.title || ytScrub_(String(title || ''))).slice(0, 150), description: live.desc,
+                          defaultLanguage: CFG.YT_LANG || 'fa' },
+               status: { privacyStatus: live.privacy || 'public', podcastStatus: 'enabled' } };
   var r = ytHttp_('https://www.googleapis.com/youtube/v3/playlists?part=snippet%2Cstatus',
                   'put', JSON.stringify(body));
   if (r.code === 200) return 'نشست';
@@ -15297,7 +15359,7 @@ function ytPlDress_(plId, plTitle, name, kicker, cat, renamed, out, key) {
   var notTry = function (why) {
     var w = String(why || '');
     return w.indexOf('سهمیه') !== -1 || w.indexOf('در راه') !== -1 ||
-           w.indexOf('منتظرِ کاور') !== -1;
+           w.indexOf('منتظرِ کاور') !== -1 || w.indexOf('متنِ زنده') !== -1;
   };
   var bump = function (field, f, why) {
     try {
@@ -15759,13 +15821,14 @@ function ytChannelCheck_(info) {
   };
   add('title', 'نامِ کانال', 'آدم', !!sn.title, sn.title || '');
   add('description', 'توضیحِ کانال', 'موتور', !!String(ch.description || '').trim(),
-      String(ch.description || '').length + ' نویسه');
+      String(ch.description || '').length + ' نویسه' + (ch.defaultLanguage ? ' · زبان: ' + ch.defaultLanguage : ''));
   add('keywords', 'کلیدواژه‌ها', 'موتور', !!String(ch.keywords || '').trim(), '');
   add('banner', 'بنرِ کانال', 'موتور', !!String(img.bannerExternalUrl || '').trim(), '');
   add('trailer', 'تریلرِ کانال (برای بازدیدکنندهٔ تازه)', 'موتور',
       !!String(ch.unsubscribedTrailer || '').trim(), '');
   add('watermark', 'واترمارکِ ویدئو', 'موتور', null,
-      'وضعش از راهِ API خوانده نمی‌شود؛ موتور هر بار می‌نشاندش');
+      CFG.YT_WATERMARK === false ? 'لازم نیست: نشانِ کانال داخلِ خودِ تصویرِ ویدئوهاست'
+                                 : 'وضعش از راهِ API خوانده نمی‌شود؛ موتور هر بار می‌نشاندش');
   add('sections', 'بخش‌های صفحهٔ خانه', 'موتور', null, '');
   /* تبِ پادکست — کارِ موتور است و از ۶٫۱۳ خودکار می‌شود. وضعش از نقشهٔ
      پلی‌لیست‌ها خوانده می‌شود، نه از یوتیوب: یک خواندنِ رایگان در برابرِ
@@ -15913,7 +15976,8 @@ function ytWatermarkSet_(info) {
    * InvideoBranding است (جای واترمارک و زمانش) و تصویر بخشِ دوم. فرستادنِ
    * تصویرِ تنها با uploadType=media همان ۴۰۰ی است که گرفتیم — و پیامش هم
    * چیزی نمی‌گفت، چون کدِ ما فقط شماره را نشان می‌داد. */
-  var branding = { position: { type: 'corner', cornerPosition: 'bottomRight' } };
+  /* ۲۴.۳: `timing.type` و `timing.offsetMs` در مستند «Required»اند؛ بی آن‌ها همهٔ تلاش‌ها از سپتامبر ۴۰۰ گرفتند. */
+  var branding = { timing: { type: 'offsetFromStart', offsetMs: '0' }, position: { type: 'corner', cornerPosition: 'bottomRight' } };
   var boundary = '----ytwm' + String(info.id).replace(/[^A-Za-z0-9]/g, '').slice(-10);
   var head = '--' + boundary + '\r\n' +
              'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
@@ -15932,6 +15996,27 @@ function ytWatermarkSet_(info) {
   var why = '';
   try { why = String((((up.json || {}).error || {}).message) || ''); } catch (eW) {}
   return 'نشد (' + up.code + ')' + (why ? ': ' + why.slice(0, 120) : '');
+}
+
+/**
+ * بدنهٔ `brandingSettings.channel` برای هر نوشتن: آنچه روی کانال هست، به‌علاوهٔ تغییرِ ما (۲۴.۳).
+ *
+ * مستندِ `channels.update`: «Omitting a writable property clears its existing value» (و زبانِ نفرستاده «en» می‌شود). تا ۲۴.۲
+ * نوشتنِ توضیح تریلر را پاک می‌کرد و گذاشتنِ تریلر توضیح و کلیدواژه را — تبِ «شناسنامهٔ کانال یوتیوب» از ۱ سپتامبر تا ۳۰ اکتبر
+ * ۲۷۹ بار «تریلر گذاشته شد» و ۲۷۸ بار «توضیح پر شد» دارد، یکی در میان. با متنِ دست‌نوشتهٔ شما آرام شد، ولی با اولین تریلرِ خالی
+ * همان متن پاک می‌شد. نتیجه روی خودِ `info` هم می‌نشیند، چون خواندنِ دوبارهٔ کانال تا مدتی وضعِ قدیم را برمی‌گرداند.
+ */
+var YT_CHAN_KEYS_ = ['country', 'description', 'keywords', 'trackingAnalyticsAccountId', 'unsubscribedTrailer'];
+function ytChanWrite_(info, chg) {
+  var bs = info.brandingSettings = info.brandingSettings || {}, live = bs.channel || {}, body = {};
+  YT_CHAN_KEYS_.forEach(function (k) {
+    var v = Object.prototype.hasOwnProperty.call(chg, k) ? chg[k] : live[k];
+    if (v !== undefined && v !== null && String(v) !== '') body[k] = v;
+  });
+  body.defaultLanguage = CFG.YT_LANG || 'fa';
+  ytSvc_().Channels.update({ id: info.id, brandingSettings: { channel: body } }, 'brandingSettings');
+  for (var k2 in body) if (Object.prototype.hasOwnProperty.call(body, k2)) live[k2] = body[k2];
+  bs.channel = live;
 }
 
 /**
@@ -15954,8 +16039,7 @@ function ytTrailerSet_(info, hub) {
   if (!best) return 'هنوز ویدئویی از ما منتشر نشده';
   if (!ytQuotaTake_(YT_COST.playlistsUpdate, false)) return 'سهمیه';
   try {
-    ytSvc_().Channels.update({ id: info.id, brandingSettings: {
-      channel: { unsubscribedTrailer: best.videoId } } }, 'brandingSettings');
+    ytChanWrite_(info, { unsubscribedTrailer: best.videoId });
     return 'گذاشته شد: ' + auditCut_(best.title || best.videoId, 40);
   } catch (e2) { return 'نشد: ' + String(e2.message).slice(0, 100); }
 }
@@ -16054,8 +16138,9 @@ function ytPlDescText_(name, lessons, pub, today, intro) {
   return { text: text.slice(0, 4500), n: n, recaps: rc, last: last };
 }
 
-/** متنِ توضیحِ پلی‌لیستِ «از همه جا»: شمار و پانزده قسمتِ تازه. */
-function ytPlDescVariety_(pub, today) {
+/** متنِ توضیحِ پلی‌لیستِ «از همه جا»: شمار و پانزده قسمتِ تازه. `days` (۲۴.۳): روزهای انتشار از تقویم؛ '' ⇒ گفته نمی‌شود. «روزانهٔ»ِ شعار
+ *  هم این‌جا فقط با تقویمِ هرروزه می‌آید؛ خودِ شعار (آغازِ قسمت، بنر) هویتِ برنامه است و دست نمی‌خورد. */
+function ytPlDescVariety_(pub, today, days) {
   var eps = [];
   for (var k in pub) {
     if (!Object.prototype.hasOwnProperty.call(pub, k) || k.indexOf(ENRICH_SHOW_VARIETY + ':') !== 0) continue;
@@ -16063,8 +16148,10 @@ function ytPlDescVariety_(pub, today) {
     if (r && r.videoId && String(r.privacy || '').toLowerCase() === 'public') eps.push({ ep: Number(k.split(':')[1]) || 0, t: ytListTitle_(r.title) });
   }
   eps.sort(function (a, b) { return b.ep - a.ep; });
-  var L = [String(CFG.SHOW_NAME || ''), String(CFG.SHOW_TAGLINE || '').trim(), '',
-           'هر روز یک قسمت؛ همهٔ قسمت‌ها به ترتیبِ انتشار.',
+  var tag = String(CFG.SHOW_TAGLINE || '').trim();
+  if (days !== 'هر روز') tag = tag.replace(/روزانهٔ?\s+/, '');
+  var L = [String(CFG.SHOW_NAME || ''), tag, '',
+           (days ? (days === 'هر روز' ? 'هر روز یک قسمت؛ ' : 'قسمتِ تازه: ' + days + '؛ ') : '') + 'همهٔ قسمت‌ها به ترتیبِ انتشار.',
            'تا امروز: ' + faDigitsOut_(String(eps.length)) + ' قسمت' + (today ? ' · به‌روزشده: ' + today : ''), '', 'تازه‌ترین‌ها:'];
   eps.slice(0, 15).forEach(function (x) { L.push('قسمتِ ' + faDigitsOut_(String(x.ep)) + ' — ' + x.t.slice(0, 90)); });
   return { text: L.join('\n').slice(0, 4500), n: eps.length, last: eps.length ? 'قسمتِ ' + faDigitsOut_(String(eps[0].ep)) + ' — ' + eps[0].t.slice(0, 60) : '' };
@@ -16117,7 +16204,7 @@ function ytPlDescSync_(budgetMs) {
     } catch (eU) { out.why.push(String(title).slice(0, 30) + ': ' + String(eU.message || eU).slice(0, 80)); }
   };
   if (!ytShowOff_(ENRICH_SHOW_VARIETY)) try {   // ۱۱.۰: پلی‌لیستِ برنامهٔ خاموش دست نمی‌خورد
-    var v = ytPlDescVariety_(pub, today);
+    var v = ytPlDescVariety_(pub, today, calDaysFa_(hub, ENRICH_SHOW_VARIETY));
     summary.variety = { n: v.n, last: v.last };
     push(ytPlKey_(ENRICH_SHOW_VARIETY, '', ''), String(CFG.SHOW_NAME || ''), v.text);
   } catch (eV) { out.why.push('از همه جا: ' + String(eV.message || eV).slice(0, 60)); }
@@ -16175,14 +16262,20 @@ function ytChannelDesc_() {
  * نویسه، و صاحبِ کانال می‌چسباند. ⇒ {sent, text}
  */
 function bioSuggest_(force) {
-  var ig = String(CFG.BIO_IG || '').replace(/\\n/g, '\n');
+  var every = Math.max(1, Number(CFG.BIO_TG_DAYS) || 7) * 86400000, last = 0;
+  try { last = Number(props_().getProperty(PK.BIO_TG_AT) || 0) || 0; } catch (eL) {}
+  var due = !!force || Date.now() - last >= every;
+  /* ۲۴.۳: ریل از درس ساخته می‌شود؛ با تقویمِ دو روز در هفته «هر روز یک ریل» راست نیست. تقویم فقط روزی خوانده می‌شود که پیام می‌رود. */
+  var days = due ? calDaysFa_(null, ENRICH_SHOW_SPECIAL) : '';
+  var pace = function (t) { return days && days !== 'هر روز' ? t.replace('هر روز یک ریل', 'هر هفته ریل تازه') : t; };
+  var ig = pace(String(CFG.BIO_IG || '').replace(/\\n/g, '\n'));
   var A = CFG.YT_CHAN_ABOUT || {};
   var handle = '';
   try { handle = String((JSON.parse(props_().getProperty(PK.YT_MARK_ID) || 'null') || {}).handle || ''); } catch (eH) {}
   var lessons = 0, series = 0;
   try { var sm = JSON.parse(props_().getProperty(PK.YT_SUMMARY) || 'null'); (sm && sm.series || []).forEach(function (x) { series++; lessons += Number(x.n) || 0; }); } catch (eS) {}
   var fb = [String(A.head || ''), (String(A.body || '').match(/^[^.!؟?]*[.!؟?]/) || [''])[0],
-            'هر روز یک ریل از درس‌نامه' + (lessons ? ' — تا امروز ' + faDigitsOut_(String(lessons)) + ' درس در ' + faDigitsOut_(String(series)) + ' مجموعه' : '') + '.',
+            pace('هر روز یک ریل از درس‌نامه') + (lessons ? ' — تا امروز ' + faDigitsOut_(String(lessons)) + ' درس در ' + faDigitsOut_(String(series)) + ' مجموعه' : '') + '.',
             'درس کامل در یوتیوب' + (handle ? ': youtube.com/' + handle.replace(/^(?!@)/, '@') : '') + '.']
            .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   var text = '📝 <b>پیشنهادِ بیوها</b> (هفتگی) — موتور این‌ها را نمی‌نویسد؛ خودتان بچسبانید.\n\n' +
@@ -16190,10 +16283,31 @@ function bioSuggest_(force) {
              (CFG.BIO_FB === true ? '📘 فیسبوک — «دربارهٔ صفحه» (' + faDigitsOut_(String(fb.length)) + ' نویسه):\n' + tgEsc_(fb) + '\n\n' : '') +
              '▶️ دربارهٔ یوتیوب را خودِ موتور با همین قالب به‌روز نگه می‌دارد؛ اگر در Studio عوض کنید، دست نمی‌خورد.';
   var out = { sent: false, text: text, ig: ig, fb: fb, igOver: ig.length > 150 };
-  var every = Math.max(1, Number(CFG.BIO_TG_DAYS) || 7) * 86400000, last = 0;
-  try { last = Number(props_().getProperty(PK.BIO_TG_AT) || 0) || 0; } catch (eL) {}
-  if (!force && Date.now() - last < every) return out;
-  try { if (tgSend_(text)) { props_().setProperty(PK.BIO_TG_AT, String(Date.now())); out.sent = true; } } catch (eT) {}
+  if (!due) return out;
+  try {
+    if (tgSend_(text)) { props_().setProperty(PK.BIO_TG_AT, String(Date.now())); out.sent = true; logLine_('پیشنهادِ هفتگیِ بیوها به تلگرام رفت.'); }
+    else out.why = 'تلگرام نپذیرفت';
+  } catch (eT) { out.why = String(eT.message || eT).slice(0, 100); }
+  if (out.why) logLine_('پیشنهادِ هفتگیِ بیوها به تلگرام نرسید: ' + out.why);
+  return out;
+}
+
+/**
+ * ۲۴.۳: پیشنهادِ هفتگی کی رفت، و بیوی امروزِ اینستاگرام چیست. تا ۲۴.۲ هیچ‌جا نوشته نمی‌شد پیام رفته یا نه، پس درخواستی که خودش خواسته بود
+ * («هر هفته متنِ پیشنهادی در تلگرام») سنجیدنی نبود؛ و بیو — که فقط خودش می‌نویسد — هر روز «کارِ شما» می‌ماند حتی اگر گذاشته بود.
+ * خواندنِ بیو و پیوندِ پروفایل را Graph API می‌دهد (`biography`، `website`)؛ نوشتنش را نه. فقط از Properties. ⇒ {tgAt, at, bio, site, link, why, line}
+ */
+function bioStatus_() {
+  var o = {}, last = 0;
+  try { last = Number(props_().getProperty(PK.BIO_TG_AT) || 0) || 0; } catch (e) {}
+  try { o = JSON.parse(props_().getProperty(PK.IG_BIO) || '{}') || {}; } catch (e2) { o = {}; }
+  var out = { tgAt: last ? Utilities.formatDate(new Date(last), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm') : '', at: String(o.at || ''), bio: String(o.bio || ''),
+              site: String(o.site || ''), why: String(o.why || '') };
+  out.link = /youtu\.?be/i.test(out.site + ' ' + out.bio);
+  out.line = '📝 بیوها: پیشنهادِ هفتگی ' + (out.tgAt ? 'آخرین بار ' + out.tgAt + ' به تلگرام رفت' : 'هنوز نرفته') +
+             (!out.at ? '' : out.why ? ' · بیوی اینستاگرام خوانده نشد (' + out.why + ')'
+               : ' · بیوی امروزِ اینستاگرام: ' + (out.bio ? '«' + out.bio.replace(/\s+/g, ' ').slice(0, 160) + '»' : 'خالی') +
+                 ' · پیوندِ پروفایل: ' + (out.site || 'خالی') + (out.link ? '' : ' (پیوندِ کانالِ یوتیوب نیست)')) + '.';
   return out;
 }
 
@@ -16420,12 +16534,18 @@ function ytChannelSync_(force) {
   var curDesc = String(((info.brandingSettings || {}).channel || {}).description || '');
   /* ۱۱.۸: «دربارهٔ کانال» که در Studio نوشته شد مالِ شماست — همان قاعدهٔ توضیحِ ویدئو (۱۱.۶). */
   var chHuman = ytChanHuman_(curDesc, desc);
-  if (chHuman) { byKey.description.did = 'دست‌نوشتهٔ Studio — دست نخورد'; out.kept = true; }
+  if (chHuman) {
+    byKey.description.did = 'دست‌نوشتهٔ Studio — دست نخورد'; out.kept = true;
+    /* ۲۴.۳: کلیدواژه‌ها کنارِ متنِ شما از ۳۰ اکتبر خالی مانده بود، چون فقط همراهِ توضیحِ موتور نوشته می‌شد. جای خالی پر می‌شود و
+       متنِ شما عیناً با همان درخواست برمی‌گردد. */
+    if (!byKey.keywords.ok && kw && ytQuotaTake_(YT_COST.playlistsUpdate, false)) {
+      try { ytChanWrite_(info, { keywords: kw }); byKey.keywords.did = 'پر شد'; out.did.push('کلیدواژه'); }
+      catch (eKw) { byKey.keywords.did = 'نشد: ' + String(eKw.message).slice(0, 90); }
+    }
+  }
   else if (curDesc !== desc && ytQuotaTake_(YT_COST.playlistsUpdate, false)) {
     try {
-      ytSvc_().Channels.update({ id: info.id, brandingSettings: {
-        channel: { description: desc, keywords: kw,
-                   defaultLanguage: CFG.YT_LANG || 'fa' } } }, 'brandingSettings');
+      ytChanWrite_(info, { description: desc, keywords: kw });
       byKey.description.did = curDesc ? 'به‌روز شد' : 'پر شد';
       try { props_().setProperty(PK.YT_CHAN_MINE, ytDescFp_(desc)); } catch (eMn) {}
       byKey.keywords.did = 'به‌روز شد';
@@ -16963,10 +17083,11 @@ function qaAutoChecks_(mapIn) {
 function ytPlLive_(yt, id) {
   if (!ytQuotaTake_(YT_COST.playlistsList, false)) return null;
   try {
-    var r = yt.Playlists.list('snippet', { id: String(id) });
+    var r = yt.Playlists.list('snippet,status', { id: String(id) });
     var it = r && r.items && r.items[0];
     if (!it || !it.snippet) return null;
-    return { title: String(it.snippet.title || ''), desc: String(it.snippet.description || '') };
+    return { title: String(it.snippet.title || ''), desc: String(it.snippet.description || ''),
+             privacy: String((it.status || {}).privacyStatus || ''), podcast: String((it.status || {}).podcastStatus || '') };
   } catch (e) { return null; }
 }
 function ytPlEngineText_(t) {
@@ -16974,6 +17095,9 @@ function ytPlEngineText_(t) {
   return !t.trim() || /فهرستِ درس‌ها:|تازه‌ترین‌ها:|درس‌به‌درس، به ترتیب|همهٔ قسمت‌ها، به ترتیبِ انتشار/.test(t);
 }
 function ytPlHuman_(rec, liveDesc) {
+  /* ۲۴.۳: جای خالی دست‌نوشتهٔ کسی نیست (همان قاعدهٔ `ytChanHuman_`). پلی‌لیستِ هاسپرس با پادکست‌شدن توضیحش را از دست داد
+     (`ytPlPodcast_`) و چون متنِ خالی با اثرِ انگشتِ موتور نمی‌خواند، «دست‌نوشته» شمرده شد و دیگر هیچ شبی پر نشد. */
+  if (!String(liveDesc || '').trim()) return false;
   if (rec && rec.descFp) return rec.descFp !== ytDescFp_(liveDesc);
   return !ytPlEngineText_(liveDesc);
 }

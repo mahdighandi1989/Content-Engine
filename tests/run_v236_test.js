@@ -217,15 +217,20 @@ console.log('=== ۵) دفترِ درخواست‌ها می‌چرخد و متن�
   ok('۵.۱ سهمِ امروز: دو «نادرست»، ردیفی که روزِ دومش مانده، دو درخواستِ تازه، و بقیه از آن‌ها که بیش از همه منتظر مانده‌اند — نه دوباره همان «نشد»ها',
      s.today.length === CFG.REQ_DAY_MAX && s.today.filter(x => bad.indexOf(x) !== -1).length === 2 && s.today[2] === id('0701', 40) && s.today[3] === id('0818', 1) && s.today[4] === id('0817', 1) && !s.today.some(x => cant.indexOf(x) !== -1), J(s.today));
   ok('۵.۲ ردیفی که شاهدش فقط در ریپوست به ناظر داده نمی‌شود و سهمِ جدا دارد', s.todayRepo.length === CFG.REQ_REPO_DAY_MAX && s.todayRepo.every(x => /0705/.test(x)) && !s.today.some(x => /0705/.test(x)));
-  ok('۵.۳ کارِ صاحبِ برنامه، بسته، و در راهِ نصب در هیچ سهمی نیست', !s.today.concat(s.todayRepo).some(x => [90, 91, 92].some(n => x === id('0701', n))));
+  ok('۵.۳ بسته و در راهِ نصب در هیچ سهمی نیست، و کارِ صاحبِ برنامه هم جز در نوبتِ هفتگیِ خودش (۲۴.۳) نه', !s.today.concat(s.todayRepo).some(x => [90, 91, 92].some(n => x === id('0701', n))));
   /* سی روز با ناظری که از هر هشت، سه تا را نمی‌تواند بسنجد */
-  const turn = {}; let rep = 0, prev = [], lines = 0;
+  const turn = {}, mine = []; let rep = 0, prev = [], lines = 0;
   for (let d = 0; d < 30; d++) { day(d); const q = reqStatus_(); q.today.forEach(x => { turn[x] = (turn[x] || 0) + 1; });
+    if (q.today.indexOf(id('0701', 90)) !== -1) mine.push([d, q.today.indexOf(id('0701', 90)), q.today.length]);
     if (d && q.today.length && J(q.today) === J(prev)) rep++; prev = q.today; lines = Math.max(lines, q.problems.filter(x => !/نادرست دید|⟨شما⟩|درخواستِ R-20260701-90/.test(x)).length);
     reqIngest_({ requests: q.today.map((x, i) => ({ id: x, verdict: i < 5 ? 'درست' : 'نشد', evidence: 'شاهدِ روزِ ' + d })) }); }
   const miss = defs.filter(x => !x.owner && !x.closed && x.ver === '1.0' && !/docs\//.test(x.how) && !turn[x.id]);
   ok('۵.۴ در سی روز هر ردیف نوبت گرفت و هیچ روزی عیناً تکرار نشد', miss.length === 0 && rep === 0, J([miss.length, rep]));
-  ok('۵.۴-ب و کارِ صاحبِ برنامه، بسته، و در راهِ نصب در هیچ روزی نیامد', [90, 91, 92].every(n => !turn[id('0701', n)]), J([90, 91, 92].map(n => turn[id('0701', n)] || 0)));
+  ok('۵.۴-ب بسته و در راهِ نصب در هیچ روزی نیامد', [91, 92].every(n => !turn[id('0701', n)]), J([91, 92].map(n => turn[id('0701', n)] || 0)));
+  /* ۲۴.۳: دستورِ ناظر می‌گوید «کارِ شما را هم بسنج» و ردیفش هرگز به او نمی‌رسید. حالا هفته‌ای یک روز می‌رسد، اضافه بر سهم و نه به‌جای آن. */
+  ok('۵.۴-پ کارِ صاحبِ برنامه هفته‌ای یک بار آمد، پس از سهمِ کاملِ ناظر؛ با نخستین «درست» فردایش برای روزِ دوم آمد و همان‌جا تمام شد',
+     mine.length === 4 && J(mine.map((x, i) => i ? x[0] - mine[i - 1][0] : 0)) === '[0,7,7,1]' && mine.slice(0, 2).every(x => x[1] === CFG.REQ_DAY_MAX && x[2] === CFG.REQ_DAY_MAX + 1) &&
+     reqLoad_()[id('0701', 90)].okDays === 2, J(mine));
   ok('۵.۵ و هیچ روزی بیش از دو سطرِ «دفتر» در ایرادها نبود، نه یک سطر برای هر ردیف', lines <= 2, lines);
   /* صفی که نمی‌چرخد */
   wipeReq(); day(0); reqIngest_({ requests: cant.map(x => ({ id: x, verdict: 'نشد', evidence: 'شاهد پیدا نشد' })) }); day(1);
