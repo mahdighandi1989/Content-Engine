@@ -90,6 +90,19 @@ function igStateSave_(s) {
   } catch (e) { return false; }
 }
 
+/* ══ حافظهٔ ریلزها فقط از درس‌های باز می‌ماند (۲۳.۸) ══ شمار و علتِ شکستِ درسی که سرانجام منتشر شد دیگر هیچ‌جا خوانده نمی‌شود، ولی تا
+ * همیشه در همین خانه می‌ماند: ۲۷ دسامبر ۱۹٬۹۲۳ نویسه، نزدیکِ بزرگ‌ترین چیزی که گوگل تا امروز از ما پذیرفته (۲۲٬۹۸۰). ذخیره‌ای که رد
+ * شود، «انجام‌شده»ها و گامِ ریلزهای در راه را همان‌جا یخ می‌زند — همان شکلِ ۱۵.۴ و ۲۳.۷، این بار پیش از افتادن. */
+function igStateTrim_(st) {
+  var D = igDoneMap_(st), Q = st.quoteDropped || {}, n = 0;
+  ['fails', 'failWhy', 'failAt', 'firstAt', 'killed'].forEach(function (k) {
+    Object.keys(st[k] || {}).forEach(function (u) {
+      if (D[u] || (Q[u] && k !== 'fails')) { delete st[k][u]; n++; }   // رهاشده (`fails` = ۹) رهاشده می‌ماند؛ علتش در `quoteDropped` هست
+    });
+  });
+  return n;
+}
+
 function igAcct_() {
   try { var a = JSON.parse(props_().getProperty(PK.IG_ACCT) || 'null'); return (a && a.ig) ? a : null; } catch (e) { return null; }
 }
@@ -331,11 +344,22 @@ function igPlanRead_(fo) {
   try { var it = fo.getFilesByName('_ig.json'); if (it.hasNext()) return JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) {}
   return null;
 }
+/* ══ نوشتنی که وسطش خطا می‌خورد، پرونده را خالی می‌گذارد (۲۳.۸) ══ ۲۸ اکتبر ۰۳:۲۹ شورتزِ درسِ ۵ِ آئودی بالا رفت و همان لحظه
+   `_ig.json`ش صفر بایت شد؛ دورِ بعد «برنامه‌ای نیست» خواند و آن ردیف را بی‌صدا از صف انداخت. از ~۱۱۰۰ پروندهٔ موتور فقط همین
+   یکی خالی است، ولی پیوندِ شورتزش را برای همیشه برد. نوشتنِ شکست‌خورده همان‌جا دوباره می‌شود، نه یک ساعت بعد روی پروندهٔ خالی. */
 function igPlanWrite_(fo, p) {
   var body = JSON.stringify(p, null, 1);
-  var it = fo.getFilesByName('_ig.json');
-  if (it.hasNext()) { it.next().setContent(body); return; }
-  fo.createFile(Utilities.newBlob(body, 'application/json', '_ig.json'));
+  for (var n = 1; ; n++) {
+    try {
+      var it = fo.getFilesByName('_ig.json');
+      if (it.hasNext()) it.next().setContent(body);
+      else fo.createFile(Utilities.newBlob(body, 'application/json', '_ig.json'));
+      return;
+    } catch (e) {
+      if (n >= 3) throw e;
+      Utilities.sleep(1500 * n);
+    }
+  }
 }
 
 /**
@@ -1393,7 +1417,8 @@ function igShortPub_(it, plan) {
   if (!plan.short) { plan.shortWhy = 'رانر نسخهٔ شورتز نداد'; return { ok: true }; }
   if (plan.shortId) { igShortThumb_(plan); return { ok: true }; }
   var yt = ytSvc_();
-  if (!yt) { plan.shortWhy = ytOffWhy_(); return { ok: true }; }
+  /* ۲۳.۸: تا امروز «ok» بود — یک روز که دسترسیِ یوتیوب قطع باشد، هر دور ده‌ها شورتز با همین علت از صف بیرون می‌رفت و برنمی‌گشت. */
+  if (!yt) return { wait: ytOffWhy_() };
   /* ۱۱.۵: شورتز یعنی یوتیوب — همان ردیفِ «یوتیوب» در تبِ «مقصدها». خاموش ⇒ صف، نه دور ریختن. */
   try { var dgY = destGate_('yt', ENRICH_SHOW_SPECIAL); if (!dgY.ok) return { wait: dgY.why }; } catch (eDy) {}
   var plUrl = '';
@@ -1488,25 +1513,164 @@ function igShortQueueRun_(st, deadline) {
   /* ۱۱.۰: ردیفی که فقط به‌خاطرِ «از همین درس امروز یکی رفته» می‌ماند، درسِ بعد را پشتِ خودش نگه نمی‌دارد — وگرنه با دو
      ریلز برای هر درس، روزی یک شورتز می‌رفت و صف هر روز یکی بلندتر می‌شد. ترتیب همچنان: بخشِ دومِ یک درس هرگز پیش از بخشِ
      اولش، و هر «صبر» دیگری (سهمیه، سقفِ روز) کلِ صف را نگه می‌دارد. */
-  var q = st.shortQ || [], n = 0, i = 0, held = '';
+  /* ══ هیچ شورتزی بی‌صدا از صف نمی‌افتد (۲۳.۸) ══ تا امروز پرونده‌ای که یک بار خوانده نمی‌شد («!plan») یا یک خطای گذرای دانلود و
+     آپلود، ردیف را برای همیشه برمی‌داشت و هیچ‌جا نوشته نمی‌شد. و شورتزی که از صف می‌رفت به ردیفش در دفتر برنمی‌گشت: ۲۶ دسامبر
+     ۱۴۴ شورتز روی کانال بود و ۴ پیوند در دفتر. حالا شناسهٔ ویدئو **پیش از** هر نوشتنِ دیگری در خودِ ردیفِ صف ذخیره می‌شود
+     (`h.sid`؛ اجرای کشته‌شده هم آن را دارد)، و ردیف تا پرونده و دفتر هر دو نوشته نشوند بیرون نمی‌رود — بی آپلودِ دوباره. */
+  var q = st.shortQ = st.shortQ || [], n = 0, i = 0, held = '';
+  var today = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd'), most = Math.max(2, Number(CFG.IG_SHORT_MISS_MAX) || 24);
   while (i < q.length && Date.now() < deadline - 30000) {
-    var h = q[i], fo = null, plan = null;
+    var h = q[i], fo = null, plan = null, whyR = '';
     var same = q.slice(0, i).some(function (x) { return String(x.ep) === String(h.ep); });
-    if (same || igShortLessonToday_(h.ep)) { held = held || ('از درسِ ' + h.ep + ' امروز یک شورتز رفته'); i++; continue; }
-    try { fo = igFolder_(DriveApp.getFolderById(h.folderId), h.part); plan = igPlanRead_(fo); } catch (eF) {}
-    if (!plan) { q.splice(i, 1); continue; }
-    if (plan.shortId) { q.splice(i, 1); continue; }
+    if (!h.sid && (same || igShortLessonToday_(h.ep))) { held = held || ('از درسِ ' + h.ep + ' امروز یک شورتز رفته'); i++; continue; }
+    if (!h.sid && h.upDay === today) { held = held || ('درسِ ' + igUid_(h) + ' امروز نرفت — فردا دوباره'); i++; continue; }
+    try { fo = igFolder_(DriveApp.getFolderById(h.folderId), h.part); plan = igPlanRead_(fo); } catch (eF) { whyR = String(eF.message || eF).slice(0, 80); }
+    if (!plan || h.sid) {
+      if (h.sid && igShortSettle_(h, fo, plan)) { q.splice(i, 1); n++; continue; }
+      h.miss = (Number(h.miss) || 0) + 1;
+      if (h.miss < most) { held = held || ((h.sid ? 'ثبتِ شورتزِ رفتهٔ ' : 'پروندهٔ ریلزِ ') + igUid_(h) + (h.sid ? ' کامل نشد' : ' خوانده نشد') +
+                                           ' (بارِ ' + h.miss + ' از ' + most + (whyR ? '؛ ' + whyR : '') + ')'); i++; continue; }
+      try { logLine_('⚠️ شورتزِ ' + igUid_(h) + ' از صف کنار رفت: ' + (h.sid ? 'روی یوتیوب هست (' + h.sid + ') ولی پروندهٔ ریلزش نوشته نشد'
+                                                                             : 'پروندهٔ ریلزش پس از ' + h.miss + ' بار خوانده نشد')); } catch (eLg) {}
+      q.splice(i, 1); continue;
+    }
+    if (plan.shortId) { try { igLogShort_(plan); } catch (eLs) {} q.splice(i, 1); continue; }
+    if (h.miss) delete h.miss;
     var r = igShortPub_(h, plan);
     if (r.wait && r.sameLesson) { held = held || r.wait; i++; continue; }
     if (r.wait) { st.shortWhy = r.wait; held = ''; break; }
+    if (plan.shortId) {
+      h.sid = plan.shortId; h.r = plan.permalink || plan.reelId || ''; h.pub = plan.shortPublic ? 1 : 0;
+      igStateSave_(st);
+      if (igShortSettle_(h, fo, plan)) { q.splice(i, 1); n++; } else { held = held || ('ثبتِ شورتزِ رفتهٔ ' + igUid_(h) + ' کامل نشد'); i++; }
+      continue;
+    }
+    /* خطای گذرا: همان ردیف فردا، تا سه بار؛ و این دور دیگر چیزی نمی‌فرستد (هر تلاش یک سهمِ آپلود می‌برد). ۴۰۴ گذرا نیست. */
+    if (/^(دانلودِ نسخهٔ شورتز|آپلودِ شورتز|یوتیوب شناسه)/.test(String(plan.shortWhy || '')) && !/: 4(04|10)$/.test(String(plan.shortWhy))) {
+      h.up = (Number(h.up) || 0) + 1;
+      if (h.up < 3) { h.upDay = today; st.shortWhy = 'درسِ ' + igUid_(h) + ' نرفت (' + plan.shortWhy + ') — فردا دوباره'; held = ''; break; }
+    }
     plan.shortQueued = '';
     igPlanWrite_(fo, plan);
+    try { igLogShort_(plan); } catch (eLn) {}
     q.splice(i, 1); n++;
   }
-  st.shortQ = q;
   if (!q.length) st.shortWhy = '';
   else if (held) st.shortWhy = held;
   return n;
+}
+
+/** متنِ خانهٔ «شورتزِ یوتیوب» — یک تعریف برای ردیفِ تازه، شورتزِ رفته از صف، و جبران (۲۳.۸). */
+function igShortCell_(plan) {
+  if (plan.shortUrl) return plan.shortUrl + (plan.shortHidden ? ' (پس‌گرفته — خصوصی)' : plan.shortPublic ? '' : ' (unlisted)');
+  return String(plan.shortWhy || (plan.shortQueued ? 'در صفِ شورتز' : ''));
+}
+/** همان خانه در ردیفِ همان ریلز، از پایین به بالا. ⇒ true اگر ردیفش بود؛ خطای دفتر بالا می‌رود تا دوباره امتحان شود. */
+function igLogShort_(plan) {
+  var reel = String((plan && (plan.permalink || plan.reelId)) || ''), code = igCode_(reel);
+  var sh = igBook_().getSheetByName(CFG.IG_TAB || 'انتشار در اینستاگرام'), last = sh ? sh.getLastRow() : 0;
+  if (!reel || last < 2) return false;
+  var F = sh.getRange(2, 6, last - 1, 1).getValues();
+  for (var i = F.length - 1; i >= 0; i--) {
+    var x = String(F[i][0] || '').trim();
+    if (!x || (code ? igCode_(x) !== code : x !== reel)) continue;
+    var c = sh.getRange(i + 2, 11), t = igShortCell_(plan);
+    if (String(c.getValue() || '') !== t) c.setValue(t);
+    return true;
+  }
+  return false;
+}
+/** ثبتِ شورتزی که روی یوتیوب هست: پروندهٔ ریلز و خانهٔ دفتر. ⇒ true وقتی هر دو نوشته شد. */
+function igShortSettle_(h, fo, plan) {
+  var p = plan || { permalink: h.r }, okP = false, okL = false;
+  if (!p.shortId) { p.shortId = h.sid; p.shortUrl = 'https://www.youtube.com/shorts/' + h.sid; p.shortPublic = !!h.pub; p.shortAt = p.shortAt || nowStr_(); }
+  p.shortQueued = '';
+  if (plan && fo) { try { igPlanWrite_(fo, plan); okP = true; } catch (eP) {} }
+  try { igLogShort_(p); okL = true; } catch (eL) {}
+  return okP && okL;
+}
+
+/* ══ دفتر با پرونده‌ها، روزی یک بار (۲۳.۸) ══ ردیفی که «در صفِ شورتز» می‌گوید باید واقعاً در صف باشد. ۲۶ دسامبر ۲۵۹ ردیف این را
+ * می‌گفت و صف ۱۰۰ تا داشت: ۱۳۹ شورتزِ منتشرشده، ۱۵ «جملهٔ کوتاه»ی که شورتز ندارد، و ۵ ردیفِ بی‌پرونده. همین ستون تعریفِ «شورتزِ
+ * موتور» است (`igOwnSet_`)، پس ایمیلِ ۱۰ شورتزهای خودِ موتور را «بیرون از موتور — بی تگ» می‌شمرد و آمارِ رشد «ویدئوهای پیش از موتور».
+ * ردیفی که در صف نیست ⇒ همان `_ig.json`ها خوانده می‌شوند، هر دور تکه‌ای (نشانگرِ فهرست در حالت)؛ پس از یک دورِ کامل، ردیفی که
+ * پرونده‌ای نداشت متنِ راستِ خودش را می‌گیرد. `filesIn` فقط برای آزمون (ماکِ درایو `searchFiles` ندارد). */
+/* پروندهٔ این ریلز ۲۸ اکتبر خالی شد؛ شورتزش از عنوانش پیدا شد (آئودی، درسِ ۵، بخشِ ۱ از ۲). */
+var IG_SHORT_KNOWN_ = { De0KhR3k2yC: 'LJqXDFbsUB4' };
+/** شناسهٔ بخش از ردیفِ دفتر («۵۶» و «درسِ ۳۴، بخشِ ۲ از ۲» ⇒ «56.2») — همان `igUid_`. */
+function igRowUid_(r) {
+  var m = /بخشِ ([۰-۹\d]+) از/.exec(String(r[3] || ''));
+  return igUid_({ ep: faDigits_(r[1]), part: m ? faDigits_(m[1]) : 1 });
+}
+function igShortLogSync_(st, budgetMs, filesIn) {
+  var s = st.shortLog || {}, day = Utilities.formatDate(new Date(), CFG.TIMEZONE, 'yyyy-MM-dd');
+  if (!s.open && s.day === day) return null;
+  var sh = igBook_().getSheetByName(CFG.IG_TAB || 'انتشار در اینستاگرام'), last = sh ? sh.getLastRow() : 0;
+  if (last < 2) return null;
+  var t0 = Date.now(), budget = Math.max(5000, Number(budgetMs) || 30000);
+  var V = sh.getRange(2, 1, last - 1, 11).getValues(), wait = {}, inQ = {}, lastOf = {};
+  var out = { day: day, at: nowStr_(), rows: V.length, linked: 0, queued: 0, gap: 0, fixed: s.open ? Number(s.fixed) || 0 : 0,
+              back: s.open ? s.back || [] : [], open: 0, tok: '', why: '' };
+  (st.shortQ || []).forEach(function (x) { inQ[igUid_(x)] = 1; });
+  V.forEach(function (r, i) {
+    var cell = String(r[10] || ''), c = igCode_(r[5]) || String(r[5] || '').trim(), u = igRowUid_(r);
+    lastOf[u] = i;
+    if (/youtube\.com\/shorts\//.test(cell)) out.linked++;
+    else if (c && /^در صفِ شورتز/.test(cell)) {
+      /* «جملهٔ کوتاه» در دفتر نشانِ بخش ندارد. */
+      if (inQ[u] || (!/بخشِ /.test(String(r[3] || '')) && inQ[u + '.' + igQuotePart_()])) out.queued++;
+      else { wait[c] = i; out.gap++; }
+    }
+  });
+  if (!s.open && !out.gap) { st.shortLog = out; return out; }
+  var put = function (c, text) {
+    sh.getRange(wait[c] + 2, 11).setValue(text);
+    if (/youtube\.com\/shorts\//.test(text)) out.linked++;
+    delete wait[c]; out.gap--; out.fixed++;
+  };
+  Object.keys(IG_SHORT_KNOWN_).forEach(function (c) { if (wait[c] !== undefined) put(c, 'https://www.youtube.com/shorts/' + IG_SHORT_KNOWN_[c]); });
+  var arr = Array.isArray(filesIn) ? filesIn.slice() : null, it = null;
+  if (!arr) {
+    try { it = s.open && s.tok ? DriveApp.continueFileIterator(s.tok) : null; } catch (eTk) { it = null; }
+    if (!it) it = DriveApp.searchFiles('title = "_ig.json" and trashed = false');
+  }
+  var ended = false;
+  while (Date.now() - t0 < budget) {
+    var f = arr ? (arr.length ? arr.shift() : null) : (it.hasNext() ? it.next() : null), p = null;
+    if (!f) { ended = true; break; }
+    try { p = JSON.parse(f.getBlob().getDataAsString()); } catch (eJ) { p = null; }
+    var c = p ? igCode_(p.permalink) || String(p.reelId || '') : '', m = p ? /^ig:[a-z]+:(\d+)(?:\.(\d+))?$/.exec(String(p.key || '')) : null;
+    if (!c || wait[c] === undefined) continue;
+    var t = igShortCell_(p);
+    if (t && !/^در صفِ شورتز/.test(t)) { put(c, t); continue; }
+    /* پرونده می‌گوید «در صف»، صف ندارد: واقعاً افتاده — به صف برمی‌گردد. */
+    if (!m || p.phase !== 'done') continue;
+    try {
+      igShortEnqueue_(st, { key: p.key, ep: Number(m[1]), part: Number(m[2]) || 1, folderId: f.getParents().next().getParents().next().getId() });
+      out.back = out.back.concat([m[1] + (m[2] ? '.' + m[2] : '')]).slice(-20);
+      delete wait[c]; out.gap--; out.queued++;
+    } catch (eB) {}
+  }
+  if (ended) {
+    Object.keys(wait).forEach(function (c) {
+      put(c, lastOf[igRowUid_(V[wait[c]])] > wait[c] ? 'نسخهٔ کنارگذاشته — ریلزِ همین درس از نو ساخته شد'
+                                                     : 'پروندهٔ این ریلز خوانده نشد — نتیجهٔ شورتزش ثبت نیست');
+    });
+    try { logLine_('دفترِ اینستاگرام با پرونده‌ها یکی شد: ' + out.fixed + ' خانهٔ شورتز اصلاح شد — ' + out.linked + ' پیوند، ' + out.queued + ' در صف' +
+                   (out.back.length ? '، برگشته به صف: ' + out.back.join('، ') : '')); } catch (eLg) {}
+  } else {
+    out.open = 1;
+    if (!arr) { try { out.tok = it.getContinuationToken(); } catch (eCt) { out.tok = ''; } }
+  }
+  st.shortLog = out;
+  return out;
+}
+/** همان، در خطِ روزانه — هر روز، حتی وقتی چیزی عقب نیست. */
+function igShortLogLine_(s) {
+  if (!s) return 'شورتز در دفتر: هنوز سنجیده نشده';
+  return 'شورتز در دفتر (' + (s.at || '') + '): ' + (Number(s.linked) || 0) + ' پیوند، ' + (Number(s.queued) || 0) + ' در صف' +
+         (Number(s.gap) ? '، ' + s.gap + ' ردیف در حالِ تطبیق با پرونده‌ها' : '') + ((s.back || []).length ? '، برگشته به صف: ' + s.back.join('، ') : '') +
+         (s.why ? ' — ' + s.why : '');
 }
 
 /** ۱۱.۰: آیا از این درس (شمارهٔ قسمتِ درس‌نامه) امروز شورتزی رفته؟ */
@@ -1640,7 +1804,7 @@ function igLog_(it, plan) {
                     ['زمان', 'قسمت', 'مجموعه', 'درس', 'قلاب', 'ریلز', 'استوری', 'یوتیوب', 'تصویرها', 'ثانیه', 'شورتزِ یوتیوب', 'ایده']);
   sh.appendRow([nowStr_(), it.ep, plan.series, igLessonLabel_(plan), plan.plan.hook, plan.permalink || plan.reelId || '',
                 plan.storyId ? 'منتشر شد' : (plan.storyWhy || ''), plan.yt, plan.imgHow || '', plan.seconds || '',
-                plan.shortUrl ? plan.shortUrl + (plan.shortPublic ? '' : ' (unlisted)') : (plan.shortWhy || (plan.shortQueued ? 'در صفِ شورتز' : '')), plan.plan.idea || '']);
+                igShortCell_(plan), plan.plan.idea || '']);
 }
 
 /* ───── گردانندهٔ اجرای جدا ───── */
@@ -1711,6 +1875,7 @@ function igTick() {
       var dm = igDoneMap_(st);
       st.shortQ = st.shortQ.filter(function (x) { return x && dm[igUid_(x)]; });
     }
+    igStateTrim_(st);
     /* ══ بن‌بست (۹.۵۸) ══ درسِ ۱۳ِ مصباح پس از ۹.۵۶/۹.۵۷ هم نیامد: ۱۴ و ۱۵ِ آماده هر دو جای `IG_INFLIGHT` (۲) را گرفته
        بودند و «منتظرِ انتشارِ درسِ ۱۳» بودند، و ۱۳ چون جا نبود هرگز وارد نمی‌شد. هیچ درمانی روی داور به این‌جا نمی‌رسید.
        ریلزی که فقط منتظرِ درسِ پیشین است کار نمی‌کند، پس جا نمی‌گیرد؛ سقفِ کل سه برابر، تا صف بی‌حد نشود. */
@@ -1797,6 +1962,11 @@ function igTick() {
     if (deadline - Date.now() > 50000 && igReelPruneDue_(st)) {
       try { igReelPruneMark_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eRp) { st.relPrune = { at: nowStr_(), ms: Date.now(), why: 'خطا: ' + String(eRp.message || eRp).slice(0, 100) }; }
+    }
+    /* ۲۳.۸: خانهٔ «شورتزِ یوتیوب» با پرونده‌ها یکی می‌شود — روزی یک بار، یا تا تمام شدن هر دور تکه‌ای. */
+    if (deadline - Date.now() > 50000) {
+      try { igShortLogSync_(st, Math.min(40000, deadline - Date.now() - 30000)); }
+      catch (eSl) { st.shortLog = st.shortLog || {}; st.shortLog.why = 'خطا: ' + String(eSl.message || eSl).slice(0, 100); }
     }
     if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); st.lastWhyAt = nowStr_(); } }
     try { igStuckTell_(st); } catch (eSt) {}
@@ -2074,6 +2244,11 @@ function igStatus_() {
   var rp = st.relPrune || null;
   out.relPrune = rp ? { at: rp.at || '', added: Number(rp.added) || 0, sum: Number(rp.sum) || 0, held: Number(rp.held) || 0,
                         noDrive: Number(rp.noDrive) || 0, why: rp.why || '' } : null;
+  /* ۲۳.۸: پیوندِ شورتزها در دفتر — «شورتزِ موتور» از همین ستون شناخته می‌شود. */
+  var sl = st.shortLog || null;
+  out.shortLog = sl ? { at: sl.at || '', rows: Number(sl.rows) || 0, linked: Number(sl.linked) || 0, queued: Number(sl.queued) || 0, gap: Number(sl.gap) || 0,
+                        fixed: Number(sl.fixed) || 0, back: sl.back || [], open: sl.open || 0, why: sl.why || '' } : null;
+  if (a) out.line += ' · ' + igShortLogLine_(st.shortLog);
   if (a) out.line += ' · ریلیزِ ریلزها: ' + (rp ? 'آخرین علامت‌گذاری ' + (rp.at || '') + ' — ' + (Number(rp.added) || 0) +
     ' کلیدِ تازه برای پاک‌شدن (جمعاً ' + (Number(rp.sum) || 0) + ')، ' + (Number(rp.held) || 0) + ' هنوز لازم' +
     (Number(rp.noDrive) ? '، ' + rp.noDrive + ' بی نسخهٔ درایو (پاک نمی‌شود)' : '') + (rp.why ? ' — ' + rp.why : '')
@@ -2133,13 +2308,16 @@ function igCode_(u) {
   return m ? m[1] : '';
 }
 function igOwnSet_(st) {
-  var out = { ids: Object.create(null), codes: Object.create(null), shorts: Object.create(null), n: 0 };
+  var out = { ids: Object.create(null), codes: Object.create(null), shorts: Object.create(null), keys: Object.create(null), labs: Object.create(null), n: 0 };
   Object.keys((st && st.media) || {}).forEach(function (id) { out.ids[String(id)] = 1; out.n++; });
   var sh = igBook_().getSheetByName(CFG.IG_TAB || 'انتشار در اینستاگرام');
   if (sh && sh.getLastRow() > 1) {
     sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues().forEach(function (r) {
       var rl = String(r[5] || '').trim();
       if (rl) { var c = igCode_(rl); if (c) out.codes[c] = 1; else out.ids[rl] = 1; out.n++; }
+      /* ۲۳.۸: `st.media` فقط ۸۰ ریلزِ آخر را دارد؛ شمارهٔ قسمت و درسِ بقیه همین‌جاست. */
+      if (c && r[1]) { out.keys[c] = 'ig:' + ENRICH_SHOW_SPECIAL + ':' + igRowUid_(r);
+                       out.labs[c] = 'قسمتِ ' + faDigitsOut_(faDigits_(r[1])) + (r[3] ? ' (' + r[3] + ')' : ''); }
       var sm = /youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/.exec(String(r[10] || ''));
       if (sm) out.shorts[sm[1]] = 1;
     });
@@ -2166,6 +2344,8 @@ function ytExtScan_() {
   var pub = ytPublished_(getHub_());
   Object.keys(pub).forEach(function (k) { if (pub[k].videoId) mine[String(pub[k].videoId)] = 1; });
   try { var own = igOwnSet_(igState_()); if (own) Object.keys(own.shorts).forEach(function (v) { mine[v] = 1; }); } catch (eO) {}
+  /* ۲۳.۸: شورتزی که پیش از رسیدنِ پیوندش به دفتر «بیرونی» ثبت شده بود، از فهرست بیرون — وگرنه تا همیشه بیرونی می‌ماند. */
+  out.items = out.items.filter(function (x) { return x && !mine[x.id]; });
   var ids = [];
   try {
     var ch = ytChannelInfo_();
@@ -2447,16 +2627,16 @@ function igWhoLine_(u) {
   return u ? '@' + u + ' (instagram.com/' + u + ')' : '@?';
 }
 
-/** «ig:special:5» ⇒ «درس‌نامه، قسمتِ ۵»؛ «yt:…» یا تهی ⇒ «پستِ دستی». */
+/** «ig:special:5» ⇒ «درس‌نامه، قسمتِ ۵»؛ «ig:special:56.2» ⇒ با بخشش (۲۳.۸)؛ «yt:…» یا تهی ⇒ «پستِ دستی». */
 function igKeyLabel_(key) {
-  var m = /^ig:([^:]+):(\d+)$/.exec(String(key || ''));
+  var m = /^ig:([^:]+):(\d+)(?:\.(\d+))?$/.exec(String(key || ''));
   if (!m) return 'پستِ دستی';
   var show = m[1] === ENRICH_SHOW_SPECIAL ? (CFG.SPECIAL_SHOW_NAME || 'درس‌نامه') : (CFG.SHOW_NAME || m[1]);
-  return show + '، قسمتِ ' + faDigitsOut_(m[2]);
+  return show + '، قسمتِ ' + faDigitsOut_(m[2]) + (!m[3] ? '' : Number(m[3]) === igQuotePart_() ? '، جملهٔ کوتاه' : '، بخشِ ' + faDigitsOut_(m[3]));
 }
 
-function igMediaKey_(m, st) {
-  var k = (st.media || {})[String(m.id)];
+function igMediaKey_(m, st, own) {
+  var k = (st.media || {})[String(m.id)] || (own && own.keys && own.keys[igCode_(m.permalink)]);
   if (k) return k;
   var mm = /youtu\.?be(?:\.com)?\/(?:watch\?v=)?([A-Za-z0-9_-]{6,})/.exec(String(m.caption || ''));
   return mm ? 'yt:' + mm[1] : '';
@@ -2492,7 +2672,7 @@ function igInsightsPosts_(a, st, deadline) {
     if (Date.now() > deadline) { out.why = 'وقت کم آمد پس از ' + i + ' پست'; break; }
     var m = pick[i], ins = igMediaInsights_(m), I = ins.m || {};
     if (!ins.m) insWhy = ins.why;
-    var key = igMediaKey_(m, st);
+    var key = igMediaKey_(m, st, own);
     if (own && !igIsOwn_(own, m.id, m.permalink)) key = 'بیرونی';   // ۱۲.۷: کپشنِ دستی با پیوندِ یوتیوب شبیهِ پستِ موتور نشود
     var row = [String(m.id), String(m.timestamp || '').replace('T', ' ').slice(0, 16), String(m.media_product_type || m.media_type || ''),
                key, String(m.caption || '').split('\n')[0].slice(0, 80), String(m.permalink || ''),
@@ -2601,9 +2781,7 @@ function igInsights_(st, deadline) {
       try { ownP = igOwnSet_(st); } catch (eOp) { ownP = null; }
       var pat = igPattern_(shP.getRange(2, 1, lr - 1, 14).getValues(), Date.now(), igFmtMap_(), ownP);
       try { props_().setProperty(PK.IG_EXT, JSON.stringify({ at: nowStr_(), own: !!ownP, items: (pat.ext || []).slice(-30) }).slice(0, 8000)); } catch (eIx) {}
-      delete pat.ext;
-      pat.at = nowStr_();
-      try { props_().setProperty(PK.IG_PATTERN, JSON.stringify(pat).slice(0, 8500)); } catch (eSp) {}
+      igPatternSave_(pat);
       var rev = Number(CFG.IG_PATTERN_TG) || 0, prevP = (st.ins && st.ins.patternTold) || {};
       var dueTell = rev && (Number(prevP.rev) !== rev || Date.now() - Number(prevP.ms || 0) > 7 * 86400000);
       if (dueTell && pat.n >= 6) {
@@ -2622,6 +2800,8 @@ function igInsights_(st, deadline) {
  * هفتهٔ پیش همیشه «کم‌بازده» دیده می‌شد. میانه، نه میانگین — یک ریلزِ پربازدید میانگینِ یک گروه را می‌سازد.
  * ۱۲.۱: و قالبِ ریل (`byFormat`) — «جملهٔ کوتاه» در برابرِ «آموزشی»، از نقشهٔ `PK.IG_FMT`؛ ریلزی که در نقشه نیست قالبِ
  * پیش‌فرض دارد، که برای همهٔ ریلزهای تا امروز راست است: قالبِ دیگری هنوز ساخته نشده.
+ * ۲۳.۸: این مقایسه از ۲۵ اکتبر تا ۲۶ دسامبر هر بار «۰ از ۰» بود. شیت زمانِ نوشته‌شده را به خانهٔ تاریخ تبدیل می‌کند، `getValues`
+ * یک `Date` می‌دهد و `String(Date)` با «Fri» آغاز می‌شود — هر سطر کنار می‌رفت و پیامِ هفتگی هرگز نرفت؛ آزمون‌ها فقط متن می‌دادند.
  * ⇒ {n, byHour[], byHook[], byFormat[], byDay[], text}
  */
 function igPattern_(rows, nowMs, fmtOpt, ownOpt) {
@@ -2634,16 +2814,16 @@ function igPattern_(rows, nowMs, fmtOpt, ownOpt) {
   };
   var posts = [];
   (rows || []).forEach(function (r) {
-    var t = String(r[1] || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+    var at = cell_(r, 1), t = at.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
     var v = Number(r[6]);
     if (!t || !(v >= 0) || String(r[6]) === '') return;
     var ms = Date.UTC(+t[1], +t[2] - 1, +t[3], +t[4], +t[5]);
     var d = new Date(ms + 4 * 3600000);              // دبی
     var cap = String(r[4] || '');
     /* ۱۲.۷: پستِ بیرونی (نه در دفترِ موتور) از الگوها و فرضیهٔ ۷ کنار — فقط شمرده می‌شود. */
-    if (ownOpt && !igIsOwn_(ownOpt, r[0], r[5])) { ext.push({ id: String(r[0] || ''), at: String(r[1] || ''), cap: cap.slice(0, 50) }); return; }
+    if (ownOpt && !igIsOwn_(ownOpt, r[0], r[5])) { ext.push({ id: String(r[0] || ''), at: at.slice(0, 16), cap: cap.slice(0, 50) }); return; }
     posts.push({ ms: ms, h: d.getUTCHours(), day: d.toISOString().slice(0, 10), v: v, watch: Number(r[13]) || 0,
-                 key: String(r[3] || ''), cap: cap.slice(0, 70),
+                 key: (ownOpt && ownOpt.labs && ownOpt.labs[igCode_(r[5])]) || String(r[3] || '').replace(/^ig:special:/, 'قسمتِ '), cap: cap.slice(0, 70),
                  fmt: Object.prototype.hasOwnProperty.call(fmtMap, String(r[0] || '')) ? String(fmtMap[String(r[0])]) : fmtDef,
                  hook: /^آیا\s*می[\u200c ]?دانستید/.test(cap) ? 'آیا می‌دانستید' : /[؟?]/.test(cap.split(/[.!]/)[0] || cap) ? 'پرسشِ دیگر' : 'جملهٔ خبری' });
   });
@@ -2663,26 +2843,42 @@ function igPattern_(rows, nowMs, fmtOpt, ownOpt) {
   var byDay = group(posts, function (p) { return p.day; });
   var all = old.map(function (p) { return p.v; }), m0 = med(all);
   var fmt = function (g) { return g.map(function (x) { return x.k + ': میانهٔ ' + x.med + ' بازدید از ' + x.n + ' ریلز (تماشا ' + x.watch + ' ث)'; }).join(' · '); };
-  /* رشد و ایستادن: میانهٔ هر روزِ انتشار؛ «اوج» روزی است که پس از آن دو روزِ پیاپی پایین‌تر آمد. */
-  var peak = null;
-  for (var i = 1; i < byDay.length - 2; i++) {
-    if (byDay[i].med > byDay[i - 1].med && byDay[i + 1].med < byDay[i].med && byDay[i + 2].med < byDay[i].med) { peak = byDay[i]; break; }
-  }
+  /* رشد و ایستادن، سنجیده (۲۳.۸). تا امروز «اوج» نخستین روزی بود که دو روزِ بعدش پایین‌تر بود و جملهٔ کنارش («روزهای پرانتشار بازدیدِ هر
+     ریلز را میان خودشان پخش می‌کنند») را هیچ‌وقت کسی نسنجیده بود؛ با دادهٔ واقعی هر دو نادرست درآمد. حالا: روزی «پربازدید» است که میانه‌اش
+     دستِ‌کم دو برابرِ میانهٔ کل باشد، و اثرِ شلوغیِ روز از دو گروهِ واقعی. */
+  var dayOld = group(old, function (p) { return p.day; });
+  var high = dayOld.filter(function (d) { return m0 > 0 && d.med >= 2 * m0; }), best = null, lastHi = high.length ? high[high.length - 1].k : '';
+  high.forEach(function (d) { if (!best || d.med > best.med) best = d; });
+  var since = old.filter(function (p) { return p.day > lastHi; }).map(function (p) { return p.v; });
+  var busyN = Math.max(2, Number(CFG.IG_BUSY_DAY) || 4), nOf = {};
+  dayOld.forEach(function (d) { nOf[d.k] = d.n; });
+  var busy = [], calm = [];
+  old.forEach(function (p) { (nOf[p.day] >= busyN ? busy : calm).push(p.v); });
+  var grow = (best ? '\n↗ ' + high.length + ' روزِ پربازدید از ' + dayOld.length + ' (میانهٔ روز ≥ دو برابرِ کل): بلندترین ' + best.k + ' با ' + best.med + '، آخرین ' + lastHi +
+                     (since.length ? '؛ پس از آن میانهٔ ' + med(since) + ' از ' + since.length + ' ریلز' : '') : '') +
+             (busy.length && calm.length ? '\n📦 روزهای با ' + busyN + ' ریلز یا بیشتر: میانهٔ ' + med(busy) + ' · روزهای کم‌انتشارتر: ' + med(calm) : '');
   /* ۱۱.۰: «کدام درس/قالب/ساعت برای ریل‌های ۱۲۶ تا ۱۷۱ و کدام برای ۶۹۳ تا ۲۱۰۰» — فهرستِ بالا و پایین، هر کدام با درس،
      ساعتِ دبی و سطرِ اول، تا قاعدهٔ قلاب از داده بیاید. */
   var byV = old.slice().sort(function (a, b) { return b.v - a.v; });
   var nTop = Math.min(7, Math.floor(byV.length / 2));
-  var row1 = function (p) { return p.v + ' · ' + p.key.replace(/^ig:special:/, 'درسِ ') + ' · ' + p.day.slice(5) + ' ' + p.h + ':۰۰ · «' + p.cap + '»'; };
+  var row1 = function (p) { return p.v + ' · ' + p.key + ' · ' + p.day.slice(5) + ' ' + p.h + ':00 · «' + p.cap + '»'; };
   var top = byV.slice(0, nTop), low = byV.slice(byV.length - nTop);
   var text = '📊 الگوی ریلزهای اینستاگرام (' + old.length + ' ریلزِ بالای ۴۸ ساعت از ' + posts.length + '؛ میانهٔ کل ' + m0 + ' بازدید)\n' +
              '⏰ ساعتِ انتشار (دبی): ' + (fmt(byHour) || '—') + '\n' +
              '🪝 قالبِ سطرِ اول: ' + (fmt(byHook) || '—') + '\n' +
              '🧩 قالبِ ریل: ' + (fmt(byFormat) || '—') + (byFormat.length < 2 ? ' (قالبِ دومی هنوز منتشر نشده؛ مقایسه پس از آن)' : '') + '\n' +
-             '📅 روز به روز: ' + byDay.map(function (x) { return x.k.slice(5) + '=' + x.med + ' (' + x.n + ')'; }).join('، ') +
-             (peak ? '\n↗ رشد تا ' + peak.k + ' (میانهٔ ' + peak.med + ') و بعد پایین‌تر — پیش از نتیجه‌گیری، شمارِ ریلزِ همان روزها را ببینید: ' +
-                     'روزهای پرانتشار بازدیدِ هر ریلز را میان خودشان پخش می‌کنند.' : '') +
+             '📅 روز به روز (۱۴ روزِ آخر): ' + byDay.slice(-14).map(function (x) { return x.k.slice(5) + '=' + x.med + ' (' + x.n + ')'; }).join('، ') + grow +
              (nTop ? '\n🔝 پربازدیدترین‌ها:\n' + top.map(row1).join('\n') + '\n🔻 کم‌بازدیدترین‌ها:\n' + low.map(row1).join('\n') : '');
-  return { top: top.map(row1), low: low.map(row1), n: old.length, all: posts.length, median: m0, byHour: byHour, byHook: byHook, byFormat: byFormat, byDay: byDay, peak: peak ? peak.k : '', text: text, ext: ext };
+  ext.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+  return { top: top.map(row1), low: low.map(row1), n: old.length, all: posts.length, median: m0, byHour: byHour, byHook: byHook, byFormat: byFormat, byDay: byDay,
+           peak: best ? best.k : '', lastHigh: lastHi, since: since.length ? med(since) : 0, text: text, ext: ext };
+}
+/** الگو در یک Property — بخش به بخش سبک می‌شود، هرگز بریدنِ JSON (بریده‌اش خوانده نمی‌شد). */
+function igPatternSave_(pat) {
+  delete pat.ext; delete pat.byDay;
+  pat.at = nowStr_();
+  ['', 'low', 'top', 'text'].some(function (k) { if (k) delete pat[k]; return JSON.stringify(pat).length <= 8500; });
+  try { props_().setProperty(PK.IG_PATTERN, JSON.stringify(pat)); } catch (eSp) {}
 }
 
 /* ═══════ قالبِ «جملهٔ کوتاه» (۱۲.۲) — آزمایشی، پیش‌فرض خاموش ═══════

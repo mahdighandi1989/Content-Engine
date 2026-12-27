@@ -14132,7 +14132,7 @@ function ytaRun_(budgetMs) {
 
   var life = null;
   if (left() > 8000) {
-    life = q({ start: '2015-01-01', dims: 'video', sort: '-views', max: 200,
+    life = q({ start: '2015-01-01', dims: 'video', sort: '-views', max: YTA_TOP_,
                metrics: 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained' });
   }
   var vids = [];
@@ -14159,7 +14159,8 @@ function ytaRun_(budgetMs) {
       delete shows[sk].w;
     }
   }
-  snap.shows = shows;
+  snap.shows = ytaShowTotals_(q, mine, extY, left, shows, vids.length);
+  if (!snap.shows) { snap.shows = shows; if (vids.length >= YTA_TOP_) snap.showsTop = vids.length; }
   /* ۱۲.۱: درصدِ دیده‌شدنِ هر ویدئوی خودمان، جدا از عکس (سقفِ ۹ کیلوبایتِ Properties) — سنجشِ فرضیه‌ها گروه‌به‌گروه می‌خوانَدش. */
   try {
     var avpMap = {};
@@ -14241,6 +14242,40 @@ function ytaRun_(budgetMs) {
   return out;
 }
 
+/* ══ «از آغاز» یعنی همهٔ ویدئوها، نه ۲۰۰ ویدئوی پربیننده (۲۳.۸) ══ فهرستِ بالا سقف دارد و کانال ۵۴۹ ویدئو: ایمیلِ ۲۶ دسامبر
+ * «از همه جا: ۱۲ ویدئو، ۶۹۶ نمایش» و «درس‌نامه: ۲۳ ویدئو» نوشت، برای برنامه‌هایی با ۹۵ و ۱۳۰ قسمت. حالا هر گروه با شناسه‌های خودش
+ * پرسیده می‌شود (فیلترِ `video` تا ۵۰۰ شناسه می‌پذیرد؛ این‌جا ۱۰۰ تا، چون نشانی در Apps Script سقفِ ۲ کیلوبایت دارد) و «پیش از موتور»
+ * = کلِ کانال منهای آن‌ها. هر پرسشی نشد ⇒ null، و خط می‌گوید عددها فقط از پربیننده‌هاست. */
+var YTA_TOP_ = 200;
+function ytaShowTotals_(q, mine, extY, left, list, listN) {
+  var g = Object.create(null), out = {}, sum = 0, w = 0;
+  Object.keys(mine).forEach(function (v) { var k = mine[v].show; (g[k] = g[k] || []).push(v); });
+  Object.keys(extY).forEach(function (v) { if (!mine[v]) (g.ext = g.ext || []).push(v); });
+  var ask = function (ids) {
+    if (left() < 5000) return null;
+    var r = q({ start: '2015-01-01', metrics: 'views,averageViewPercentage', filters: ids ? 'video==' + ids.join(',') : '' });
+    var x = r.ok ? ytaRows_(r)[0] || {} : null, n = x ? Number(x.views || 0) : 0;
+    return x ? { v: n, w: n * Number(x.averageViewPercentage || 0) } : null;
+  };
+  var all = ask(null);
+  if (!all || !all.v) return null;
+  for (var k in g) {
+    var o = { v: 0, w: 0 };
+    for (var i = 0; i < g[k].length; i += 100) {
+      var a = ask(g[k].slice(i, i + 100));
+      if (!a) return null;
+      o.v += a.v; o.w += a.w;
+    }
+    out[k] = { n: g[k].length, views: o.v, avp: o.v ? Math.round(o.w / o.v * 10) / 10 : 0 };
+    sum += o.v; w += o.w;
+  }
+  if (sum > all.v) return null;
+  if (sum < all.v) {
+    out.other = { n: listN < YTA_TOP_ && list.other ? list.other.n : 0, views: all.v - sum, avp: Math.round((all.w - w) / (all.v - sum) * 10) / 10 };
+  }
+  return out;
+}
+
 function ytaAvg_(a) {
   var s = 0, n = 0;
   for (var i = 0; i < a.length; i++) if (a[i] !== null && a[i] !== undefined && !isNaN(a[i])) { s += Number(a[i]); n++; }
@@ -14299,14 +14334,15 @@ function ytaDiagnose_(s) {
     D.push({ k: 'subs', text: 'از هر هزار نمایش ' + fa(Math.round(ch.subsIn / ch.views * 1000)) + ' مشترکِ تازه آمده (' +
              fa(ch.subsIn) + ' تازه، ' + fa(ch.subsOut) + ' رفته).' });
   }
-  var sh = s.shows || {}, nm = { variety: CFG.SHOW_NAME || 'از همه جا', special: CFG.SPECIAL_SHOW_NAME || 'درس‌نامه', other: 'ویدئوهای پیش از موتور' };
+  var sh = s.shows || {}, nm = { variety: CFG.SHOW_NAME || 'از همه جا', special: CFG.SPECIAL_SHOW_NAME || 'درس‌نامه', shorts: 'شورتزهای موتور',
+                                 ext: 'بیرون از موتور', other: 'ویدئوهای پیش از موتور' };
   var parts = [];
   for (var k in sh) {
-    if (Object.prototype.hasOwnProperty.call(sh, k) && sh[k].n) {
-      parts.push((nm[k] || k) + ': ' + fa(sh[k].n) + ' ویدئو، ' + fa(sh[k].views) + ' نمایش، دیده‌شدن ' + fa(sh[k].avp) + '٪');
+    if (Object.prototype.hasOwnProperty.call(sh, k) && (sh[k].n || sh[k].views)) {
+      parts.push((nm[k] || k) + ': ' + (sh[k].n ? fa(sh[k].n) + ' ویدئو، ' : '') + fa(sh[k].views) + ' نمایش، دیده‌شدن ' + fa(sh[k].avp) + '٪');
     }
   }
-  if (parts.length) D.push({ k: 'shows', text: 'به تفکیک (از آغاز): ' + parts.join(' · ') + '.' });
+  if (parts.length) D.push({ k: 'shows', text: 'به تفکیک (از آغاز' + (s.showsTop ? '؛ فقط در ' + fa(s.showsTop) + ' ویدئوی پربیننده' : '') + '): ' + parts.join(' · ') + '.' });
   if ((s.geo || []).length) {
     D.push({ k: 'geo', text: 'کشورِ بیننده‌ها: ' + s.geo.map(function (g) { return g.c + ' ' + fa(g.pct) + '٪ (دیده‌شدن ' + fa(g.avp) + '٪)'; }).join('، ') + '.' });
   }

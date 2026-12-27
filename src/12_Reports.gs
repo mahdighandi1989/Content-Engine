@@ -299,6 +299,119 @@ function retryOrBury_(file, err) {
 var _codeAlertsSent = 0;
 function resetCodeAlertBudget_() { _codeAlertsSent = 0; }
 
+/* ══ یادداشت یافته نیست (۲۳.۸) ══
+ * ۲۶ دسامبر تب درست روی سقفِ ۸۰۰ ردیف بود: ۲۸۳ ردیف هیچ دستوری نداشت و ۲۰۱ تای آن حتی عنوان نداشت. هماهنگ‌کننده هر یک-دو
+ * ساعت یک `_REPORT-` با پنج تا نُه یادداشت می‌فرستد و هر کدام ردیفِ خودش را می‌گرفت؛ هرس هم «بسته»ها را یک‌کاسه می‌دید، پس در
+ * سیزده روز تاریخچهٔ یافته‌های واقعی از ۵۳۳ به ۲۹۰ ردیف رسید — یک هفتهٔ دیگر هیچ نمی‌ماند، و تاریخچه همان چیزی است که تکرار با
+ * آن شناخته می‌شود. چهل یادداشت هم با تکرار «تازه (تکرار)» شده و دیگر هرگز بسته نمی‌شدند.
+ * یک تعریف، برای هر سه در (گزارش، یافتهٔ خودِ موتور، هرس): بی دستور، بی صاحبِ کد، و نه «جدی». «جدی»ِ بی‌دستور راهِ خودش را
+ * دارد — بازگشایی و ارتقا به صفِ کد. */
+var NOTE_DONE_ = 'ثبتِ اطلاعاتی — کاری لازم ندارد';
+
+function reportNote_(f) {
+  return !String((f && f.instruction) || '').trim() && String((f && f.owner) || '').indexOf('کد') === -1 &&
+         String((f && f.priority) || '').indexOf('جدی') === -1 && !(f && f.resolvedIn);   // «در نسخهٔ X برطرف شد» تاریخچهٔ یافته است
+}
+
+/** همان تعریف، روی ردیفِ تب. */
+function reportNoteRow_(v) {
+  return !String(v[RC.INSTR - 1] || '').trim() && String(v[RC.OWNER - 1] || '') !== ROWNER_CODE &&
+         String(v[RC.STATUS - 1] || '') !== RST.NEEDS_CODE && String(v[RC.PRI - 1] || '').indexOf('جدی') === -1;
+}
+
+/** یادداشتی که دوباره آمد: متنش تازه می‌شود و شمارنده بالا می‌رود — باز نمی‌شود، و اگر باز مانده بود بسته می‌شود. */
+function noteTouch_(v, at, f) {
+  var s = String(v[RC.STATUS - 1] || ''), was = parseWhen_(v[RC.LAST_SEEN - 1]), now = parseWhen_(at);
+  v[RC.SEEN - 1] = (Number(v[RC.SEEN - 1]) || 1) + 1;
+  if (isNaN(was) || isNaN(now) || now >= was) {          // نوبتِ قدیمی متنِ تازه را پس نمی‌زند
+    v[RC.LAST_SEEN - 1] = String(at);
+    if (f.title) v[RC.TITLE - 1] = String(f.title).slice(0, 300);
+    if (f.detail) v[RC.DETAIL - 1] = String(f.detail).slice(0, 2000);
+    if (f.priority) v[RC.PRI - 1] = String(f.priority);
+  }
+  if (s === RST.NEW || s.indexOf('تکرار') !== -1) {
+    v[RC.STATUS - 1] = RST.CLOSED; v[RC.DONE - 1] = NOTE_DONE_; v[RC.DONE_AT - 1] = nowStr_();
+  }
+}
+
+/** یادداشتی که حالا دستور یا صاحبِ کد دارد، یافته است: همان ردیف، با وضعیتِ یافتهٔ تازه — بی مقایسهٔ ساعت‌ها. */
+function notePromote_(v, rep, f, fp) {
+  var fresh = reportRow_(rep, f, 0, fp);
+  [RC.PRI, RC.CAT, RC.TITLE, RC.DETAIL, RC.INSTR, RC.OWNER, RC.STATUS, RC.DONE, RC.DONE_AT, RC.TG].forEach(function (c) {
+    if (fresh[c - 1] === '' && (c === RC.TITLE || c === RC.DETAIL)) return;
+    v[c - 1] = fresh[c - 1];
+  });
+  v[RC.SEEN - 1] = (Number(v[RC.SEEN - 1]) || 1) + 1;
+  v[RC.LAST_SEEN - 1] = fresh[RC.LAST_SEEN - 1];
+}
+
+/* گزارش‌ها همیشه یک شکل ندارند: `{key, severity, text}` بی عنوان و بی شرح بود و بی‌صدا دور ریخته می‌شد؛ `{type, item, detail}` ردیفِ
+ * بی‌عنوان می‌ساخت. `severity`/`type` فقط در متن می‌آید: «critical»ِ یک تسکِ ساعتی نباید خودش ردیفِ «جدی» و صفِ کد بسازد. */
+function reportItem_(f) {
+  if (!f || typeof f !== 'object') return null;
+  var o = {}, sv = String(f.severity || f.type || '').trim();
+  for (var k in f) if (Object.prototype.hasOwnProperty.call(f, k)) o[k] = f[k];
+  if (!o.title) o.title = f.item || f.name || '';
+  if (!o.detail) o.detail = f.text || f.note || f.message || '';
+  if (!o.title && !o.instruction && !o.detail) return null;
+  if (!f.title && o.detail && sv) o.detail = '[' + sv + '] ' + o.detail;
+  if (!o.title && reportNote_(o)) o.title = String(f.key || '');
+  return o;
+}
+
+/** خانوادهٔ فایل: «coordinator» از `_REPORT-coordinator-2026-12-26-2029.json`؛ گزارشِ روزانهٔ ناظر خانواده ندارد (''). */
+function reportFamily_(name) {
+  var m = String(name || '').replace(CFG.REPORT_FILE_PREFIX, '').replace(/\.(json|try|ingested|bad).*$/i, '')
+            .match(/[A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF_-]*/);
+  return m ? m[0].replace(/[-_]+$/, '').toLowerCase() : '';
+}
+
+/** یادداشت‌های یک نوبت، در یک متن — هر کدام سهمِ برابر دارد تا آخری‌ها نیفتند. متنِ کامل در فایلِ بایگانی‌شده هست. */
+function reportDigest_(fam, notes, at) {
+  var room = Math.max(60, Math.floor(1990 / notes.length) - 4), L = [];
+  for (var i = 0; i < notes.length; i++) {
+    var t = String(notes[i].title || ''), d = String(notes[i].detail || '');
+    L.push('• ' + (t && d ? t + ': ' + d : (t || d)).replace(/\s+/g, ' ').slice(0, room));
+  }
+  return { priority: 'اطلاعاتی', category: 'اطلاعاتی', key: 'notes-' + fam, instruction: '', owner: ROWNER_ENGINE,
+           title: 'یادداشت‌های «' + fam + '» — آخرین نوبت ' + at + ' (' + notes.length + ' مورد)', detail: L.join('\n') };
+}
+
+/* زمانِ گزارشی که `at` ندارد. ناظر و هماهنگ‌کننده `generatedAt` می‌نویسند (سه شکل: «… 20:29»، «… 19:29 Dubai» و ISO با منطقه) و موتور تا
+ * ۲۳.۷ ساعتِ **خواندن** را ثبت می‌کرد: گزارشی که پیش از نصبِ یک نسخه نوشته و پس از آن خوانده می‌شد، ردیفِ تازه‌جواب‌گرفته را
+ * «دوباره دیده شد» باز می‌کرد. اگر نوشته نامعتبر یا جلوتر از ساختِ خودِ فایل بود، زمانِ ساختِ فایل می‌آید. */
+function reportWhen_(rep, file) {
+  var made = NaN;
+  try { made = file.getDateCreated().getTime(); } catch (e) {}
+  if (isNaN(made)) made = new Date().getTime();
+  var fmt = function (t) { return Utilities.formatDate(new Date(t), CFG.TIMEZONE, 'yyyy-MM-dd HH:mm'); };
+  var m = String(rep.generatedAt || rep.createdAt || '')
+            .match(/^\s*(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2})?/);
+  if (!m) return fmt(made);
+  var out = m[1] + ' ' + m[2];
+  if (m[4]) {
+    var t = Date.parse(m[1] + 'T' + m[2] + ':00' + (/^[A-Z]/.test(m[4]) ? 'Z' : m[4]));
+    if (isNaN(t)) return fmt(made);
+    out = fmt(t);
+  }
+  return out > fmt(made + 15 * 60000) || out < fmt(made - 7 * 86400000) ? fmt(made) : out;
+}
+
+/* شناسهٔ گزارش، یکتا در تب. ۲۶ دسامبر ۶۷ شناسه روی ۱۸۸ ردیف مشترک بود (دو فایل در یک دقیقه خوانده شوند، هر دو
+ * `RPT-<همان دقیقه>` می‌گرفتند) — و جوابِ یک نسخه به `…#1` همهٔ هم‌نام‌ها را می‌بست. ردیف‌های قدیمی دست نمی‌خورند. */
+function reportRid_(rep, state) {
+  var rid = String(rep.reportId || '').trim() ||
+            'RPT-' + (String(rep.at || nowStr_()).replace(/[^0-9]/g, '').slice(0, 12) || String(new Date().getTime()));
+  var used = {}, rows = (state && state.rows) || [];
+  for (var i = 0; i < rows.length; i++) used[String(rows[i].vals[RC.ID - 1]).replace(/#[^#]*$/, '')] = true;
+  if (!used[rid]) return rid;
+  for (var k = 0; k < 25; k++) {
+    var c = rid + String.fromCharCode(98 + k);           // b، c، …
+    if (!used[c]) return c;
+  }
+  return rid + '-' + String(new Date().getTime());
+}
+
 /** یک مورد را به ردیفِ تب تبدیل می‌کند. */
 function reportRow_(rep, f, idx, fp) {
   var owner = (String(f.owner || '').indexOf('کد') !== -1) ? ROWNER_CODE : ROWNER_ENGINE;
@@ -309,7 +422,7 @@ function reportRow_(rep, f, idx, fp) {
   // و هرسِ تب هرگز جا باز نمی‌کند — تب بی‌پایان بزرگ می‌شد.
   if (owner !== ROWNER_CODE && !String(f.instruction || '').trim()) {
     status = RST.CLOSED;
-    done = 'ثبتِ اطلاعاتی — کاری لازم ندارد';
+    done = NOTE_DONE_;
     doneAt = nowStr_();
   }
   // اگر ناظر خودش می‌داند این مورد قبلاً برطرف شده (مثلاً در نسخهٔ تازهٔ کد)،
@@ -478,19 +591,28 @@ function ingestOneReport_(hub, sh, state, file) {
   } catch (eChk) {}
 
   // خطِ سرجمعِ گزارش هم ثبت می‌شود، وگرنه «ثبتِ کاملِ گزارش» ناقص می‌ماند
-  var all = findings.slice();
+  var all = findings.slice(), sumKey = 'summary-' + String(rep.reportId || rep.at || '');
+  // کلیدِ سرجمع پیش از پر شدنِ `at` ساخته می‌شود: گزارشِ روزانه `at` ندارد و سرجمعش یک ردیفِ همیشگی است، نه هر روز یکی.
+  if (!rep.at) rep.at = reportWhen_(rep, file);
+  rep.reportId = reportRid_(rep, state);
   if (rep.summary) {
-    all.unshift({ priority: 'اطلاعاتی', category: 'اطلاعاتی',
-                  key: 'summary-' + String(rep.reportId || rep.at || ''),
+    all.unshift({ priority: 'اطلاعاتی', category: 'اطلاعاتی', key: sumKey,
                   title: 'سرجمعِ گزارش ' + String(rep.at || ''),
                   detail: String(rep.summary), instruction: '', owner: 'موتور' });
   }
+  /* یادداشت‌های یک تسکِ دیگر (نه گزارشِ روزانهٔ ناظر) یک ردیف‌اند و همان ردیف هر نوبت تازه می‌شود. به یافتهٔ واقعی هم دست
+     نمی‌زنند: «حل شد»ی که با کلیدِ همان یافته می‌آید نباید آن را «دوباره دیده شد» باز کند. */
+  var fam = reportFamily_(file.getName()), items = [], notes = [];
+  for (var q = 0; q < all.length; q++) {
+    var g = reportItem_(all[q]);
+    if (!g) continue;
+    if (fam && reportNote_(g)) notes.push(g); else items.push({ f: g, n: q });
+  }
+  if (notes.length) items.push({ f: reportDigest_(fam, notes, rep.at), n: all.length });
 
   var add = [], seenHere = {};
-  for (var j = 0; j < all.length; j++) {
-    var f = all[j];
-    if (!f || typeof f !== 'object') continue;
-    if (!f.title && !f.instruction && !f.detail) continue;
+  for (var j = 0; j < items.length; j++) {
+    var f = items[j].f;
     var fp = reportFp_(f);
     var prev = findPrevRow_(state, f, fp);
 
@@ -503,7 +625,7 @@ function ingestOneReport_(hub, sh, state, file) {
     }
     if (seenHere[fp]) continue;
     seenHere[fp] = true;
-    var row = reportRow_(rep, f, j, fp);
+    var row = reportRow_(rep, f, items[j].n, fp);
     if (String(row[RC.STATUS - 1]) === RST.NEEDS_CODE) out.codeItems++;
     add.push(row);
     out.added++;
@@ -553,6 +675,17 @@ function touchExisting_(sh, prev, rep, f) {
         !String(prev.vals[RC.LAST_SEEN - 1] || '')) prev.vals[RC.LAST_SEEN - 1] = lsSk;
     try { sh.getRange(prev.row, 1, 1, REPORT_HEADERS.length).setValues([prev.vals]); } catch (eSk) {}
     return 'repeat';
+  }
+  if (reportNoteRow_(prev.vals)) {
+    var told = !!String(f.instruction || '').trim() || String(f.owner || '').indexOf('کد') !== -1;
+    var plain = !told && (reportNote_(f) || !!f.resolvedIn);
+    if (plain || told) {                                 // «جدی»ِ بی‌دستور به راهِ قدیمیِ پایین می‌رود (بازگشایی و ارتقا)
+      if (plain) noteTouch_(prev.vals, String(rep.at || nowStr_()), f);
+      else notePromote_(prev.vals, rep, f, prev.fp);
+      sh.getRange(prev.row, 1, 1, REPORT_HEADERS.length).setValues([prev.vals]);
+      if (!plain) alertCodeRows_(null, prev.row, [prev.vals], sh);
+      return plain ? 'repeat' : 'reopen';
+    }
   }
   var doneAt = parseWhen_(prev.vals[RC.DONE_AT - 1]);
   var repAt = parseWhen_(rep.at || nowStr_());
@@ -616,22 +749,42 @@ function touchExisting_(sh, prev, rep, f) {
   return escalated && verdict === 'repeat' ? 'escalate' : verdict;
 }
 
-/** تب گزارش‌ها نباید بی‌مرز رشد کند؛ قدیمی‌ترینِ ردیف‌های بسته هرس می‌شوند. */
+/* تب گزارش‌ها نباید بی‌مرز رشد کند. ردیفِ باز هرگز هرس نمی‌شود؛ از بقیه، **تاریخچهٔ یافته‌ها اول جا می‌گیرد** و یادداشت‌ها آنچه
+ * می‌ماند (دستِ‌کم یک گوشه، تا تازه‌ترین یادداشت هم دیده شود). در هر دو گروه، آن که دیرتر دیده یا کار رویش شده می‌ماند — نه
+ * آن که دیرتر ثبت شده: یافته‌ای که اوت ثبت و دیروز بسته شد تازه‌تر از یادداشتِ هفتهٔ پیش است (۲۳.۸). */
 function pruneReportTab_(sh) {
   var last = sh.getLastRow();
   if (last - 1 <= REPORT_MAX_ROWS) return;
   var v = sh.getRange(2, 1, last - 1, REPORT_HEADERS.length).getValues();
-  var keep = [], closed = [];
+  var keep = [], hist = [], notes = [];
+  var when = function (r) {
+    var best = 0;
+    [RC.LAST_SEEN, RC.DONE_AT, RC.LOGGED].forEach(function (c) {
+      var t = parseWhen_(r[c - 1]);
+      if (!isNaN(t) && t > best) best = t;
+    });
+    return best;
+  };
   for (var i = 0; i < v.length; i++) {
     var st = String(v[i][RC.STATUS - 1]);
-    if (st === RST.APPLIED || st === RST.CLOSED || st === RST.SKIPPED) closed.push(v[i]);
-    else keep.push(v[i]);
+    if (st !== RST.APPLIED && st !== RST.CLOSED && st !== RST.SKIPPED) keep.push(v[i]);
+    else (st === RST.CLOSED && reportNoteRow_(v[i]) ? notes : hist).push({ r: v[i], t: when(v[i]), i: i });
   }
-  var room = REPORT_MAX_ROWS - keep.length;
-  if (room > 0) keep = closed.slice(Math.max(0, closed.length - room)).concat(keep);
-  else if (closed.length) {
-    logLine_('هشدار: ' + keep.length + ' ردیفِ باز در تب گزارش‌ها از سقف ' +
-             REPORT_MAX_ROWS + ' گذشته؛ ردیف‌های باز حذف نمی‌شوند.');
+  var room = REPORT_MAX_ROWS - keep.length, nOpen = keep.length, nHist = hist.length, nNote = notes.length;
+  if (room > 0) {
+    var forNotes = Math.min(nNote, Math.max(room - nHist, Math.min(60, Math.floor(room / 5))));
+    var newest = function (list, n) {
+      return list.sort(function (a, b) { return b.t - a.t || b.i - a.i; }).slice(0, Math.max(0, n))
+                 .map(function (x) { return x.r; });
+    };
+    hist = newest(hist, room - forNotes); notes = newest(notes, forNotes);
+    keep = hist.concat(notes, keep);
+  } else {
+    if (nHist + nNote) {
+      logLine_('هشدار: ' + nOpen + ' ردیفِ باز در تب گزارش‌ها از سقف ' +
+               REPORT_MAX_ROWS + ' گذشته؛ ردیف‌های باز حذف نمی‌شوند.');
+    }
+    hist = []; notes = [];
   }
   // ترتیب زمانی حفظ شود
   keep.sort(function (a, b) {
@@ -642,7 +795,8 @@ function pruneReportTab_(sh) {
   sh.getRange(2, 1, keep.length, REPORT_HEADERS.length).setValues(keep);
   var tail = (last - 1) - keep.length;
   if (tail > 0) sh.getRange(2 + keep.length, 1, tail, REPORT_HEADERS.length).clearContent();
-  logLine_('تب گزارش‌ها هرس شد: ' + tail + ' ردیفِ بستهٔ قدیمی حذف شد.');
+  logLine_('تب گزارش‌ها هرس شد: ' + tail + ' ردیف رفت (یادداشت ' + (nNote - notes.length) + '، یافتهٔ بسته ' +
+           (nHist - hist.length) + ') — ماند: باز ' + nOpen + '، یافتهٔ بسته ' + hist.length + '، یادداشت ' + notes.length + '.');
 }
 
 // --------------------------------------------------- هشدار تلگرامِ تعویض کد
@@ -2229,6 +2383,18 @@ function logSelfFinding_(hub, f) {
     if (prev) {
       var stt = String(prev.vals[RC.STATUS - 1]);
       if (stt === RST.SKIPPED) return;       // شما دستی خاموشش کرده‌اید
+      /* ۲۳.۸: خبرِ بی‌دستورِ خودِ موتور (`enrich-timeout`، `triggers-healed`) هم یادداشت است — با هر تکرار «تازه (تکرار)» می‌شد و
+         هیچ‌چیز نمی‌بستش. اگر نسخهٔ تازه‌ای برایش دستور آورد، همان ردیف یافته می‌شود. */
+      if (reportNoteRow_(prev.vals)) {
+        var plain = reportNote_(f);
+        if (plain || String(f.instruction || '').trim() || String(f.owner || '').indexOf('کد') !== -1) {
+          if (plain) noteTouch_(prev.vals, nowStr_(), f);
+          else notePromote_(prev.vals, { reportId: 'x', at: nowStr_(), episode: f.episode || '' }, f, prev.fp);
+          sh.getRange(prev.row, 1, 1, REPORT_HEADERS.length).setValues([prev.vals]);
+          if (!plain) alertCodeRows_(hub, prev.row, [prev.vals], sh);
+          return;
+        }
+      }
       prev.vals[RC.SEEN - 1] = (Number(prev.vals[RC.SEEN - 1]) || 1) + 1;
       prev.vals[RC.LAST_SEEN - 1] = nowStr_();
       // نشانِ تکرار در همین قسمت. بستنِ دستور در پایانِ قسمت روی همین تکیه
@@ -2357,7 +2523,7 @@ function codeRowSatisfied_(vals) {
  * این است که فردا برگردد — نه اینکه چیزی گم شود.
  */
 function reportStale_(hub, days) {
-  var out = { closed: 0, kept: 0, requeued: 0 };
+  var out = { closed: 0, kept: 0, requeued: 0, notes: 0 };
   var lim = Math.max(7, Number(days || CFG.REPORT_STALE_DAYS) || 21);
   try {
     var st = loadReportRows_(hub || getHub_());
@@ -2376,7 +2542,12 @@ function reportStale_(hub, days) {
          نمی‌شود (۵٫۹۳). ردیفِ «نصب شد» که ۲۱ روز نشانه‌اش برنگشته، همان تأییدی است که منتظرش بود. */
       var stOpen = (s === RST.NEW || s.indexOf('تکرار') !== -1 || s === RST.INSTALLED);
       if (!stOpen) continue;
-      if (!String(v[RC.INSTR - 1] || '').trim()) continue;   // ردیفِ اطلاعاتی
+      /* ۲۳.۸: ردیفِ بی‌دستور این‌جا کنار گذاشته می‌شد، پس یادداشتی که یک بار با تکرار «تازه (تکرار)» شده بود هرگز بسته نمی‌شد
+         (۴۰ ردیف) و هرس هم جایش را پس نمی‌گرفت. یادداشت همین امشب بسته می‌شود؛ «جدی»ِ بی‌دستور همان مهلتِ بقیه را دارد. */
+      if (reportNoteRow_(v)) {
+        try { sh.getRange(r.row, RC.STATUS, 1, 3).setValues([[RST.CLOSED, NOTE_DONE_, nowStr_()]]); out.notes++; } catch (eN) {}
+        continue;
+      }
       /* شیت تاریخ را **شیءِ Date** پس می‌دهد، نه متن (۸.۷۲). تا ۸.۷۱ این‌جا
          `new Date(String(d).replace(' ', 'T'))` بود؛ رشتهٔ «Mon Aug 10 2026 …» با T
          خراب و NaN می‌شد، و `!t` هر ردیف را «تازه» نگه می‌داشت — یعنی این در هرگز
@@ -2402,6 +2573,7 @@ function reportStale_(hub, days) {
       logLine_('گزارش‌ها: ' + out.closed + ' ردیفِ کهنه (بیش از ' + lim +
                ' روز دیده‌نشده) بسته شد؛ تکرار دوباره بازشان می‌کند.');
     }
+    if (out.notes) logLine_('گزارش‌ها: ' + out.notes + ' یادداشتِ بی‌دستور که با تکرار باز مانده بود، بسته شد.');
     if (out.requeued) logLine_('گزارش‌ها: ' + out.requeued + ' ردیفِ کد که در «تازه (تکرار)» مانده بود به صفِ کد برگشت.');
   } catch (e) { logLine_('هرسِ ردیف‌های کهنه نشد: ' + e.message); }
   return out;

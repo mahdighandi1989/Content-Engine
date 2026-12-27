@@ -507,8 +507,11 @@ console.log('=== درِ خروجِ خودکار برای ردیفِ کهنه (۶
      اشتباهی است که آنجا اصلاح شد — «نسخه هر چیزی را حل کرده». */
   ok('ردیفِ «نیازمند تعویض کد» هرگز با گذرِ زمان بسته نمی‌شود',
      String(sh.getRange(rCode, RC.STATUS).getValue()) === RST.NEEDS_CODE);
-  ok('ردیفِ اطلاعاتیِ بی‌دستور هم نه',
-     String(sh.getRange(rInfo, RC.STATUS).getValue()) === RST.NEW);
+  /* ۲۳.۸: تا ۲۳.۷ این‌جا «بسته نمی‌شود» نوشته بود، و همان بود که چهل یادداشت را با «تازه (تکرار)» برای همیشه باز گذاشت و
+     نگذاشت هرس جایشان را پس بگیرد. یادداشت کاری ندارد که باز بماند؛ جدا شمرده می‌شود تا در «کهنه بسته شد» قاطی نشود. */
+  ok('۲۳.۸ یادداشتِ بی‌دستوری که باز مانده همان شب بسته می‌شود، و جدا شمرده می‌شود',
+     String(sh.getRange(rInfo, RC.STATUS).getValue()) === RST.CLOSED && res.notes === 1,
+     String(sh.getRange(rInfo, RC.STATUS).getValue()) + ' ' + JSON.stringify(res));
 
   /* ۸.۷۲ — شیتِ واقعی تاریخ را **شیءِ Date** پس می‌دهد. سنجهٔ بالا با رشته ساخته شده بود
      و همین شکلِ دست‌ساز بود که نگذاشت ببینیم این در هیچ ردیفی را نمی‌بست: «Mon Aug 10 …»
@@ -1229,7 +1232,8 @@ console.log('\n=== منو) runIngestReports ===');
  * گزارشِ تازه، باید «خوانده‌شده: 0» بگوید — منو اگر هر بار همان گزارش را دوباره بخوانَد، ردیف‌ها تکرار می‌شوند. */
 {
   const before = myRows().length;
-  OUT.createFile(CFG.REPORT_FILE_PREFIX + '2026-12-19-menu.json', JSON.stringify({
+  // نامِ بی‌خانواده (فقط تاریخ): از ۲۳.۸ یادداشتِ یک تسکِ دیگر ردیفِ خودش را ندارد (`run_v238_test.js` ب)
+  OUT.createFile(CFG.REPORT_FILE_PREFIX + '2026-12-19-1230.json', JSON.stringify({
     reportId: 'RPT-2026-12-19-MENU', at: '2026-12-19 12:30',
     findings: [{ priority: 'کم', category: 'منو', key: 'menu-ingest-probe', title: 'آزمونِ دکمهٔ خواندنِ گزارش',
                  detail: 'از منو', instruction: '', owner: 'موتور' }] }), 'application/json');

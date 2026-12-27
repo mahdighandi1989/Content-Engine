@@ -368,7 +368,7 @@ function personaEpisodesFor_(show, capOpt, mapOpt, hubOpt) {
     }
     var fid = map[out.show + ':' + num] || '';
     all.push({ ep: num, title: ttl.slice(0, 110),
-               at: String(v[t.at - 1] || '').slice(0, 10),
+               at: cell_(v, t.at - 1).slice(0, 10),   // ۲۳.۸: خانهٔ تاریخ `Date` است و «Wed Dec 23» نشان می‌داد
                folder: fid, can: !!fid });
     if (!fid) out.noFolder++;
   }
