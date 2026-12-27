@@ -993,6 +993,26 @@ console.log('\n══ ۳۱) «۹۰ ثانیه کمه» — گام‌به‌گا�
   ok('۳۱.۴ خودآزمون: هر نمونه سنجیده شد و هیچ‌کدام «نخوانده» نمی‌ماند', t31.unread === 0 && t31.picks >= 2 && t31.tried === t31.picks &&
      t31.shardsRead === t31.shardsAll, JSON.stringify({ p: t31.picks, u: t31.unread, t: t31.tried, r: t31.shardsRead, a: t31.shardsAll }));
 
+  /* ۲۴.۱: «پایین: رتبهٔ >200، امتیاز 0.74 در برابرِ بهترین 0.70» (۲۶ دسامبر). رتبه و بهترینِ تقریبی این‌جا جداگانه، از خودِ
+     قطعه‌های بانک حساب می‌شود، نه از خروجیِ همان تابع. */
+  const qv = embNorm_(fakeVec('سنجشِ یک مقیاس', embDim_())), pd = Number(ix.probeDim) || embProbeDim_(), qp = embUnpack_(embPack_(embTrunc_(qv, pd))), all = [];
+  const cfg0 = { s: CFG.EMB_RESCORE_SHARDS, r: CFG.EMB_RESCORE, m: CFG.EMB_MIN_SCORE, k: CFG.EMB_PROBE_SHARDS }; CFG.EMB_MIN_SCORE = -1; CFG.EMB_PROBE_SHARDS = 0;
+  ix.shards.forEach((sh) => { const P = embGetJson_(embShardName_(sh.seq, 'p')); P.id.forEach((id, i) => all.push({ id, seq: sh.seq, sc: embDot_(qp, embUnpack_(P.p[i])) })); });
+  all.sort((a, b) => b.sc - a.sc);
+  const far = all.findIndex((x) => x.seq !== all[0].seq), last = all.length - 1;
+  CFG.EMB_RESCORE_SHARDS = 1; const w1 = embSearch_(qv, { top: 5, want: all[far].id }).want;
+  ok('۳۱-ب.۱ ردیفی که قطعه‌اش بیرون از سقفِ قطعه‌های سنجش است هم کامل سنجیده می‌شود — سقف نباید آن را «پیدا نشد» کند',
+     ix.shards.length >= 2 && far > 0 && w1.probeRank === far + 1 && w1.rank > 0 && w1.score !== null, JSON.stringify([far, w1]));
+  const plain = embSearch_(qv, { top: 5 }), other = embSearch_(qv, { top: 5, want: all[0].id });
+  ok('۳۱-ب.۲ و فقط برای همان ردیف: جست‌وجوی عادی یک قطعه می‌سنجد', plain.rescored === other.rescored && plain.rescored === all.filter((x) => x.seq === all[0].seq).length, JSON.stringify([plain.rescored, other.rescored]));
+  CFG.EMB_RESCORE = 5; const w2 = last > 5 ? embSearch_(qv, { top: 5, want: all[last].id }).want : null; Object.assign(CFG, { EMB_RESCORE_SHARDS: cfg0.s, EMB_RESCORE: cfg0.r, EMB_MIN_SCORE: cfg0.m, EMB_PROBE_SHARDS: cfg0.k });
+  ok('۳۱-ب.۳ ردیفی که از فهرستِ سنجش هم پایین‌تر است: رتبه، امتیاز و بهترین هر سه تقریبی‌اند',
+     w2 && w2.rank === -1 && w2.score === null && w2.probeRank === last + 1 && Math.abs(w2.probe - all[last].sc) < 1e-9 && Math.abs(w2.probeBest - all[0].sc) < 1e-9, JSON.stringify([last, w2]));
+  const realCore31 = global.embCore_, said = (w) => { global.embCore_ = (v) => ({ outs: v.map(() => ({ ok: true, items: [], shards: 60, shardsAll: 60, want: Object.assign({ seen: true }, w) })) }); const y = embSelfTest_(1).why; global.embCore_ = realCore31; return y; };
+  const a1 = said({ probe: 0.74, probeRank: 412, probeBest: 0.83, rank: -1, score: null, best: 0.70 }), a2 = said({ probe: 0.74, probeRank: 30, probeBest: 0.83, rank: 21, score: 0.66, best: 0.70 }), a3 = said({ probe: 0.1, probeRank: -1, probeBest: 0.83, rank: -1, score: null, best: 0.70 });
+  ok('۳۱-ب.۴ جمله هر دو عدد را از یک مقیاس می‌گوید و نامش را هم', /رتبهٔ تقریبیِ 412، امتیازِ تقریبیِ 0\.74 در برابرِ بهترین 0\.83/.test(a1) && /رتبهٔ 21، امتیازِ 0\.66 در برابرِ بهترین 0\.70/.test(a2) && !/تقریبی/.test(a2), a1 + ' | ' + a2);
+  ok('۳۱-ب.۵ ردیفی که زیرِ کفِ امتیاز است رتبهٔ ساختگی نمی‌گیرد', /زیرِ کفِ امتیاز/.test(a3) && !/-1/.test(a3), a3);
+
   /* گام‌ها: هر گام حداکثر یک قطعه، تا جلو رفتن دیده شود. */
   CFG.EMB_STEP_SHARDS = 1;
   const st = srchSemStart('آشپزیِ محلیِ گیلان');

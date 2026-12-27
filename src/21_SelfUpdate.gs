@@ -2242,6 +2242,9 @@ function promptFreshNag_() {
   return st;
 }
 
+/** خانواده‌های هدفِ یک تغییر، در متنِ خودِ ردیف (۲۴.۱) — وگرنه بعداً کسی نمی‌داند کدام دستور باید تازه می‌شد. */
+function promptKindsMark_(kinds) { return kinds && kinds.length ? '[خانواده: ' + kinds.join('، ') + '] ' : ''; }
+
 function promptImpactNotice_(version) {
   var got = readCodeManifest_();
   var list = (got && got.info && got.info.promptImpact) || [];
@@ -2264,9 +2267,9 @@ function promptImpactNotice_(version) {
     logSelfFinding_(getHub_(), { priority: 'جدی', category: 'دستورِ روتین‌ها',
       key: 'promptimpact-' + version,
       title: 'دستورِ روتین‌ها/تسک‌ها با نسخهٔ ' + version + ' هماهنگ نیست',
-      detail: list.join(' ؛ '),
-      instruction: 'متنِ دستورِ روتینِ «نظارت روزانه» و تسکِ «غنی‌سازی» با این ' +
-                   'فهرست تطبیق داده شود. این کار بیرونِ ریپوست و دستی انجام می‌شود.',
+      detail: promptKindsMark_(kinds) + list.join(' ؛ '),
+      instruction: 'فایلِ _PROMPT-<نوع>-v<N+1>.md با این فهرست در docs/prompts/ ریپو ساخته شود و در سرش «برای نسخهٔ ' +
+                   'موتور: ' + version + '» بنویسد؛ موتور همان شب به درایو می‌آوردش و با دیدنِ همان نسخه این ردیف را می‌بندد.',
       owner: ROWNER_ENGSRC });
   } catch (e3) {}
   logLine_('اثرِ نسخهٔ ' + version + ' بر دستورِ روتین‌ها اعلام شد: ' + list.length + ' مورد.');

@@ -2011,7 +2011,8 @@ function codeQueueStuck_(hub, q) {
  *     غلط است، چون اگر *تشخیص‌دهنده* خراب شده باشد سکوت یعنی کوری. پس
  *     سنجنده‌ای که بگوید «دیگر برقرار نیست» **هیچ ردیفی را نمی‌بندد**.
  *     این سازوکار یک‌طرفه است: فقط جلوی بستنِ نادرست را می‌گیرد و
- *     ردیفِ نادرست‌بسته را بازمی‌گشاید.
+ *     ردیفِ نادرست‌بسته را بازمی‌گشاید. (استثناهای بعدی همه با
+ *     مشاهده‌اند، نه با سکوت: ۲۱.۴، ۲۳.۷ و `codeStateGone_` در ۲۴.۱.)
  *
  *  ۲) **شکِ سنجنده در را نمی‌بندد.** سنجنده‌ای که نداند یا خطا بدهد،
  *     `unknown` است و رفتار همان می‌شود که امروز هست. وگرنه یک سنجندهٔ
@@ -2207,8 +2208,8 @@ function selfVerifyOne_(key, st) {
 /**
  * ردیفی که بسته شده ولی شرطش هنوز برقرار است، **باز می‌شود**.
  *
- * فقط همین یک جهت. هیچ ردیفی اینجا از سکوت بسته نمی‌شود (دو استثنا، هر دو
- * با مشاهده و به‌نام: ادعای نسخه در ۲۱.۴، پرسشِ بی‌شرط در ۲۳.۷)، و ردیفی که شما دستی
+ * فقط همین یک جهت. هیچ ردیفی اینجا از سکوت بسته نمی‌شود (سه استثنا، هر سه
+ * با مشاهده و به‌نام: ادعای نسخه در ۲۱.۴، پرسشِ بی‌شرط در ۲۳.۷، حالتِ رفته در ۲۴.۱)، و ردیفی که شما دستی
  * «نادیده گرفته شد» زده‌اید دست نمی‌خورد — تصمیمِ آدم بر مشاهدهٔ کد مقدم
  * است، همان مرزی که `touchExisting_` از قبل نگه می‌دارد.
  */
@@ -2228,10 +2229,57 @@ function codeClaimsSave_(c) {
   } catch (e) {}
 }
 
+/**
+ * ردیفِ صفِ کد که خودِ موتور از یک **حالت** ساخته، و همان حالت دیگر نیست (۲۴.۱) ⇒ علتِ بستن؛ وگرنه ''.
+ *
+ * قاعدهٔ ۷٫۴۲ — «دیده نشده پس لابد حل شده» غلط است — برای یافته‌هایی است که روی **گذار** ساخته می‌شوند و دیگر تکرار نمی‌شوند.
+ * این دو خانواده از حالت‌اند و هر روز از نو سنجیده می‌شوند، ولی هیچ دری برای بسته‌شدن نداشتند؛ ۲۷ دسامبر ۷۳ ردیف از ۲۲۷ ردیفِ
+ * صفِ کد همین‌ها بودند، بعضی از ۲۵ اوت:
+ * - `chronic-<هگز>`: سطرِ مزمنِ وارسیِ سلامت. شاهد خودِ حافظهٔ روزهاست (`PK.HEALTH_CHRONIC`): سطری که دو روز نیاید از آن می‌افتد.
+ *   پس نبودنِ امضا در حافظه **و** `CHRONIC_GONE_DAYS` روز بی‌تکرار یعنی دیگر مزمن نیست. حافظه‌ای که خوانده نشد یا خالی است
+ *   یعنی «نمی‌دانم» و هیچ‌چیز بسته نمی‌شود. اگر همان سطر برگردد، `healthChronicFind_` روزِ سوم ردیف را باز می‌کند.
+ * - `promptimpact-<نسخه>`: «دستورِ روتین‌ها با این نسخه هماهنگ نیست». شاهد نسخه‌ای است که خودِ پرامپت‌ها اعلام می‌کنند: وقتی هیچ
+ *   خانواده‌ای کهنه نیست و خانواده‌های هدف نسخه‌ای برابر یا بالاتر از آن را اعلام کرده‌اند، هماهنگ است. خانواده‌ها در متنِ ردیف
+ *   نوشته‌اند (`promptKindsMark_`)؛ ردیفِ پیش از ۲۴.۱ ندارد ⇒ همه. نسخه از عنوان خوانده می‌شود، چون نقطه در شناسه نمی‌مانَد
+ *   (`promptimpact-137`).
+ */
+function codeStateGone_(r, key, st, chr) {
+  var m = String(key || '').match(/^chronic-([0-9a-f]{8})$/);
+  if (m) {
+    if (!chr || !Object.keys(chr).length || chr[m[1]]) return '';
+    var last = parseWhen_(r[RC.LAST_SEEN - 1]) || parseWhen_(r[RC.AT - 1]);
+    if (!last) return '';
+    var d = Math.floor((new Date().getTime() - last) / 86400000);
+    return d >= Math.max(3, Number(CFG.CHRONIC_GONE_DAYS) || 14)
+      ? 'این سطر ' + faDigitsOut_(String(d)) + ' روز است در وارسیِ سلامت مزمن نشده (آخرین بار ' +
+        Utilities.formatDate(new Date(last), CFG.TIMEZONE, 'yyyy-MM-dd') + ')؛ اگر برگردد، ردیف خودش باز می‌شود' : '';
+  }
+  if (!/^promptimpact-\d+$/.test(String(key || ''))) return '';
+  var v = (String(r[RC.TITLE - 1] || '').match(/نسخهٔ\s*(\d+\.\d+)/) || [])[1];
+  var pf = st && st.promptFresh, fam = pf && pf.families;
+  if (!v || !fam || !pf.stale || pf.stale.length) return '';
+  var want = ((String(r[RC.DETAIL - 1] || '').match(/^\[خانواده: ([^\]]+)\]/) || [])[1] || '').split('، ').filter(String), by = [];
+  for (var i = 0; i < fam.length; i++) {
+    if (want.length && want.indexOf(fam[i].kind) === -1) continue;
+    var fv = String(fam[i].forVer || '');
+    if (verCmp_(fv, v) < 0) return '';                 // «—» (نسخه اعلام نشده) از هر نسخه‌ای پایین‌تر است
+    by.push(fam[i].kind + ' v' + fam[i].n + ' برای ' + fv);
+  }
+  return by.length >= Math.max(1, want.length) ? 'دستورِ تازه‌تر این نسخه را می‌پوشانَد (' + by.join('، ') + ')' : '';
+}
+
+/** حافظهٔ روزهای وارسیِ سلامت با کلیدِ هشت‌هگز؛ خوانده نشد ⇒ null، یعنی «نمی‌دانم». */
+function healthChronicMem_() {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.HEALTH_CHRONIC) || 'null');
+    return (m && typeof m === 'object' && !(m instanceof Array)) ? m : null;
+  } catch (e) { return null; }
+}
+
 function selfVerifySweep_(hub, st) {
   var out = { checked: 0, reopened: 0, confirmed: 0, live: 0, uncovered: 0, broken: [],
               keys: [], ok: true, line: '' };
-  var claims = codeClaims_(), claimsDirty = false;
+  var claims = codeClaims_(), claimsDirty = false, chr = healthChronicMem_(), gone = 0;
   var sh;
   try {
     var state = loadReportRows_(hub || getHub_());
@@ -2252,7 +2300,20 @@ function selfVerifySweep_(hub, st) {
     if (!key) continue;
     var v = selfVerifyOne_(key, st);
     var isOpen = (stt === RST.NEW || stt === RST.NEEDS_CODE || stt.indexOf('تکرار') !== -1);
-    if (!v.known) { if (isOpen) out.uncovered++; continue; }
+    if (!v.known) {
+      /* ۲۴.۱: حالتی که ردیف را ساخته بود دیگر نیست. سقفِ هر دور برای وقت است، نه برای قاعده: هر نوشتن یک رفت‌وبرگشت است. */
+      var goneWhy = (stt === RST.NEEDS_CODE && gone < Math.max(1, Number(CFG.CODE_GONE_MAX) || 25)) ? codeStateGone_(r, key, st, chr) : '';
+      if (goneWhy) {
+        try {
+          sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[RST.CLOSED,
+            (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') + 'با مشاهده بسته شد: ' + goneWhy, nowStr_()]]);
+          gone++;
+        } catch (eG) { out.ok = false; out.error = eG.message; }
+        continue;
+      }
+      if (isOpen) out.uncovered++;
+      continue;
+    }
     out.checked++;
     if (v.why && v.still === null) {
       if (out.broken.indexOf(key) === -1) out.broken.push(key + ' (' + v.why + ')');
@@ -2322,6 +2383,7 @@ function selfVerifySweep_(hub, st) {
   }
   if (claimsDirty) codeClaimsSave_(claims);
   if (out.broken.length) out.ok = false;
+  if (gone) out.gone = gone;
   out.line = selfVerifyLine_(out);
   return out;
 }
@@ -2342,6 +2404,7 @@ function selfVerifyLine_(v) {
   bits.push('سنجیده: ' + fa(v.checked));
   if (v.reopened) bits.push('**بازگشایی: ' + fa(v.reopened) + '**');
   if (v.confirmed) bits.push('بسته با مشاهده (ادعای نسخه تأیید شد): ' + fa(v.confirmed));
+  if (v.gone) bits.push('ردیفِ کد که شرطش دیگر نیست و بسته شد: ' + fa(v.gone));
   if (v.withdrawn) bits.push('پرسشی که دیگر لازم نیست و پس گرفته شد: ' + fa(v.withdrawn));
   if (v.live) bits.push('شرطش هنوز برقرار: ' + fa(v.live));
   if (v.uncovered) bits.push('بی‌سنجنده (باز): ' + fa(v.uncovered));

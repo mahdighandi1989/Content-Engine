@@ -1985,6 +1985,7 @@ function igTick() {
       it.prevWhy = (st.failWhy || {})[u] || '';
       it.noLesson = (st.noLessonImg || {})[u] ? 1 : 0;
       st.stepAt = { u: u, phase: it.phase, at: nowStr_() }; igStateSave_(st);
+      runStage_('ریلز: گامِ «' + it.phase + '» ِ ' + u);   // ۲۴.۱: «اجرای ناتمام: igTick … مرحله‌اش ثبت نشده» (۱۸ نوامبر)
       try { res = igStep_(it, st, deadline); } catch (e) { res = { wait: String(e.message || e).slice(0, 140) }; }
       st.stepAt = null;
       if (st.killed && st.killed[u] && (res.done || res.ok || (res.wait && !res.again))) delete st.killed[u];
@@ -2009,19 +2010,23 @@ function igTick() {
     }
     st.inflight = keep;
     /* ۱۱.۵: بازنشرهای فیسبوکی که بارِ اول نشدند */
+    runStage_('ریلز: صف‌های فیسبوک و شورتز');
     try { fbQueueRun_(deadline); } catch (eFq) {}
     if ((st.shortQ || []).length) { try { igShortQueueRun_(st, deadline); } catch (eSq) { st.shortWhy = String(eSq.message || eSq).slice(0, 120); } }
     if (deadline - Date.now() > 40000) { try { igShortThumbRetro_(st, deadline); } catch (eTr) { st.thumbWhy = String(eTr.message || eTr).slice(0, 120); } }
     /* ۱۹.۳: فایل‌های ریلیزِ ریلزهای تمام‌شده — بی این، ریلیزِ renders به سقفِ ۱۰۰۰ رسید و هیچ ویدئویی بالا نمی‌رفت. */
     if (deadline - Date.now() > 50000 && igReelPruneDue_(st)) {
+      runStage_('ریلز: پاک‌کردنِ فایل‌های ریلیز');
       try { igReelPruneMark_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eRp) { st.relPrune = { at: nowStr_(), ms: Date.now(), why: 'خطا: ' + String(eRp.message || eRp).slice(0, 100) }; }
     }
     /* ۲۳.۸: خانهٔ «شورتزِ یوتیوب» با پرونده‌ها یکی می‌شود — روزی یک بار، یا تا تمام شدن هر دور تکه‌ای. */
     if (deadline - Date.now() > 50000) {
+      runStage_('ریلز: پیوندِ شورتزها در دفتر');
       try { igShortLogSync_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eSl) { st.shortLog = st.shortLog || {}; st.shortLog.why = 'خطا: ' + String(eSl.message || eSl).slice(0, 100); }
     }
+    runStage_('ریلز: آمار و خبرها');
     if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); st.lastWhyAt = nowStr_(); } }
     try { igStuckTell_(st); } catch (eSt) {}
     try { igDayTell_(st); } catch (eDt) {}

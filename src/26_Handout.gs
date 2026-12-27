@@ -174,7 +174,7 @@ function handoutRefsMerge_(book, sources, epNum) {
     var x = sources[s] || {};
     if (!x.title && !x.url) continue;
     var k = handoutRefKey_(x);
-    if (map[k]) { out.push(map[k]); continue; }
+    if (map[k]) { if (out.indexOf(map[k]) === -1) out.push(map[k]); continue; }   // دو منبع با یک نشانی، یک شماره
     var n = book.refs.length + 1;
     book.refs.push({ n: String(n), title: String(x.title || x.url || ''),
                      publisher: String(x.publisher || ''), date: String(x.date || ''),
@@ -1027,14 +1027,32 @@ function hfigHtml_(f, px, cls) {
     'rel="noopener">↗ تصویر</a></figcaption></figure>';
 }
 
-function handoutSup_(chId, nos) {
-  if (!nos || !nos.length) return '';
-  var out = [];
-  for (var i = 0; i < nos.length; i++) {
-    out.push('<a id="b' + chId + '-' + nos[i] + '" href="#f' + chId + '-' + nos[i] + '">' +
-             faDigitsOut_(String(nos[i])) + '</a>');
+/* ══ هر اشاره شناسهٔ خودش (۲۴.۱) ══
+ * همهٔ اشاره‌های یک پانوشت در یک فصل یک `id` داشتند: در جزوهٔ آئودی ۱۴۶ شناسهٔ تکراری، بعضی نوزده بار. مرورگر «↑» را
+ * همیشه به نخستین اشاره می‌برد، نه به جایی که خواننده از آن آمده بود. و درسی که دو منبعش یک نشانی دارند، همان شماره
+ * را دو بار می‌گرفت: «[۴۳، ۴۳، ۴۴]» — تکرار همین‌جا هم کنار می‌رود، چون کتاب‌های نوشته‌شده آن را در خود دارند.
+ * `seen` شمارِ اشاره‌های همین فصل است: نخستین همان شناسهٔ همیشگی را دارد، بعدی‌ها `-2`، `-3`…؛ و پانوشت به هر کدام
+ * یک بازگشت دارد (`handoutBack_`). */
+function handoutSup_(chId, nos, seen) {
+  var out = [], here = {};
+  for (var i = 0; i < (nos || []).length; i++) {
+    var n = String(nos[i]);
+    if (here[n]) continue;
+    here[n] = 1;
+    seen[n] = (Number(seen[n]) || 0) + 1;
+    out.push('<a id="b' + chId + '-' + n + (seen[n] > 1 ? '-' + seen[n] : '') + '" href="#f' + chId + '-' + n + '">' +
+             faDigitsOut_(n) + '</a>');
   }
-  return '<sup>[' + out.join('، ') + ']</sup>';
+  return out.length ? '<sup>[' + out.join('، ') + ']</sup>' : '';
+}
+
+/** بازگشت‌های یک پانوشت: «↑» به نخستین اشاره، و شماره برای بقیه. بی اشاره ⇒ هیچ (پیوندِ بی‌مقصد نه). */
+function handoutBack_(chId, n, times) {
+  var o = '';
+  for (var i = 1; i <= (Number(times) || 0); i++) {
+    o += ' <a href="#b' + chId + '-' + n + (i > 1 ? '-' + i : '') + '">' + (i > 1 ? faDigitsOut_(String(i)) : '↑') + '</a>';
+  }
+  return o;
 }
 
 function handoutParas_(text) {
@@ -1140,10 +1158,10 @@ function handoutHtml_(book) {
       if (sec.takeaway) h.push('<div class="tk"><b>چکیده:</b> ' + esc_(sec.takeaway) + '</div>');
       var ps = handoutParas_(sec.body);
       for (var p = 0; p < ps.length; p++) {
-        var mark = (p === ps.length - 1) ? handoutSup_(cc.id, sec.refs) : '';
+        var mark = (p === ps.length - 1) ? handoutSup_(cc.id, sec.refs, used) : '';
         h.push('<p>' + esc_(ps[p]) + mark + '</p>');
       }
-      for (var rr = 0; rr < (sec.refs || []).length; rr++) used[sec.refs[rr]] = 1;
+      for (var rr = 0; rr < (sec.refs || []).length; rr++) used[sec.refs[rr]] = used[sec.refs[rr]] || 0;   // شمار، نه نشانه (۲۴.۱)
       for (var ad = 0; ad < (sec.adds || []).length; ad++) {
         var A = sec.adds[ad];
         h.push('<div class="add"><div class="lbl">تکمیل از درسِ ' +
@@ -1152,9 +1170,9 @@ function handoutHtml_(book) {
         var aps = handoutParas_(A.body);
         for (var ap = 0; ap < aps.length; ap++) {
           h.push('<p>' + esc_(aps[ap]) +
-                 (ap === aps.length - 1 ? handoutSup_(cc.id, A.refs) : '') + '</p>');
+                 (ap === aps.length - 1 ? handoutSup_(cc.id, A.refs, used) : '') + '</p>');
         }
-        for (var r2 = 0; r2 < (A.refs || []).length; r2++) used[A.refs[r2]] = 1;
+        for (var r2 = 0; r2 < (A.refs || []).length; r2++) used[A.refs[r2]] = used[A.refs[r2]] || 0;
         h.push('</div>');
       }
       if (sec.backTo && sec.backTo !== cc.id) {
@@ -1229,7 +1247,7 @@ function handoutHtml_(book) {
                (bits.length ? ' — ' + esc_(bits.join('، ')) : '') +
                (R.quote ? '<br><span style="color:#65718a">«' +
                           esc_(String(R.quote).slice(0, 220)) + '»</span>' : '') +
-               ' <a href="#b' + cc.id + '-' + fnos[f] + '">↑</a></li>');
+               handoutBack_(cc.id, fnos[f], used[fnos[f]]) + '</li>');
       }
       h.push('</ol></div>');
     }
@@ -1318,9 +1336,14 @@ function handoutRender_(folder, book) {
  * مجموعه‌ها زنده می‌ماند؛ ساختنِ فایلِ دوم یعنی دو جزوه برای یک مجموعه،
  * همان dupای که outLayoutCheck_ برای ریشه گزارش می‌کند.
  */
+var HANDOUT_HTML_V_ = '24.1';   // قالبِ HTML عوض شد ⇒ این هم
+
 function handoutFacts_(book, rec, folder) {
   if (!book || !rec || !rec.vals) return false;
   var changed = false;
+  /* قالبِ خودِ HTML هم یکی از همان واقعیت‌هاست (۲۴.۱): جزوهٔ مجموعهٔ تمام‌شده درسِ تازه نمی‌گیرد، پس درمانی که در
+     رندر است بی این به آن نمی‌رسید — همان «اصلاح فقط در لحظهٔ تغییر». جاروی شبانه یک بار از نو می‌سازدش. */
+  if (String(book.htmlV || '') !== HANDOUT_HTML_V_) { book.htmlV = HANDOUT_HTML_V_; changed = true; }
   var cat = seriesCatTrusted_(rec.vals);   // ۱۲.۶: برچسبِ جزوه فقط دستهٔ دستی؛ بی آن، همان که هست
   if (cat && String(book.cat || '') !== cat) { book.cat = cat; changed = true; }
   var lvl = String(rec.vals[SC.LEVEL - 1] || '').trim();

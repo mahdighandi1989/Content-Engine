@@ -582,7 +582,9 @@ console.log('\n=== ۱۰. نصب از گیت‌هاب (raw) ===');
   ok('۱۲.۷ در شیت هم ثبت شد', !!f, sheet.map(x => x.key).join(','));
   ok('۱۲.۸ و به صفِ «نیازمند تعویض کد» می‌رود تا گم نشود',
      reportRow_({}, f, 0, 'fp')[RC.STATUS - 1] === RST.NEEDS_CODE);
-  ok('۱۲.۹ دستورش می‌گوید این کار بیرونِ ریپوست', /بیرونِ ریپو/.test(f.instruction));
+  /* تا ۲۴.۰ دستورِ همین ردیف می‌گفت «بیرونِ ریپو و دستی» — همان جملهٔ کهنه‌ای که ۱۲.۶ از تلگرام برداشته بود، این‌جا جا مانده بود. */
+  ok('۱۲.۹ دستورِ ردیف راهِ امروز را می‌گوید: فایلِ تازه در docs/prompts با همین نسخه، نه کارِ دستیِ بیرون از ریپو',
+     /docs\/prompts/.test(f.instruction) && f.instruction.indexOf('برای نسخهٔ موتور: 9.9') !== -1 && !/دستی|بیرونِ ریپو/.test(f.instruction), f.instruction);
 
   global.tgSend_ = realTg; global.MailApp = realMail;
   global.logSelfFinding_ = realFind; global.readCodeManifest_ = realMan;

@@ -1,5 +1,5 @@
 /* ============================================================================
- *  موتور محتوا و پادکست — نسخهٔ 24.0
+ *  موتور محتوا و پادکست — نسخهٔ 24.1
  *  (همهٔ بخش‌ها در یک فایل. این فایل با tools/build.js از src/ ساخته می‌شود و
  *   موتور خودش شبانه از گیت‌هاب نصبش می‌کند — چسباندنِ دستی لازم نیست.)
  *
@@ -1093,6 +1093,8 @@ var CFG = {
      `HEALTH_CHRONIC_FIND_DAYS` یافتهٔ کد می‌شود. */
   HEALTH_CHRONIC_DAYS: 2,
   HEALTH_CHRONIC_FIND_DAYS: 3,
+  CHRONIC_GONE_DAYS: 14,      // ۲۴.۱: سطرِ مزمنی که این‌قدر روز نیامد، ردیفِ کدش با همین مشاهده بسته می‌شود
+  CODE_GONE_MAX: 25,          // ۲۴.۱: در هر وارسیِ سلامت حداکثر این‌قدر ردیفِ کهنهٔ صفِ کد بسته شود (هر کدام یک نوشتن)
   HEALTH_CHRONIC_KEEP: 300,   // ۱۸.۷ — شمارِ امضاهای به‌خاطرسپرده؛ ذخیرهٔ فشرده زیرِ نُه کیلوبایت
   /* ۲۳.۴ — خطاهای لاگ در وارسیِ سلامت: چند سطرِ آخر خوانده شود (سه روز؛ شلوغ‌ترین روزِ دو ماه ۳۵۴ سطر بود)، چند بار در
      ۲۴ ساعت یعنی «تکراری»، و سقفِ سطرهای جدا در ایمیل. */
@@ -2492,7 +2494,7 @@ VBR_RESEND_SET: { tag: 'b-golduz-mp3-1102', items: [
   // «نه پیش از ساعتِ مقرر» هم به آن تکیه می‌کند.
   EPISODE_HOUR: 7,
 
-  CODE_VERSION: '24.0',
+  CODE_VERSION: '24.1',
   /* سقفِ اندازهٔ engine.gs که نصب می‌پذیرد (۸.۳۶) — سدِ «نامعقول»، نه حدِ
      گوگل. `tools/build.js` در ۹۰٪ آن می‌ایستد تا سقف پیش از رسیدن دیده شود. */
   ENGINE_MAX_CHARS: 6000000,
@@ -27050,7 +27052,8 @@ function codeQueueStuck_(hub, q) {
  *     غلط است، چون اگر *تشخیص‌دهنده* خراب شده باشد سکوت یعنی کوری. پس
  *     سنجنده‌ای که بگوید «دیگر برقرار نیست» **هیچ ردیفی را نمی‌بندد**.
  *     این سازوکار یک‌طرفه است: فقط جلوی بستنِ نادرست را می‌گیرد و
- *     ردیفِ نادرست‌بسته را بازمی‌گشاید.
+ *     ردیفِ نادرست‌بسته را بازمی‌گشاید. (استثناهای بعدی همه با
+ *     مشاهده‌اند، نه با سکوت: ۲۱.۴، ۲۳.۷ و `codeStateGone_` در ۲۴.۱.)
  *
  *  ۲) **شکِ سنجنده در را نمی‌بندد.** سنجنده‌ای که نداند یا خطا بدهد،
  *     `unknown` است و رفتار همان می‌شود که امروز هست. وگرنه یک سنجندهٔ
@@ -27246,8 +27249,8 @@ function selfVerifyOne_(key, st) {
 /**
  * ردیفی که بسته شده ولی شرطش هنوز برقرار است، **باز می‌شود**.
  *
- * فقط همین یک جهت. هیچ ردیفی اینجا از سکوت بسته نمی‌شود (دو استثنا، هر دو
- * با مشاهده و به‌نام: ادعای نسخه در ۲۱.۴، پرسشِ بی‌شرط در ۲۳.۷)، و ردیفی که شما دستی
+ * فقط همین یک جهت. هیچ ردیفی اینجا از سکوت بسته نمی‌شود (سه استثنا، هر سه
+ * با مشاهده و به‌نام: ادعای نسخه در ۲۱.۴، پرسشِ بی‌شرط در ۲۳.۷، حالتِ رفته در ۲۴.۱)، و ردیفی که شما دستی
  * «نادیده گرفته شد» زده‌اید دست نمی‌خورد — تصمیمِ آدم بر مشاهدهٔ کد مقدم
  * است، همان مرزی که `touchExisting_` از قبل نگه می‌دارد.
  */
@@ -27267,10 +27270,57 @@ function codeClaimsSave_(c) {
   } catch (e) {}
 }
 
+/**
+ * ردیفِ صفِ کد که خودِ موتور از یک **حالت** ساخته، و همان حالت دیگر نیست (۲۴.۱) ⇒ علتِ بستن؛ وگرنه ''.
+ *
+ * قاعدهٔ ۷٫۴۲ — «دیده نشده پس لابد حل شده» غلط است — برای یافته‌هایی است که روی **گذار** ساخته می‌شوند و دیگر تکرار نمی‌شوند.
+ * این دو خانواده از حالت‌اند و هر روز از نو سنجیده می‌شوند، ولی هیچ دری برای بسته‌شدن نداشتند؛ ۲۷ دسامبر ۷۳ ردیف از ۲۲۷ ردیفِ
+ * صفِ کد همین‌ها بودند، بعضی از ۲۵ اوت:
+ * - `chronic-<هگز>`: سطرِ مزمنِ وارسیِ سلامت. شاهد خودِ حافظهٔ روزهاست (`PK.HEALTH_CHRONIC`): سطری که دو روز نیاید از آن می‌افتد.
+ *   پس نبودنِ امضا در حافظه **و** `CHRONIC_GONE_DAYS` روز بی‌تکرار یعنی دیگر مزمن نیست. حافظه‌ای که خوانده نشد یا خالی است
+ *   یعنی «نمی‌دانم» و هیچ‌چیز بسته نمی‌شود. اگر همان سطر برگردد، `healthChronicFind_` روزِ سوم ردیف را باز می‌کند.
+ * - `promptimpact-<نسخه>`: «دستورِ روتین‌ها با این نسخه هماهنگ نیست». شاهد نسخه‌ای است که خودِ پرامپت‌ها اعلام می‌کنند: وقتی هیچ
+ *   خانواده‌ای کهنه نیست و خانواده‌های هدف نسخه‌ای برابر یا بالاتر از آن را اعلام کرده‌اند، هماهنگ است. خانواده‌ها در متنِ ردیف
+ *   نوشته‌اند (`promptKindsMark_`)؛ ردیفِ پیش از ۲۴.۱ ندارد ⇒ همه. نسخه از عنوان خوانده می‌شود، چون نقطه در شناسه نمی‌مانَد
+ *   (`promptimpact-137`).
+ */
+function codeStateGone_(r, key, st, chr) {
+  var m = String(key || '').match(/^chronic-([0-9a-f]{8})$/);
+  if (m) {
+    if (!chr || !Object.keys(chr).length || chr[m[1]]) return '';
+    var last = parseWhen_(r[RC.LAST_SEEN - 1]) || parseWhen_(r[RC.AT - 1]);
+    if (!last) return '';
+    var d = Math.floor((new Date().getTime() - last) / 86400000);
+    return d >= Math.max(3, Number(CFG.CHRONIC_GONE_DAYS) || 14)
+      ? 'این سطر ' + faDigitsOut_(String(d)) + ' روز است در وارسیِ سلامت مزمن نشده (آخرین بار ' +
+        Utilities.formatDate(new Date(last), CFG.TIMEZONE, 'yyyy-MM-dd') + ')؛ اگر برگردد، ردیف خودش باز می‌شود' : '';
+  }
+  if (!/^promptimpact-\d+$/.test(String(key || ''))) return '';
+  var v = (String(r[RC.TITLE - 1] || '').match(/نسخهٔ\s*(\d+\.\d+)/) || [])[1];
+  var pf = st && st.promptFresh, fam = pf && pf.families;
+  if (!v || !fam || !pf.stale || pf.stale.length) return '';
+  var want = ((String(r[RC.DETAIL - 1] || '').match(/^\[خانواده: ([^\]]+)\]/) || [])[1] || '').split('، ').filter(String), by = [];
+  for (var i = 0; i < fam.length; i++) {
+    if (want.length && want.indexOf(fam[i].kind) === -1) continue;
+    var fv = String(fam[i].forVer || '');
+    if (verCmp_(fv, v) < 0) return '';                 // «—» (نسخه اعلام نشده) از هر نسخه‌ای پایین‌تر است
+    by.push(fam[i].kind + ' v' + fam[i].n + ' برای ' + fv);
+  }
+  return by.length >= Math.max(1, want.length) ? 'دستورِ تازه‌تر این نسخه را می‌پوشانَد (' + by.join('، ') + ')' : '';
+}
+
+/** حافظهٔ روزهای وارسیِ سلامت با کلیدِ هشت‌هگز؛ خوانده نشد ⇒ null، یعنی «نمی‌دانم». */
+function healthChronicMem_() {
+  try {
+    var m = JSON.parse(props_().getProperty(PK.HEALTH_CHRONIC) || 'null');
+    return (m && typeof m === 'object' && !(m instanceof Array)) ? m : null;
+  } catch (e) { return null; }
+}
+
 function selfVerifySweep_(hub, st) {
   var out = { checked: 0, reopened: 0, confirmed: 0, live: 0, uncovered: 0, broken: [],
               keys: [], ok: true, line: '' };
-  var claims = codeClaims_(), claimsDirty = false;
+  var claims = codeClaims_(), claimsDirty = false, chr = healthChronicMem_(), gone = 0;
   var sh;
   try {
     var state = loadReportRows_(hub || getHub_());
@@ -27291,7 +27341,20 @@ function selfVerifySweep_(hub, st) {
     if (!key) continue;
     var v = selfVerifyOne_(key, st);
     var isOpen = (stt === RST.NEW || stt === RST.NEEDS_CODE || stt.indexOf('تکرار') !== -1);
-    if (!v.known) { if (isOpen) out.uncovered++; continue; }
+    if (!v.known) {
+      /* ۲۴.۱: حالتی که ردیف را ساخته بود دیگر نیست. سقفِ هر دور برای وقت است، نه برای قاعده: هر نوشتن یک رفت‌وبرگشت است. */
+      var goneWhy = (stt === RST.NEEDS_CODE && gone < Math.max(1, Number(CFG.CODE_GONE_MAX) || 25)) ? codeStateGone_(r, key, st, chr) : '';
+      if (goneWhy) {
+        try {
+          sh.getRange(2 + i, RC.STATUS, 1, 3).setValues([[RST.CLOSED,
+            (String(r[RC.DONE - 1] || '') ? String(r[RC.DONE - 1]) + ' | ' : '') + 'با مشاهده بسته شد: ' + goneWhy, nowStr_()]]);
+          gone++;
+        } catch (eG) { out.ok = false; out.error = eG.message; }
+        continue;
+      }
+      if (isOpen) out.uncovered++;
+      continue;
+    }
     out.checked++;
     if (v.why && v.still === null) {
       if (out.broken.indexOf(key) === -1) out.broken.push(key + ' (' + v.why + ')');
@@ -27361,6 +27424,7 @@ function selfVerifySweep_(hub, st) {
   }
   if (claimsDirty) codeClaimsSave_(claims);
   if (out.broken.length) out.ok = false;
+  if (gone) out.gone = gone;
   out.line = selfVerifyLine_(out);
   return out;
 }
@@ -27381,6 +27445,7 @@ function selfVerifyLine_(v) {
   bits.push('سنجیده: ' + fa(v.checked));
   if (v.reopened) bits.push('**بازگشایی: ' + fa(v.reopened) + '**');
   if (v.confirmed) bits.push('بسته با مشاهده (ادعای نسخه تأیید شد): ' + fa(v.confirmed));
+  if (v.gone) bits.push('ردیفِ کد که شرطش دیگر نیست و بسته شد: ' + fa(v.gone));
   if (v.withdrawn) bits.push('پرسشی که دیگر لازم نیست و پس گرفته شد: ' + fa(v.withdrawn));
   if (v.live) bits.push('شرطش هنوز برقرار: ' + fa(v.live));
   if (v.uncovered) bits.push('بی‌سنجنده (باز): ' + fa(v.uncovered));
@@ -30263,11 +30328,24 @@ function enrichFor_(hub, terms, excludeFileIds, want) {
 }
 
 /**
- * عبارت‌هایی که یعنی «این از خودِ درس نیست».
- * وارسیِ افشا روی همین‌ها تکیه می‌کند: مدل باید هر جا از موادِ مکمل استفاده
- * می‌کند، در همان بخش یکی از این‌ها را بگوید.
+ * عبارت‌هایی که یعنی «این از خودِ درس نیست» — روی متنِ `txNorm`شده (بی اعراب، نیم‌فاصله ⇒ فاصله، بی نشانه).
+ * وارسیِ افشا روی همین‌ها تکیه می‌کند: مدل باید هر جا از موادِ مکمل استفاده می‌کند، در همان بخش یکی از این‌ها را بگوید.
+ *
+ * ۲۴.۱: تا ۲۴.۰ فقط واژه‌به‌واژهٔ «خارج از درس» و چند عبارتِ ثابت شناخته می‌شد. دادهٔ نه درس (۸۵ تا ۱۳۱): نویسنده شش بار از موادِ
+ * مکمل گفته و **هر شش بار اعلامش کرده بود**، و این سنجه سه تایش را «بی‌اعلام» دید — «… در دوره چگونه آن را حل کنیم خارج از **این**
+ * درس» (۱۳۱)، «… در آرشیو عمومی که به درس می‌افزایم» (۱۲۸)، «این نکته را از یک ویدیوی آرشیوِ عمومی … اضافه می‌کنم» (۱۱۸). حتی
+ * نمونه‌ای که خودِ پرامپت یادش می‌دهد («که بخشی از **این** درس نیست») رد می‌شد. نتیجه یافتهٔ «جدی»ِ دروغ بود، پیوستِ «موادِ مکمل»ِ
+ * خالی، و موردی که گفته شده بود ولی «استفاده‌نشده» می‌ماند. (مرزِ پایانِ واژه عمدی است: «خارج از درستیِ گزاره» اعلام نیست.)
  */
-var OUTSIDE_PAT = /(خارج از درس|در خودِ? درس نیامده|در این درس نیست|جزو درس نیست|بخشی از درس نیست|از یک منبع دیگر|از منبعی دیگر|از آرشیو|از دوره ?ی? دیگر|برای تکمیل|برای تعمیق|مدرس این را نگفته)/;
+var OUTSIDE_PAT = new RegExp(' (?:' + [
+  '(?:خارج|بیرون) از (?:(?:این|همین|خود|متن|محتوای|اصلی) )*(?:درس|کتاب|جلسه)(?= |$)',
+  '(?:در|جزو|جزء|بخشی از) (?:(?:این|همین|خود|متن) )*(?:درس|کتاب|جلسه) (?:نیامده|نیست|نبود)',
+  '(?:از|در|طبق) (?:[^ ]+ ){0,5}?آرشیو',
+  '(?:از|طبق) (?:یک |یکی از )?منبعی? دیگر',
+  'از (?:یک )?دوره ?[ٔی]? ?دیگر',
+  'به (?:این |همین )?درس (?:می ?افزا|اضافه)',
+  'برای تکمیل', 'برای تعمیق', 'مدرس این را نگفته'
+].join('|') + ')');
 
 /**
  * «روخوانی» را می‌گیرد: چه سهمی از پنج‌گانه‌های واژگانیِ یک بخش، عیناً در
@@ -42658,6 +42736,9 @@ function promptFreshNag_() {
   return st;
 }
 
+/** خانواده‌های هدفِ یک تغییر، در متنِ خودِ ردیف (۲۴.۱) — وگرنه بعداً کسی نمی‌داند کدام دستور باید تازه می‌شد. */
+function promptKindsMark_(kinds) { return kinds && kinds.length ? '[خانواده: ' + kinds.join('، ') + '] ' : ''; }
+
 function promptImpactNotice_(version) {
   var got = readCodeManifest_();
   var list = (got && got.info && got.info.promptImpact) || [];
@@ -42680,9 +42761,9 @@ function promptImpactNotice_(version) {
     logSelfFinding_(getHub_(), { priority: 'جدی', category: 'دستورِ روتین‌ها',
       key: 'promptimpact-' + version,
       title: 'دستورِ روتین‌ها/تسک‌ها با نسخهٔ ' + version + ' هماهنگ نیست',
-      detail: list.join(' ؛ '),
-      instruction: 'متنِ دستورِ روتینِ «نظارت روزانه» و تسکِ «غنی‌سازی» با این ' +
-                   'فهرست تطبیق داده شود. این کار بیرونِ ریپوست و دستی انجام می‌شود.',
+      detail: promptKindsMark_(kinds) + list.join(' ؛ '),
+      instruction: 'فایلِ _PROMPT-<نوع>-v<N+1>.md با این فهرست در docs/prompts/ ریپو ساخته شود و در سرش «برای نسخهٔ ' +
+                   'موتور: ' + version + '» بنویسد؛ موتور همان شب به درایو می‌آوردش و با دیدنِ همان نسخه این ردیف را می‌بندد.',
       owner: ROWNER_ENGSRC });
   } catch (e3) {}
   logLine_('اثرِ نسخهٔ ' + version + ' بر دستورِ روتین‌ها اعلام شد: ' + list.length + ' مورد.');
@@ -51637,7 +51718,7 @@ function handoutRefsMerge_(book, sources, epNum) {
     var x = sources[s] || {};
     if (!x.title && !x.url) continue;
     var k = handoutRefKey_(x);
-    if (map[k]) { out.push(map[k]); continue; }
+    if (map[k]) { if (out.indexOf(map[k]) === -1) out.push(map[k]); continue; }   // دو منبع با یک نشانی، یک شماره
     var n = book.refs.length + 1;
     book.refs.push({ n: String(n), title: String(x.title || x.url || ''),
                      publisher: String(x.publisher || ''), date: String(x.date || ''),
@@ -52490,14 +52571,32 @@ function hfigHtml_(f, px, cls) {
     'rel="noopener">↗ تصویر</a></figcaption></figure>';
 }
 
-function handoutSup_(chId, nos) {
-  if (!nos || !nos.length) return '';
-  var out = [];
-  for (var i = 0; i < nos.length; i++) {
-    out.push('<a id="b' + chId + '-' + nos[i] + '" href="#f' + chId + '-' + nos[i] + '">' +
-             faDigitsOut_(String(nos[i])) + '</a>');
+/* ══ هر اشاره شناسهٔ خودش (۲۴.۱) ══
+ * همهٔ اشاره‌های یک پانوشت در یک فصل یک `id` داشتند: در جزوهٔ آئودی ۱۴۶ شناسهٔ تکراری، بعضی نوزده بار. مرورگر «↑» را
+ * همیشه به نخستین اشاره می‌برد، نه به جایی که خواننده از آن آمده بود. و درسی که دو منبعش یک نشانی دارند، همان شماره
+ * را دو بار می‌گرفت: «[۴۳، ۴۳، ۴۴]» — تکرار همین‌جا هم کنار می‌رود، چون کتاب‌های نوشته‌شده آن را در خود دارند.
+ * `seen` شمارِ اشاره‌های همین فصل است: نخستین همان شناسهٔ همیشگی را دارد، بعدی‌ها `-2`، `-3`…؛ و پانوشت به هر کدام
+ * یک بازگشت دارد (`handoutBack_`). */
+function handoutSup_(chId, nos, seen) {
+  var out = [], here = {};
+  for (var i = 0; i < (nos || []).length; i++) {
+    var n = String(nos[i]);
+    if (here[n]) continue;
+    here[n] = 1;
+    seen[n] = (Number(seen[n]) || 0) + 1;
+    out.push('<a id="b' + chId + '-' + n + (seen[n] > 1 ? '-' + seen[n] : '') + '" href="#f' + chId + '-' + n + '">' +
+             faDigitsOut_(n) + '</a>');
   }
-  return '<sup>[' + out.join('، ') + ']</sup>';
+  return out.length ? '<sup>[' + out.join('، ') + ']</sup>' : '';
+}
+
+/** بازگشت‌های یک پانوشت: «↑» به نخستین اشاره، و شماره برای بقیه. بی اشاره ⇒ هیچ (پیوندِ بی‌مقصد نه). */
+function handoutBack_(chId, n, times) {
+  var o = '';
+  for (var i = 1; i <= (Number(times) || 0); i++) {
+    o += ' <a href="#b' + chId + '-' + n + (i > 1 ? '-' + i : '') + '">' + (i > 1 ? faDigitsOut_(String(i)) : '↑') + '</a>';
+  }
+  return o;
 }
 
 function handoutParas_(text) {
@@ -52603,10 +52702,10 @@ function handoutHtml_(book) {
       if (sec.takeaway) h.push('<div class="tk"><b>چکیده:</b> ' + esc_(sec.takeaway) + '</div>');
       var ps = handoutParas_(sec.body);
       for (var p = 0; p < ps.length; p++) {
-        var mark = (p === ps.length - 1) ? handoutSup_(cc.id, sec.refs) : '';
+        var mark = (p === ps.length - 1) ? handoutSup_(cc.id, sec.refs, used) : '';
         h.push('<p>' + esc_(ps[p]) + mark + '</p>');
       }
-      for (var rr = 0; rr < (sec.refs || []).length; rr++) used[sec.refs[rr]] = 1;
+      for (var rr = 0; rr < (sec.refs || []).length; rr++) used[sec.refs[rr]] = used[sec.refs[rr]] || 0;   // شمار، نه نشانه (۲۴.۱)
       for (var ad = 0; ad < (sec.adds || []).length; ad++) {
         var A = sec.adds[ad];
         h.push('<div class="add"><div class="lbl">تکمیل از درسِ ' +
@@ -52615,9 +52714,9 @@ function handoutHtml_(book) {
         var aps = handoutParas_(A.body);
         for (var ap = 0; ap < aps.length; ap++) {
           h.push('<p>' + esc_(aps[ap]) +
-                 (ap === aps.length - 1 ? handoutSup_(cc.id, A.refs) : '') + '</p>');
+                 (ap === aps.length - 1 ? handoutSup_(cc.id, A.refs, used) : '') + '</p>');
         }
-        for (var r2 = 0; r2 < (A.refs || []).length; r2++) used[A.refs[r2]] = 1;
+        for (var r2 = 0; r2 < (A.refs || []).length; r2++) used[A.refs[r2]] = used[A.refs[r2]] || 0;
         h.push('</div>');
       }
       if (sec.backTo && sec.backTo !== cc.id) {
@@ -52692,7 +52791,7 @@ function handoutHtml_(book) {
                (bits.length ? ' — ' + esc_(bits.join('، ')) : '') +
                (R.quote ? '<br><span style="color:#65718a">«' +
                           esc_(String(R.quote).slice(0, 220)) + '»</span>' : '') +
-               ' <a href="#b' + cc.id + '-' + fnos[f] + '">↑</a></li>');
+               handoutBack_(cc.id, fnos[f], used[fnos[f]]) + '</li>');
       }
       h.push('</ol></div>');
     }
@@ -52781,9 +52880,14 @@ function handoutRender_(folder, book) {
  * مجموعه‌ها زنده می‌ماند؛ ساختنِ فایلِ دوم یعنی دو جزوه برای یک مجموعه،
  * همان dupای که outLayoutCheck_ برای ریشه گزارش می‌کند.
  */
+var HANDOUT_HTML_V_ = '24.1';   // قالبِ HTML عوض شد ⇒ این هم
+
 function handoutFacts_(book, rec, folder) {
   if (!book || !rec || !rec.vals) return false;
   var changed = false;
+  /* قالبِ خودِ HTML هم یکی از همان واقعیت‌هاست (۲۴.۱): جزوهٔ مجموعهٔ تمام‌شده درسِ تازه نمی‌گیرد، پس درمانی که در
+     رندر است بی این به آن نمی‌رسید — همان «اصلاح فقط در لحظهٔ تغییر». جاروی شبانه یک بار از نو می‌سازدش. */
+  if (String(book.htmlV || '') !== HANDOUT_HTML_V_) { book.htmlV = HANDOUT_HTML_V_; changed = true; }
   var cat = seriesCatTrusted_(rec.vals);   // ۱۲.۶: برچسبِ جزوه فقط دستهٔ دستی؛ بی آن، همان که هست
   if (cat && String(book.cat || '') !== cat) { book.cat = cat; changed = true; }
   var lvl = String(rec.vals[SC.LEVEL - 1] || '').trim();
@@ -84103,7 +84207,7 @@ function embCore_(vecs, opts) {
   for (var v0 = 0; v0 < vecs.length; v0++) res.outs.push(mk());
   var wants = opts.wants || [];
   for (var w0 = 0; w0 < vecs.length; w0++) {
-    if (wants[w0]) res.outs[w0].want = { seen: false, probe: null, rank: -1, score: null, best: null };
+    if (wants[w0]) res.outs[w0].want = { seen: false, probe: null, probeRank: -1, probeBest: null, rank: -1, score: null, best: null };
   }
   var setAll = function (k, val) { for (var z = 0; z < res.outs.length; z++) res.outs[z][k] = val; };
   var ix = embIndex_();
@@ -84174,13 +84278,25 @@ function embCore_(vecs, opts) {
   for (var qx = 0; qx < vecs.length; qx++) {
     var out = res.outs[qx], best = bests[qx];
     best.sort(function (a, b) { return b.score - a.score; });
+    /* ۲۴.۱: رتبه و بهترینِ **تقریبی**، پیش از آنکه سنجشِ کامل رویشان بنویسد. و قطعهٔ ردیفِ خواسته‌شده همیشه سنجیده
+       می‌شود، حتی بیرون از سقفِ قطعه‌ها: نامزدِ سنجیده‌نشده پایین کنار می‌رود، پس خودآزمون ردیفی را که پیدا شده بود
+       «رتبهٔ >۲۰۰» می‌خواند — عیبِ سقف، نه عیبِ جست‌وجو (پنجره هر قطعه را در گامِ خودش می‌سنجد). */
+    var wSeq = null;
+    for (var wp = 0; out.want && wp < best.length; wp++) {
+      if (!wp) out.want.probeBest = best[0].score;
+      if (best[wp].id !== wants[qx]) continue;
+      out.want.probeRank = wp + 1;
+      if (wp < keep) wSeq = best[wp].seq;
+      break;
+    }
     if (best.length > keep) best = best.slice(0, keep);
     var wanted = {}, ord = [];
     for (var k = 0; k < best.length; k++) {
       if (!wanted[best[k].seq]) { wanted[best[k].seq] = []; ord.push(best[k].seq); }
       wanted[best[k].seq].push(best[k]);
     }
-    for (var o = 0; o < ord.length && o < maxSh; o++) {
+    for (var o = 0; o < ord.length; o++) {
+      if (o >= maxSh && ord[o] !== wSeq) continue;
       if (new Date().getTime() > deadline + 15000) break;
       var key = String(ord[o]);
       if (!(key in vCache)) vCache[key] = embGetJson_(embShardName_(ord[o], 'v'));
@@ -84317,9 +84433,14 @@ function embSelfTest_(n) {
       if (r.items[k].id === ids[cq]) { out.hit++; found = true; break; }
     }
     var f2 = function (x) { return (x === null || x === undefined) ? '—' : Number(x).toFixed(2); };
+    /* ۲۴.۱: «رتبهٔ >200، امتیاز 0.74 در برابرِ بهترین 0.70» — ردیفی «پایین» که امتیازش از بهترین بیشتر است: دو مقیاس کنارِ
+       هم، امتیازِ تقریبیِ (۲۵۶ بُعد) ردیف در برابرِ امتیازِ کاملِ (۱۵۳۶ بُعد) بهترین. حالا رتبه، امتیاز و بهترین هر سه از
+       یک مقیاس‌اند و نامِ آن مقیاس گفته می‌شود. */
+    var full = wt.score !== null && wt.score !== undefined, rk = full ? wt.rank : wt.probeRank;
     if (found) why.push('پیدا، رتبهٔ ' + wt.rank);
-    else why.push('پایین: رتبهٔ ' + (wt.rank > 0 ? wt.rank : '>' + (Number(CFG.EMB_RESCORE) || 120)) +
-                  '، امتیاز ' + f2(wt.score !== null ? wt.score : wt.probe) + ' در برابرِ بهترین ' + f2(wt.best));
+    else why.push('پایین: رتبهٔ ' + (full ? '' : 'تقریبیِ ') + (rk > 0 ? rk : '— (زیرِ کفِ امتیاز)') +
+                  '، امتیازِ ' + (full ? '' : 'تقریبیِ ') + f2(full ? wt.score : wt.probe) + ' در برابرِ بهترین ' +
+                  f2(full ? wt.best : wt.probeBest));
   }
   out.why = why.join(' · ');
   if (out.unread && !out.tried) {
@@ -93051,6 +93172,7 @@ function igTick() {
       it.prevWhy = (st.failWhy || {})[u] || '';
       it.noLesson = (st.noLessonImg || {})[u] ? 1 : 0;
       st.stepAt = { u: u, phase: it.phase, at: nowStr_() }; igStateSave_(st);
+      runStage_('ریلز: گامِ «' + it.phase + '» ِ ' + u);   // ۲۴.۱: «اجرای ناتمام: igTick … مرحله‌اش ثبت نشده» (۱۸ نوامبر)
       try { res = igStep_(it, st, deadline); } catch (e) { res = { wait: String(e.message || e).slice(0, 140) }; }
       st.stepAt = null;
       if (st.killed && st.killed[u] && (res.done || res.ok || (res.wait && !res.again))) delete st.killed[u];
@@ -93075,19 +93197,23 @@ function igTick() {
     }
     st.inflight = keep;
     /* ۱۱.۵: بازنشرهای فیسبوکی که بارِ اول نشدند */
+    runStage_('ریلز: صف‌های فیسبوک و شورتز');
     try { fbQueueRun_(deadline); } catch (eFq) {}
     if ((st.shortQ || []).length) { try { igShortQueueRun_(st, deadline); } catch (eSq) { st.shortWhy = String(eSq.message || eSq).slice(0, 120); } }
     if (deadline - Date.now() > 40000) { try { igShortThumbRetro_(st, deadline); } catch (eTr) { st.thumbWhy = String(eTr.message || eTr).slice(0, 120); } }
     /* ۱۹.۳: فایل‌های ریلیزِ ریلزهای تمام‌شده — بی این، ریلیزِ renders به سقفِ ۱۰۰۰ رسید و هیچ ویدئویی بالا نمی‌رفت. */
     if (deadline - Date.now() > 50000 && igReelPruneDue_(st)) {
+      runStage_('ریلز: پاک‌کردنِ فایل‌های ریلیز');
       try { igReelPruneMark_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eRp) { st.relPrune = { at: nowStr_(), ms: Date.now(), why: 'خطا: ' + String(eRp.message || eRp).slice(0, 100) }; }
     }
     /* ۲۳.۸: خانهٔ «شورتزِ یوتیوب» با پرونده‌ها یکی می‌شود — روزی یک بار، یا تا تمام شدن هر دور تکه‌ای. */
     if (deadline - Date.now() > 50000) {
+      runStage_('ریلز: پیوندِ شورتزها در دفتر');
       try { igShortLogSync_(st, Math.min(40000, deadline - Date.now() - 30000)); }
       catch (eSl) { st.shortLog = st.shortLog || {}; st.shortLog.why = 'خطا: ' + String(eSl.message || eSl).slice(0, 100); }
     }
+    runStage_('ریلز: آمار و خبرها');
     if (deadline - Date.now() > 60000) { try { igInsights_(st, deadline); } catch (eIn) { st.lastWhy = 'آمار: ' + String(eIn.message || eIn).slice(0, 120); st.lastWhyAt = nowStr_(); } }
     try { igStuckTell_(st); } catch (eSt) {}
     try { igDayTell_(st); } catch (eDt) {}

@@ -1129,7 +1129,7 @@ function embCore_(vecs, opts) {
   for (var v0 = 0; v0 < vecs.length; v0++) res.outs.push(mk());
   var wants = opts.wants || [];
   for (var w0 = 0; w0 < vecs.length; w0++) {
-    if (wants[w0]) res.outs[w0].want = { seen: false, probe: null, rank: -1, score: null, best: null };
+    if (wants[w0]) res.outs[w0].want = { seen: false, probe: null, probeRank: -1, probeBest: null, rank: -1, score: null, best: null };
   }
   var setAll = function (k, val) { for (var z = 0; z < res.outs.length; z++) res.outs[z][k] = val; };
   var ix = embIndex_();
@@ -1200,13 +1200,25 @@ function embCore_(vecs, opts) {
   for (var qx = 0; qx < vecs.length; qx++) {
     var out = res.outs[qx], best = bests[qx];
     best.sort(function (a, b) { return b.score - a.score; });
+    /* ۲۴.۱: رتبه و بهترینِ **تقریبی**، پیش از آنکه سنجشِ کامل رویشان بنویسد. و قطعهٔ ردیفِ خواسته‌شده همیشه سنجیده
+       می‌شود، حتی بیرون از سقفِ قطعه‌ها: نامزدِ سنجیده‌نشده پایین کنار می‌رود، پس خودآزمون ردیفی را که پیدا شده بود
+       «رتبهٔ >۲۰۰» می‌خواند — عیبِ سقف، نه عیبِ جست‌وجو (پنجره هر قطعه را در گامِ خودش می‌سنجد). */
+    var wSeq = null;
+    for (var wp = 0; out.want && wp < best.length; wp++) {
+      if (!wp) out.want.probeBest = best[0].score;
+      if (best[wp].id !== wants[qx]) continue;
+      out.want.probeRank = wp + 1;
+      if (wp < keep) wSeq = best[wp].seq;
+      break;
+    }
     if (best.length > keep) best = best.slice(0, keep);
     var wanted = {}, ord = [];
     for (var k = 0; k < best.length; k++) {
       if (!wanted[best[k].seq]) { wanted[best[k].seq] = []; ord.push(best[k].seq); }
       wanted[best[k].seq].push(best[k]);
     }
-    for (var o = 0; o < ord.length && o < maxSh; o++) {
+    for (var o = 0; o < ord.length; o++) {
+      if (o >= maxSh && ord[o] !== wSeq) continue;
       if (new Date().getTime() > deadline + 15000) break;
       var key = String(ord[o]);
       if (!(key in vCache)) vCache[key] = embGetJson_(embShardName_(ord[o], 'v'));
@@ -1343,9 +1355,14 @@ function embSelfTest_(n) {
       if (r.items[k].id === ids[cq]) { out.hit++; found = true; break; }
     }
     var f2 = function (x) { return (x === null || x === undefined) ? '—' : Number(x).toFixed(2); };
+    /* ۲۴.۱: «رتبهٔ >200، امتیاز 0.74 در برابرِ بهترین 0.70» — ردیفی «پایین» که امتیازش از بهترین بیشتر است: دو مقیاس کنارِ
+       هم، امتیازِ تقریبیِ (۲۵۶ بُعد) ردیف در برابرِ امتیازِ کاملِ (۱۵۳۶ بُعد) بهترین. حالا رتبه، امتیاز و بهترین هر سه از
+       یک مقیاس‌اند و نامِ آن مقیاس گفته می‌شود. */
+    var full = wt.score !== null && wt.score !== undefined, rk = full ? wt.rank : wt.probeRank;
     if (found) why.push('پیدا، رتبهٔ ' + wt.rank);
-    else why.push('پایین: رتبهٔ ' + (wt.rank > 0 ? wt.rank : '>' + (Number(CFG.EMB_RESCORE) || 120)) +
-                  '، امتیاز ' + f2(wt.score !== null ? wt.score : wt.probe) + ' در برابرِ بهترین ' + f2(wt.best));
+    else why.push('پایین: رتبهٔ ' + (full ? '' : 'تقریبیِ ') + (rk > 0 ? rk : '— (زیرِ کفِ امتیاز)') +
+                  '، امتیازِ ' + (full ? '' : 'تقریبیِ ') + f2(full ? wt.score : wt.probe) + ' در برابرِ بهترین ' +
+                  f2(full ? wt.best : wt.probeBest));
   }
   out.why = why.join(' · ');
   if (out.unread && !out.tried) {

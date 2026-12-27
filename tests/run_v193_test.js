@@ -87,7 +87,7 @@ console.log('\n=== ۳) موتور: فایلِ پاک‌شده برداشته ن�
   const fs = require('fs');
   const s = fs.readFileSync('src/38_Instagram.gs', 'utf8');
   ok('۳.۱ igStepGot_ ریلزِ pruned را «هنوز نساخته» می‌خواند', /r\.pruned \|\| String\(r\.sig\)/.test(s));
-  ok('۳.۲ igTick علامت‌گذاری را صدا می‌زند', /igReelPruneDue_\(st\)\) \{\s*try \{ igReelPruneMark_\(st,/.test(s));
+  ok('۳.۲ igTick علامت‌گذاری را صدا می‌زند', /igReelPruneDue_\(st\)\) \{[^{}]{0,160}try \{ igReelPruneMark_\(st,/.test(s)   /* ۲۴.۱: نامِ مرحله (`runStage_`) میانِ شرط و خودِ کار می‌نشیند */);
   const h = fs.readFileSync('src/08_Health.gs', 'utf8');
   ok('۳.۳ هشدارِ ریلیز دیگر «⟨شما⟩» نیست', !/HY_ \+ 'ریلیزِ «renders»/.test(h) && /ریلزهای تمام‌شده \(۱۹\.۳\)/.test(h));
 }
