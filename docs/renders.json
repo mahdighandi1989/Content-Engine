@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27 17:57",
+ "updatedAt": "2026-12-28 08:52",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -14987,7 +14987,8 @@
     "صحنهٔ 14: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 16: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت",
     "صحنهٔ 19: کارت پس از عکس ⇒ خودِ عکس، کنارِ کارت"
-   ]
+   ],
+   "pruned": "2026-12-28"
   },
   "special:130": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130.mp4",
@@ -15068,7 +15069,8 @@
     "smoothright": 32,
     "fade": 25
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-130-cover.jpg",
+   "pruned": "2026-12-28"
   },
   "special:131": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-131.mp4",
@@ -20917,8 +20919,8 @@
   }
  },
  "release": {
-  "assets": 719,
-  "gb": 4.52,
-  "at": "2026-12-27 17:57"
+  "assets": 717,
+  "gb": 4.44,
+  "at": "2026-12-28 08:52"
  }
 }
