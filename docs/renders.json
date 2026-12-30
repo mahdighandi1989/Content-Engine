@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30 04:58",
+ "updatedAt": "2026-12-30 06:41",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -15413,6 +15413,83 @@
     "لحظهٔ 602s: موسیقی جدا شد (64.2ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
     "اندازه: 68.9 ⇒ 36.6 مگابایت"
    ]
+  },
+  "special:132": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132.mp4",
+   "bytes": 45965314,
+   "parts": 2,
+   "at": "2026-12-30 06:41",
+   "mode": "scenes",
+   "scenes": 69,
+   "want": 69,
+   "snapped": 55,
+   "seconds": 1218,
+   "qa": {
+    "n": 69,
+    "matched": 66,
+    "miss": [
+     25,
+     36,
+     50
+    ],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 18,
+       "t": 326.4,
+       "own": 0.58,
+       "nb": 0.26,
+       "ok": true,
+       "heard": "این کلاق سیا هست ادعای کمتری از همه کلاق ها سیا هست اندارد.  دو وومی ملیونها کلاق دیگر را هم در بر میگیرد."
+      },
+      {
+       "n": 35,
+       "t": 596.6,
+       "own": 0.38,
+       "nb": 0.1,
+       "ok": true,
+       "heard": "میری شیرا آبا اشبسخونه رو باز می کنیو  میبینی آبا فشار داره میاد.  اون هست مطمعن بودن توی دلیت  واقعییت رو اواز نکر."
+      },
+      {
+       "n": 52,
+       "t": 887.1,
+       "own": 0.57,
+       "nb": 0.05,
+       "ok": true,
+       "heard": "و دن فرق این ستا دیدگاه کومکت می کنه بفهمی  کجا واقعا هق داری شک کنی  و کجا داری علاقی به خودد وصفا سفكری می دیدید."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 29,
+    "placed": 23,
+    "busy": 6,
+    "failed": 0,
+    "kinds": {
+     "points": 8,
+     "quote": 2,
+     "headline": 5,
+     "steps": 3,
+     "compare": 5
+    },
+    "moved": 1
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 55,
+   "xf": {
+    "smoothright": 34,
+    "fade": 28
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132-cover.jpg"
   }
  },
  "art": {
@@ -21073,8 +21150,8 @@
   }
  },
  "release": {
-  "assets": 706,
-  "gb": 4.27,
-  "at": "2026-12-30 04:58"
+  "assets": 708,
+  "gb": 4.32,
+  "at": "2026-12-30 06:41"
  }
 }
