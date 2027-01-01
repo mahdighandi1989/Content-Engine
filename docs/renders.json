@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31 18:57",
+ "updatedAt": "2027-01-01 15:12",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -15412,7 +15412,8 @@
     "برشِ کلیپ از آغاز: صحنهٔ 31: لحظه کلیپ را تمام کرده بود ⇒ تکهٔ بی‌صدا همان کلیپ از آغاز (نه ثانیهٔ آخر)",
     "لحظهٔ 602s: موسیقی جدا شد (64.2ث)؛ فقط گفتارِ کلیپ پخش می‌شود",
     "اندازه: 68.9 ⇒ 36.6 مگابایت"
-   ]
+   ],
+   "pruned": "2027-01-01"
   },
   "special:132": {
    "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132.mp4",
@@ -15489,7 +15490,8 @@
     "smoothright": 34,
     "fade": 28
    },
-   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132-cover.jpg"
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132-cover.jpg",
+   "pruned": "2027-01-01"
   }
  },
  "art": {
@@ -21189,8 +21191,8 @@
   }
  },
  "release": {
-  "assets": 699,
-  "gb": 4.24,
-  "at": "2026-12-31 18:57"
+  "assets": 697,
+  "gb": 4.16,
+  "at": "2027-01-01 15:12"
  }
 }
