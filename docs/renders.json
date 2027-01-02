@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01 21:41",
+ "updatedAt": "2027-01-02 01:35",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -15492,6 +15492,77 @@
    },
    "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-132-cover.jpg",
    "pruned": "2027-01-01"
+  },
+  "special:133": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-133.mp4",
+   "bytes": 45970727,
+   "parts": 3,
+   "at": "2027-01-02 01:35",
+   "mode": "scenes",
+   "scenes": 70,
+   "want": 70,
+   "snapped": 57,
+   "seconds": 1411,
+   "qa": {
+    "n": 70,
+    "matched": 70,
+    "miss": [],
+    "blank": [],
+    "ok": true,
+    "why": "",
+    "durDiff": 0,
+    "sync": {
+     "n": 3,
+     "ok": true,
+     "points": [
+      {
+       "n": 18,
+       "t": 302.5,
+       "own": 0.65,
+       "nb": 0.12,
+       "ok": true,
+       "heard": "دستان رو تکون بدم و ده هزار فوت بپرم حوال منتقن ممکنه  و تناغوزی نداره فقط تحجروبن نو ممکنه  چون"
+      },
+      {
+       "n": 36,
+       "t": 671.3,
+       "own": 0.58,
+       "nb": 0.05,
+       "ok": true,
+       "heard": "زوایی مو سلس 180 درجست.  از نقطه خارج خد فقط یه خط موازی کشیدمیشه،  یعنی اصل توازی، یا خط سا..."
+      },
+      {
+       "n": 53,
+       "t": 1048.6,
+       "own": 0.63,
+       "nb": 0.11,
+       "ok": true,
+       "heard": "هم باور. خبر درست بدون باور تو دونسته یه تو نیست.  های یا باور سادق کافیه؟ نا.  اگه شانسی رو تیم فوتب..."
+      }
+     ],
+     "why": "",
+     "model": "small"
+    }
+   },
+   "ov": {
+    "asked": 25,
+    "placed": 14,
+    "busy": 11,
+    "failed": 0,
+    "kinds": {
+     "headline": 5,
+     "points": 7,
+     "steps": 2
+    },
+    "moved": 2
+   },
+   "logo": "بریده و بی‌زمینه (157×145 از ۲۴۰)",
+   "mv": 58,
+   "xf": {
+    "smoothright": 35,
+    "fade": 28
+   },
+   "thumb": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/special-133-cover.jpg"
   }
  },
  "art": {
@@ -21193,8 +21264,8 @@
   }
  },
  "release": {
-  "assets": 691,
-  "gb": 4.1,
-  "at": "2027-01-01 21:41"
+  "assets": 693,
+  "gb": 4.14,
+  "at": "2027-01-02 01:35"
  }
 }
