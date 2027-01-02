@@ -8,7 +8,7 @@
  */
 
 var MODEL_BLOCK = ['embedding', 'embed', 'aqa', 'imagen', 'veo', 'gemma', 'learnlm',
-                   'image', 'vision', 'live', 'native-audio', 'realtime', 'guard'];
+                   'image', 'vision', 'live', 'native-audio', 'realtime', 'guard', 'pro', 'argon', 'carbon', 'helium'];
 
 /** استخراج نسخه، رده و پیش‌نمایش‌بودن از شناسهٔ مدل */
 function modelMeta_(id) {
@@ -25,12 +25,14 @@ function modelMeta_(id) {
 }
 
 /**
- * امتیاز رتبه‌بندی. اول تازگیِ نسخه، بعد ردهٔ مدل (pro > flash > lite)،
+ * امتیاز رتبهبندی. اول رده ارزان و توانمند (Flash)، بعد تازگی نسخه. Pro و مدلهای عنصری (argon/carbon/helium) پایین ترین رتبه را دارند.
  * و در نسخهٔ برابر، نسخهٔ پایدار بر پیش‌نمایش مقدم است.
  */
 function modelScore_(id) {
   var t = modelMeta_(id);
-  return t.version * 10000 + t.tier * 1000 + (t.preview ? 0 : 100);
+ var s = String(id).toLowerCase();
+ var c = s.indexOf('flash') !== -1 ? (s.indexOf('lite') === -1 ? 3 : 2) : (s.indexOf('pro') !== -1 || s.indexOf('argon') !== -1 || s.indexOf('carbon') !== -1 || s.indexOf('helium') !== -1 ? 0 : 1);
+  return c * 10000000 + t.version * 10000 + t.tier * 1000 + (t.preview ? 0 : 100);
 }
 
 function listModels_() {
