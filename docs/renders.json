@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02 10:39",
+ "updatedAt": "2027-01-02 16:12",
  "note": "این فایل را tools/render.js می‌نویسد و موتور (ytRenderMap_) می‌خواند. کلید همان key در _YT-RENDER.json است. دستی ویرایشش نکنید.",
  "items": {
   "special:1": {
@@ -20295,6 +20295,23 @@
    "subs": 28,
    "kicker": "تحلیل فلسفی",
    "at": "2027-01-02 10:39"
+  },
+  "ig:special:134.2": {
+   "url": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-134-2.mp4",
+   "cover": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-134-2-cover.jpg",
+   "sig": "ea693e3cfa3c",
+   "seconds": 54.1,
+   "bytes": 11950094,
+   "short": "https://github.com/mahdighandi1989/Content-Engine/releases/download/renders/reel-ig-special-134-2-short.mp4",
+   "shortSeconds": 50.2,
+   "align": "faster-whisper",
+   "phrases": 28,
+   "trans": 4,
+   "imgs": 5,
+   "segs": 5,
+   "subs": 25,
+   "kicker": "تحلیل فلسفی",
+   "at": "2027-01-02 16:12"
   }
  },
  "musicPrev": {
@@ -21535,8 +21552,8 @@
   }
  },
  "release": {
-  "assets": 703,
-  "gb": 4.32,
-  "at": "2027-01-02 10:39"
+  "assets": 706,
+  "gb": 4.35,
+  "at": "2027-01-02 16:12"
  }
 }
